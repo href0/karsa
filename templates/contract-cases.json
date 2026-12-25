@@ -1,6 +1,6 @@
 {
   "valid": [
-    {"name": "Healthy service", "schema": "Health", "value": {"status": "ok"}}
+    {"name": "Healthy service", "schema": "Health", "file": "fixtures.json", "at": "/start"}
   ],
   "invalid": [
     {"name": "Unknown status", "schema": "Health", "error": "/status enum", "value": {"status": "fine"}},
