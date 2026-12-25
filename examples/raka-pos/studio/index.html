@@ -1530,7 +1530,8 @@ ${role === 0 && o.s === 1 ? "<small>Staf gudang atau pemilik dapat menandai pesa
         const [c, r] = cell(i);
         return {
           x: c * (W + 120),
-          y: rows.slice(0, r).reduce((a, b) => a + b + 220, 0),
+          // Leaves room for a caption at the smallest zoom that fits all.
+          y: rows.slice(0, r).reduce((a, b) => a + b + (tall ? 340 : 200), 0),
           w: W,
           h,
         };
