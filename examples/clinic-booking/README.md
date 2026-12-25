@@ -46,24 +46,25 @@ The page and the tests share one mock, as [ADR-008](../../docs/DECISIONS.md) all
 | Contract examples against their schemas with Python jsonschema 4.26 | 32 valid, including parameters. Three wrong values refused |
 | Storage design on PostgreSQL 16.16 with parallel connections | One winner out of twenty. See [the trial](ARCHITECTURE.md#proposed-storage) |
 | Study in a hosted Chromium at 1440 and 500 px wide | Both winners, the offered alternative, a lost answer, a refused seat change and a late cancellation behaved as described. No sideways scrolling |
+| Bima holds 10:00 and then loses 09:30, in the same browser at 1440 px | Only 07:00 is offered. 09:45 is open, but it would overlap |
 | Focus in the same browser | It moves to the refusal. Tab and Enter choose 09:45 and lead to Book this time |
 
 **Still open:** requests at the same moment against a service, HTTP behavior, the manager's seat change in a browser, 360 px, 200% zoom, screen readers, touch devices, Safari and Firefox.
 
 ## Where the starter pack did not fit
 
-The files were filled from a clean copy of `templates/`. These points needed a change of form. The templates are unchanged, because #9 does not ask for it.
+The files were filled from a clean copy of `templates/` for #9. Eight places needed a change of form. Each was then compared with [Raka](../raka-pos/README.md) and [Lereng](../lereng/README.md), and the templates changed. None of the eight is open.
 
-| Template | Gap | What this example does |
+| Gap | Also seen in | Template now |
 |---|---|---|
-| DOMAIN.md, error mapping | One list for all commands. Conflicts here belong to one command each, so a single order does not say which check applies where | Adds a Command column. Drops Stored state, because it was the same in every row but the last |
-| DOMAIN.md, role matrix | One record scope per row. Here the scope differs by role: a visitor sees their own, the desk sees all | Two rows for one operation |
-| DOMAIN.md, lifecycles | No place for a state that is derived and changes by itself when time passes, such as OPEN to CLOSED | Puts it in the data dictionary |
-| DOMAIN.md, time and calendar | One sentence of prompts. A schedule needs who sends, stores and shows a time, and one moment in every zone | Two small tables |
-| ARCHITECTURE.md, critical path | Follows a repeated command. The costly case here is two different people, so the loser's answer has no row | Adds a row per outcome |
-| TESTS.md | One actor and one action per test. A race has two actors and an order | Two actors in one test, and a table for the short tests |
-| DESIGN.md | Refers to component IDs, but only COMPONENTS.md defines them, and that file is for an existing interface | Adds a Components section |
-| PRD.md, business rules | Last accepted and first refused fit limits. They do not fit a visibility rule | Leaves the first cell empty |
+| Error mapping did not say which command runs a check | Lereng checks the amount before the state in one command and after it in another | A Command column. One sentence replaces the Stored state column, because no refusal in the three examples changes stored data |
+| Time and calendar was one sentence | Raka and Lereng count days in Asia/Jakarta | Five questions, and a table with one moment in several zones |
+| Critical path had no row for the person who came second | Raka, where two people could both take cash for one order | A row for that person's answer, and recovery split into refused and no response |
+| A test had one actor and one action | Lereng, last tent | Several actors and an order in a test block, and a table for short tests |
+| Component IDs had no home without an earlier interface | Lereng added the same section | A Components section in DESIGN.md |
+| One record scope per row, although it differs by role | Not in Raka. Lereng has a money limit per role | One sentence: write "own only" in the cell. The role matrix here became shorter |
+| No place for a state that changes with time alone | Overdue in Lereng and Raka | One sentence: put its formula in the data dictionary |
+| Last accepted and first refused did not fit a visibility rule | Lereng, privacy rule | One sentence: give an allowed and a refused example |
 
 ## Next step
 

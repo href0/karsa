@@ -6,12 +6,22 @@
 ## Foundations
 <Semantic colors, type, spacing, radius, icons, contrast measurements and motion preferences>
 
+## Screens
+
 | Screen | Role | Action | Component | States | Operation | Recovery |
 |---|---|---|---|---|---|---|
 | SCR-01 | <role> | <action> | CMP-01 | <states> | <operationId> | <retry> |
 
+## Components
+
+For an existing interface, use the IDs in the [component matrix](COMPONENTS.md) and remove this section.
+
+| ID | Component | States | Rule of use |
+|---|---|---|---|
+| CMP-01 | <component> | <states a person can meet> | <when to use it and what it must never do> |
+
 ## Review
-<Keyboard order, focus return, narrow layout, localization, prototype URL and reset. Use the [component matrix](COMPONENTS.md) for an existing interface>
+<Keyboard order, focus return, narrow layout, localization, prototype URL and reset>
 
 ## Design source record
 

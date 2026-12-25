@@ -134,7 +134,7 @@ Two people at the last seat, and one of them gets no answer.
 | Response, winner | 201 with the booking | createBooking | TC-02, TC-03 |
 | Response, other person | 409 SLOT_FULL. Nothing is stored | createBooking | TC-03 in both orders |
 | Recovery, refused | Read the list again, offer the nearest open times, book only after a choice | BR-03, SCR-02 | TC-03 |
-| Recovery, no answer | Read listBookings, or send the same request again. ALREADY_BOOKED proves that the seat is held | [Error mapping](DOMAIN.md#error-mapping) | TC-04 |
+| Recovery, no answer | Read listBookings. If the booking is missing, send the same request again before choosing another time, because the first one can still arrive. 201 or ALREADY_BOOKED proves that the seat is held | [Error mapping](DOMAIN.md#error-mapping) | TC-04 |
 
 ## Data and operations
 

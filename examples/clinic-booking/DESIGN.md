@@ -37,7 +37,7 @@ Visitors book a few times a year, on a phone, often in a hurry. The front desk w
 | Screen | Role | Action | Component | States | Operation | Recovery |
 |---|---|---|---|---|---|---|
 | SCR-01 Choose a time | Visitor | Choose, book | CMP-01, CMP-02, CMP-05 | Seats left, full, closed, chosen, no time chosen, empty day | listSlots, createBooking | Reload times. The choice stays |
-| SCR-02 Time taken | Visitor | Choose one of up to three open times | CMP-01, CMP-02 | Refused with options, refused without options, no answer | listSlots, listBookings, createBooking | The refused time stays visible as Full. An option selects a time and does not book it. After no answer, check my bookings |
+| SCR-02 Time taken | Visitor | Choose one of up to three open times | CMP-01, CMP-02 | Refused with options, refused without options, no answer | listSlots, listBookings, createBooking | The refused time stays visible as Full. An option selects a time and does not book it. After no answer, check my bookings. If the time is missing there, book the same time again before choosing another |
 | SCR-03 My bookings | Visitor | Cancel | CMP-02, CMP-03 | Listed, none, cancelled, too late | listBookings, cancelBooking | Too late points to the front desk |
 | SCR-04 Front desk | Receptionist, manager | Read the day, cancel, add or remove seats | CMP-02, CMP-03, CMP-04 | Seats used, closed, denied, seats in use | listSlots, listBookings, cancelBooking, changeCapacity | The message names what blocks the change |
 

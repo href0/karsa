@@ -116,7 +116,8 @@ paths:
       description: >-
         A visitor receives only their own. Receptionist and manager receive all.
         Sorted by start. Cancelled bookings are left out, so a missing booking
-        means that no seat is held.
+        means that no seat is held at that moment. A createBooking request that got
+        no answer can still arrive later. Send it again before choosing another time.
       parameters:
       - $ref: '#/components/parameters/date'
       responses:

@@ -14,8 +14,8 @@ Product rules and representative scenarios.
 ## Procedure
 
 1. Name aggregates, value objects, identity and ownership. Define units, time zone and null semantics. Draw their relationships and fill the data dictionary.
-2. Fill the role matrix without empty cells. Separate independent state axes. List legal transitions as actor, command, guard and result, and the combinations that can be reached.
-3. Specify forbidden actions, duplicate submissions and conflicting updates. Map each failure to a check order, a status and code, the stored state and a safe next step, including a lost response.
+2. Fill the role matrix without empty cells. Separate independent state axes. List legal transitions as actor, command, guard and result, and the combinations that can be reached. Keep a state that is calculated on reading apart from the stored ones.
+3. Specify forbidden actions, duplicate submissions and conflicting updates. Map each failure to its commands, a check order, a status and code and a safe next step, including a lost response. Name every refusal that changes stored data.
 4. Run sample records through the transitions and compare final balances or counts.
 
 ## Deliverables

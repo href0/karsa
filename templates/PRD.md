@@ -12,7 +12,7 @@
 
 ## Business rules
 
-One decision per rule. Write a sentence that a test can prove wrong and show the values on both sides of its limit.
+One decision per rule. Write a sentence that a test can prove wrong and show the values on both sides of its limit. For a rule without a limit, such as who may see what, give one allowed and one refused example.
 
 | ID | Rule | Last accepted | First refused | Decided by | Source and status |
 |---|---|---|---|---|---|

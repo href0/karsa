@@ -13,8 +13,8 @@ Requirements, contract examples and mock reset procedure.
 
 ## Procedure
 
-1. Give each scenario a TC identifier and fresh seed. Define the initial state and precise assertions.
-2. Exercise boundary amounts, permission errors, invalid transitions and retries.
+1. Give each scenario a TC identifier and fresh seed. Define the initial state, every actor, the order of their requests and precise assertions.
+2. Exercise boundary amounts, permission errors, invalid transitions and retries. When two people can want the same record, run both orders and check what the second one receives.
 3. Check response schema and resulting state separately. Confirm rejected writes leave no side effects.
 4. Link test evidence to requirements and identify gaps that require a real service.
 

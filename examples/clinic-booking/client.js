@@ -4,11 +4,13 @@ const ZONE_NAMES = { "Asia/Jakarta": "WIB", "Asia/Makassar": "WITA", "Asia/Jayap
 const clock = (time, zone) => new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit" }).format(new Date(time));
 const longDay = (time, zone) => new Intl.DateTimeFormat("en-GB", { timeZone: zone, weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date(time));
 
-// Open times on the same day, nearest first. The earlier one wins a tie.
-function nearestOpen(slots, chosen, limit = 3) {
+// Open times on the same day, nearest first. The earlier one wins a tie. Times
+// that overlap the person's own bookings are left out, because the server would refuse them.
+function nearestOpen(slots, chosen, bookings, limit = 3) {
+  const clashes = (slot) => bookings.some((b) => Date.parse(b.starts_at) < Date.parse(slot.ends_at) && Date.parse(slot.starts_at) < Date.parse(b.ends_at));
   const gap = (slot) => Math.abs(Date.parse(slot.starts_at) - Date.parse(chosen.starts_at));
   return slots
-    .filter((slot) => slot.state === "OPEN" && slot.id !== chosen.id)
+    .filter((slot) => slot.state === "OPEN" && slot.id !== chosen.id && !clashes(slot))
     .sort((a, b) => gap(a) - gap(b) || Date.parse(a.starts_at) - Date.parse(b.starts_at))
     .slice(0, limit);
 }
