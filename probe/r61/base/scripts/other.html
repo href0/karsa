@@ -13,7 +13,7 @@
 <div id="room"></div>
 <script>
 const SIZES = { 360: [360, 740], 390: [390, 844], 768: [768, 1024], 1440: [1440, 900], "1440 at 200%": [720, 450] }; // zoom halves the page's own pixels, so half a window gives the same layout
-const PROJECTS = { clinic: "../../clinic/blueprint/index.html", cli: "../../cli/blueprint/index.html", raka: "../examples/raka-pos/blueprint/index.html", old_ lereng: "../examples/lereng/studio/index.html", rantang: "../examples/rantang/blueprint/index.html" };
+const PROJECTS = { clinic: "../../clinic/blueprint/index.html", cli: "../../cli/blueprint/index.html", raka: "../examples/raka-pos/blueprint/index.html", lereng: "../examples/lereng/studio/index.html", rantang: "../examples/rantang/blueprint/index.html" };
 const ask = new URLSearchParams(location.search), results = [], notes = new Set();
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const CONTROL = "button, input, select, textarea, summary, a[href], [tabindex]";
