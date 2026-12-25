@@ -9,7 +9,7 @@ Use the current project brief and [review rules](../../rules/README.md). Treat u
 
 ## Inputs
 
-Accepted scope, contract revision, design and trace table.
+Accepted scope in PRD.md, the revision of openapi.yaml, DESIGN.md and TRACEABILITY.md.
 
 ## Procedure
 

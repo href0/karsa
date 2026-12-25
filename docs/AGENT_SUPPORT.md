@@ -1,0 +1,111 @@
+# Agent support
+
+How coding agents find, call and lose the Karsa skills in a project, how to work without that, and what was tested. For work on Karsa itself see [agent setup](AGENT_SETUP.md).
+
+Karsa supports **Claude Code** and **Codex CLI**. Set the project up with [the command line](CLI.md) first. Nothing below changes your personal settings.
+
+## Find
+
+| | Claude Code | Codex CLI |
+|---|---|---|
+| Reads | `.claude/skills/karsa-*/SKILL.md` and `CLAUDE.md`, which includes `AGENTS.md` | `.agents/skills/karsa-*/SKILL.md` and `AGENTS.md` |
+| Start it | In the project folder or below it | In the project folder. Below it only inside a Git repository |
+| What the model sees at the start | Name and description of each skill | **Only the names**, since [version 0.176.0](https://learn.chatgpt.com/docs/build-skills) |
+| Look yourself | Type `/karsa` | Type `$karsa`, or run `codex debug prompt-input hello` |
+
+Each of these files only leads to the steps in `karsa/skills/`. If a skill does not show up, start a new session in the project folder.
+
+## Call
+
+Name the skill at the start of your message and add the task:
+
+| Claude Code | Codex CLI |
+|---|---|
+| `/karsa-oracle Scope a booking tool for two rooms` | `$karsa-oracle Scope a booking tool for two rooms` |
+
+Start with Oracle or Invoker, or call any [functional skill](../skills/README.md) directly. An agent may also pick a skill by itself. Do not rely on it, above all in Codex: the names Oracle and Invoker do not say what they are for. The `AGENTS.md` of a new project does say it. To show Codex the descriptions for one session, start it with `codex --disable omit_skill_descriptions`.
+
+## Work without skill discovery
+
+Use this for any other agent, for a chat with access to the files, or when an agent does not know the skill names.
+
+1. Open the project folder and ask the agent to read `AGENTS.md`, then `karsa/README.md`.
+2. Name the file instead of the skill: "Read `karsa/skills/karsa-oracle/SKILL.md` and follow it. Scope a booking tool for two rooms." Links in that file start at its own folder.
+3. Go on with the skill for the next file. [The starter pack](../templates/README.md#who-writes-what) lists which skill writes which file and who reads it next. Skip what the task does not need.
+4. End with `karsa/skills/karsa-handoff/SKILL.md`. It leaves the state and the next action in `spec/HANDOFF.md`.
+5. Start the next session with the same file and the words "resume from `spec/HANDOFF.md`".
+
+You can do the same steps yourself. They are plain Markdown. Without a file system, paste the skill, the [review rules](../rules/README.md) and the files that the skill names under Inputs.
+
+## Remove
+
+The command line has no command for this. Commit first, so that you can look back. Then run this in the project folder:
+
+```sh
+rm -r karsa .claude/skills/karsa-* .agents/skills/karsa-*
+grep -rnE 'karsa[/-]' AGENTS.md CLAUDE.md spec blueprint
+```
+
+If one of the two skill folders is a link to the other, `rm` says that the second set is already gone.
+
+The second command lists what still points to Karsa. Delete those lines in `AGENTS.md`. `spec/` stays readable without Karsa. The canvas in `blueprint/` does not open any more, so delete that folder too unless you plan to come back. Start a new session afterwards.
+
+| To hide a single skill | How |
+|---|---|
+| Claude Code | `{"skillOverrides": {"karsa-audit": "off"}}` in the project's `.claude/settings.json` |
+| Codex CLI | Only in your personal configuration. The same entry in the project's `.codex/config.toml` had no effect |
+
+Do not delete the files of a single skill. `check` reports them as missing, and the next `init` creates them again.
+
+## What was tested
+
+All on 2026-12-25 on Linux, in a cloud computer, with projects set up from this repository.
+
+| Case | Claude Code 2.1.358 | Codex CLI 0.180.0 |
+|---|---|---|
+| Finds all 16 skills in the project folder | Yes, with descriptions | Yes, names only |
+| Finds them in `spec/` of a Git repository | Yes | Yes |
+| Finds them in `spec/` without Git | Yes | **No** |
+| Loads `AGENTS.md` | Yes | Yes |
+| Loads the right skill for each of the 16 names | Yes | Yes |
+| Reads the steps and writes `spec/PRD.md` and `spec/HANDOFF.md`, and a second session reads the note | Yes, with `--permission-mode acceptEdits` | Yes, with `--sandbox workspace-write` |
+| Lists no Karsa skill after the removal, and keeps the project's own skill and files | Yes | Yes |
+| Finds and loads the skills in a clone of Karsa itself | Yes, and loads the review rules | Yes, and is told to read the review rules |
+| Duration of all cases | About 10 s | About 10 s |
+| **A real model follows the skills** | Not tested in the installed client. See the hosted run below | **Not tested** |
+
+**In these cases a script answered in place of the model.** The clients were real and unchanged, but not signed in. The table shows what they find, send, read and write. It does not show that a model picks a skill or follows it well. Run it again after an update of a client, in a few seconds and without an account:
+
+```sh
+node scripts/try_agents.mjs claude=claude codex=codex
+```
+
+### A real run from discovery to handoff
+
+Two new sessions of hosted Claude Code agents (client 2.1.358) worked on one new project, one after the other. The second knew only the files.
+
+| | Session 1 · `/karsa-oracle` with a short brief | Session 2 · `/karsa-handoff` with two answers of the owner |
+|---|---|---|
+| Discovery | The agent's skill list did not hold the project's skills. Calling the name gave "Unknown skill" | Not tried. The agent opened the files directly |
+| Way in | The links in `AGENTS.md` | The same |
+| Result | Scope draft and six open decisions in PRD.md, no invented requirement IDs, a next action in HANDOFF.md | Matched the answers to two of the six decisions, recorded them, and stopped because the scope was not agreed yet |
+| Checked by the agent | Trace, contract and canvas checks, with their failures explained | Twelve claims of the handoff against the files. One was out of date and corrected, one was not tested |
+| Duration and tool calls | 138 s, 12 | 94 s, 10 |
+
+So the way without discovery works for this agent, and the handoff carried the state. It is one run with one brief, prompted to log what it did, and not a measure of quality. The brief and the owner's answers were written for the test.
+
+The run also showed four rough edges. The first two are fixed, the last two are open.
+
+- `AGENTS.md` of a new project did not say what to do when a skill name is unknown.
+- It sent open decisions to HANDOFF.md, while their home is PRD.md.
+- The trace check cannot pass during discovery. Replacing the example requirement in PRD.md leaves its ID in the other starter files, so an honest first draft fails in more places than the untouched starter.
+- HANDOFF.md has lanes for frontend, backend and QA, but none for work that waits for its owner.
+
+### Not tested
+
+- Codex with a real model, and a signed-in installed Claude Code
+- macOS, Windows and WSL. The files are plain and need no links. The removal commands are for a Unix shell
+- The menus behind `/` and `$`, the question whether to trust a folder, the desktop apps, editor extensions and the web versions of both clients
+- Whether a model picks the right skill without being told its name
+- Every other agent. Some read `AGENTS.md` or `.agents/skills`, but none was tried. Use the way without discovery
+- UI UX Pro Max as a skill of a project. It is installed below `karsa/skills/` and reached through karsa-upstream, not listed by name

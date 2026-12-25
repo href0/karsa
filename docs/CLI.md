@@ -63,7 +63,7 @@ Pull or check out the version you want in the checkout, then run `init --dry-run
 ## Limits
 
 - Tested on Linux with Node 20.20 and 22.24. macOS and Windows are untested.
-- Claude Code 2.1.358 and Codex CLI 0.180.0 list all 16 skills of a new project. That was checked on Linux without a sign-in. Whether an agent follows them well is untested.
+- Claude Code 2.1.358 and Codex CLI 0.180.0 list all 16 skills of a new project. See [agent support](AGENT_SUPPORT.md) for what was tested, and for removing Karsa again.
 - `spec/`, `blueprint/` and `karsa/` have fixed names. If `spec/` already holds something else, such as Ruby tests, use a subfolder as the project. Agents then have to start there.
 - Formatters and linters of the project may need to skip `karsa/`, because a reformatted file counts as changed.
 - The check of the design source, `python3 karsa/scripts/uipro.py`, needs Python 3.10 and npm. Its pins in `karsa/tools/uipro/` belong to the project, because `sync` updates them.
