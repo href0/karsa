@@ -11,6 +11,7 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as zlib from "node:zlib";
+import { removalCommands } from "./test_removal.mjs";
 
 const ROOT = realpathSync(fileURLToPath(new URL("..", import.meta.url)));
 const SKILLS = readdirSync(join(ROOT, "skills"), { withFileTypes: true }).filter((e) => e.isDirectory() && e.name.startsWith("karsa-")).map((e) => e.name).sort();
@@ -126,8 +127,7 @@ async function trial(name, command) {
 
   await seen("nothing of Karsa is left after the documented removal", async () => {
     const before = ["spec/PRD.md", "blueprint/index.html", `${client.folder}/own-skill/SKILL.md`].map(text);
-    const removal = readFileSync(join(ROOT, "docs/AGENT_SUPPORT.md"), "utf8").match(/^rm -r .+$/m)[0];
-    assert.equal(spawnSync("sh", ["-c", removal], { cwd: root }).status, 0);
+    assert.equal(spawnSync("sh", ["-c", removalCommands()], { cwd: root }).status, 0);
     const { first } = await open(root, "Hello"), named = await open(root, `${client.prefix}karsa-oracle ${BRIEF}`).catch((e) => ({ first: e.message }));
     assert.deepEqual(client.listed(first), []); assert.match(first, /^- own-skill: /m); assert.ok(!named.first.includes(pointer("karsa-oracle")));
     assert.deepEqual(["spec/PRD.md", "blueprint/index.html", `${client.folder}/own-skill/SKILL.md`].map(text), before);

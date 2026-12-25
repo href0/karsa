@@ -39,16 +39,29 @@ You can do the same steps yourself. They are plain Markdown. Without a file syst
 
 ## Remove
 
-The command line has no command for this. Commit first, so that you can look back. Then run this in the project folder:
+The command line has no command for this. Run these lines in the folder of your project. They move everything into a new folder, `karsa-removed/`, and delete nothing.
 
 ```sh
-rm -r karsa .claude/skills/karsa-* .agents/skills/karsa-*
-grep -rnE 'karsa[/-]' AGENTS.md CLAUDE.md spec blueprint
+(
+  set -e
+  test -f karsa/manifest.json || { echo "No project with Karsa here. Nothing was moved."; exit 1; }
+  mkdir karsa-removed karsa-removed/claude karsa-removed/agents
+  for skill in karsa/skills/karsa-*/; do
+    name=$(basename "$skill")
+    for agent in claude agents; do
+      if test -d ".$agent/skills/$name"; then mv ".$agent/skills/$name" "karsa-removed/$agent/"; fi
+    done
+  done
+  mv karsa karsa-removed/
+  grep -rnsE 'karsa/|karsa-' AGENTS.md CLAUDE.md spec blueprint || true
+)
 ```
 
-If one of the two skill folders is a link to the other, `rm` says that the second set is already gone.
+- **Your own skills stay**, also one whose name starts with `karsa-`. Only names from `karsa/skills/` are moved.
+- **A checkout of Karsa is left alone.** It has no `manifest.json`, so the lines stop there.
+- **Your changes to a file of Karsa** are in `karsa-removed/`, with every file you added to its folders. Take out what you want to keep, then delete `karsa-removed/`. If that folder exists already, the lines stop before they move anything.
 
-The second command lists what still points to Karsa. Delete those lines in `AGENTS.md`. `spec/` stays readable without Karsa. The canvas in `blueprint/` does not open any more, so delete that folder too unless you plan to come back. Start a new session afterwards.
+The last line lists what still mentions Karsa. `AGENTS.md`, `CLAUDE.md`, `spec/` and `blueprint/` are never changed. In `AGENTS.md`, delete the lines about Karsa yourself and keep your own text around them. `spec/` stays readable without Karsa. The canvas in `blueprint/` does not open any more. Start a new session afterwards.
 
 | To hide a single skill | How |
 |---|---|
@@ -104,7 +117,7 @@ The run also showed four rough edges. The first two are fixed, the last two are 
 ### Not tested
 
 - Codex with a real model, and a signed-in installed Claude Code
-- macOS, Windows and WSL. The files are plain and need no links. The removal commands are for a Unix shell
+- macOS, Windows and WSL. The files are plain and need no links. The removal commands are for a Unix shell and were run with Dash and Bash
 - The menus behind `/` and `$`, the question whether to trust a folder, the desktop apps, editor extensions and the web versions of both clients
 - Whether a model picks the right skill without being told its name
 - Every other agent. Some read `AGENTS.md` or `.agents/skills`, but none was tried. Use the way without discovery

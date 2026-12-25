@@ -98,7 +98,7 @@ Links between IDs appeared in several files, and a deleted test or a renamed ope
 | Two hosted sessions with a real model are reported in a table of their own | A scripted answer proves nothing about following a skill, and one run proves little | One table with a single "works" column |
 | The script is not part of `scripts/check.py` | A contributor may have neither client, and a client update must not break an unrelated change | A required check that skips silently |
 | The declared files of each skill are part of `scripts/check.py` | The first run found six files that a skill promised and the starter pack did not know | A review by hand |
-| Removal is two commands in the documentation | Karsa lives in one folder and in folders named `karsa-*`. A command that deletes would need the same care as `init` for little gain | A `remove` command |
+| Removal is a short script in the documentation that moves files and deletes none. `scripts/test_removal.mjs` runs it exactly as written | A first version deleted `karsa` and `karsa-*`. That also took a project's own `karsa-rooms` skill, and a whole Karsa checkout when run one folder too high. After a move, a mistake can be undone | Deleting by name. A `remove` command, which could compare each file with the manifest and work on Windows. It is the better home once the CLI is worked on again |
 
 **What it changed.** Codex shows its model only the names of skills since version 0.176.0. "Oracle" and "Invoker" do not say what they do, so the documentation asks people to call a skill by name, and a new project's `AGENTS.md` says what the two are for. The CLI could write a setting for Codex into the project. That needs a trusted folder and changes how all skills of the project appear, so it is left to the project.
 

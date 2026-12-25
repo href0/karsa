@@ -65,6 +65,7 @@ def check_traces():
 
 def check_cli():
     subprocess.run(["node", str(ROOT / "cli/test.mjs")], check=True)
+    subprocess.run(["node", str(ROOT / "scripts/test_removal.mjs")], check=True)
 
 
 def check_orders():
