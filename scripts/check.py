@@ -44,6 +44,11 @@ def check_docs():
     print(len(skills), "skills and local references checked")
 
 
+def check_examples():
+    for path in sorted((ROOT / "examples").glob("*/check.mjs")):
+        subprocess.run(["node", str(path)], check=True)
+
+
 def check_orders():
     with server(0) as app:
         worker = Thread(target=app.serve_forever, daemon=True)
@@ -104,4 +109,5 @@ if __name__ == "__main__":
     subprocess.run([sys.executable, str(ROOT / "scripts/check_agent_links.py")], check=True)
     subprocess.run([sys.executable, str(ROOT / "scripts/test_uipro.py")], check=True)
     check_docs()
+    check_examples()
     check_orders()

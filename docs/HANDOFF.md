@@ -2,9 +2,16 @@
 
 Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkpoint. Verify live state before choosing work.
 
-## Brand discussion · paused
+## Blueprint and specialist pilots · 2026-12-25
 
-For naming or rebranding requests, start with [the brand exploration](BRANDING.md). The last open question compares the primordial mind as the origin of one idea with Zet as the guardian of alignment. Karsa remains the working name. No rename is authorized. The engineering queue is unchanged.
+Karsa remains the working name. Branding exploration is paused and does not block delivery. See [role pilots](https://github.com/href0/karsa/issues/24) for the optional specialist work. Keep the direct functional skills available. The blueprint ends at a reviewed handoff for parallel client and service work.
+
+## Target blueprint checkpoint · 2026-12-25
+
+- **Done** — [Lereng](../examples/lereng/README.md) is stored as the approved target with its own specification and check. See ADR-007 and ADR-008 in the [decision log](DECISIONS.md).
+- **Design source** — UI UX Pro Max 2.15.0 matched npm latest. The comparison is recorded in [the Lereng design notes](../examples/lereng/spec/DESIGN.md).
+- **Still open** — Screen readers, real touch devices, Safari and Firefox. See [the plan](PLAN.md) for the two reusable studio follow-ups.
+- **Next** — Continue the studio track with #2. For specialist work start with #26.
 
 ## Planning checkpoint · 2026-12-25
 

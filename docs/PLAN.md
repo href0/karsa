@@ -37,6 +37,20 @@ This is a dependency map. GitHub issues and PRs carry live status. Version numbe
 | 1.0 | [#22](https://github.com/href0/karsa/issues/22) Decide licensing and document contribution boundaries | P0 | — |
 | 1.0 | [#23](https://github.com/href0/karsa/issues/23) Review the stable release candidate and migration guide | P0 | #21, #22 |
 
+## Target reference
+
+[Lereng](../examples/lereng/README.md) shows the intended result of this plan as one working page. Use it to judge direction. It delivers none of the items below, because they concern reusable tooling and the Raka studio.
+
+| Shown in Lereng | Related work |
+|---|---|
+| Several artboards on one canvas with keyboard control | #5, #7 |
+| Component states, semantic tokens and live edits | #2, #3, #4, #6 |
+| Contract examples checked against schemas | #10 |
+| Impact of one rule across screens, operations and tests | #14 |
+| Work packages per lane | #16 |
+| Brief, rules, contract and tests on the same canvas | [#27](https://github.com/href0/karsa/issues/27) |
+| Two clients sharing one in-page mock | [#25](https://github.com/href0/karsa/issues/25), see [ADR-008](DECISIONS.md) |
+
 ## Parallel delivery
 
 - After #2 the token work (#3), viewport work (#5) and modeling work (#8) can be planned independently. Agree on studio file boundaries before editing #3 and #5 in parallel.
