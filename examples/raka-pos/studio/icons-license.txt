@@ -17,12 +17,14 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ---
 
 Added by Karsa. The notice above is Lucide's own text at 0.468.0. It names Feather
-as MIT without its license text. Lucide's later notice lists the following icons
-in this subset as derived from the Feather project:
+as MIT without its license text. Icons in this subset that are derived from the
+Feather project include:
 
-check, chevron-left, chevron-right, maximize, minus, moon, plus, search, trash-2, x
+chart-no-axes-column (bar-chart-2 in Feather), check, chevron-left, chevron-right,
+list, maximize, minus, moon, panels-top-left (layout in Feather), plus, search,
+trash-2, x
 
-The MIT License (MIT) (for the icons listed above)
+The MIT License (MIT) (for icons derived from Feather)
 
 Copyright (c) 2013-present Cole Bemis
 
