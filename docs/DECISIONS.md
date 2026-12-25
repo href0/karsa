@@ -84,6 +84,8 @@ Links between IDs appeared in several files, and a deleted test or a renamed ope
 | One conflict stops the whole run | A project is never set up in part | Writing the rest and reporting what is missing |
 | A skill's version is a hash of its files | Nobody has to remember to raise a number, and it cannot be wrong | A version field in each skill |
 
+**Removal follows the manifest.** `remove` deletes what the last setup wrote and nobody changed, and only in the places of the setup. Deleting by the pattern `karsa-*` was considered. It would also take a project's own skill with such a name, and one folder too high it would take the checkout. Installed packages are named and left, because the manifest does not list them.
+
 **The voice can change later.** The sentences are in `cli/text.mjs`, apart from the logic, so hero personas can be added as a second voice. The plain voice stays.
 
 **Reconsider** when a release is decided, or when projects ask to choose their own folder names.

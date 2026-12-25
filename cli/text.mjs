@@ -1,6 +1,6 @@
 // Every sentence of the command line. main.mjs decides which one is shown, never how it reads.
 // `plain` stays for scripts and for everyone who wants no persona. Another voice is another object with the same keys.
-import { HOME, TOOL, VERSION } from "./source.mjs";
+import { HOME, MANIFEST, TOOL, VERSION } from "./source.mjs";
 
 const files = (n) => `${n} file${n === 1 ? "" : "s"}`;
 const packages = `npm ci --prefix ${HOME}/tools/contract --ignore-scripts`;
@@ -10,8 +10,9 @@ export const plain = {
 
   node <checkout>/cli init <project> [--dry-run]   set up ${TOOL.name} in a project folder, or update it
   node <checkout>/cli check <project>              check the setup and the specification
+  node <checkout>/cli remove <project> [--dry-run] take ${TOOL.name} out again and keep your own files
 
-  --dry-run   show every path and write nothing
+  --dry-run   show every path and change nothing
   --plain     plain sentences without a persona. This is the only voice today
   --version   show the version
   --help      show this text
@@ -33,6 +34,9 @@ Exit codes
     missing: "is missing",
     yours: "belongs to the project",
     removed: "was removed by the project",
+    foreign: "is not a place of the setup, whatever the manifest says",
+    extra: "did not come from the setup",
+    hides: "still hides the rest of the folder from Git",
   },
 
   stop: {
@@ -45,12 +49,15 @@ Exit codes
     newerManifest: (path) => `${path} was written by a newer version of ${TOOL.name}. Use a newer checkout.`,
     noManifest: (path) => `${TOOL.name} is not set up in ${path}. Run init first.`,
     noGit: (detail) => `This checkout of ${TOOL.name} has a Git history, but Git cannot read it. Without Git, files that you ignore, such as private notes, would be copied too. Nothing was written.\nGit answered:\n${detail.replace(/^/gm, "  ")}\nRun the command as the owner of the checkout, or use an unpacked archive of ${TOOL.name}.`,
+    nothingToRemove: (path) => `${path} has no ${MANIFEST}, so nothing tells which files came from ${TOOL.name}. Choose the folder of your project. A checkout of ${TOOL.name} has no such file. Nothing was deleted.`,
     changed: (path) => `${path} changed while the command was running.`,
   },
   failed: (message) => `Could not finish: ${message}`,
   written: (n) => (n ? `${files(n)} had been written before that. Run the same command again to continue.` : "Nothing was written."),
 
-  heading: (root, dry) => `${root}${dry ? "\nDry run, nothing is written" : ""}`,
+  deleted: (n) => (n ? `${files(n)} had been deleted before that. Run the same command again to continue.` : "Nothing was deleted."),
+
+  heading: (root, dry, removal) => `${root}${dry ? `\nDry run, nothing is ${removal ? "deleted" : "written"}` : ""}`,
   uncommitted: (paths) => `The ${TOOL.name} checkout differs from its commit. The setup uses these files as they are now, and the manifest marks its revision with -dirty:\n${paths.map((p) => `  uncommitted  ${p}`).join("\n")}\n`,
   noHistory: `This copy of ${TOOL.name} has no Git history. Every file in its folders is copied, and the manifest names no revision.\n`,
   step: (action, path, why) => `  ${action.padEnd(8)}  ${path}${why ? `  · ${why}` : ""}`,
@@ -69,6 +76,13 @@ Next, from the project folder
 ${HOME}/README.md explains the rest.`,
   hint: (file, line) => `\nYour ${file} was not changed. Add this line so that agents find ${TOOL.name}:\n  ${line}`,
   hintLine: `Read ${HOME}/README.md before changing the specification, the design, the API contract or the tests.`,
+
+  kept: `\nFiles marked keep were changed or did not come from the setup. Look at them, then delete by hand what you do not need, such as installed packages.`,
+  stay: `\nYour files stay as they are: AGENTS.md, CLAUDE.md, spec/ and blueprint/.`,
+  canvasStops: `Without ${HOME}/ the canvas in blueprint/index.html no longer opens. A new setup with init brings it back.`,
+  mentions: (list) => `These lines still name ${TOOL.name}. Change them yourself:\n${list.map((f) => `  ${f.path}: line${f.lines.length === 1 ? "" : "s"} ${f.lines.join(", ")}`).join("\n")}`,
+  dryRemoved: (n) => `\n${files(n)} would be deleted.`,
+  removed: (n) => `\n${files(n)} deleted. Start a new session of your agent, so that it forgets the skills.`,
 
   setup: ({ toolkit, untouched, edited, removed }, version, revision) => `Setup: version ${version}${revision ? ` from ${revision}` : ""}, ${files(toolkit)} in order. Your files: ${edited} edited, ${untouched} as delivered, ${removed} removed.`,
   damaged: (n) => `Setup: ${n} problem${n === 1 ? "" : "s"}. The specification was not checked.`,

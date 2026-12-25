@@ -1,10 +1,10 @@
-// Set up the toolkit in a project: node <checkout>/cli init <project>. See docs/CLI.md.
+// Set up the toolkit in a project: node <checkout>/cli init <project>, or take it out again. See docs/CLI.md.
 // Exit code 0: in order. 1: conflict or damaged setup. 2: could not run or finish. 3: the specification has open points.
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { inspect, plan, prompts, target, textOf, write } from "./project.mjs";
+import { inspect, mentions, plan, planRemoval, prompts, remove, target, textOf, write } from "./project.mjs";
 import { HOME, Stop, VERSION, collect } from "./source.mjs";
 import { plain as words } from "./text.mjs";
 
@@ -29,6 +29,20 @@ function init(path, dry) {
   const guide = steps.find((s) => s.path === "AGENTS.md"), entry = steps.find((s) => s.path === "CLAUDE.md"), named = (file, text) => textOf(root, file).includes(text);
   if (guide.why === "yours" && !named("AGENTS.md", `${HOME}/README.md`)) say(words.hint("AGENTS.md", words.hintLine));
   if (entry.why === "yours" && !["AGENTS.md", `${HOME}/README.md`].some((x) => named("CLAUDE.md", x)) && textOf(root, "CLAUDE.md") !== textOf(root, "AGENTS.md")) say(words.hint("CLAUDE.md", "@AGENTS.md"));
+  return 0;
+}
+
+function removal(path, dry) {
+  const root = target(path), steps = planRemoval(root), of = (action) => steps.filter((s) => s.action === action);
+  say(words.heading(root, dry, true));
+  for (const { action, path: at, why } of steps) say(words.step(action, at, words.why[why]));
+  if (of("keep").some((s) => s.why === "extra" || s.why === "edited")) say(words.kept);
+  say(words.stay);
+  if (existsSync(join(root, "blueprint/index.html"))) say(words.canvasStops);
+  const lines = mentions(root);
+  if (lines.length) say(words.mentions(lines));
+  if (dry) say(words.dryRemoved(of("delete").length));
+  else say(words.removed(remove(root, steps)));
   return 0;
 }
 
@@ -71,6 +85,7 @@ function main() {
   if (options.version) { say(VERSION); return 0; }
   if (options.help) { say(words.usage); return 0; }
   if (command === "init" && path && !more.length) return init(path, options["dry-run"]);
+  if (command === "remove" && path && !more.length) return removal(path, options["dry-run"]);
   if (command === "check" && path && !more.length && !options["dry-run"]) return check(path);
   throw new Stop("arguments");
 }
@@ -78,5 +93,6 @@ function main() {
 try { process.exitCode = main(); } catch (e) {
   warn(e instanceof Stop ? words.stop[e.code](e.detail) : words.failed(e.message));
   if (e.written !== undefined) warn(words.written(e.written));
+  if (e.deleted !== undefined) warn(words.deleted(e.deleted));
   process.exitCode = 2;
 }
