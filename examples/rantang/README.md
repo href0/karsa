@@ -4,6 +4,28 @@
 
 Rantang collects the lunch choices of one team before 10:00. It is the smallest complete project on the shared [studio](../../studio/README.md), in a domain that shares nothing with Lereng. Use it as the pattern for a new project. All names are synthetic.
 
+## What it looks like
+
+| 1. Choose | 2. One minute too late | 3. Order |
+|---|---|---|
+| ![Phone with three meals, pecel chosen, and a button to change the choice](pictures/choose.webp) | ![Phone that says choices closed at 10:00 and that soto ayam stays ordered](pictures/refused.webp) | ![Phone of the organiser with three portions, two soto ayam and one gudeg](pictures/kitchen.webp) |
+| Dewi can change the choice until 10:00. | Dewi asked for pecel at 10:00. The server refuses and soto stays. | Bram gets a final list for the kitchen. |
+
+| The answer got lost | Dark theme |
+|---|---|
+| ![Phone that says no answer came and asks to confirm the meal again](pictures/lost.webp) | ![The choose screen in the dark theme](pictures/choose-dark.webp) |
+| The screen admits that it does not know. Confirming again stores one choice. | Same tokens, second theme. |
+
+**All screens on the canvas.**
+
+![Rantang studio with four phone screens on the canvas and an arrow for the refused change](pictures/canvas.webp)
+
+**The prototype.** The scenario on the right tells what to press. The log shows each answer of the mock.
+
+![Rantang prototype with one phone, soto ayam chosen, and the scenario One minute too late on the right](pictures/prototype.webp)
+
+The pictures were taken on 25 December 2026 in hosted Chromium, from commit [`f199bb8`](https://github.com/href0/karsa/tree/f199bb8/examples/rantang). They show invented people and do not change when the example does. Select one to see it in full size.
+
 ## Try it
 
 Open `blueprint/index.html` from disk. No installation or network access is needed.

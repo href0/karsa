@@ -6,6 +6,28 @@ An invented clinic in Makassar offers times with a few seats each. Two visitors 
 
 It holds no medical records and takes no real appointments. No field asks for a reason, a symptom or any other health information. All people, times and rules are invented.
 
+## What it looks like
+
+**Two people ask for the last seat at 09:30.** Ayu gets it. Bima reads that nothing was booked and gets the nearest open times. The front desk shows what is stored.
+
+![Clinic booking page with a confirmation for Ayu, a refusal with three other times for Bima and the bookings at the front desk](pictures/last-seat.webp)
+
+**Bima goes on.**
+
+| 1. Refused | 2. Booked |
+|---|---|
+| ![Bima's phone: the last seat was just taken, three open times are offered](pictures/refused.webp) | ![Bima's phone: booked at 09:45 in room B](pictures/second-choice.webp) |
+| Three open times, the nearest first. | One tap on 09:45, then **Book this time**. |
+
+**The answer to Ayu got lost.**
+
+| 1. Not sure | 2. Checked |
+|---|---|
+| ![Ayu's phone: it is not known whether the booking was saved, with a button to check](pictures/lost.webp) | ![Ayu's phone: the clinic holds this booking](pictures/checked.webp) |
+| The page does not guess. It asks Ayu to check. | The clinic holds the booking. Nothing was booked twice. |
+
+The pictures were taken on 25 December 2026 in hosted Chromium, from commit [`f199bb8`](https://github.com/href0/karsa/tree/f199bb8/examples/clinic-booking). They show invented people and times and do not change when the example does. Select one to see it in full size.
+
 ## Reproduce the conflict
 
 Open `index.html` from disk or from the [gallery](../README.md). It needs no network and no installation. Keep the `examples` folder together, because the page loads its font from the Raka studio.

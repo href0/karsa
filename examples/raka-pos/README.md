@@ -2,6 +2,53 @@
 
 [Studio](studio/index.html) · [Client page](client/index.html) · [Product](PRD.md) · [Domain](DOMAIN.md) · [Architecture](ARCHITECTURE.md) · [Design](DESIGN.md) · [Tokens](TOKENS.md) · [Components](COMPONENTS.md) · [Contract](openapi.yaml) · [Tests](TESTS.md) · [Trace table](TRACEABILITY.md) · [Handoff](HANDOFF.md) · [All on one canvas](blueprint/index.html)
 
+## What it looks like
+
+**1. The cashier fills a cart** for Toko Sinar Jaya.
+
+![Raka cashier screen in the dark theme with six products and a cart of Rp164.500](pictures/cashier.webp)
+
+**2. The order is recorded on credit,** due on 8 January 2027.
+
+![Order 1049 with three products, total Rp164.500, marked as credit](pictures/recorded.webp)
+
+**3. The warehouse sees what to send.** This role has no other page.
+
+![Order list of the warehouse, filtered on orders in process, with three rows](pictures/orders.webp)
+
+**4. The owner sees who owes money.** One order is overdue.
+
+![List of three unpaid credit orders, Rp879.500 in total, one of them overdue](pictures/owed.webp)
+
+**5. The customer pays.** Change is counted before the payment is stored.
+
+![Payment of order 1049 with Rp200.000 received and Rp35.500 change](pictures/collect.webp)
+
+**The client page: the answer to a payment got lost.** The cashier reads that the order is already paid and must not take money again. The dashed box on the right holds the simulation and is not part of the product.
+
+![Raka client page with a paid order, a warning not to accept money again and the simulation controls](pictures/client-lost.webp)
+
+**The client page: someone else was first.** The order went on credit meanwhile, so the cash that was typed is not stored and the page says where it belongs.
+
+![Raka client page with an order on credit, a warning that the cash was not stored and the form to settle it](pictures/client-conflict.webp)
+
+**The cashier in the light theme.**
+
+![Raka cashier screen in the light theme](pictures/cashier-light.webp)
+
+**On a phone.**
+
+| Payment | Recorded |
+|---|---|
+| ![Phone with the payment sheet, credit chosen, due on 8 January 2027](pictures/phone-payment.webp) | ![Phone with order 1049 recorded on credit](pictures/phone-recorded.webp) |
+| The same payment sheet. | The same receipt. |
+
+**All screens, components and tokens** in the first studio, without its top bar.
+
+![Canvas with the four Raka screens, the components and the foundations](pictures/canvas.webp)
+
+The pictures were taken on 25 December 2026 in hosted Chromium, from commit [`f199bb8`](https://github.com/href0/karsa/tree/f199bb8/examples/raka-pos). They show invented shops, products and amounts and do not change when the example does. Select one to see it in full size.
+
 ## Reproduce the lifecycle
 
 Run `python3 scripts/mock.py` at the repository root. In another terminal run these commands in order. Restart the server to reset the one seeded draft. The service accepts synthetic roles on loopback for testing only.

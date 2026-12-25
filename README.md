@@ -6,6 +6,10 @@ Karsa is a repository of instructions, reusable specifications and worked exampl
 
 **0.1.0 · Foundation preview**  |  [Gallery](examples/README.md)  ·  [Skills](skills/README.md)  ·  [Roadmap](docs/ROADMAP.md)  ·  [Contribute](CONTRIBUTING.md)
 
+[![Animation of a prototype in five steps: the counter of a gear shop saves the last tent, a renter orders the same tent on a phone, is refused, takes other dates and receives a ticket](examples/lereng/pictures/race.gif)](examples/lereng/README.md#what-it-looks-like)
+
+Two people want the last tent. The prototype plays the refusal and the way out before anyone writes the application. It comes from [Lereng](examples/lereng/README.md), one of six invented products in [the gallery](examples/README.md#what-they-look-like), each with pictures of its screens.
+
 ## Start with a hero
 
 Karsa takes its philosophy from the world of Dota 2 and builds its agent roles from the lore. Each hero is an entry point for one kind of work and leads to the skill that holds the steps.
