@@ -1,6 +1,6 @@
 # Raka component inventory
 
-Behavior of the [studio](studio/index.html) before any interface change, recorded with the [component matrix template](../../templates/COMPONENTS.md). This is a snapshot. It changes no UI and no API. Desired behavior below is a proposal for the linked issues.
+Behavior of the [studio](studio/index.html) before any interface change, recorded with the [component matrix template](../../templates/COMPONENTS.md). This is a snapshot. The inventory itself changed no UI and no API. CMP-05 and CF-01 were updated after the search fix in 777f73b. Desired behavior below is a proposal for the linked issues.
 
 ## Review record
 
@@ -13,6 +13,7 @@ Behavior of the [studio](studio/index.html) before any interface change, recorde
 | Input used | Keyboard and pointer, both sent by browser automation. Role and customer were set by automation in the pointer pass |
 | Seed and reset | Cart of 4 items for Toko Sinar Jaya, total Rp164.500. Reload restores it |
 | Source checks | Script and CSS read in full. The search defect was reproduced in jsdom, a simulated DOM |
+| Search recheck | 777f73b in the same hosted browser on 2026-12-25. Keyboard and pointer at 1440 × 813 in canvas mode, typing and clearing at 500 × 800 in prototype mode |
 
 ## Evidence codes
 
@@ -88,7 +89,7 @@ Focus is the browser's own ring with a 2 px offset. The studio defines no focus 
 | CMP-02 | Icon only P | Gray fill P | Ring visible K | Scale S | N6. Trash stays active with an empty cart P | N1 | N3 | N4 | N5 |
 | CMP-03 | Current page has green fill P | Gray fill S | Ring visible K. Lost on page change P | Scale S | N6. Pages without access are not drawn P | N1 | N3 | N4 | N5 |
 | CMP-04 | Avatar and role P | N7 | Ring visible K | N7 | N6 | N1 | N3 | N4 | N5 |
-| CMP-05 | Placeholder P | N7 | Ring visible K | N7 | N6 | N1 | Produk tidak ditemukan, only after a chip is pressed P | Typing throws a script error and shows nothing P, S | N5 |
+| CMP-05 | Placeholder P | N7 | Ring visible K | N7 | N6 | N1 | Produk tidak ditemukan while typing K, P. No announcement in the source S | N4 | The list filters on every keystroke, alone or with a chip, and focus stays in the field K, P |
 | CMP-06 | Selected chip green P | Gray, or darker green when selected P | Ring visible K. Lost on activation K | Scale S | N6 | N1 | Tidak ada pesanan di kategori ini. S | N4 | N5 |
 | CMP-07 | Art, name, price P | Green border and filled plus P | Ring visible and clipped at the grid edge K | Scale S | N6. Stock is not modeled S | N1 | See CMP-05 | N4 | Cart count and total change, with no announcement K |
 | CMP-08 | Named customer P | N7 | Ring visible K | N7 | N6 | N1 | N3 | Reported in CMP-11 as plain text P | N5 |
@@ -173,7 +174,7 @@ Every step can be completed with either input. The keyboard pass needed extra Ta
 
 | ID | Component and screen | Observed | Evidence | Desired | Severity | Follow-up |
 |---|---|---|---|---|---|---|
-| CF-01 | CMP-05, SCR-01 | Typing in the search never filters the products. The inline handler calls `list()`, which resolves to the input's own empty `list` property and throws. The text applies only after a category chip is pressed | P, S | The list filters on every keystroke | High | No issue names this yet. It could join [#7](https://github.com/href0/karsa/issues/7) or get its own |
+| CF-01 | CMP-05, SCR-01 | Fixed in 777f73b. Typing in the search never filtered the products. The inline handler called `list()`, which resolved to the input's own empty `list` property and threw. The function is now `listProducts()`. No other inline handler in the studio has this name clash | K, P, S | The list filters on every keystroke | High | None, resolved |
 | CF-02 | CMP-11, all dialogs | Focus does not enter the dialog, the page behind stays reachable and closing does not restore the trigger. aria-modal is missing | K, P, S | Move focus in, keep it there and restore it on every close route | High | [#7](https://github.com/href0/karsa/issues/7) |
 | CF-03 | CMP-03, CMP-04, CMP-06, CMP-09, CMP-12, CMP-20, CMP-22 to CMP-25 | Activating the control redraws it and drops focus. After Kurangi the next Tab lands on Kosongkan keranjang | K, P, S | Focus stays on the control or its replacement | High | [#7](https://github.com/href0/karsa/issues/7) |
 | CF-04 | CMP-02, SCR-01 | Kosongkan keranjang clears the cart, the customer and the draft link at once, without a confirmation or undo | P, S | Confirm or offer undo | Medium | [#7](https://github.com/href0/karsa/issues/7) |

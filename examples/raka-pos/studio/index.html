@@ -912,13 +912,13 @@ ${coffee ? '<g fill="#392016" stroke="#d4a26a" stroke-width="1.5"><ellipse cx="9
       );
     }
     function cash() {
-      return `<div class="pos"><div class="catalog"><div class="row"><h1>Katalog produk</h1>${gap}<div class="row search">${ic("search")}<input placeholder="Cari nama produk..." aria-label="Cari produk" oninput="q=this.value;list()"></div></div>${chips(["Semua", "Sembako", "Minuman", "Makanan"], "category", cat)}<div class="grid" id="list"></div></div><div class="ticket" id="ticket"></div></div>`;
+      return `<div class="pos"><div class="catalog"><div class="row"><h1>Katalog produk</h1>${gap}<div class="row search">${ic("search")}<input placeholder="Cari nama produk..." aria-label="Cari produk" oninput="q=this.value;listProducts()"></div></div>${chips(["Semua", "Sembako", "Minuman", "Makanan"], "category", cat)}<div class="grid" id="list"></div></div><div class="ticket" id="ticket"></div></div>`;
     }
     function category(i) {
       cat = i;
       render();
     }
-    function list() {
+    function listProducts() {
       $("list").innerHTML =
         products
           .map(([n, p, k], i) =>
@@ -1283,7 +1283,7 @@ ${role === 0 && o.s === 1 ? "<small>Staf gudang atau pemilik dapat menandai pesa
           : bar() + (page === 0 ? cash() : page === 3 ? report() : records());
       if (page === 0) {
         document.querySelector(".catalog input").value = q;
-        list();
+        listProducts();
         ticket();
       }
       $("caption").innerHTML =
