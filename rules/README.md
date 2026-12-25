@@ -21,6 +21,7 @@ Apply the sections relevant to the change. Record evidence and explain any excep
 - Use stable operation IDs, required fields, explicit response statuses and machine-readable error codes.
 - Describe omitted versus nullable fields. Include an example for success, a rejected action and a conflict.
 - Review changes to units, required fields, enums and error behavior with consumers. Update the mock and trace table in the same change.
+- Judge compatibility and choose the version with [the contract rules](../docs/CONTRACTS.md). Include data that the schemas must refuse.
 
 ## Frontend and accessibility
 

@@ -35,3 +35,9 @@ The owner stated on 25 December 2026 that Karsa takes its philosophy from the wo
 **What the evidence says.** [#33](https://github.com/href0/karsa/pull/33) had removed both roles after the [v4 test](trials/v4/RESULTS.md) found no visible gain over the revised functional skills. They were restored after the owner clarified the concept. The finding still stands and covers hosted Claude Code only. The [v3 protocol](trials/v3/PROTOCOL.md) asked for a Keep result in two clients before a role becomes the default. No role has reached that. The trials also measured the earlier role text, before it carried its story and became an entry point, and whether a client picks the hero by itself is untested. The heroes are the entry points because they are the product's concept, not because they score better.
 
 **Still open.** The other eight names in the [ownership map](SPECIALISTS.md) have no skill. Karsa remains the working name. Karsa claims no affiliation with Valve. How hero names may appear in released skills is an open question in the [licensing inventory](LICENSING.md#names-that-belong-to-others).
+
+## ADR-010 · Contracts are checked with pinned npm packages
+
+The owner chose on 25 December 2026 that the contract check uses existing validators and is a required part of `scripts/check.py`. An optional check could be skipped unnoticed. A parser and validator written here would need no installation, but Karsa would have to maintain them and prove them right. The cost is one `npm ci` per clone, nine packages of about 5 MB in an ignored folder. The packages and their purpose are Ajv with its draft-04 and format add-ons for JSON Schema, yaml for reading the files, and @apidevtools/openapi-schemas for the official OpenAPI 3.0 schema. The lock pins every version and hash.
+
+The comparison of two versions is Karsa code, because its rules are a project policy. See [the contract rules](CONTRACTS.md). Reconsider when a project needs OpenAPI 3.1.

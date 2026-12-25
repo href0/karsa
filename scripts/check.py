@@ -49,6 +49,13 @@ def check_examples():
         subprocess.run(["node", str(path)], check=True)
 
 
+def check_contracts():
+    tool = ROOT / "tools/contract"
+    if subprocess.run(["node", str(tool / "contract.mjs"), "check", "examples", "templates"], cwd=ROOT).returncode:
+        raise SystemExit("Contract check failed, see the message above")
+    subprocess.run(["node", str(tool / "test.mjs")], check=True)
+
+
 def check_orders():
     with server(0) as app:
         worker = Thread(target=app.serve_forever, daemon=True)
@@ -90,14 +97,36 @@ def check_orders():
             cash = FIXTURE["cash"]
             call("/settle", "warehouse", cash, 403, "FORBIDDEN")
             paid = call("/settle", "owner", cash)
-            assert paid == dict(sent, change=35500, payment="PAID", due_date=None)
+            assert paid == dict(sent, change=35500, payment="PAID", due_date=None,
+                                paid_by="demo-owner", paid_at=FIXTURE["now"])
             call("/settle", "owner", cash, 409, "INVALID_STATE")
             # TC-05
             app.order = FIXTURE["order"].copy()
             call("/confirm", "cashier", dict(cash, received=1), 422, "INVALID_PAYMENT")
             exact = call("/confirm", body=dict(cash, received=164500))
             assert exact["payment"] == "PAID" and exact["change"] == 0
-            print("TC-01 through TC-05 passed")
+            # TC-06
+            app.order = dict(FIXTURE["order"], customer_id=None)
+            call("/confirm", "cashier", credit, 422, "INVALID_PAYMENT")
+            unnamed = call("/confirm", body=cash)
+            assert unnamed["payment"] == "PAID" and unnamed["customer_id"] is None
+            assert unnamed["paid_by"] == "demo-cashier"
+            # TC-07
+            app.order = FIXTURE["order"].copy()
+            call("/confirm", body=credit)
+            early = call("/settle", body=cash)
+            assert (early["status"], early["payment"]) == ("PROCESSING", "PAID")
+            assert call("/ship", "warehouse") == dict(early, status="SHIPPED")
+            # TC-08: 401, 403, 404, 400, 409, 422. Each request also has the failures that come later
+            stored, url = url, url.replace("1049", "1")
+            call("/settle", "visitor", {}, 401, "UNAUTHENTICATED")
+            call("/settle", "warehouse", {}, 403, "FORBIDDEN")
+            call("/settle", "owner", {}, 404, "NOT_FOUND")
+            url = stored
+            for body in ({}, dict(cash, received="200000"), dict(cash, total=1), credit):
+                call("/settle", "owner", body, 400, "INVALID_REQUEST")
+            call("/settle", "owner", dict(cash, received=1), 409, "INVALID_STATE")
+            print("TC-01 through TC-08 passed")
         finally:
             app.shutdown()
             worker.join()
@@ -110,4 +139,5 @@ if __name__ == "__main__":
     subprocess.run([sys.executable, str(ROOT / "scripts/test_uipro.py")], check=True)
     check_docs()
     check_examples()
+    check_contracts()
     check_orders()

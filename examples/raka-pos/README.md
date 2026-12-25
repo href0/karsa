@@ -26,4 +26,11 @@ The fixture fixes the business date at 25 December 2026 in Bandung. The standalo
 - Backend owns authenticated commands, durable orders, server-side pricing and atomic settlement. Start from the [invariants and transaction boundaries](ARCHITECTURE.md). Replace the mock identity selector before integration.
 - QA owns fresh fixture setup, rejected writes and comparison against a test provider.
 
-For optional structural validation run `npx --yes @redocly/cli@1 lint --extends=minimal examples/raka-pos/openapi.yaml`. Smoke tests are separate from full schema and provider verification.
+Validate the contract, its examples, the [fixtures](fixtures.json) and the [cases that must fail](contract-cases.json) from the repository root. Install the pinned tools once per clone.
+
+```sh
+npm ci --prefix tools/contract --ignore-scripts
+node tools/contract/contract.mjs check examples/raka-pos
+```
+
+[openapi.accepted.yaml](openapi.accepted.yaml) is version 0.2.0, the baseline for the client and the service. Change it only through [the contract rules](../../docs/CONTRACTS.md#accept-a-version). Provider verification is separate.
