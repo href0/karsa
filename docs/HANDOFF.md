@@ -20,7 +20,15 @@ Karsa remains the working name. Branding exploration is paused and does not bloc
 - **Done** — [Lereng](../examples/lereng/README.md) is stored as the approved target with its own specification and check. See ADR-007 and ADR-008 in the [decision log](DECISIONS.md).
 - **Design source** — UI UX Pro Max 2.15.0 matched npm latest. The comparison is recorded in [the Lereng design notes](../examples/lereng/spec/DESIGN.md).
 - **Still open** — Screen readers, real touch devices, Safari and Firefox. See [the plan](PLAN.md) for the two reusable studio follow-ups.
-- **Next** — Continue the studio track with #2. For specialist work start with #26.
+- **Next** — See the studio inventory below. For specialist work start with #26.
+
+## Studio component inventory · #2 · 2026-12-25
+
+- **Done** — A reusable [component matrix](../templates/COMPONENTS.md) and the [Raka inventory](../examples/raka-pos/COMPONENTS.md), 27 components on the five POS screens and the studio shell. No UI or API change.
+- **Evidence** — Draft, credit, shipment and settlement passed with keyboard and with pointer in a hosted Chromium at 1440 × 813. Narrow checks at 500 and 768 px.
+- **Main findings** — Product search does not filter while typing (CF-01, no issue yet). Dialogs and redrawn controls lose focus (CF-02, CF-03). The order action is out of view at 500 px (CF-09).
+- **Still open** — 360 px, 200% zoom, touch, screen readers, Safari and Firefox.
+- **Next** — Review the inventory, then start [#3](https://github.com/href0/karsa/issues/3) with the border and focus tokens in CF-13. Fix CF-01 first if the prototype will be shown to anyone.
 
 ## Planning checkpoint · 2026-12-25
 
