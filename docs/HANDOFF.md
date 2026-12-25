@@ -47,16 +47,25 @@ Read the selected issue using `gh issue view NUMBER -R href0/karsa --comments` a
 
 ## Checkpoint for an issue or PR
 
-Use at a meaningful stopping point, including before changing sessions. Keep it short and update the same work item.
+### Resume with only a repository and issue number
+
+1. Start from current main guidance. Check the issue state, latest comments, linked PRs (including closed ones), reviews, head and base revisions. Inspect uncommitted work before switching branches. If the checkpoint is on a PR, leave a pointer on the issue when authorized.
+2. Confirm the last pushed SHA is reachable on the named branch or merged on main. Compare the current diff and any upstream contract changes. If the branch advanced or was rewritten, explain what changed before continuing. A closed issue alone is not delivery evidence. A linked PR can contain several issues. Limit edits to the selected one.
+3. Recover the decision, constraints, files, outstanding criteria and next check. Report any missing evidence. Never assume local-only files, installed tools, approvals or conversation state travel to the next environment. If work is missing, preserve the checkout and recover the branch or patch before overwriting anything.
+4. Reproduce the smallest relevant check. State the issue, revision, verified outcome and next action. Continue the same work unless blocked by a dependency, conflicting review or the user's scope.
+
+### Pause or finish
+
+Use one short checkpoint per stopping point on the issue or linked PR, including before switching clients. Follow the user's publication scope. When read-only, return the same block inline and say it is unpublished. Keep secrets, personal paths and chat logs out. Record the prompt in plain language so the receiving tool needs no client-specific command.
 
 ```md
 ### Checkpoint · YYYY-MM-DD
-- Issue / branch / base SHA / last pushed SHA or local-only
+- Repository / issue / PR / status / UTC date\n- Branch / base SHA / pushed head SHA / local-only changes and recovery location\n- Goal / scope limits / files to read first
 - Done and evidence (paths, PR, test output)
 - Still open (unchecked criteria, blockers, owners)
 - Decisions and changed assumptions
-- Checks run, failures and checks skipped
-- Next action (one file, operation or command)
+- Client and version if known / prerequisites / commands with working directory / results / skipped checks and reasons
+- Next action and expected result / blocker if any\n- Resume prompt in plain language (repository + issue number)
 ```
 
 For multiple contributors, each lane records progress on its own issue. The integrator reconciles this snapshot when the recommended next step changes. Avoid concurrent edits to a shared progress journal.
