@@ -4,7 +4,7 @@
 
 1. Identify the current branch, the latest main SHA and local changes. Preserve unrelated work. Read [HANDOFF](docs/HANDOFF.md) and the user's current instruction.
 2. Open [the tracker](https://github.com/href0/karsa/issues/1), the relevant issue with its latest comments and [open PRs](https://github.com/href0/karsa/pulls). Follow the explicit task first. For a generic request to continue, resume the relevant unfinished work before starting another issue.
-3. Check dependencies and evidence on the current revision. A closed issue marked duplicate or not planned does not prove delivery. Inspect the replacement or the decision. If live access is unavailable, say which revision is known and what is unverified. Never infer completion from chat history.
+3. Check dependencies and evidence on the current revision. A closed issue marked duplicate or not planned does not prove delivery. Inspect the replacement or the decision. If live access is unavailable, say which revision is known and what is unverified. Never infer completion from chat history. When sources disagree, follow [Resume](skills/karsa-handoff/SKILL.md#resume).
 4. Select one actionable issue using [the delivery plan](docs/PLAN.md). State its number, intended result, affected files and verification. Read the matching skill and only the linked product, design and contract material. Avoid loading the full backlog.
 5. Before editing, check overlapping changes and the current branch owner. Do not duplicate an active PR. If a contract changed upstream, compare the affected operations and tests before proceeding.
 

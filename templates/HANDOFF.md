@@ -7,6 +7,7 @@ Write in the language of the project. Keep the labels below, the header “Lane�
 - Decisions and open assumptions: <links>
 - Checks: <command, result, date>
 - Not checked: <what nobody has run or looked at, and why>
+- Unfinished work: <branch, last pushed commit, what exists on one computer only, who continues and who merges, or “none”>
 - Next action: <smallest useful change>
 
 ## Frozen for every lane
