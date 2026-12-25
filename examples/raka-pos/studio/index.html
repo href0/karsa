@@ -50,7 +50,8 @@
     header,
     .dock,
     #pick,
-    #caption {
+    #note,
+    .caption {
       color: var(--studio-text);
       --surface-raised: var(--studio-surface);
       --surface-hover: var(--studio-hover);
@@ -169,16 +170,30 @@
         radial-gradient(var(--studio-dot) 0.9px, transparent 1px) 0 0/18px 18px,
         var(--studio-canvas);
       touch-action: none;
+      /* A drag on the canvas pans. Text can be selected only inside the live artboard. */
+      user-select: none;
       overflow: hidden;
     }
-    #board {
+    .live .frame {
+      user-select: text;
+    }
+    #space:focus-visible {
+      outline-color: var(--studio-focus);
+      outline-offset: calc(-1 * var(--focus-width));
+    }
+    #world {
       position: absolute;
       transform-origin: top left;
-      width: 1200px;
-      height: 740px;
     }
-    #frame {
-      height: 100%;
+    .board {
+      position: absolute;
+      width: 1200px;
+    }
+    .board:not(.live) {
+      cursor: pointer;
+    }
+    .frame {
+      height: 740px;
       background: var(--surface-page);
       overflow: hidden;
       border-radius: var(--radius-panel);
@@ -187,18 +202,43 @@
         0 0 0 1px var(--studio-border);
       position: relative;
     }
-    #caption {
-      position: absolute;
-      bottom: calc(100% + 11px);
-      width: 100%;
-      font-size: var(--type-control);
-      font-weight: var(--weight-strong);
-      color: var(--studio-text);
+    /* Komponen and Fondasi are reference sheets, so they grow with their content. */
+    .frame.sheet {
+      height: auto;
+      min-height: 740px;
     }
-    #caption span {
+    /* The camera script keeps captions and the ring at screen size. */
+    .caption {
+      position: absolute;
+      bottom: 100%;
+      height: 38px;
+      transform-origin: bottom left;
+      white-space: nowrap;
+      overflow: hidden;
+      padding: var(--focus-width);
+    }
+    .caption .on {
+      background: var(--studio-accent-soft);
+      color: var(--studio-accent);
+    }
+    .caption .flat {
+      height: 28px;
+      padding: 0 var(--space-inline);
+    }
+    .caption span {
       margin-left: auto;
       color: var(--studio-muted);
-      font-weight: var(--weight-body);
+      font-size: var(--type-control);
+    }
+    #ring {
+      position: absolute;
+      border: 2px solid var(--studio-accent);
+      border-radius: var(--radius-control);
+      pointer-events: none;
+      z-index: 1;
+    }
+    [hidden] {
+      display: none !important;
     }
     .dock {
       position: absolute;
@@ -228,9 +268,9 @@
       background: var(--border-subtle);
       margin: 0 var(--space-tight);
     }
-    #pick {
+    #pick,
+    #note {
       position: absolute;
-      bottom: 73px;
       left: 50%;
       transform: translateX(-50%);
       background: var(--studio-surface);
@@ -239,7 +279,17 @@
         0 0 0 1px var(--studio-border);
       border-radius: var(--radius-panel);
       padding: var(--space-inline);
-      z-index: 5;
+    }
+    #pick {
+      bottom: calc(100% + 12px);
+      width: max-content;
+    }
+    #note {
+      bottom: 73px;
+      width: max-content;
+      max-width: calc(100% - 32px);
+      font-size: var(--type-control);
+      z-index: 1;
     }
     #pick button {
       width: 100%;
@@ -523,7 +573,7 @@
       background: var(--badge-bg);
       color: var(--badge-fg);
     }
-    #veil {
+    .veil {
       inset: 0;
       position: absolute;
       background: var(--overlay);
@@ -531,7 +581,7 @@
       place-items: center;
       z-index: 4;
     }
-    #veil:empty,
+    .veil:empty,
     #pick:empty {
       display: none;
     }
@@ -592,21 +642,27 @@
     }
     .play #space {
       background: var(--surface-page);
-      overflow: auto;
+      /* Always there, so the page width does not change once it scrolls. */
+      overflow: auto scroll;
       touch-action: auto;
     }
     .play .dock,
-    .play #caption,
+    .play .caption,
+    .play #ring,
+    .play #note,
+    .play .board:not(.live),
     .play nav {
       display: none;
     }
-    .play #frame {
+    .play .frame {
       border-radius: 0;
     }
-    .hand #board {
+    .hand .frame,
+    .hand .caption {
       pointer-events: none;
     }
-    .hand {
+    .hand,
+    .hand .board {
       cursor: grab;
     }
     @media (max-width: 920px) {
@@ -641,8 +697,9 @@
       .dock.mid {
         bottom: 68px;
       }
-      #pick {
+      #note {
         bottom: 121px;
+        flex-wrap: wrap;
       }
       .play header {
         height: 59px;
@@ -650,11 +707,12 @@
       .play #space {
         height: calc(100dvh - 59px);
       }
-      .play #board {
+      .play .board,
+      .play #world {
         width: 100%;
-        height: auto;
       }
-      .play #frame {
+      .play .frame {
+        height: auto;
         min-height: 100dvh;
       }
       .play .bar {
@@ -705,7 +763,7 @@
       .play .price {
         font-size: var(--type-caption);
       }
-      .play #veil {
+      .play .veil {
         position: fixed;
         top: 59px;
       }
@@ -725,9 +783,14 @@
       }
     }
     @media (max-width: 700px) {
-      .play #board {
+      .play #world {
         transform: none !important;
         position: relative;
+      }
+      .play .board {
+        position: relative;
+        left: 0 !important;
+        top: 0 !important;
       }
       .play .pad > .row > .panel {
         min-width: 100%;
@@ -763,19 +826,28 @@
       <button class="violet" id="run" onclick="toggle()"></button>
     </div>
   </header>
-  <div id="space">
-    <div id="board">
-      <div class="row" id="caption"></div>
-      <div id="frame">
-        <div id="content"></div>
-        <div id="veil"></div>
-      </div>
-    </div>
+  <div
+    id="space"
+    tabindex="0"
+    role="region"
+    aria-label="Kanvas layar. Panah menggeser, plus dan minus mengubah zoom, 0 ukuran asli, 1 semua layar, 2 layar aktif, Page Up dan Page Down pindah layar."
+  >
+    <div id="world"></div>
+    <div id="ring"></div>
     <div class="dock" style="left: 16px" id="tools"></div>
     <div class="dock mid" id="pager"></div>
-    <div id="pick"></div>
     <div class="dock" style="right: 16px" id="zoom"></div>
+    <div class="row" id="note" hidden>
+      <span role="status"></span><button class="violet" onclick="openAsOwner()">Ganti peran ke Pemilik</button>
+    </div>
   </div>
+  <!-- Shared by every product illustration, so no ID repeats across the artboards. -->
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="shine"><stop stop-opacity=".24" /><stop offset=".14" stop-color="white" stop-opacity=".23" /><stop offset=".26" stop-opacity="0" /><stop offset=".7" stop-opacity="0" /><stop offset=".89" stop-color="white" stop-opacity=".22" /><stop offset="1" stop-opacity=".3" /></linearGradient>
+      <radialGradient id="shadow"><stop stop-opacity=".26" /><stop offset="1" stop-opacity="0" /></radialGradient>
+    </defs>
+  </svg>
   <script>
     const $ = (id) => document.getElementById(id),
       ic = (n) => '<i data-lucide="' + n + '"></i>',
@@ -806,7 +878,7 @@
           : mi
             ? "M33 30L167 30L163 42Q169 70 163 98L167 108H33L37 98Q31 70 37 42Z"
             : "M57 12H143L140 22Q151 63 142 109L145 120H55L58 109Q49 63 60 22Z";
-      return `<div class="art" style="background:${bg}"><svg viewBox="0 0 200 134"><defs><linearGradient id="shine"><stop stop-opacity=".24"/><stop offset=".14" stop-color="white" stop-opacity=".23"/><stop offset=".26" stop-opacity="0"/><stop offset=".7" stop-opacity="0"/><stop offset=".89" stop-color="white" stop-opacity=".22"/><stop offset="1" stop-opacity=".3"/></linearGradient><radialGradient id="shadow"><stop stop-opacity=".26"/><stop offset="1" stop-opacity="0"/></radialGradient></defs><ellipse cx="102" cy="${mi ? 111 : 121}" rx="63" ry="8" fill="url(#shadow)"/><g transform="rotate(${[-7, 6, -6, 5, -6, 7][i]} 100 67)">
+      return `<div class="art" style="background:${bg}"><svg viewBox="0 0 200 134"><ellipse cx="102" cy="${mi ? 111 : 121}" rx="63" ry="8" fill="url(#shadow)"/><g transform="rotate(${[-7, 6, -6, 5, -6, 7][i]} 100 67)">
 <path d="${path}" fill="${oil ? "#ffbd0c" : coffee ? "#42271e" : mi ? "#ffd94a" : "#fffdf3"}"/>
 ${oil ? '<rect x="87" y="12" width="26" height="15" rx="3" fill="#db4516"/><path d="M77 55Q76 44 93 35M78 90V111" stroke="#fff9" stroke-width="5" stroke-linecap="round"/>' : milk ? '<path fill="#817cd4" d="M67 31L78 12H131L126 31Z"/><path fill="#b2abe8" d="M126 31L131 12L141 31V113L126 121Z"/><rect x="79" y="9" width="19" height="8" rx="3" fill="#fff"/>' : mi ? '<path fill="#bb2818" d="M33 30H167L164 41H36ZM33 108H167L164 96H36Z"/>' : `<path fill="${c}" d="M57 12H143L141 21H59ZM55 120H145L142 109H58Z"/><path stroke="#fff6" d="M60 16H140M58 115H142"/>`}
 <g transform="translate(${milk ? -4 : 0} 0)"><path d="M${milk || oil ? 71 : 56} 54Q100 26 ${milk || oil ? 129 : 144} 54V83Q100 99 ${milk || oil ? 71 : 56} 83Z" fill="${coffee ? "#bb783d" : c}"/>
@@ -863,14 +935,10 @@ ${coffee ? '<g fill="#392016" stroke="#d4a26a" stroke-width="1.5"><ellipse cx="9
       cat = 0,
       q = "",
       edit = null,
-      filter = 0,
-      play = false,
-      hand = false,
-      z = 1,
-      x = 0,
-      y = 0,
-      drag,
-      mode = 0;
+      filters = [0, 0, 0],
+      // The one open dialog: its page, how to draw it, and the value typed into it.
+      box = null,
+      play = false;
     let orders = [
       [2, 0, 0, 1],
       [3, 1, 2, 3],
@@ -893,12 +961,15 @@ ${coffee ? '<g fill="#392016" stroke="#d4a26a" stroke-width="1.5"><ellipse cx="9
         )
         .join("");
     }
+    const opens = (i) => i > 3 || access[role].includes(i);
     function switchRole(i) {
       role = i;
-      go(access[role].includes(page) ? page : 1);
+      go(opens(page) ? page : 1);
     }
-    function bar() {
-      return `<div class="row bar"><div class="row brand"><div class="mark">${ic("store")}</div>Raka</div>${access[role].map((i) => btn(sym[i], names[i], "go(" + i + ")", "flat " + (page === i ? "active" : ""))).join("")}${gap}<span class="row muted hide">${ic("map-pin")}Bandung Pusat</span>${sep}<span class="avatar">${["AP", "BW", "DS"][role]}</span><select aria-label="Ganti peran" onchange="switchRole(+this.value)">${options(roles, role)}</select></div>`;
+    // A page the role cannot open is drawn as the owner sees it.
+    function bar(page) {
+      const as = opens(page) ? role : 2;
+      return `<div class="row bar"><div class="row brand"><div class="mark">${ic("store")}</div>Raka</div>${access[as].map((i) => btn(sym[i], names[i], "go(" + i + ")", "flat " + (page === i ? "active" : ""))).join("")}${gap}<span class="row muted hide">${ic("map-pin")}Bandung Pusat</span>${sep}<span class="avatar">${["AP", "BW", "DS"][as]}</span><select aria-label="Ganti peran" onchange="switchRole(+this.value)">${options(roles, as)}</select></div>`;
     }
     function chips(a, f, v) {
       return (
@@ -972,11 +1043,25 @@ ${coffee ? '<g fill="#392016" stroke="#d4a26a" stroke-width="1.5"><ellipse cx="9
             ? badge(3)
             : "Belum dibayar";
     function closeBox() {
-      $("veil").innerHTML = "";
+      box = null;
+      showBox();
     }
-    function modal(t, h) {
-      $("veil").innerHTML =
-        `<div role="dialog" aria-label="${t}" class="modal panel stack"><div class="row"><h2>${t}</h2>${gap}${btn("x", "", "closeBox()", "flat", "Tutup")}</div>${h}</div>`;
+    function modal(draw) {
+      box = { page, draw };
+      showBox();
+    }
+    function showBox() {
+      frames.forEach((f, i) => {
+        const [t, h] = box?.page === i ? box.draw() : [];
+        f.lastElementChild.innerHTML = t
+          ? `<div role="dialog" aria-label="${t}" class="modal panel stack"><div class="row"><h2>${t}</h2>${gap}${btn("x", "", "closeBox()", "flat", "Tutup")}</div>${h}</div>`
+          : "";
+      });
+      const field = $("cash") || $("due");
+      if (field && box.value != null) {
+        field.value = box.value;
+        field.dispatchEvent(new Event(field.id === "cash" ? "input" : "change"));
+      }
       icons();
     }
     function total(a) {
@@ -1015,43 +1100,47 @@ ${coffee ? '<g fill="#392016" stroke="#d4a26a" stroke-width="1.5"><ellipse cx="9
       );
     }
     function pay(id, m = 0) {
+      modal(() => payForm(id, m));
+    }
+    function payForm(id, m) {
       if (
         id &&
         id === edit &&
         JSON.stringify([cart, customer]) !==
           JSON.stringify([find(id).a, find(id).c])
       )
-        return modal(
+        return [
           "Draft sedang diedit",
           "Simpan perubahan di kasir sebelum membayar." +
             btn("", "Buka kasir", "go(0)", "primary"),
-        );
+        ];
       let o = id ? find(id) : { a: cart, c: customer },
         s = sum(o.a);
-      modal(
+      return [
         o.m === 2 ? "Lunasi #" + id : "Pembayaran",
         `<div class="row">${ic("user-round")}${people[o.c]}</div>${total(o.a)}
 ${o.m === 2 ? "" : `<div class="row">${btn("banknote", "Tunai", "pay(" + id + ")", "grow " + (!m ? "soft" : ""))}${btn("calendar-days", "Tempo", "pay(" + id + ",1)", "grow " + (m ? "soft" : ""))}</div>`}
-${m ? (o.c ? `<label>Jatuh tempo<input type="date" id="due" min="${date(1)}" value="${date(14)}" onchange="document.querySelector('#veil .primary').disabled=!this.value||!this.validity.valid"></label><div class="row">${[7, 14, 30].map((n) => btn("", n + " hari", "$('due').value=date(" + n + ");$('due').onchange()")).join("")}</div>${btn("check", "Catat tempo", "save(2," + id + ")", "primary")}` : "Pilih pelanggan terdaftar di keranjang sebelum menggunakan tempo.") : `<label>Uang diterima (Rp)<input id="cash" type="number" min="${s}" value="${s}" oninput="recalc(${s})"></label><div class="row">${[s, ...new Set([50000, 100000].map((n) => (Math.floor(s / n) + 1) * n))].map((n, i) => btn("", i ? rp(n) : "Uang pas", "$('cash').value=" + n + ";recalc(" + s + ")")).join("")}</div><div class="row" id="change">Kembalian ${gap}Rp0</div>${btn("check", "Konfirmasi pembayaran", "save(1," + id + ")", "primary")}`}`,
-      );
+${m ? (o.c ? `<label>Jatuh tempo<input type="date" id="due" min="${date(1)}" value="${date(14)}" onchange="box.value=this.value;document.querySelector('.veil .primary').disabled=!this.value||!this.validity.valid"></label><div class="row">${[7, 14, 30].map((n) => btn("", n + " hari", "$('due').value=date(" + n + ");$('due').onchange()")).join("")}</div>${btn("check", "Catat tempo", "save(2," + id + ")", "primary")}` : "Pilih pelanggan terdaftar di keranjang sebelum menggunakan tempo.") : `<label>Uang diterima (Rp)<input id="cash" type="number" min="${s}" value="${s}" oninput="recalc(${s})"></label><div class="row">${[s, ...new Set([50000, 100000].map((n) => (Math.floor(s / n) + 1) * n))].map((n, i) => btn("", i ? rp(n) : "Uang pas", "$('cash').value=" + n + ";recalc(" + s + ")")).join("")}</div><div class="row" id="change">Kembalian ${gap}Rp0</div>${btn("check", "Konfirmasi pembayaran", "save(1," + id + ")", "primary")}`}`,
+      ];
     }
     function recalc(s) {
-      let n = +$("cash").value,
+      box.value = $("cash").value;
+      let n = +box.value,
         ok = n >= s && Number.isSafeInteger(n);
       $("change").innerHTML = ok
         ? "Kembalian" + gap + rp(n - s)
         : "Masukkan nominal rupiah yang cukup";
-      document.querySelector("#veil .primary").disabled = !ok;
+      document.querySelector(".veil .primary").disabled = !ok;
     }
     function resume(id) {
       if (qty(cart) && edit !== id)
-        return modal(
+        return modal(() => [
           "Ganti isi keranjang?",
           "Isi keranjang saat ini akan diganti dengan draft #" +
             id +
             "." +
             btn("", "Buka draft", "loadDraft(" + id + ")", "primary"),
-        );
+        ]);
       loadDraft(id);
     }
     function loadDraft(id) {
@@ -1063,14 +1152,14 @@ ${m ? (o.c ? `<label>Jatuh tempo<input type="date" id="due" min="${date(1)}" val
     }
     function detail(id, t = "Detail pesanan") {
       let o = find(id);
-      modal(
+      modal(() => [
         t,
         `<div class="row"><b>#${id} · ${people[o.c]}</b>${gap}${badge(o.s)}</div>${lines(o.a)}${total(o.a)}<div class="row">Pembayaran${gap}${o.m === 1 ? "Tunai " : ""}${status(o)}</div>${o.m === 2 ? "Jatuh tempo " + fmt(o.due) : o.change != null ? "Kembalian " + rp(o.change) : ""}
 ${role !== 1 && !o.m ? btn("pencil", "Edit draft", "resume(" + id + ")") + btn("wallet", "Bayar", "pay(" + id + ")", "primary") : ""}
 ${role !== 1 && o.m === 2 ? btn("banknote", "Lunasi tunai", "pay(" + id + ")", "primary") : ""}
 ${role !== 0 && o.s === 1 ? btn("truck", "Tandai dikirim", "ship(" + id + ")", "primary") : ""}
 ${role === 0 && o.s === 1 ? "<small>Staf gudang atau pemilik dapat menandai pesanan ini sebagai dikirim.</small>" : ""}`,
-      );
+      ]);
     }
     function ship(id) {
       find(id).s = 2;
@@ -1079,11 +1168,12 @@ ${role === 0 && o.s === 1 ? "<small>Staf gudang atau pemilik dapat menandai pesa
       detail(id, "Pesanan dikirim");
     }
     function setFilter(i) {
-      filter = i;
+      filters[page] = i;
       render();
     }
-    function records() {
+    function records(page) {
       let debt = page === 2,
+        filter = filters[page],
         rows = orders.filter((o) =>
           debt
             ? o.m === 2 && (!filter || (o.due < date(0) ? 2 : 1) === filter)
@@ -1097,7 +1187,7 @@ ${role === 0 && o.s === 1 ? "<small>Staf gudang atau pemilik dapat menandai pesa
         a = products.map((p, i) => r.reduce((s, o) => s + o.a[i] * p[1], 0));
       return `<div class="pad stack"><h1>Laporan penjualan</h1><div class="row">${["Total penjualan", "Tunai diterima", "Piutang aktif"].map((n, i) => '<div class="grow panel stack">' + n + "<h1>" + rp(r.reduce((s, o, j) => s + (!i || o.m === i ? v[j] : 0), 0)) + "</h1></div>").join("")}</div><div class="panel stack"><h2>Penjualan per produk</h2>${a.map((n, i) => '<div class="row"><span style="width:200px">' + products[i][0] + '</span><div class="grow"><div style="background:var(--action-primary);height:20px;border-radius:var(--radius-small);width:' + (100 * n) / Math.max(...a) + '%"></div></div><b style="width:150px;text-align:right">' + rp(n) + "</b></div>").join("")}<small>Semua transaksi simulasi, termasuk tempo. Draft dikecualikan.</small></div></div>`;
     }
-    function kit() {
+    function kit(page) {
       let panel = (n, h) =>
           '<div class="panel stack"><h2>' + n + "</h2>" + h + "</div>",
         row = (h) => '<div class="row">' + h + "</div>";
@@ -1245,12 +1335,9 @@ ${role === 0 && o.s === 1 ? "<small>Staf gudang atau pemilik dapat menandai pesa
       toggle.innerHTML = ic(next === "dark" ? "moon" : "sun");
       toggle.title = toggle.ariaLabel = "Ganti ke tema " + themeNames[next];
       toggle.onclick = () => setTheme(next);
-      if (page === 5) {
-        const resetting = document.activeElement?.id === "reset";
-        render();
-        if (resetting) $("reset").focus();
-      }
-      icons();
+      const resetting = document.activeElement?.id === "reset";
+      render();
+      if (resetting) $("reset").focus();
     }
     function savedTheme() {
       try {
@@ -1260,174 +1347,401 @@ ${role === 0 && o.s === 1 ? "<small>Staf gudang atau pemilik dapat menandai pesa
       }
     }
     function sample() {
-      modal(
+      modal(() => [
         "Contoh dialog",
         "Perubahan pada contoh ini tidak memengaruhi transaksi." +
           btn("check", "Selesai", "closeBox()", "primary"),
-      );
+      ]);
     }
+    // ---------- Artboards: one is live, the others are previews ----------
+    const area = $("space"),
+      world = $("world");
+    world.innerHTML = names
+      .map(
+        (n, i) =>
+          `<div class="board" data-page="${i}"><div class="row caption">${btn(sym[i], n, "", "flat")}<span></span></div><div class="frame ${i > 3 ? "sheet" : ""}"><div></div><div class="veil"></div></div></div>`,
+      )
+      .join("");
+    const boards = [...world.children],
+      caps = boards.map((b) => b.firstElementChild),
+      frames = boards.map((b) => b.lastElementChild);
+    // Navigation inside the POS. It starts the target page fresh.
     function go(i) {
-      if (i < 4 && !access[role].includes(i)) role = 2;
-      page = i;
-      filter = cat = 0;
+      page = opens(i) ? i : access[role][0];
+      filters = [0, 0, 0];
+      cat = 0;
       q = "";
-      closeBox();
-      $("pick").innerHTML = "";
+      box = null;
       render();
-      fit();
+      if (play) playFit();
+      else reveal();
     }
-    function render() {
-      $("content").innerHTML =
-        page >= 4
-          ? kit()
-          : bar() + (page === 0 ? cash() : page === 3 ? report() : records());
-      if (page === 0) {
-        document.querySelector(".catalog input").value = q;
+    // Navigation in the studio. Role, draft, filters and an open dialog stay as they are.
+    function view(i) {
+      page = i;
+      render();
+    }
+    function openAsOwner() {
+      role = 2;
+      render();
+      area.focus({ preventScroll: true });
+    }
+    function draw(i) {
+      const f = frames[i],
+        lists = () => [...f.querySelectorAll(".items,.scroll,.grid")],
+        tops = lists().map((n) => n.scrollTop);
+      f.firstElementChild.innerHTML =
+        i > 3
+          ? kit(i)
+          : bar(i) + (i === 0 ? cash() : i === 3 ? report() : records(i));
+      if (i === 0) {
+        f.querySelector(".catalog input").value = q;
         listProducts();
         ticket();
       }
-      $("caption").innerHTML =
-        ic("frame") + names[page] + "<span>1200 × 740</span>";
-      $("tabs").innerHTML = ["Layar POS", "Komponen", "Fondasi"]
-        .map((t, i) =>
-          btn(
-            ["panels-top-left", "component", "palette"][i],
-            t,
-            "go(" + [0, 4, 5][i] + ")",
-            (page < 4 ? 0 : page - 3) === i ? "on" : "",
-          ),
-        )
-        .join("");
+      lists().forEach((n, k) => (n.scrollTop = tops[k] || 0));
+    }
+    function render() {
+      frames.forEach((_, i) => draw(i));
+      showBox();
+      frames.forEach((f, i) => {
+        // A preview takes no input and keeps no handler, so it cannot write.
+        f.inert = i !== page || !opens(i);
+        if (f.inert)
+          for (const n of f.querySelectorAll("*"))
+            for (const a of [...n.attributes])
+              if (a.name.startsWith("on")) n.removeAttribute(a.name);
+        boards[i].classList.toggle("live", i === page);
+        mark(caps[i].firstElementChild, i === page, "aria-current");
+      });
+      [...$("tabs").children].forEach((b, i) =>
+        mark(b, (page < 4 ? 0 : page - 3) === i, "aria-current"),
+      );
       $("run").innerHTML =
         ic(play ? "layout-grid" : "play") +
         (play ? "Kembali ke kanvas" : "Prototipe");
-      $("pager").innerHTML =
-        btn(
-          "chevron-left",
-          "",
-          "go(" + ((page + 5) % 6) + ")",
-          "",
-          "Sebelumnya",
-        ) +
-        sep +
-        btn(
-          "layout-grid",
-          names[page] + "　" + (page + 1) + " / 6",
-          "picker()",
-        ) +
-        sep +
-        btn(
-          "chevron-right",
-          "",
-          "go(" + ((page + 1) % 6) + ")",
-          "",
-          "Berikutnya",
-        );
-      toolsUI();
-      icons();
-    }
-    function picker() {
-      $("pick").innerHTML = $("pick").innerHTML
+      $("where").textContent = names[page] + "　" + (page + 1) + " / 6";
+      $("note").hidden = opens(page);
+      $("note").firstElementChild.textContent = opens(page)
         ? ""
-        : names
+        : `${roles[role]} tidak bisa membuka ${names[page]}, jadi layar ini hanya pratinjau.`;
+      icons();
+      paint();
+    }
+    function mark(b, on, state) {
+      b.classList.toggle("on", on);
+      b.setAttribute(state, on);
+    }
+
+    // ---------- Studio controls: drawn once, so they keep focus ----------
+    let hand = false;
+    $("tabs").innerHTML = ["Layar POS", "Komponen", "Fondasi"]
+      .map((t, i) =>
+        btn(
+          ["panels-top-left", "component", "palette"][i],
+          t,
+          "tab(" + i + ")",
+        ),
+      )
+      .join("");
+    $("tools").innerHTML =
+      btn("mouse-pointer-2", "", "pan(false)", "", "Pilih (V)") +
+      btn("hand", "", "pan(true)", "", "Geser kanvas (H)");
+    $("pager").innerHTML =
+      btn("chevron-left", "", "turn(-1)", "", "Sebelumnya (Page Up)") +
+      sep +
+      `<button id="where" aria-expanded="false" onclick="picker()"></button><div id="pick"></div>` +
+      sep +
+      btn("chevron-right", "", "turn(1)", "", "Berikutnya (Page Down)");
+    $("zoom").innerHTML =
+      btn("minus", "", "zoomBy(.85)", "", "Perkecil (-)") +
+      `<button id="scale" title="Ukuran asli (0)" onclick="zoomBy(1/cam.z)"></button>` +
+      btn("plus", "", "zoomBy(1/.85)", "", "Perbesar (+)") +
+      sep +
+      btn("layout-grid", "", "fitAll()", "", "Semua layar (1)") +
+      btn("maximize", "", "fitOne()", "", "Layar aktif (2)");
+    function tab(i) {
+      if (i) view(i + 3);
+      else if (page > 3) view(0);
+      if (i) fitOne();
+      else fitPos();
+    }
+    function turn(n) {
+      view((page + n + 6) % 6);
+      reveal();
+    }
+    function picker(show = !$("pick").innerHTML) {
+      $("pick").innerHTML = show
+        ? names
             .map((n, i) =>
               btn(
                 sym[i],
-                n + (i === 3 ? " · Pemilik" : ""),
-                "go(" + i + ")",
+                n + (opens(i) ? "" : " · Pemilik"),
+                "choose(" + i + ")",
                 "flat",
               ),
             )
-            .join("");
+            .join("")
+        : "";
+      $("where").setAttribute("aria-expanded", show);
       icons();
     }
-    function toolsUI() {
-      $("tools").innerHTML =
-        btn("mouse-pointer-2", "", "pan(false)", hand ? "" : "on", "Pilih") +
-        btn("hand", "", "pan(true)", hand ? "on" : "", "Geser kanvas");
-      icons();
+    function choose(i) {
+      picker(false);
+      $("where").focus();
+      view(i);
+      reveal();
     }
     function pan(v) {
       hand = v;
-      $("space").classList.toggle("hand", v);
-      toolsUI();
+      area.classList.toggle("hand", v);
+      [...$("tools").children].forEach((b, i) =>
+        mark(b, !!i === v, "aria-pressed"),
+      );
     }
+    const canvasLabel = area.ariaLabel;
+    let home;
     function toggle() {
       play = !play;
+      if (play) {
+        home = { cam, aim };
+        if (page > 3 || !opens(page)) page = access[role][0];
+      }
       document.body.classList.toggle("play", play);
+      area.tabIndex = play ? -1 : 0;
+      area.ariaLabel = play ? "Prototipe" : canvasLabel;
+      picker(false);
       pan(false);
-      go(page >= 4 ? 0 : page);
+      render();
+      if (play) return playFit();
+      area.scrollTo(0, 0);
+      ({ cam, aim } = home);
+      resize();
+      reveal();
     }
-    const area = $("space");
-    function apply() {
-      $("board").style.transform =
-        "translate(" + x + "px," + y + "px) scale(" + z + ")";
-      $("zoom").innerHTML =
-        btn("minus", "", "zoomBy(.85)", "", "Perkecil") +
-        btn("", Math.round(z * 100) + "%", "fit()", "", "Pas ke layar") +
-        btn("plus", "", "zoomBy(1/.85)", "", "Perbesar") +
-        sep +
-        btn("maximize", "", "fit()", "", "Pas ke layar");
-      icons();
+
+    // ---------- Camera: geometry only, it never touches the orders ----------
+    const W = 1200;
+    let cam = { x: 0, y: 0, z: 1 },
+      // The fit to repeat after a resize. Panning or zooming by hand clears it.
+      aim = null,
+      spots = [];
+    // POS pages form a 2 × 2 block. The sheets sit beside it, or below on a tall screen.
+    function arrange() {
+      const tall = area.clientWidth < area.clientHeight,
+        cell = (i) =>
+          i < 4 ? [i % 2, i >> 1] : tall ? [i - 4, 2] : [2, i - 4],
+        heights = frames.map((f) => f.offsetHeight),
+        rows = [0, 0, 0];
+      heights.forEach((h, i) => (rows[cell(i)[1]] = Math.max(rows[cell(i)[1]], h)));
+      spots = heights.map((h, i) => {
+        const [c, r] = cell(i);
+        return {
+          x: c * (W + 120),
+          // Leaves room for a caption at the smallest zoom that fits all.
+          y: rows.slice(0, r).reduce((a, b) => a + b + (tall ? 340 : 200), 0),
+          w: W,
+          h,
+        };
+      });
+      boards.forEach((b, i) => {
+        b.style.left = spots[i].x + "px";
+        b.style.top = spots[i].y + "px";
+        caps[i].lastElementChild.textContent = W + " × " + spots[i].h;
+      });
     }
-    function fit() {
-      let w = area.clientWidth,
-        h = area.clientHeight;
-      z = play
-        ? innerWidth <= 700
-          ? 1
-          : w / 1200
-        : Math.min(
-            (w - 36) / 1200,
-            (h - (innerWidth <= 700 ? 176 : 128)) / 740,
-            1.3,
-          );
-      z = Math.max(0.15, z);
-      x = play ? 0 : (w - 1200 * z) / 2;
-      y = play ? 0 : (h - 740 * z - (innerWidth <= 700 ? 94 : 30)) / 2;
-      area.scrollTop = 0;
-      apply();
+    function paint() {
+      if (play || !spots.length) return;
+      const { x, y, z } = cam,
+        s = spots[page];
+      world.style.transform = `translate(${x}px,${y}px) scale(${z})`;
+      caps.forEach((c) => {
+        c.style.width = W * z + "px";
+        c.style.transform = `scale(${1 / z})`;
+        c.lastElementChild.hidden = W * z < 220;
+      });
+      Object.assign($("ring").style, {
+        left: x + s.x * z - 5 + "px",
+        top: y + s.y * z - 5 + "px",
+        width: s.w * z + 10 + "px",
+        height: s.h * z + 10 + "px",
+      });
+      $("scale").textContent = Math.round(z * 100) + "%";
     }
+    const limit = (z) => Math.max(0.05, Math.min(2, z));
+    // The part of the canvas that no caption or dock covers.
+    function room() {
+      const foot = innerWidth <= 700 ? 136 : 80;
+      return {
+        x: 20,
+        y: 50,
+        w: area.clientWidth - 40,
+        h: area.clientHeight - 50 - foot,
+      };
+    }
+    function fit(pages, again) {
+      const at = pages.map((i) => spots[i]),
+        x = Math.min(...at.map((s) => s.x)),
+        y = Math.min(...at.map((s) => s.y)),
+        w = Math.max(...at.map((s) => s.x + s.w)) - x,
+        h = Math.max(...at.map((s) => s.y + s.h)) - y,
+        v = room(),
+        z = limit(Math.min(v.w / w, v.h / h, 1.3));
+      cam = {
+        x: v.x + (v.w - w * z) / 2 - x * z,
+        y: v.y + (v.h - h * z) / 2 - y * z,
+        z,
+      };
+      aim = again;
+      paint();
+    }
+    const fitAll = () => fit([0, 1, 2, 3, 4, 5], fitAll),
+      fitPos = () => fit([0, 1, 2, 3], fitPos),
+      fitOne = () => fit([page], fitOne);
+    // Bring the active artboard into view. The zoom stays, unless it was fitted to one artboard.
+    function reveal() {
+      if (aim === fitOne) return fitOne();
+      const v = room(),
+        s = spots[page],
+        // How far to shift an edge so the artboard fits, or at least fills the room.
+        shift = (at, long, from, space) =>
+          long <= space
+            ? Math.max(from, Math.min(from + space - long, at)) - at
+            : at > from || at + long < from + space
+              ? from - at
+              : 0,
+        dx = shift(cam.x + s.x * cam.z, s.w * cam.z, v.x, v.w),
+        dy = shift(cam.y + s.y * cam.z, s.h * cam.z, v.y, v.h);
+      if (Math.abs(dx) + Math.abs(dy) > 1) move(dx, dy);
+    }
+    function move(dx, dy) {
+      cam = { x: cam.x + dx, y: cam.y + dy, z: cam.z };
+      aim = null;
+      paint();
+    }
+    // The canvas point under a, b stays under it.
     function zoomBy(k, a = area.clientWidth / 2, b = area.clientHeight / 2) {
-      let next = Math.max(0.18, Math.min(2, z * k));
-      x = a - ((a - x) * next) / z;
-      y = b - ((b - y) * next) / z;
-      z = next;
-      apply();
+      const z = limit(cam.z * k),
+        r = z / cam.z;
+      cam = { x: a - (a - cam.x) * r, y: b - (b - cam.y) * r, z };
+      aim = null;
+      paint();
     }
+    function playFit() {
+      const z = innerWidth <= 700 ? 1 : area.clientWidth / W,
+        s = spots[page];
+      world.style.transform = `translate(${-s.x * z}px,${-s.y * z}px) scale(${z})`;
+      area.scrollTop = 0;
+    }
+    function resize() {
+      if (play) return playFit();
+      arrange();
+      if (aim) aim();
+      else paint();
+    }
+    window.onresize = resize;
+
+    // Tab can scroll the canvas to a control that is out of view. Turn that into a pan.
+    area.onscroll = () => {
+      const { scrollLeft, scrollTop } = area;
+      if (play || (!scrollLeft && !scrollTop)) return;
+      area.scrollTo(0, 0);
+      move(-scrollLeft, -scrollTop);
+    };
+
+    // ---------- Pointer and keyboard ----------
+    let drag,
+      // Set while a click that woke a preview may still become a double click.
+      waking = false;
     area.onwheel = (e) => {
       if (play || (!e.ctrlKey && e.target.closest(".items,.scroll,.grid")))
         return;
       e.preventDefault();
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return move(-e.deltaX, 0);
+      const step = Math.max(-60, Math.min(60, e.deltaY * (e.deltaMode ? 18 : 1))),
+        at = area.getBoundingClientRect();
       zoomBy(
-        e.deltaY > 0 ? 0.93 : 1.075,
-        e.clientX,
-        e.clientY - area.offsetTop,
+        Math.exp(-step * (e.ctrlKey ? 0.01 : 0.0012)),
+        e.clientX - at.left,
+        e.clientY - at.top,
       );
     };
     area.onpointerdown = (e) => {
-      if (!e.target.closest("#pick,#pager")) $("pick").innerHTML = "";
-      if (play || e.target !== area) return;
-      drag = [e.clientX - x, e.clientY - y];
-      area.setPointerCapture(e.pointerId);
+      if (!e.target.closest("#pager")) picker(false);
+      if (play || e.button || e.target.closest(".frame,.dock,#note")) return;
+      drag = { x: e.clientX, y: e.clientY, moving: false };
     };
     area.onpointermove = (e) => {
-      if (drag) {
-        x = e.clientX - drag[0];
-        y = e.clientY - drag[1];
-        apply();
-      }
+      if (!drag) return;
+      const dx = e.clientX - drag.x,
+        dy = e.clientY - drag.y;
+      if (!drag.moving && Math.hypot(dx, dy) < 5) return;
+      // Captured only once it is a drag, so a plain click still reaches its target.
+      if (!drag.moving) area.setPointerCapture(e.pointerId);
+      drag = { x: e.clientX, y: e.clientY, moving: true };
+      move(dx, dy);
     };
     area.onpointerup = area.onpointercancel = () => (drag = null);
+    // The rest of a double click must not press a control on the artboard it just woke.
+    const settle = (e) => {
+      if (e.type === "mousedown" && e.detail < 2) waking = false;
+      if (!waking || e.detail < 2 || !e.target.closest(".frame")) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    };
+    area.addEventListener("mousedown", settle, true);
+    area.addEventListener("click", settle, true);
+    area.onclick = (e) => {
+      const b = e.target.closest(".board");
+      if (play || !b || e.target.closest(".frame") || (hand && e.detail)) return;
+      if (+b.dataset.page === page) return;
+      waking = e.detail > 0;
+      view(+b.dataset.page);
+    };
+    area.ondblclick = (e) => {
+      const b = e.target.closest(".board");
+      if (play || hand || !b || (!waking && e.target.closest(".frame"))) return;
+      fitOne();
+    };
     document.onkeydown = (e) => {
       if (e.key === "Escape") {
-        closeBox();
-        $("pick").innerHTML = "";
-        pan(false);
+        // One layer at a time: picker, dialog, hand tool, then back to the canvas.
+        if ($("pick").innerHTML) {
+          picker(false);
+          $("where").focus();
+        } else if (box?.page === page) closeBox();
+        else if (hand) pan(false);
+        else if (!play) area.focus({ preventScroll: true });
+        return;
       }
+      if (play || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (document.activeElement?.closest(".frame,#pick,input,select")) return;
+      const step = e.shiftKey ? 240 : 80,
+        run = {
+          ArrowLeft: () => move(step, 0),
+          ArrowRight: () => move(-step, 0),
+          ArrowUp: () => move(0, step),
+          ArrowDown: () => move(0, -step),
+          PageUp: () => turn(-1),
+          PageDown: () => turn(1),
+          "+": () => zoomBy(1 / 0.85),
+          "=": () => zoomBy(1 / 0.85),
+          "-": () => zoomBy(0.85),
+          0: () => zoomBy(1 / cam.z),
+          1: fitAll,
+          2: fitOne,
+          v: () => pan(false),
+          h: () => pan(true),
+        }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+      if (!run) return;
+      e.preventDefault();
+      run();
     };
-    window.onresize = fit;
+    pan(false);
     setTheme(savedTheme());
-    go(0);
+    arrange();
+    fitAll();
+    // The sheets change height once the font arrives.
+    document.fonts?.ready.then(resize);
   </script>
 </html>

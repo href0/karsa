@@ -22,6 +22,12 @@ Karsa remains the working name. Branding exploration is paused and does not bloc
 - **Still open** — Screen readers, real touch devices, Safari and Firefox. See [the plan](PLAN.md) for the two reusable studio follow-ups.
 - **Next** — See the studio inventory below. For specialist work start with #26.
 
+## Studio canvas · #5 · 2026-12-25
+
+- **Done** — The Raka studio shows all six artboards on one canvas with pan, zoom, fit and keyboard control. One artboard is live and the rest are previews that cannot write. See [the design](../examples/raka-pos/DESIGN.md) and [the inventory](../examples/raka-pos/COMPONENTS.md), where CF-15 to CF-17 are resolved.
+- **Still open** — 390 px in a real browser, a real wheel or trackpad, touch, screen readers, Safari and Firefox.
+- **Next** — Review the branch, then [#4](https://github.com/href0/karsa/issues/4). #6 and #7 wait for both.
+
 ## Studio tokens and themes · #3 · 2026-12-25
 
 - **Done** — [tokens.json](../examples/raka-pos/tokens.json) drives the Raka studio in a light and a dark theme. `check.mjs` generates the CSS and the [contrast table](../examples/raka-pos/TOKENS.md). The dark palette is provisional until the owner reviews it.

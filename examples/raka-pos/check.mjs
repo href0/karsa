@@ -71,8 +71,11 @@ for (const name of used) expect(defined.has(name) || name.startsWith("--badge-")
 for (const name of defined) expect(used.has(name) || name.startsWith("--status-"), `${name} is defined and never used`);
 // Product accents must not reach the review tool.
 for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g))
-  if (/(^|[\s,])(header|nav|#pick|#space|#caption|\.dock|\.logo|\.violet)\b/.test(selector))
+  if (/(^|[\s,])(header|nav|#pick|#space|#ring|#note|\.caption|\.dock|\.logo|\.violet)\b/.test(selector))
     expect(!/var\(--(action|selected)-/.test(body), `studio rule ${selector.trim()} uses a product accent`);
+// All artboards share one document, so a repeated ID would point a preview at the live screen.
+const ids = [...page.matchAll(/ id="([\w-]+)"/g)].map((m) => m[1]);
+for (const id of new Set(ids)) expect(ids.filter((other) => other === id).length === 1, `studio writes id ${id} in more than one place`);
 
 finish();
 function finish() {
