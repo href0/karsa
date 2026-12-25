@@ -19,7 +19,7 @@ Lanes read these files and do not edit them. Only the named editor does, by the 
 | Requirements, rules, screens | PRD.md, DOMAIN.md, DESIGN.md | <commit> | <person or lane> |
 | API contract | openapi.accepted.yaml | <version> | <person or lane> |
 | Languages, storage, folders | <ADR in ARCHITECTURE.md> | <commit> | <person or lane> |
-| Mock and its records | <mock.py, fixtures.json> | <commit> | <person or lane> |
+| Mock and its records | <blueprint/mock.js, fixtures.json> | <commit> | <person or lane> |
 
 ## Lanes
 
