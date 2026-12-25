@@ -88,7 +88,7 @@ Open [the local gallery](http://127.0.0.1:8000/examples/). Select Raka POS, choo
 Use Python 3.10+ and Node 20+. The mock and the reference service use the Python standard library. The checks need a few pinned npm packages and TypeScript, installed once per clone.
 
 ```sh
-npm ci --prefix tools/contract --ignore-scripts
+npm ci --prefix tools/contract --ignore-scripts --no-bin-links
 npm ci --prefix tools/typescript --ignore-scripts
 python3 scripts/check.py
 python3 scripts/mock.py

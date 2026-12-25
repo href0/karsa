@@ -8,26 +8,33 @@ This folder is a copy of [Karsa](https://github.com/href0/karsa), set up by its 
 | `blueprint/` | The drawn screens. `blueprint/data.js` is generated from `spec/` |
 | `AGENTS.md`, `CLAUDE.md` | Instructions for agents in this project |
 
+If the project is not under version control yet, run `git init` and commit this setup first. The handoff names a commit, and a later update can be reviewed.
+
 ## Work with an agent
 
-Start with a hero. [Oracle](../../skills/karsa-oracle/SKILL.md) scopes an idea and writes requirements and business rules. [Invoker](../../skills/karsa-invoker/SKILL.md) covers visual direction, tokens, components and the component gallery. Call `/karsa-oracle` in Claude Code or `$karsa-oracle` in Codex. For all other work use a [functional skill](../../skills/README.md).
+Start with a hero. [Oracle](../../skills/karsa-oracle/SKILL.md) scopes an idea and writes requirements and business rules. [Invoker](../../skills/karsa-invoker/SKILL.md) covers visual direction, tokens, components and the component gallery. Call `/karsa-oracle` in Claude Code or `$karsa-oracle` in Codex. For all other work use a [functional skill](../../skills/README.md). The small files in `.claude/skills/` and `.agents/skills/` only lead to `skills/`.
 
-1. Read the skill from `skills/`. The small files in `.claude/skills/` and `.agents/skills/` only lead there.
-2. Follow the [review rules](../../rules/README.md). Each fact has [one home](../../templates/README.md#who-writes-what) in `spec/`.
-3. Before changing a rule, list what it touches. Keep IDs stable.
-4. Run the checks below and report what they say.
-5. To split the work, follow [parallel delivery](../../docs/WORKFLOW.md). Someone who receives one lane starts at its section in `spec/HANDOFF.md`.
+### Short path for a small project
+
+One feature needs about a quarter of the text in this folder. Read [the review rules](../../rules/README.md) once, then for each step only its skills and the starter file that you are about to fill.
+
+| Step | Read | Write |
+|---|---|---|
+| 1. Scope and rules | [oracle](../../skills/karsa-oracle/SKILL.md), [product](../../skills/karsa-product/SKILL.md) | `PRD.md` |
+| 2. States, roles, errors | [domain](../../skills/karsa-domain/SKILL.md) | `DOMAIN.md` |
+| 3. API | [contract](../../skills/karsa-contract/SKILL.md) | `openapi.yaml`, `contract-cases.json` |
+| 4. Look | [invoker](../../skills/karsa-invoker/SKILL.md), [design-system](../../skills/karsa-design-system/SKILL.md) | `DESIGN.md`, `tokens.json` |
+| 5. Mock and prototype | [mock](../../skills/karsa-mock/SKILL.md), [prototype](../../skills/karsa-prototype/SKILL.md), [the Prototype part](../../studio/README.md#prototype) of the studio guide | `fixtures.json`, `blueprint/mock.js`, `blueprint/views.js` |
+| 6. Tests and links | [testing](../../skills/karsa-testing/SKILL.md) | `TESTS.md`, `TRACEABILITY.md` |
+| 7. Work packages | [planning](../../skills/karsa-planning/SKILL.md), [handoff](../../skills/karsa-handoff/SKILL.md) | `HANDOFF.md` |
+
+Delete what does not apply, by [the list of what can be left out](../../templates/README.md#what-can-be-left-out). Open a guide in `docs/` only when a skill sends you there for something that you are doing. Before changing a rule, list what it touches and keep its ID.
+
+To split the work, follow [parallel delivery](../../docs/WORKFLOW.md). Someone who receives one lane starts at its section in `spec/HANDOFF.md`.
 
 ### Without skill discovery
 
-For any other agent, a chat with access to the files, or an agent that does not know the skill names:
-
-1. Ask it to read `AGENTS.md`, then this file.
-2. Name the file instead of the skill: "Read `skills/karsa-oracle/SKILL.md` and follow it. Scope a booking tool for two rooms." Links in that file start at its own folder.
-3. Go on with the skill for the next file. [The starter pack](../../templates/README.md#who-writes-what) lists which skill writes which file.
-4. End with `skills/karsa-handoff/SKILL.md`, and start the next session with the same file and the words "resume from `spec/HANDOFF.md`".
-
-You can do the same steps yourself. They are plain Markdown. [Agent support](../../docs/AGENT_SUPPORT.md) lists what was tested with which agent.
+Any agent that can read files, and you yourself, can follow the same steps. Ask it to read `AGENTS.md`, then this file, and name the file instead of the skill: "Read `skills/karsa-oracle/SKILL.md` and follow it. Scope a booking tool for two rooms." Links in a skill start at its own folder. End with `skills/karsa-handoff/SKILL.md`, and start the next session with the same file and the words "resume from `spec/HANDOFF.md`". [Agent support](../../docs/AGENT_SUPPORT.md) lists what was tested with which agent.
 
 ## Commands
 
@@ -36,19 +43,20 @@ Run them from the project folder. Node 20 or later is needed. The first command 
 ```sh
 node cli/main.mjs check .                                  # setup, prompts, canvas, links, contract, handoff
 node studio/build.mjs .                                    # fill the canvas after a change in spec/
-npm ci --prefix tools/contract --ignore-scripts            # once per clone
+npm ci --prefix tools/contract --ignore-scripts --no-bin-links   # once per clone
 node tools/trace/trace.mjs check spec                      # links between IDs
 node tools/trace/trace.mjs impact BR-01 spec               # what a change of one ID touches
 node tools/contract/contract.mjs check spec                # API contract and its examples
+node studio/mock.mjs .                                     # the mock of the prototype, over HTTP
 ```
 
-**The next three tools are optional.** A blueprint is complete without them. They need an HTTP server, a mock or a service.
+A new project reports open points until the starter prompts in angle brackets are filled in or removed.
 
-Once a mock or a service runs, `node tools/provider/provider.mjs spec --url <its address>` replays the same cases on it. Write them as [the provider tests](../../docs/PROVIDER_TESTS.md) describe.
+**The tools for an HTTP server are optional.** A blueprint is complete without them.
 
-For screens that call the API, `node tools/client/client.mjs spec client` writes a typed client from the contract. See [the typed client](../../docs/CLIENT.md). `node tools/journey/journey.mjs spec` follows them on the mock and the service and compares both. See [journeys](../../docs/JOURNEYS.md).
-
-A new project reports open points until the starter prompts in angle brackets are filled in. Remove sections and files that do not apply, as [the starter pack](../../templates/README.md#what-can-be-left-out) explains.
+- `node tools/provider/provider.mjs spec --url <address>` replays the same cases on the mock and on a service. See [the provider tests](../../docs/PROVIDER_TESTS.md).
+- `node tools/client/client.mjs spec client` writes a typed client for the screens. See [the typed client](../../docs/CLIENT.md).
+- `node tools/journey/journey.mjs spec` follows the screens on both servers and compares them. See [journeys](../../docs/JOURNEYS.md).
 
 Visual work can use UI UX Pro Max, which is not part of this copy. `python3 scripts/uipro.py install` downloads the pinned release from npm. See [the upstream policy](../../docs/UPSTREAM.md).
 

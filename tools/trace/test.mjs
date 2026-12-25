@@ -216,7 +216,7 @@ await within(async (dir) => {
   assert.equal((await run("impact", "REQ-01", dir)).status, 3); assert.equal((await run("impact", "REQ-09", dir)).status, 1);
   writeFileSync(brief, untouched);
   const file = join(dir, "TRACEABILITY.md");
-  writeFileSync(file, readFileSync(file, "utf8").replace("<operationId>", "getHealth").replace("<file#/pointer>", "contract-cases.json#/valid/0/value"));
+  writeFileSync(file, readFileSync(file, "utf8").replace("<operationId>", "getHealth").replace("<file#/pointer>", "fixtures.json#/start"));
   const { status, text } = await run("check", dir);
   assert.equal(status, 0, `The filled starter pack fails\n${text}`);
 });
