@@ -12,6 +12,16 @@
 |---|---|---|---|---|---|---|
 | SCR-01 · <screen name> | <role> | <action> | CMP-01 | <states> | <operationId> | <retry> |
 
+## Flows
+
+What one person or several get done across the screens. A flow is done when somebody can see the last column, so it is also the first scenario for the prototype, the frontend and the integration.
+
+| Flow | Screens and actions in order | Where it can go wrong | Done when |
+|---|---|---|---|
+| <what gets done, without an ID> | <SCR-01, person and action, then the next screen> | <refusal, conflict or lost answer, and the screen that helps> | <what each person sees, with values> |
+
+When people see different words for the same state, add a table of states by role here.
+
 Put colors and sizes with their light and dark values in [tokens.json](tokens.json).
 
 ## Components
