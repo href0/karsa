@@ -2,6 +2,8 @@
 
 Tracking [#31](https://github.com/href0/karsa/issues/31). See the [manual comparisons at cb653fe](trials/cb653fe/README.md) for paired outputs, blind scores and limitations. Native client trials remain open.
 
+The rubric below reached a ceiling. Later rounds use the [pre-registered v2 protocol](trials/v2/PROTOCOL.md), whose scoring key is kept apart from runner inputs. Do not pool v1 and v2 scores.
+
 ## Setup
 
 Use a disposable clean copy of the same commit for every run. Use identical permissions, reference versions, tool access, model, reasoning effort and time limit. Record the client and model versions. Use a fresh session without chat history. Give the runner only the case input and the selected entry point. Keep the scoring key out of the prompt. Exclude the protocol, prior results in docs/trials and links to the key from both runner copies. Keep the reviewer separate from run assignments and issue history. Use synthetic data only.
