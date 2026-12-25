@@ -4,7 +4,7 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 
 ## Shared studio · #27, #25 · 2026-12-25
 
-- **Done** — [`studio/`](../studio/README.md) shows any project's specification, screens, contract, tests and work packages on one canvas. Lereng runs on it. [Rantang](../examples/rantang/README.md) is a second project in another domain, and [Raka](../examples/raka-pos/README.md) has a page from its specification. Opening an ID leaves only what depends on it lit. Closing the filter restores the earlier view. A board lists missing links with their reason. See ADR-011 and ADR-014 in the [decision log](DECISIONS.md).
+- **Done** — [`studio/`](../studio/README.md) shows any project's specification, screens, contract, tests and work packages on one canvas. Lereng runs on it. [Rantang](../examples/rantang/README.md) is a second project in another domain, and [Raka](../examples/raka-pos/README.md) has a page from its specification. Opening an ID leaves only what depends on it lit. Closing the filter restores the earlier view. A board lists missing links with their reason. See ADR-011 and ADR-015 in the [decision log](DECISIONS.md).
 - **Checked in hosted Chromium** — Filtering and returning on Lereng, Raka and Rantang at 1280 px and in a 390 px frame, by pointer and keyboard. The top bar no longer widens the page between 320 and 1024 px.
 - **Still open** — Real touch devices, screen readers, Safari and Firefox are untested.
 - **Plan** — The CLI came first. #4, #6 and #7 now concern this studio, with Lereng as the reference, and each issue lists what is already on main. See [the reasons](PLAN.md#why-the-cli-comes-before-later-stages).

@@ -88,7 +88,7 @@ Links between IDs appeared in several files, and a deleted test or a renamed ope
 
 **Reconsider** when a release is decided, or when projects ask to choose their own folder names.
 
-## ADR-014 · A filter on the canvas gives the view back and names what is missing
+## ADR-015 · A filter on the canvas gives the view back and names what is missing
 
 [#27](https://github.com/href0/karsa/issues/27) asks to filter by ID, restore the prior view and explain missing links, with the same relationships as the trace output. This completes the canvas of [ADR-011](#adr-011--one-shared-studio-copied-whole-and-filled-from-specification-files).
 
