@@ -58,7 +58,7 @@ async function shot(key, x, box, theme) {
     await wait(200); const r = d.querySelector(`.k-dev[data-dev="${x.dev}"]>.k-sh`).getBoundingClientRect(); W.width = Math.ceil(r.width) + 2 * PAD + "px"; W.height = Math.ceil(r.height) + 2 * PAD + "px";
   }
   if (x.sel) { if (x.whole) { const h = d.documentElement.scrollHeight; f.style.height = h + "px"; W.height = h + "px"; return; } const r = d.querySelector(x.sel).getBoundingClientRect(), m = x.sel === "body" ? 0 : 20; f.style.left = -(r.left - m) + "px"; f.style.top = -(r.top - m) + "px"; W.width = Math.ceil(r.width) + 2 * m + "px"; W.height = Math.ceil(r.height) + 2 * m + "px"; }
-  if (x.ptr) { const e = d.querySelector(x.ptr); if (!e) throw Error("no pointer " + x.ptr); const r = e.getBoundingClientRect(), p = document.createElement("div"); p.style.cssText = `position:absolute;left:${r.left + r.width / 2 - 24}px;top:${r.top + r.height / 2 - 24}px;width:48px;height:48px;border-radius:50%;background:rgb(255 196 0/.55);border:3px solid #17181a;box-sizing:border-box`; box.append(p); }
+  if (x.ptr) { const e = d.querySelector(x.ptr); if (!e) throw Error("no pointer " + x.ptr); const r = e.getBoundingClientRect(), p = document.createElement("div"); p.style.cssText = `position:absolute;left:${r.right - 40}px;top:${r.bottom - 28}px;width:48px;height:48px;border-radius:50%;background:rgb(255 196 0/.55);border:3px solid #17181a;box-sizing:border-box`; box.append(p); }
 }
 (async () => {
   await wait(3000);
