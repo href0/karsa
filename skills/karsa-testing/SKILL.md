@@ -9,7 +9,7 @@ Use the current project brief and [review rules](../../rules/README.md). Treat u
 
 ## Inputs
 
-Requirements, contract examples and mock reset procedure.
+Requirements in PRD.md, examples in openapi.yaml and contract-cases.json, and the reset procedure of the mock.
 
 ## Procedure
 
@@ -17,10 +17,11 @@ Requirements, contract examples and mock reset procedure.
 2. Exercise boundary amounts, permission errors, invalid transitions and retries. When two people can want the same record, run both orders and check what the second one receives.
 3. Check response schema and resulting state separately. Confirm rejected writes leave no side effects.
 4. Define each test in TESTS.md and link it to one requirement per row in TRACEABILITY.md. Run `node tools/trace/trace.mjs check <spec directory>` and judge its notes on rules without a test. Identify gaps that require a real service.
+5. Write scenarios that go over HTTP in provider-cases.json and replay them with `node tools/provider/provider.mjs <spec directory> --url <address>` on the mock and on each service. For requests at the same time, prove that the test can fail. See [provider tests](../../docs/PROVIDER_TESTS.md).
 
 ## Deliverables
 
-Write or update TESTS.md, TRACEABILITY.md in the target project. Use the relevant [starter files](../../templates/) when available. List the paths changed and any unresolved decisions.
+Write or update TESTS.md, provider-cases.json, TRACEABILITY.md in the target project. Use the relevant [starter files](../../templates/) when available. List the paths changed and any unresolved decisions.
 
 ## Completion check
 

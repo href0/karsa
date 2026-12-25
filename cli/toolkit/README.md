@@ -29,6 +29,8 @@ node tools/trace/trace.mjs impact BR-01 spec               # what a change of on
 node tools/contract/contract.mjs check spec                # API contract and its examples
 ```
 
+Once a mock or a service runs, `node tools/provider/provider.mjs spec --url <its address>` replays the same cases on it. Write them as [the provider tests](../../docs/PROVIDER_TESTS.md) describe.
+
 A new project reports open points until the starter prompts in angle brackets are filled in. Remove sections and files that do not apply, as [the starter pack](../../templates/README.md#what-can-be-left-out) explains.
 
 Visual work can use UI UX Pro Max, which is not part of this copy. `python3 scripts/uipro.py install` downloads the pinned release from npm. See [the upstream policy](../../docs/UPSTREAM.md).

@@ -27,7 +27,7 @@ UI UX Pro Max is distributed under the [MIT license](licenses/ui-ux-pro-max-MIT.
 
 ## Codex and Claude Code
 
-Both tools use the same [skills](skills/README.md), [review rules](rules/README.md) and [instructions](AGENTS.md) through repository symlinks. Start in a Git checkout with symlink support. See [setup, verification and usage](docs/AGENT_SETUP.md).
+Both tools use the same [skills](skills/README.md), [review rules](rules/README.md) and [instructions](AGENTS.md) through repository symlinks. Start in a Git checkout with symlink support. See [setup and verification](docs/AGENT_SETUP.md) for this repository and [agent support](docs/AGENT_SUPPORT.md) for your own project, with what was tested in which version.
 
 ### Set up design recommendations
 
@@ -84,7 +84,7 @@ Skills are Markdown instructions read by an agent. [The command line](docs/CLI.m
 
 ## Verify the example
 
-Use Python 3.10+ and Node 20+. The mock and smoke tests use the standard library. The contract check needs a few pinned npm packages, installed once per clone.
+Use Python 3.10+ and Node 20+. The mock and the reference service use the Python standard library. The checks need a few pinned npm packages, installed once per clone.
 
 ```sh
 npm ci --prefix tools/contract --ignore-scripts
@@ -92,7 +92,7 @@ python3 scripts/check.py
 python3 scripts/mock.py
 ```
 
-In another shell run `curl -H 'X-Demo-Role: cashier' http://127.0.0.1:4010/orders/1049`. See [contract exercises](examples/raka-pos/README.md) for write operations and [the contract rules](docs/CONTRACTS.md) to validate your own API. [The trace rules](docs/TRACEABILITY.md) show how to list what one changed rule touches.
+In another shell run `curl -H 'X-Demo-Role: cashier' http://127.0.0.1:4010/orders/1049`. See [contract exercises](examples/raka-pos/README.md) for write operations and for the reference service that passes the same tests as the mock. Use [the contract rules](docs/CONTRACTS.md) to validate your own API and [provider tests](docs/PROVIDER_TESTS.md) to check any server of it. [The trace rules](docs/TRACEABILITY.md) show how to list what one changed rule touches.
 
 [Product requirements](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) · [Design principles](docs/DESIGN.md) · [Review rules](rules/README.md) · [Session handoff](docs/HANDOFF.md)
 

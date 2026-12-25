@@ -9,11 +9,11 @@ Use the current project brief and [review rules](../../rules/README.md). Treat u
 
 ## Inputs
 
-OpenAPI, synthetic fixtures and transition table.
+openapi.yaml, synthetic fixtures and the lifecycles in DOMAIN.md.
 
 ## Procedure
 
-1. Bind a local server to loopback with deterministic initial records and reset instructions.
+1. Bind a local server to loopback with deterministic initial records and a [reset for tests](../../docs/PROVIDER_TESTS.md#reset-for-tests-only).
 2. Use contract field names and status codes. Support stateful commands, reads and at least one conflict.
 3. Replay each worked example. Confirm rejected requests leave state unchanged.
 4. Document differences from production including storage, identity and concurrency.
