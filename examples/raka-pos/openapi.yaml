@@ -353,6 +353,7 @@ components:
       - status
       - payment
       - total
+      - change
       - due_date
       - paid_by
       - paid_at

@@ -38,7 +38,7 @@ Skills are Markdown instructions read by an agent. [The command line](docs/CLI.m
 
 ## Design upstream and credit
 
-Karsa builds on [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) by **Next Level Builder** for visual direction, typography, color and interaction guidance. Karsa adds component review, interactive prototypes and a shared specification for frontend, backend and QA. Read the [vision](docs/VISIONS.md), [references](docs/REFERENCES.md) and [decisions](docs/DECISIONS.md).
+Karsa builds on [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) by **Next Level Builder** for visual direction, typography, color and interaction guidance. Karsa adds component review, interactive prototypes and a shared specification for frontend, backend and QA. Read the [vision](docs/VISION.md), [references](docs/REFERENCES.md) and [decisions](docs/DECISIONS.md).
 
 UI UX Pro Max is distributed under the [MIT license](licenses/ui-ux-pro-max-MIT.txt), copyright (c) 2024 Next Level Builder. See [third-party notices](THIRD_PARTY_NOTICES.md) for attribution and licensing boundaries.
 
