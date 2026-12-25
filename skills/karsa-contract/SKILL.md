@@ -13,7 +13,7 @@ Commands, data constraints and error cases from DOMAIN.md.
 
 ## Procedure
 
-1. Map each external command to a stable operationId, HTTP method and route.
+1. Map each external command to a stable operationId, HTTP method and route. When a requirement holds a photo or another file, first read [how to handle files](../../docs/CONTRACTS.md#photos-and-other-files). The typed client and the provider tests speak JSON only.
 2. Define required fields, units, nullable values, success responses and typed errors. Include retry and authorization semantics.
 3. Create valid examples and one invalid case per command in contract-cases.json. Check them against the schemas with `node tools/contract/contract.mjs check <spec directory>`.
 4. Identify breaking changes and choose the version with [the contract rules](../../docs/CONTRACTS.md). Copy the agreed contract to openapi.accepted.yaml before dependent work starts.

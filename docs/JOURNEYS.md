@@ -59,7 +59,7 @@ The file lies next to openapi.yaml. Reset, seeds and `read` come from [provider-
 }
 ```
 
-`start` is a command as a list of words. It runs in the folder of the specification, so run journeys only for projects you trust. The program has to stay in the foreground and stop on SIGTERM. It gets five seconds to tidy up. Everything it started in its own process group is stopped with it.
+`start` is a command as a list of words. It runs in the folder of the specification, and `journeys` is a path from there too, such as `../web/client/journeys.mjs`. For the mock of the prototype write `["node", "../karsa/studio/mock.mjs", "..", "--port", "{port}"]`. Run journeys only for projects you trust. The program has to stay in the foreground and stop on SIGTERM. It gets five seconds to tidy up. Everything it started in its own process group is stopped with it.
 
 **A difference is recorded, not hidden.** `field` is the end of the path that the report prints, such as `paid_at` for `body.paid_at` and `stored.order.paid_at`. The entry covers that field in that journey, between those two servers and with those two values. Leave `values` out only for a value that is new in every run, such as an ID that the server creates. `reason` says why both are right, and `owner` who removes the difference or answers for it. A difference that nobody can justify is a fault. Fix it instead.
 

@@ -13,14 +13,14 @@ openapi.yaml, synthetic fixtures and the lifecycles in DOMAIN.md.
 
 ## Procedure
 
-1. Bind a local server to loopback with deterministic initial records and a [reset for tests](../../docs/PROVIDER_TESTS.md#reset-for-tests-only).
+1. Put the records into fixtures.json and the rules into `api()` in blueprint/mock.js. The prototype and `node studio/mock.mjs .` use the same function, so never write the rules a second time. See [one mock](../../studio/README.md#one-mock-in-the-page-and-over-http). Only a project without the canvas needs its own local server, with a [reset for tests](../../docs/PROVIDER_TESTS.md#reset-for-tests-only).
 2. Use contract field names and status codes. Support stateful commands, reads and at least one conflict.
-3. Replay each worked example. Confirm rejected requests leave state unchanged.
+3. Replay each worked example, over HTTP with [provider tests](../../docs/PROVIDER_TESTS.md) when others build on the mock. Confirm rejected requests leave state unchanged.
 4. Document differences from production including storage, identity and concurrency.
 
 ## Deliverables
 
-Write or update mock.py, fixtures.json in the target project. When a prototype on the [shared studio](../../studio/README.md) runs without a server, keep the same rules and records in blueprint/mock.js. Use the relevant [starter files](../../templates/) when available. List the paths changed and any unresolved decisions.
+Write or update blueprint/mock.js, fixtures.json in the target project. Use the relevant [starter files](../../templates/) when available. List the paths changed and any unresolved decisions.
 
 ## Completion check
 

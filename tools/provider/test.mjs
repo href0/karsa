@@ -81,6 +81,20 @@ try {
   assert.match(good.out, /ana takeSeat → 200 \{"id":"a 1","taken_by":"ana"\}\n {4}stored \{"seat":\{"id":"a 1","taken_by":"ana"\}\}/);
   assert.equal(asked.filter((a) => a === "ben take").length, 4);
 
+  // A case may start without the record that it creates, and a step may answer with another record than the rest.
+  save((c) => {
+    c.read.second = { call: "getSeat", as: "ana", path: { id: "b" } };
+    c.seeds.none = { seats: [] }; c.seeds.second = { seats: [{ id: "b", taken_by: null }] };
+    c.cases.push({ id: "TC-04", name: "No seat yet", seed: "none", steps: [{ call: "takeSeat", as: "ana", body: {}, status: 404, code: "UNKNOWN", stored: { seat: null } }] },
+      { id: "TC-05", name: "Another seat", seed: "second", steps: [{ call: "takeSeat", as: "ana", path: { id: "b" }, body: {}, status: 200, returns: "second", stored: { seat: null } }, { call: "takeSeat", as: "ben", path: { id: "b" }, body: {}, status: 409, code: "TAKEN", returns: null }] });
+  });
+  const absent = await runner(dir, "--url", url);
+  assert.equal(absent.code, 0, absent.err);
+  save((c) => { c.read.ghost = { call: "getSeat", as: "ana", path: { id: "nowhere" } }; });
+  const blind = await runner(dir, "--url", url);
+  assert.equal(blind.code, 2); assert.match(blind.err, /read ghost: no case ever finds this record/);
+  save();
+
   // Each fault is noticed, by the case and the step that can see it, and for the right reason.
   const faults = {
     "wrong status": ["TC-01", 2, /status 404 .*expected 409 TAKEN/], "undeclared status": ["TC-01", 2, /418 is not in the contract/], "wrong code": ["TC-01", 2, /code UNKNOWN is not in the contract for 409/],
@@ -107,6 +121,7 @@ try {
   await stops(/has no case TC-09/, "--url", url, "--only", "TC-09");
   await stops(/Usage/, "--url");
   const mistakes = {
+    'TC-01 step 1: "returns" names "chair"': (c) => { c.cases[0].steps[0].returns = "chair"; },
     'TC-01 step 1: unknown field "stauts"': (c) => { c.cases[0].steps[0].stauts = 200; }, "TC-01 step 1: the contract has no operation sitDown": (c) => { c.cases[0].steps[0].call = "sitDown"; },
     "TC-01 step 2: the contract has no 410 for takeSeat": (c) => { c.cases[0].steps[1].status = 410; }, "TC-01 step 1: unknown identity eve": (c) => { c.cases[0].steps[0].as = "eve"; },
     'TC-01 step 1: needs a "status"': (c) => { delete c.cases[0].steps[0].status; }, 'TC-01 step 1: "stored" names chair': (c) => { c.cases[0].steps[0].stored = { chair: {} }; },

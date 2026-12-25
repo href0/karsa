@@ -84,16 +84,28 @@ const tests = {
     assert.deepEqual([r.code, readFileSync(file, "utf8"), readdirSync(join(base, "mine"))], [2, "my own\n", ["api.js"]], r.all);
   },
 
-  "what cannot be generated stops with its reason"() {
-    const read = (d) => d.paths["/books/{id}"].get;
+  "an operation that the client cannot do is left out, and the others stay"() {
+    const read = (d) => d.paths["/books/{id}"].get, whole = generate(contract());
     for (const [says, change] of [
       [/cookie session is not supported/, (d) => read(d).parameters.push({ name: "session", in: "cookie", schema: { type: "string" } })],
       [/the way tag is written/, (d) => { read(d).parameters[0].explode = false; }],
       [/the way full is written/, (d) => { read(d).parameters[1].schema = { type: "object" }; }],
-      [/two inputs would be called id/, (d) => read(d).parameters.push({ name: "id", in: "query", schema: { type: "string" } })],
-      [/two inputs would be called body/, (d) => read(d).parameters.push({ name: "body", in: "query", schema: { type: "string" } })],
       [/the answer 200 is not JSON/, (d) => { read(d).responses[200] = { content: { "text/csv": {} } }; }],
       [/status 302 never reaches/, (d) => { read(d).responses[302] = { description: "Elsewhere" }; }],
+    ]) {
+      const left = [], files = generate(contract(change), { left: (why) => left.push(why) });
+      assert.equal(left.length, 1); assert.match(left[0], says); assert.ok(files["api.js"].includes(`fetch · ${left[0]}\n`));
+      assert.doesNotMatch(files["api.js"] + files["api.d.ts"], /readBook/); assert.match(files["api.d.ts"], /listBooks/);
+      assert.ok(whole["api.d.ts"].includes("readBook"));
+    }
+    assert.throws(() => generate(contract((d) => { for (const path of Object.values(d.paths)) for (const op of Object.values(path)) op.responses = { 200: { description: "File", content: { "image/png": {} } } }; })), /not JSON/, "a client without any operation helps nobody");
+  },
+
+  "what cannot be generated stops with its reason"() {
+    const read = (d) => d.paths["/books/{id}"].get;
+    for (const [says, change] of [
+      [/two inputs would be called id/, (d) => read(d).parameters.push({ name: "id", in: "query", schema: { type: "string" } })],
+      [/two inputs would be called body/, (d) => read(d).parameters.push({ name: "body", in: "query", schema: { type: "string" } })],
       [/operationId readBook is used twice/, (d) => { d.paths["/books"].get.operationId = "readBook"; }],
       [/has no operationId/, (d) => { delete read(d).operationId; }],
       [/schema odd-name cannot/, (d) => { d.components.schemas["odd-name"] = { type: "string" }; }],
