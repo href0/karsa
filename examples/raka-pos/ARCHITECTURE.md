@@ -139,10 +139,10 @@ If two people each took 200,000 in cash, the order holds one payment and names o
 | Business day | Server clock in Asia/Jakarta | Fixed at 2026-12-25 | OQ-04, then the real service |
 | Customer | Looked up in a register | Checks that the ID is not empty | [#11](https://github.com/href0/karsa/issues/11) |
 | Payment evidence | Who, when and how much | Keeps who by role, a fixed time and the change | [#11](https://github.com/href0/karsa/issues/11) |
-| Transport | HTTPS and an agreed browser origin | Plain HTTP on loopback, no CORS | [#12](https://github.com/href0/karsa/issues/12) for the local origin |
+| Transport | HTTPS and an agreed browser origin | Plain HTTP on loopback, no CORS. During development [one server](../../docs/CLIENT.md#one-origin-during-development) gives out the page and passes its requests on | HTTPS and the production origin are not planned |
 | Monitoring and logs | Counts by code without personal data | None | Not planned |
 
-The studio enforces nothing. It hides buttons by role and stores its data in the page.
+The studio enforces nothing. It hides buttons by role and stores its data in the page. The [client page](README.md#use-the-client) enforces nothing either. It offers what the state allows to every role, so that a refusal by the server can be seen.
 
 ## ADR-01 · One service with one relational database
 

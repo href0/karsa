@@ -58,6 +58,7 @@ The keys rest while focus is inside the live artboard or a field, except Escape.
 | Source and version | Checked UTC / freshness | Query | Options and rationale | Rejected guidance | Reviewer / status | Affected IDs |
 |---|---|---|---|---|---|---|
 | UI UX Pro Max · 2.15.0 | 2026-12-25 09:25, equal to npm latest | "wholesale cashier keyboard compact POS", "touch retail checkout large controls" | Kept the compact direction, light by default. Took the 3 to 4 px focus ring and the 4.5:1 text minimum. For dark, compared the light theme's green fill with a lighter green and dark text. Chose the lighter green, 7.97:1 on panels instead of 3.15:1, so the main action stands out | Blue and orange palettes, Outfit, Work Sans and Atkinson Hyperlegible, landing page patterns. They replace approved choices | Provisional until the owner reviews the dark theme | SCR-01 to SCR-05, all color roles |
+| UI UX Pro Max · 2.15.0 | 2026-12-25 11:47, equal to npm latest | "wholesale cashier payment error recovery retry status compact", "error recovery retry loading submit feedback" | Client page only: a message names the next step, the button shows that work is on its way, and focus moves to the message when its form is gone. Colors, type and radii come from tokens.json | Navy palette, Poppins and Open Sans, trust and logo sections | Provisional until the owner reviews the page | SCR-02 to SCR-04, client page |
 
 ## Manual review
 

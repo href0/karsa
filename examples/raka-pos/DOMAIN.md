@@ -164,11 +164,11 @@ A repeated settlement always stops at 409, even with too little cash, because th
 
 These are recorded, not fixed here. The studio is a separate demo by [ADR-002](../../docs/ARCHITECTURE.md).
 
-| Difference | Contract and mock | Studio | Follow-up |
+| Difference | Contract and mock | Studio | [Client page](README.md#use-the-client) |
 |---|---|---|---|
-| Paying from the cart | Only a stored draft can be confirmed | Creates and confirms in one step | [#12](https://github.com/href0/karsa/issues/12) needs a stored draft first |
-| Unnamed buyer | `customer_id` is null | Pelanggan umum, cash only | [#12](https://github.com/href0/karsa/issues/12) maps one to the other |
-| Business day | Server value in Asia/Jakarta | Browser calendar | [#12](https://github.com/href0/karsa/issues/12) |
-| Highest cash amount | 1,000,000,000 | Any safe integer | [#12](https://github.com/href0/karsa/issues/12) |
+| Paying from the cart | Only a stored draft can be confirmed | Creates and confirms in one step | Starts from the stored draft |
+| Unnamed buyer | `customer_id` is null | Pelanggan umum, cash only | Shows null as Pelanggan umum |
+| Business day | Server value in Asia/Jakarta | Browser calendar | Leaves the decision to the server and explains the refusal |
+| Highest cash amount | 1,000,000,000 | Any safe integer | Refuses more before sending |
 | Order total | Stored | Recalculated from the product list | OQ-05 |
-| Who took the cash | `paid_by` and `paid_at` | Not shown | [#12](https://github.com/href0/karsa/issues/12) |
+| Who took the cash | `paid_by` and `paid_at` | Not shown | Shows both |

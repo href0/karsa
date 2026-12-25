@@ -63,6 +63,12 @@ def check_traces():
     assert written == run, ("Raka tests differ between TESTS.md and check.py", sorted(written ^ run))
 
 
+def check_client():
+    subprocess.run(["node", str(ROOT / "tools/client/client.mjs"), "examples/raka-pos", "examples/raka-pos/client", "--global", "RakaApi", "--check"], cwd=ROOT, check=True)
+    subprocess.run(["node", str(ROOT / "tools/client/test.mjs")], check=True)
+    subprocess.run(["node", str(POS / "client/test.mjs")], check=True)
+
+
 def check_cli():
     subprocess.run(["node", str(ROOT / "cli/test.mjs")], check=True)
     subprocess.run(["node", str(ROOT / "scripts/test_removal.mjs")], check=True)
@@ -154,5 +160,6 @@ if __name__ == "__main__":
     check_examples()
     check_contracts()
     check_traces()
+    check_client()
     check_cli()
     check_orders()
