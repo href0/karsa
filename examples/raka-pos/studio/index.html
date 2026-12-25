@@ -170,7 +170,12 @@
         radial-gradient(var(--studio-dot) 0.9px, transparent 1px) 0 0/18px 18px,
         var(--studio-canvas);
       touch-action: none;
+      /* A drag on the canvas pans. Text can be selected only inside the live artboard. */
+      user-select: none;
       overflow: hidden;
+    }
+    .live .frame {
+      user-select: text;
     }
     #space:focus-visible {
       outline-color: var(--studio-focus);
@@ -211,7 +216,6 @@
       white-space: nowrap;
       overflow: hidden;
       padding: var(--focus-width);
-      user-select: none;
     }
     .caption .on {
       background: var(--studio-accent-soft);
