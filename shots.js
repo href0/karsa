@@ -55,8 +55,8 @@ async function shot(key, x, box, theme) {
   if (x.raka) { css(d, "body>header{display:none!important}"); d.querySelector("#run").click(); await wait(200); w.dispatchEvent(new w.Event("resize")); x.raka(w); await wait(300); css(d, "::-webkit-scrollbar{display:none}"); w.dispatchEvent(new w.Event("resize")); }
   if (x.bare) css(d, "body>header{display:none!important}");
   if (x.raka) {
-    const ph = x.w < 500, r = ph ? 46 : 14, back = document.createElement("div"), h = x.h - 66;
-    f.style.cssText += `;left:${PAD}px;top:${PAD}px;clip-path:inset(0 0 66px 0 round ${r}px)`; W.width = x.w + 2 * PAD + "px"; W.height = h + 2 * PAD + "px";
+    const ph = x.w < 500, r = ph ? 46 : 14, back = document.createElement("div"), cut = ph ? 59 : 66, h = x.h - cut;
+    f.style.cssText += `;left:${PAD}px;top:${PAD}px;clip-path:inset(0 0 ${cut}px 0 round ${r}px)`; W.width = x.w + 2 * PAD + "px"; W.height = h + 2 * PAD + "px";
     back.style.cssText = `position:absolute;left:${PAD}px;top:${PAD}px;width:${x.w}px;height:${h}px;border-radius:${r}px;box-shadow:${ph ? "0 0 0 11px #17181A,0 0 0 12.5px #4A4D52," : ""}0 14px 40px rgb(0 0 0/.2)`; box.prepend(back);
   }
   for (const a of x.acts || []) { if (typeof a === "function") a(w); else if (NAMED[a]) NAMED[a](w); else { const e = d.querySelector(a); if (!e) throw Error("no " + a); e.click(); } await wait(1100); }
