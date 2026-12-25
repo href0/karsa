@@ -168,7 +168,7 @@ const Studio = (() => {
   const keyOf = (n) => { const k = ["in", "act", "k", "t"].find((x) => n?.dataset?.[x] !== undefined); return k ? `[data-${k}="${CSS.escape(n.dataset[k])}"]` : ""; };
   function put(el, html, land = "h1, h2", near = false) {
     const a = document.activeElement, inside = !!a && a !== el && el.contains(a), all = (s) => (s ? [...el.querySelectorAll(s)] : []);
-    const key = inside ? keyOf(a) : "", twins = key || (inside && a.tagName.toLowerCase()), same = Math.max(0, all(twins).indexOf(a)), end = inside && a.selectionStart === a.value?.length, at = inside && a.type === "text" ? a.selectionStart : null;
+    const key = inside ? keyOf(a) : "", twins = key || (inside && a.tagName.toLowerCase()), same = Math.max(0, all(twins).indexOf(a)), end = inside && a.selectionStart === a.value?.length, at = inside ? a.selectionStart ?? null : null, roll = a?.scrollTop;
     const keep = kept.get(el) || { from: "", waits: null, opener: {} }, waited = inside && keep.waits === a, REGION = "section, aside";
     const was = !inside ? null : { panel: a.closest("[data-panel]")?.dataset.panel, panels: all("[data-panel]").map((n) => n.dataset.panel), told: all('[role="alert"]').map((n) => n.textContent), message: !!a.closest('[role="alert"]'), region: all(REGION).indexOf(a.closest(REGION)), text: a.textContent };
     const rolls = all("[data-scroll]").map((n) => [n.dataset.scroll, n.scrollTop]);
@@ -181,7 +181,7 @@ const Studio = (() => {
     if (open) { keep.opener[open.dataset.panel] = left ? keep.opener[was.panel] : waited ? keep.from : key; if (go(open.querySelector(land)) || go(open)) return; }
     if (left && go(all(keep.opener[was.panel])[0])) return;
     const n = waited ? null : all(twins)[same] || (key && all(key)[0]);
-    if (n && !n.disabled && (key || n.textContent === was.text)) { n.focus({ preventScroll: true }); if (document.activeElement === n) { if (at !== null && n.setSelectionRange) { const p = end ? n.value.length : Math.min(at, n.value.length); n.setSelectionRange(p, p); } return; } }
+    if (n && !n.disabled && (key || n.textContent === was.text)) { n.focus({ preventScroll: true }); if (document.activeElement === n) { if (at !== null && n.setSelectionRange) { const p = end ? n.value.length : Math.min(at, n.value.length); n.setSelectionRange(p, p); n.scrollTop = end ? n.scrollHeight : roll; } return; } }
     if (!waited && !was.message) keep.from = key;
     if (go(all('[role="alert"]').find((m) => !was.told.includes(m.textContent)))) return;
     const from = all(keep.from)[0];

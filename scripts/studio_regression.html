@@ -60,6 +60,8 @@ async function run(project, size, label) {
     const n = $(target), bad = usable(n); if (bad) return ok(false, `type into ${target}`, bad);
     n.focus(); n.value = value; n.dispatchEvent(new win.Event("input", { bubbles: true })); if (end) n.dispatchEvent(new win.Event("change", { bubbles: true })); await wait(60);
   }
+  /* One letter at a time, where the caret stands, with a new drawing after each. */
+  async function letters(text) { for (const c of text) { doc.execCommand("insertText", false, c); await step(); } }
   /* No sideways scrolling, and nothing smaller than 24 px to hit. */
   function fits(view, only = "body") {
     const wide = doc.documentElement.scrollWidth; ok(wide <= win.innerWidth, `${view}: no sideways scrolling`, `${wide} px wide`);
@@ -147,6 +149,8 @@ async function run(project, size, label) {
     await pressSide("sc:reason"); await shut(); await press(act("open:C-205")); at("claim: focus moves to its title", title);
     await press(act("write")); at("reason: focus moves into the panel", '[data-panel="reject"] h2'); await press(act("cancel")); at("reason: Cancel returns to Reject", act("write"));
     await press(act("write")); await key("Escape"); at("reason: Escape returns to Reject", act("write")); await press(act("write"));
+    $(field).focus(); await letters("Order here"); ok($(field).value === "Order here", "reason: letters stand in the order they are typed", $(field).value);
+    $(field).setSelectionRange(5, 5); await letters(" it"); ok($(field).value === "Order it here", "reason: letters go in where the caret stands", $(field).value);
     await type(field, "x".repeat(203)); at("reason: focus stays in the field", field); ok($(field).getAttribute("aria-invalid") === "true" && /^Too long. Remove 3/.test(said()), "reason: a text that is too long is read out", said()); ok($(act("reject")).disabled, "reason: a text that is too long cannot be sent");
     await type(field, "Order this at the office"); ok(!$(field).hasAttribute("aria-invalid") && said() === "" && !$(act("reject")).disabled, "reason: the correction clears the message", said());
     await twice("reject", "rejection"); at("rejection: focus stays on the phone", inDevice); ok(/Rejected by you/.test($(".k-dev.m").textContent), "rejection: the phone shows the stored decision");
