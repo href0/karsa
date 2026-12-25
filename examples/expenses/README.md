@@ -20,6 +20,12 @@ Open [the prototype](blueprint/index.html) from disk or from the [gallery](../RE
 
 **Restart scenario** or a reload brings back the five claims.
 
+## Size
+
+17 files with about 900 lines, without the generated `data.js`. Rantang has 15 files and about 540 lines. The specification covers one list and one decision.
+
+Left out on purpose: writing a claim, receipts, paying out, categories, budgets, reports, a service, a mock over HTTP and a typed client. [Raka](../raka-pos/README.md) shows the last three.
+
 ## What is simulated
 
 - People and roles are chosen in the side panel. There is no sign-in.
@@ -45,7 +51,13 @@ node examples/expenses/check.mjs
 
 ## Verification on 25 December 2026
 
-@@VERIFY@@
+| Check | Result |
+|---|---|
+| `node examples/expenses/check.mjs` | 7 tests, 4 scenarios, 9 contract answers and 24 linked IDs passed |
+| Eleven rules broken in the mock on purpose, one at a time | Ten were noticed. A field that the contract does not know got through, so TC-06 now sends one, and all eleven are noticed |
+| [Interaction regression](../../scripts/studio_regression.html) in hosted Chromium, frames of 360, 390, 768, 1440 and 720 × 450 px | @@REG@@ |
+| Both themes at 1440 px, by eye | Text, states and focus marks are readable |
+| A rejection with real Tab, Enter and letter keys in the dark theme | Focus went from the claim to the reason and on to the decision. The reason came out backwards, which is fixed and tried again |
 
 **Still open:** overlapping requests against a service, HTTP, a real touch screen, screen readers, Safari and Firefox.
 
