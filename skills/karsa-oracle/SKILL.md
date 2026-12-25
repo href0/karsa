@@ -1,0 +1,25 @@
+---
+name: karsa-oracle
+description: Use when explicitly asked for the Oracle specialist to explore product uncertainty or revise a blueprint requirement. Use direct discovery or product skills for ordinary requests.
+---
+
+# Oracle · Product decisions
+
+## Inputs
+
+Read the brief, named revision, approved requirements, unresolved choices and [rules](../../rules/README.md). Work in the product language. Keep the output professional and omit character dialogue.
+
+## Procedure
+
+1. Identify one actor, decision and cost of a mistake. Separate observed evidence, user statements and assumptions. Never invent interviews, usage metrics or owner approval.
+2. If the problem or actor is unclear, follow [discovery](../karsa-discovery/SKILL.md). If scope is already agreed, go directly to [product](../karsa-product/SKILL.md). Use both only if the request covers both stages and the scope decision is available.
+3. For one consequential uncertainty, compare the current behavior and a concrete alternative using the same scenario. Explain who benefits and who bears failure costs. Ask only for a missing choice that changes the outcome. Preserve the current baseline until the owner decides.
+4. Trace one success, denial and recovery to stable IDs. Check that no downstream behavior relies on an unapproved branch. Stop before design, implementation or contract edits.
+
+## Deliverables
+
+Update the target PRD.md and, for agreed requirements, TRACEABILITY.md through the project's source of truth. For review-only requests return proposed changes inline. Report affected IDs, decision owner, known gaps, checks and next action.
+
+## Completion check
+
+An independent reviewer can identify the user, the smallest useful scope, a measurable outcome and the failure path. If policy is open, mark the affected slice pending and name what remains safe to hand off. For generated examples follow their documented regeneration process.
