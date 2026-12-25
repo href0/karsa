@@ -44,6 +44,7 @@ try {
   for (const [id, o] of Object.entries(x.items)) { if (o.kind === "scr") page.press(`trace:${id}`); (o.examples || []).forEach((_, i) => { page.press(`open:${id}`); page.press(`ex:${id}:${i}`); }); }
   for (const f of Object.keys(x.files)) page.press(`file:${f}`);
   page.press("open:tok:space.control"); page.find("a"); page.find("xss"); page.press("untrace");
+  page.use("insp", { t: "hex:text.muted", value: "#123456", kind: "text" }, "input"); page.refuse(); page.press("copytok"); await new Promise(setImmediate); // the copied changes hold the role of a token
 
   const written = page.html.join("\n"), raw = [...new Set([...written.matchAll(/<xss-(\d+)/g)].map((m) => where[m[1]]))];
   assert.deepEqual(raw, [], "studio/ writes this specification text as markup");

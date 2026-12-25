@@ -3,13 +3,15 @@
 import { loadPage } from "../studio/build.mjs";
 
 export function openPage(index, swap) {
-  const html = [], byId = new Map(), later = [], onDocument = {}, none = () => {};
+  const html = [], byId = new Map(), later = [], onDocument = {}, copied = [], none = () => {};
+  let refuses = false;
   class Element {
     constructor(empty) { Object.assign(this, { dataset: {}, style: {}, value: "", on: {}, empty, offsetWidth: 400, offsetHeight: 300, clientWidth: 1200, clientHeight: 800 }); this.classList = { add: none, remove: none, contains: () => false, toggle: (name, on) => !!on }; }
     set innerHTML(text) { html.push(String(text)); this.written = String(text); this.empty = false; }
     get innerHTML() { return this.written || ""; }
     insertAdjacentHTML(where, text) { html.push(String(text)); }
     get firstChild() { return this.empty ? null : (this.first ||= new Element()); }
+    get parentElement() { return new Element(); }
     get lastChild() { return (this.last ||= new Element()); }
     querySelector() { return new Element(); }
     querySelectorAll() { return []; }
@@ -27,6 +29,7 @@ export function openPage(index, swap) {
   };
   const Studio = loadPage(index, swap, {
     document, self: {}, location: { hash: "" }, history: { replaceState: none }, performance: { now: () => 0 }, addEventListener: none, setTimeout: (run) => later.push(run),
+    getSelection: () => null, navigator: { clipboard: { writeText: async (text) => { if (refuses) throw new Error("not allowed"); copied.push(text); } } },
     matchMedia: () => ({ matches: true }), requestAnimationFrame: none, cancelAnimationFrame: none, CSS: { escape: String }, ResizeObserver: class { observe() {} },
   });
   Studio.start();
@@ -38,8 +41,10 @@ export function openPage(index, swap) {
     key(name) { onDocument.keydown.forEach((run) => run({ key: name, preventDefault: none })); },
     /** Press a control of the studio by its data-k value. */
     press(key) { const button = new Element(); button.dataset.k = key; onDocument.click.forEach((run) => run({ target: { closest: (s) => (s === "[data-k]" ? button : null) } })); },
-    /** Press or type into a control that a project drew, such as { act: "more:SB" }, inside the element with this id. */
-    use(id, { value = "", ...data }, type = "click") { const n = new Element(); Object.assign(n.dataset, data); n.value = value; n.closest = (s) => ("act" in data && s === "[data-act]") || /\bbutton\b/.test(s) ? n : null; byId.get(id).on[type].forEach((run) => run({ target: n, preventDefault: none })); },
+    /** Every text that reached the clipboard. With refuse(), the browser stops allowing it. */
+    copied, refuse() { refuses = true; },
+    /** Press or type into a control inside the element with this id, such as { act: "more:SB" } in a project's drawing or { t: "hex:text.muted", value: "#000000" } in the inspector. `kind` is the type of an input. */
+    use(id, { value = "", kind = "", ...data }, type = "click") { const n = new Element(); Object.assign(n.dataset, data); n.value = value; n.type = kind; n.closest = (s) => (("act" in data && s === "[data-act]") || /\bbutton\b/.test(s) ? n : s === ".k-tk" ? new Element() : null); byId.get(id).on[type].forEach((run) => run({ target: n, preventDefault: none })); },
     find(words) { const field = byId.get("find"); field.value = words; field.on.input.forEach((run) => run({ target: field })); },
     /** Let every waiting answer arrive. */
     settle() { while (later.length) later.shift()(); },
