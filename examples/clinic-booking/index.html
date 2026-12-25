@@ -311,7 +311,11 @@
         view.focus = false;
       }
       const button = (key, text, onclick, props = {}) => {
-        const node = make("button", { type: "button", onclick, ...props }, text);
+        const node = make(
+          "button",
+          { type: "button", onclick, ...props },
+          text,
+        );
         node.dataset.key = key;
         return node;
       };
@@ -324,12 +328,18 @@
       // The answer to a phone's own action takes the focus. Others are announced.
       function say(view, text, bad = false, focus = true) {
         Object.assign(view, { text, bad, options: [], focus });
-        if (!focus) el("live").append(make("span", {}, ` ${view.name}: ${text}`));
+        if (!focus)
+          el("live").append(make("span", {}, ` ${view.name}: ${text}`));
       }
 
       function reload(phone) {
+        phone.unknown = false;
         phone.slots = clinic.send(phone.actor, "listSlots", DAY).body.slots;
-        phone.bookings = clinic.send(phone.actor, "listBookings", DAY).body.bookings;
+        phone.bookings = clinic.send(
+          phone.actor,
+          "listBookings",
+          DAY,
+        ).body.bookings;
       }
       function ask(phone, operation, input) {
         const answer = clinic.send(phone.actor, operation, input);
@@ -343,14 +353,21 @@
           phone.unknown = true;
           return;
         }
-        phone.unknown = false;
         reload(phone);
-        if (answer.status < 400) return say(phone, done(answer.body), false, focus);
+        if (answer.status < 400)
+          return say(phone, done(answer.body), false, focus);
         const taken = ["SLOT_FULL", "SLOT_CLOSED"].includes(answer.body.code);
         const options = taken
-          ? nearestOpen(phone.slots, phone.slots.find((s) => s.id === phone.chosen))
+          ? nearestOpen(
+              phone.slots,
+              phone.slots.find((s) => s.id === phone.chosen),
+            )
           : [];
-        const hint = !taken ? "" : options.length ? " Nearest open times:" : " No other time is open on this day.";
+        const hint = !taken
+          ? ""
+          : options.length
+            ? " Nearest open times:"
+            : " No other time is open on this day.";
         say(phone, MESSAGES[answer.body.code] + hint, true, focus);
         phone.options = options;
       }
@@ -409,12 +426,21 @@
           );
         });
         const options = phone.options.map((slot) =>
-          button("option-" + slot.id, `${at(slot.starts_at)} · ${slot.room}`, () => {
-            phone.chosen = slot.id;
-            say(phone, `${at(slot.starts_at)} is selected. Book it to keep it.`, false, false);
-            drawPhone(phone);
-            el(phone.id).querySelector('[data-key="book"]').focus();
-          }),
+          button(
+            "option-" + slot.id,
+            `${at(slot.starts_at)} · ${slot.room}`,
+            () => {
+              phone.chosen = slot.id;
+              say(
+                phone,
+                `${at(slot.starts_at)} is selected. Book it to keep it.`,
+                false,
+                false,
+              );
+              drawPhone(phone);
+              el(phone.id).querySelector('[data-key="book"]').focus();
+            },
+          ),
         );
         if (phone.unknown)
           options.push(
@@ -423,9 +449,13 @@
               "Check my bookings",
               act(() => {
                 reload(phone);
-                phone.unknown = false;
                 const n = phone.bookings.length;
-                say(phone, n ? `The clinic holds ${n === 1 ? "this booking" : "these bookings"} for you. See the list below.` : "The clinic holds no booking for you on this day.");
+                say(
+                  phone,
+                  n
+                    ? `The clinic holds ${n === 1 ? "this booking" : "these bookings"} for you. See the list below.`
+                    : "The clinic holds no booking for you on this day.",
+                );
               }),
             ),
           );
@@ -437,9 +467,14 @@
             "li",
             {},
             `${at(b.starts_at)} WITA · ${b.room}`,
-            button("cancel-" + b.id, "Cancel", act(() => cancel(phone, b)), {
-              ariaLabel: `Cancel ${at(b.starts_at)}`,
-            }),
+            button(
+              "cancel-" + b.id,
+              "Cancel",
+              act(() => cancel(phone, b)),
+              {
+                ariaLabel: `Cancel ${at(b.starts_at)}`,
+              },
+            ),
           ),
         );
         draw(
@@ -456,9 +491,14 @@
           make(
             "div",
             { className: "row" },
-            button("book", "Book this time", act(() => book(phone)), {
-              className: "main",
-            }),
+            button(
+              "book",
+              "Book this time",
+              act(() => book(phone)),
+              {
+                className: "main",
+              },
+            ),
             button(
               "reload",
               "Reload times",
@@ -472,7 +512,13 @@
           make("h3", {}, "My bookings"),
           bookings.length
             ? make("ul", {}, ...bookings)
-            : make("small", {}, "None shown for this day"),
+            : make(
+                "small",
+                {},
+                phone.unknown
+                  ? "Not checked since the last request"
+                  : "None on this day",
+              ),
         );
       }
 
@@ -481,7 +527,12 @@
         const { bookings } = clinic.send(desk.actor, "listBookings", DAY).body;
         const act = (operation, input, done) => () => {
           const { status, body } = clinic.send(desk.actor, operation, input);
-          say(desk, status < 400 ? done(body) : MESSAGES[body.code], status >= 400, false);
+          say(
+            desk,
+            status < 400 ? done(body) : MESSAGES[body.code],
+            status >= 400,
+            false,
+          );
           drawDesk();
         };
         const role = make(
@@ -505,7 +556,8 @@
             act(
               "changeCapacity",
               { slot_id: slot.id, capacity: slot.capacity + by },
-              (s) => `${at(s.starts_at)} in ${s.room} now has ${s.capacity} ${s.capacity === 1 ? "seat" : "seats"}.`,
+              (s) =>
+                `${at(s.starts_at)} in ${s.room} now has ${s.capacity} ${s.capacity === 1 ? "seat" : "seats"}.`,
             ),
             {
               ariaLabel: `${word} one seat at ${at(slot.starts_at)}`,
@@ -527,7 +579,13 @@
             make(
               "div",
               { className: "row" },
-              make("span", {}, slot.capacity ? `${slot.capacity - slot.free} of ${slot.capacity} booked` : "Closed, no seats"),
+              make(
+                "span",
+                {},
+                slot.capacity
+                  ? `${slot.capacity - slot.free} of ${slot.capacity} booked`
+                  : "Closed, no seats",
+              ),
               seat(slot, -1, "−", "Remove"),
               seat(slot, 1, "+", "Add"),
             ),
@@ -544,8 +602,15 @@
                     button(
                       "desk-cancel-" + b.id,
                       "Cancel",
-                      act("cancelBooking", { booking_id: b.id }, (x) => `Cancelled the ${at(x.starts_at)} booking of ${x.visitor_name}.`),
-                      { ariaLabel: `Cancel ${at(b.starts_at)} for ${b.visitor_name}` },
+                      act(
+                        "cancelBooking",
+                        { booking_id: b.id },
+                        (x) =>
+                          `Cancelled the ${at(x.starts_at)} booking of ${x.visitor_name}.`,
+                      ),
+                      {
+                        ariaLabel: `Cancel ${at(b.starts_at)} for ${b.visitor_name}`,
+                      },
                     ),
                   ),
                 ),
@@ -556,9 +621,25 @@
 
       function reset() {
         clinic = createClinic(CLINIC_FIXTURE);
-        const phone = (id, name, zone) => ({ id, name, zone, actor: { role: "visitor", visitor_id: "v-" + id }, chosen: "A-0930", options: [], text: "" });
-        phones = { ayu: phone("ayu", "Ayu", "Asia/Jakarta"), bima: phone("bima", "Bima", "Asia/Makassar") };
-        desk = { id: "desk", name: "Front desk", actor: { role: "receptionist" }, text: "" };
+        const phone = (id, name, zone) => ({
+          id,
+          name,
+          zone,
+          actor: { role: "visitor", visitor_id: "v-" + id },
+          chosen: "A-0930",
+          options: [],
+          text: "",
+        });
+        phones = {
+          ayu: phone("ayu", "Ayu", "Asia/Jakarta"),
+          bima: phone("bima", "Bima", "Asia/Makassar"),
+        };
+        desk = {
+          id: "desk",
+          name: "Front desk",
+          actor: { role: "receptionist" },
+          text: "",
+        };
         el("now").value = CLINIC_FIXTURE.now;
         el("lose").checked = false;
         el("live").replaceChildren();
@@ -570,7 +651,8 @@
       }
       el("race").onclick = () => {
         el("live").replaceChildren();
-        const order = el("first").value === "ayu" ? ["ayu", "bima"] : ["bima", "ayu"];
+        const order =
+          el("first").value === "ayu" ? ["ayu", "bima"] : ["bima", "ayu"];
         for (const id of order) {
           const p = phones[id];
           p.chosen = "A-0930";
