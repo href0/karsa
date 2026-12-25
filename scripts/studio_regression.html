@@ -120,7 +120,8 @@ async function run(project, size, label) {
   /* ----- Prototype ----- */
   const act = (name) => `.k-dev.on [data-act="${name}"]`, side = (k) => `#side [data-k="${k}"]`, inDevice = (n) => !!n?.closest(".k-dev.on") && n !== doc.body;
   const pressSide = async (k) => { if (slim && !doc.body.classList.contains("sheet")) await press("#side #grab"); await press(side(k)); }, shut = async () => { if (slim && doc.body.classList.contains("sheet")) await press("#side #grab"); };
-  const log = () => all("#side .k-log details").length;
+  const log = () => all("#side .k-log summary b").filter((n) => !/^(get|list)/.test(n.textContent)).length; // what changes data, without the reads that follow
+  const glide = () => wait(420); // a device moves to its new place
   const twice = async (name, what) => { const before = log(); await press(act(name)); const n = $(act(name)); ok(n?.disabled && n.getAttribute("aria-busy") === "true", `${what}: the button waits for the answer`); at(`${what}: focus waits beside the button`, inDevice); n?.click(); await key("Enter"); await answer(); ok(log() === before + 1, `${what}: a second press sends nothing`, `${log() - before} requests`); };
   await press("#mPlay"); fits("prototype");
   if (slim) { await press("#side #grab"); fits("scenarios"); await press("#side #grab"); }
@@ -135,11 +136,12 @@ async function run(project, size, label) {
 
   await pressSide("sc:penuh"); await shut();
   if ($(".k-tabs").checkVisibility()) { await press('.k-tabs [data-k="dev:c"]'); at("device: focus stays on its tab", '.k-tabs [data-k="dev:c"]'); await press('.k-tabs [data-k="dev:r"]'); }
-  else { await press('.k-sw[data-k="dev:c"]'); at("device: focus moves into the device", '.k-dev.c > .k-sh'); await press('.k-sw[data-k="dev:r"]'); }
+  else { await press('.k-sw[data-k="dev:c"]'); at("device: focus moves into the device", '.k-dev.c > .k-sh'); await glide(); await press('.k-sw[data-k="dev:r"]'); }
+  await glide();
   await press(act("next")); at("booking: focus moves to the next step", (n) => inDevice(n) && n.matches("h1, h2"));
   await twice("book", "booking"); at("booking: focus moves to the ticket", (n) => inDevice(n) && n.matches("h1, h2"));
 
-  await pressSide("help:ambil"); at("side: focus goes on to the current step", (n) => !!n?.closest("#side")); await shut();
+  await pressSide("help:ambil"); at("side: focus goes on to the current step", (n) => !!n?.closest("#side")); await shut(); await glide();
   const field = '.k-dev.on [data-in="pay"]'; await type(field, "1000"); at("amount: focus stays in the field", field); ok($(field).getAttribute("aria-invalid") === "true" && /^Kurang Rp/.test(said()), "amount: a short amount is read out", said()); ok($(act("paid")).disabled, "amount: a short amount cannot be sent");
   await type(field, "9000000"); ok(!$(field).hasAttribute("aria-invalid") && said() === "" && !$(act("paid")).disabled, "amount: the correction clears the message", said());
   await twice("paid", "payment"); at("payment: focus stays with the money", inDevice);
