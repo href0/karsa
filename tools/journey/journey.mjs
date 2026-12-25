@@ -129,8 +129,8 @@ async function travel(dir, name, base, { journeys, spec, contract }) {
       // The stored records are read past the client, straight from the server.
       for (const [label, request] of Object.entries(spec.read)) {
         const answer = await send(base, request);
-        result.stored[label] = answer.body;
-        if (answer.problem || answer.status >= 400) missed(`reading ${label}: ${answer.problem || `status ${answer.status}`}`);
+        result.stored[label] = answer.status === 404 ? null : answer.body;
+        if (answer.problem || (answer.status >= 400 && answer.status !== 404)) missed(`reading ${label}: ${answer.problem || `status ${answer.status}`}`);
       }
     }
   } finally { front.close(); front.closeAllConnections(); }

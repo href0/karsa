@@ -11,8 +11,8 @@ Four examples in the source repository run on it: [Rantang](https://github.com/h
    ```text
    my-project/
      studio/      this folder, never edited
-     spec/        PRD.md, DOMAIN.md, DESIGN.md, openapi.yaml, tokens.json and the others
-     blueprint/   index.html, views.js, product.css and the generated data.js
+     spec/        PRD.md, DOMAIN.md, DESIGN.md, openapi.yaml, tokens.json, fixtures.json and the others
+     blueprint/   index.html, mock.js, views.js, product.css and the generated data.js
    ```
 
 2. Write the specification. It is the source for everything except the look of screens and components.
@@ -23,7 +23,7 @@ Four examples in the source repository run on it: [Rantang](https://github.com/h
    ```
 
 4. Open `blueprint/index.html` in a browser. Every screen and component already has a board that shows what the specification says about it.
-5. Draw screens and components one at a time in `blueprint/views.js` and `blueprint/product.css`. Add a mock and a scenario when the flow is ready for a prototype. Reload the page after each change. Only a change in `spec/` needs a new build.
+5. Draw screens and components one at a time in `blueprint/views.js` and `blueprint/product.css`. Write the rules in `blueprint/mock.js` and a scenario when the flow is ready for a prototype. Reload the page after each change. Only a change in `spec/` needs a new build.
 
 Use `node studio/build.mjs . --check` in the project's own checks. It writes nothing and fails on stale data or an open point.
 
@@ -40,6 +40,7 @@ Without a `spec/` folder the build reads the same files from the project folder 
 | `tokens.json` | Palette, sizes, contrast and the token editor |
 | `DESIGN.md`, `COMPONENTS.md` | Foundation, screens and components |
 | `openapi.yaml` | One board per operation, with its own examples |
+| `fixtures.json` | Nothing on the canvas. `blueprint/mock.js` reads its records from it |
 | `TESTS.md` | Tests |
 | `TRACEABILITY.md` | Links between IDs, used by the impact view and the related lists. `TC-01 to TC-03` names three tests, and a table of IDs with a reason lists what is left out on purpose |
 | `HANDOFF.md` | Work packages |
@@ -56,6 +57,17 @@ An entry is a table row whose first cell is an ID, a heading such as `## TC-01 Â
 ```
 
 `action.primary` becomes the CSS variable `--action-primary`. The numbers in `contrast` are the target of each pair: 4.5 for text, 3 for outlines and focus rings. The palette lists every pair with its target and result. A name with other characters than letters, digits, dots, dashes and underscores is left out, and so is a color that is not `#RRGGBB` or `#RRGGBBAA` or a size that is not a number. The build names each of them.
+
+### Use the tokens in the product
+
+The canvas gets its CSS variables from `tokens.json`. The product gets the same ones from a file:
+
+```sh
+node studio/build.mjs . --css web/tokens.css
+node studio/build.mjs . --check --css web/tokens.css
+```
+
+The second line belongs in the product's own checks. It fails when the file is old. Dark values count inside `data-theme="dark"`.
 
 ### Hand a token change back
 
@@ -142,17 +154,38 @@ Never read the state of the prototype in `try`.
 
 | Field | Meaning |
 |---|---|
-| `api(db, { method, path, role, body, key })` | The mock. Returns `{ status, body }` |
+| `api(db, { method, path, role, body, key })` | The mock, from `blueprint/mock.js`. Changes `db` and returns `{ status, body, op }`. `op` is the name in the request log |
 | `devices` | By name: `{ width, height, phone, name, user(state), html(state) }` |
-| `scenes` | By name: `{ title, text, make(), steps }`. `make()` returns a fresh state that holds `db`. A step is `{ on, text, done(state), help, label }` |
+| `scenes` | By name: `{ title, text, make(), steps }`. `make()` returns a fresh state: `db`, and one object per device under its name, such as `{ db: seed(), phone: {} }`. A step is `{ on, text, done(state), help, label }` |
 | `first` | Scenario to start with |
 | `begin(state)` | Receives the state of the scenario that starts |
-| `act(device, action, value)` | Called for every element with `data-act="action:value"` |
-| `then` | By name: what to do with an answer. `Studio.send(device, request, "saved")` calls `then.saved` |
+| `act(device, action, value)` | Someone pressed an element with `data-act="action:value"`. The action has lowercase letters only |
+| `input(device, field, value)` | Someone typed into an element with `data-in="field"`. Keep the value in the state of the device. The studio does not draw again |
+| `escape(device)` | Someone pressed Escape on the device |
+| `then` | By name: what to do with an answer. `Studio.send(device, request, "saved")` calls `then.saved(answer, request)` and draws again. A lost answer has status 0 and the code `OFFLINE` |
 | `from(id)` | Returns a function that makes a state for "play from this screen", or nothing |
 | `controls(state)`, `commands`, `help` | Extra controls in the side panel, such as moving the clock |
 
+**State.** Everything that a device shows lives in `state[device]`. Set its `busy` before `Studio.send()`, to draw the pending control. The studio clears `busy` when the answer arrives. It also adds `log`, the requests with the newest first, which a step can read in `done(state)`.
+
+**Helpers.** `Studio.draw()` draws the devices again after a change without a request. `Studio.attr({ disabled: true, "data-act": "save" })` writes attributes and leaves out empty ones. `Studio.kb(text, icon, "name", "ln")` makes a button in the look of the studio for `controls`, and pressing it calls `commands.name`.
+
 Requests run one at a time inside the page. Roles and denials are simulated and protect nothing. The request log can lose the next answer on purpose, so a scenario can show a safe retry.
+
+### One mock, in the page and over HTTP
+
+Write the rules once, in `blueprint/mock.js`, and the records once, in `spec/fixtures.json`. The page calls `api()` itself. A frontend, [the provider tests](https://github.com/href0/karsa/blob/main/docs/PROVIDER_TESTS.md) and the journeys reach the same function through a small server:
+
+```sh
+node studio/mock.mjs . --port 4010
+```
+
+- It starts with the records of the scenario in `first`. `POST /test/reset` with JSON replaces them. A seed therefore looks like `db`. Lists of records, as a service would read them, serve both.
+- `role` comes from the header `X-Demo-Role` and `key` from `Idempotency-Key`. `path` includes the query. `size` is the number of bytes of the body. The page does not send it.
+- `body` is the parsed JSON. Text that cannot be parsed arrives as a string, so check that it is an object. Any other content type, such as `image/jpeg`, arrives as `{ type, size }` without the bytes.
+- To answer with something else than JSON, such as a sample photo, return a text `body` and its `type`.
+
+It handles one request at a time on this computer only. A project without the canvas needs a server of its own.
 
 ### Keyboard focus and messages
 
@@ -188,7 +221,8 @@ A page can pass a full project to `Studio.define()` and leave out `spec.js` and 
 | `spec.js` | Readers for Markdown, YAML and tokens, and the boards made from them |
 | `text.js` | Every word of the studio, in English and Indonesian, and the tool's name in `STUDIO_TOOL` |
 | `icons.js`, `fonts/` | Lucide icons and the Geist font |
-| `build.mjs` | Writes `data.js` and lists open points |
+| `build.mjs` | Writes `data.js` and lists open points. With `--css` it also writes the tokens for the product |
+| `mock.mjs` | Serves the mock of the prototype over HTTP |
 
 `spec.js` and `build.mjs` have no page code of their own. A command-line tool can import `readFiles`, `build` and `review` from `build.mjs`.
 

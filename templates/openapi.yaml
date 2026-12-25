@@ -2,6 +2,7 @@ openapi: 3.0.3
 info:
   title: <Product> API
   version: 0.1.0
+# Photos and other files need a decision first: docs/CONTRACTS.md, "Photos and other files".
 paths:
   /health:
     get:

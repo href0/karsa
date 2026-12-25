@@ -11,7 +11,7 @@ In the [Dota 2 story](https://www.dota2.com/workshop/requirements/oracle) a king
 
 ## Inputs
 
-Read the brief, named revision, approved requirements, unresolved choices and [rules](../../rules/README.md). Work in the product language. Keep the output professional and omit character dialogue.
+Read the brief, named revision, approved requirements, unresolved choices and [rules](../../rules/README.md). Write the content in the product language. Keep the headings, column names and IDs of the starter files in English, because the checks and the canvas read some of them. Keep the output professional and omit character dialogue.
 
 ## Procedure
 
