@@ -57,6 +57,21 @@ An entry is a table row whose first cell is an ID, a heading such as `## TC-01 Â
 
 `action.primary` becomes the CSS variable `--action-primary`. The numbers in `contrast` are the target of each pair: 4.5 for text, 3 for outlines and focus rings. The palette lists every pair with its target and result. A name with other characters than letters, digits, dots, dashes and underscores is left out, and so is a color that is not `#RRGGBB` or `#RRGGBBAA` or a size that is not a number. The build names each of them.
 
+### Hand a token change back
+
+Select nothing, or one component, and change a color or a size in the inspector. Every screen follows, and the examples to try as well. **Undo** and **Reset** go back. A code that is no color is marked and not used.
+
+**Copy JSON** gives only the tokens that changed, as entries of `tokens.json`. Replace the entries of the same name in the file and run the build. The canvas then looks like the preview.
+
+```json
+{
+  "color": { "action.primary": { "light": "#2C8C6C", "dark": "#7FD1B5", "role": "Main action" } },
+  "belowTarget": [{ "pair": ["action.on", "action.primary"], "theme": "light", "ratio": 4.1, "target": 4.5 }]
+}
+```
+
+`belowTarget` is there only when a changed color takes a pair below its target. It is a note for the person who decides, so leave it out of the file. The inspector says the same, and the build names such a pair too. When the browser refuses to copy, a dialog shows the text already selected.
+
 The YAML reader covers what OpenAPI files use: maps, lists, quotes, block text and `#` comments. It refuses anchors, tags and tabs with a line number instead of guessing. It reads the contract for display. It does not validate it against OpenAPI.
 
 ## Follow one ID
@@ -158,7 +173,7 @@ A page can pass a full project to `Studio.define()` and leave out `spec.js` and 
 ## Not covered
 
 - One prototype per project, with devices side by side
-- No editing of the specification on the canvas. Token edits last until reset, can be copied, and are never written to `tokens.json`
+- No editing of the specification on the canvas. Token edits last until reset, can be [copied](#hand-a-token-change-back), and are never written to `tokens.json`
 - No history or comments
 
 ## License

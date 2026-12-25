@@ -8,7 +8,8 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 - **Checked in hosted Chromium** — Filtering and returning on Lereng, Raka and Rantang at 1280 px and in a 390 px frame, by pointer and keyboard. The top bar no longer widens the page between 320 and 1024 px.
 - **Still open** — Real touch devices, screen readers, Safari and Firefox are untested.
 - **Components · #4** — Boards are grouped by family and show sizes. **Try it** opens one component in a dialog with its own data and a reset. See ADR-017 and [the component fields](../studio/README.md#components).
-- **Plan** — The CLI came first. #6 and #7 follow in this studio, with Lereng as the reference, and each issue lists what is already on main. See [the reasons](PLAN.md#why-the-cli-comes-before-later-stages).
+- **Token changes · #6** — The inspector copies the changed tokens as entries of `tokens.json`, with the pairs that fall below their contrast target. See [how to hand a change back](../studio/README.md#hand-a-token-change-back).
+- **Plan** — The CLI came first. #7 follows in this studio, with Lereng as the reference, and each issue lists what is already on main. See [the reasons](PLAN.md#why-the-cli-comes-before-later-stages).
 - **Next** — The command line below copies the studio into a project.
 
 ## Command line · #18 · 2026-12-25

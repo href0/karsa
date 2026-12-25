@@ -157,9 +157,10 @@ const Studio = (() => {
   }
 
   /* ---------- Tokens ---------- */
+  const papered = () => X.paper?.length === 2 && X.paper.every((k) => COLOR()[k]);
   function paintTokens() {
-    const at = X.scope || ".product", paper = X.paper?.length === 2 && COLOR()[X.paper[0]] && COLOR()[X.paper[1]];
-    $("tok").textContent = `:where(${at}){color-scheme:light}:where(.dk ${at}){color-scheme:dark}${at},.k-tok{${vars(tokVal, 0)}}.dk ${at},.dk .k-tok{${vars(tokVal, 1)}}` + (paper ? `:root{${[0, 1].map((d) => `--k-p${d}:${baseVal(X.paper[0], d)};--k-i${d}:${baseVal(X.paper[1], d)}`).join(";")}}` : "");
+    const at = X.scope || ".product";
+    $("tok").textContent = `:where(${at}){color-scheme:light}:where(.dk ${at}){color-scheme:dark}${at},.k-tok{${vars(tokVal, 0)}}.dk ${at},.dk .k-tok{${vars(tokVal, 1)}}` + (papered() ? `:root{${[0, 1].map((d) => `--k-p${d}:${tokVal(X.paper[0], d)};--k-i${d}:${tokVal(X.paper[1], d)}`).join(";")}}` : "");
     document.body.classList.toggle("dk", !!S.theme);
   }
   let before = null;
@@ -182,7 +183,24 @@ const Studio = (() => {
     const v = tokVal(k), p = tight(k), role = esc(COLOR()[k].role || "");
     return `<div class="k-tk${changed(k) ? " ch" : ""}"><input type="color" value="${v.slice(0, 7)}" data-t="${k}" aria-label="${T.colorOf} ${k}"><b title="${k}: ${role}">${k}</b><small class="${p && p.r < p.min ? "bad" : ""}">${p ? conText(p) : role}</small><input class="k-hex" data-t="hex:${k}" value="${v.slice(0, 7).toUpperCase()}" maxlength="7" spellcheck="false" aria-label="${T.codeOf} ${k}"></div>`;
   }
-  const tokActs = () => `<div class="k-act">${kb(T.undo, "undo-2", "undo", "ln", { disabled: !S.undo.length })}${kb(T.reset, "rotate-ccw", "reset", "ln", { disabled: !Object.keys(S.tok).length })}${kb(T.copyTokens, "copy", "copytok", "ln", { disabled: !Object.keys(S.tok).length })}</div>`;
+  /* Pairs below their target in either theme, if one of their colors was changed here. */
+  const lowPairs = () => allPairs().filter((p) => changed(p.k) || changed(p.on)).flatMap(({ k, on, min }) => [0, 1].filter((d) => ratio(k, on, d) < min).map((d) => ({ pair: [k, on], theme: d ? "dark" : "light", ratio: Math.floor(ratio(k, on, d) * 100 + 1e-6) / 100, target: min })));
+  /* The changed tokens as entries of tokens.json: same groups, and every field that the file has. A value that the build would refuse stays out. */
+  function tokenChanges() {
+    let file = {}; try { file = JSON.parse(X.files["tokens.json"]()) || {}; } catch (e) { /* the project has no such file, so an entry is made from what the studio knows */ }
+    const out = {}, low = lowPairs();
+    for (const k of Object.keys(S.tok)) {
+      const c = COLOR()[k], x = DIM()[k], v = S.tok[k]; let entry;
+      if (c && [v[0], v[1]].every((h) => /^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(h))) entry = Object.fromEntries(["light", "dark"].map((d, i) => [d, v[i].toLowerCase() === c[d].toLowerCase() ? c[d] : v[i].toUpperCase()]));
+      else if (!c && x && Number.isFinite(v) && v >= x.min && v <= x.max) entry = { value: v };
+      else continue;
+      const group = c ? Object.keys(file).filter((g) => file[g]?.[k]?.light).at(-1) || "color" : "dimension";
+      (out[group] ||= {})[k] = { ...(file[group]?.[k] || (c ? { light: "", dark: "", role: c.role } : { value: 0, unit: "px", min: x.min, max: x.max, role: x.role })), ...entry };
+    }
+    return low.length ? { ...out, belowTarget: low } : out;
+  }
+  const lowNote = () => { const n = lowPairs().length; return n ? T.lowPairs(n) : ""; };
+  const tokActs = () => `<div class="k-act">${kb(T.undo, "undo-2", "undo", "ln", { disabled: !S.undo.length })}${kb(T.reset, "rotate-ccw", "reset", "ln", { disabled: !Object.keys(S.tok).length })}${kb(T.copyTokens, "copy", "copytok", "ln", { disabled: !Object.keys(S.tok).length })}</div>${lowNote() ? `<p class="k-low">${lowNote()}</p>` : ""}`;
 
   /* ---------- Canvas: layout ---------- */
   const rect = {}, labs = [];
@@ -508,7 +526,7 @@ const Studio = (() => {
     const c = X.components[id], states = c.states || [], k = Math.min(S.st[id] || 0, Math.max(0, states.length - 1)), s = states[k], tok = c.tokens || [];
     const used = usedAt(id), at = [...new Set(used.map(boardId))].sort();
     const view = (w, st = "") => `<div class="${root(" k-cell")}" style="width:${c.width}px;zoom:${Math.min(1, w / c.width).toFixed(3)};${st}">${c.demo(s)}</div>`;
-    const pre = !c.demo ? "" : tok.some(changed) ? `<div class="k-cmp"><div>${view(116, esc(vars(baseVal, S.theme)))}<small>${T.before}</small></div><div>${view(116)}<small>${T.after}</small></div></div>` : view(254);
+    const pre = !c.demo ? "" : tok.some(changed) ? `<div class="k-cmp"><div${papered() ? attr({ style: `background:${baseVal(X.paper[0])};color:${baseVal(X.paper[1])}` }) : ""}>${view(116, esc(vars(baseVal, S.theme)))}<small>${T.before}</small></div><div>${view(116)}<small>${T.after}</small></div></div>` : view(254);
     return [`${id} ${c.title}`, `<div class="k-in">${head(id, c.title, c.lead)}<div class="k-act">${canTry(id) ? kb(T.trial.open, "play", "try:" + id, "k-pri", { "aria-haspopup": "dialog" }) : ""}${impactBtn(id)}</div>${pre ? `<section><div class="k-pre" aria-hidden="true">${pre}</div></section>` : ""}${states.length > 1 ? `<section><h3>${T.states}</h3><div class="k-st">${states.map((x, i) => `<button type="button" class="${i === k ? "on" : ""}" data-k="state:${id}:${i}" aria-pressed="${i === k}">${esc(x)}</button>`).join("")}</div></section>` : ""}${named(T.variants, c.variants)}${named(T.sizes, c.sizes)}${c.family ? `<section><h3>${T.family}</h3><p>${esc(c.family)}</p></section>` : ""}${fields(c)}${tok.length ? `<section><h3>${T.tokensUsed}</h3>${tok.map(tokRowEd).join("")}</section>${tokActs()}` : ""}${at.length ? ids(T.usedAt(used.length), at) : ""}${ids(T.boundTo, c.rules || [])}</div>`];
   }
   function pScr(k) {
@@ -598,14 +616,22 @@ const Studio = (() => {
   const again = (change = {}) => { startTrial(trial.id, { ...trial, ...change }); drawTrial(); };
 
   /* ---------- Files ---------- */
+  let loose = null; // a text that is no file, shown because the browser refused to copy it
   function drawFiles() {
+    if (loose) return put($("dlg"), `<header><h2 id="dlgT">${T.tokensCopied}</h2>${kb("", "x", "closedlg", "", { "aria-label": T.close })}</header><div class="k-one"><p>${T.byHand}</p><pre tabindex="0">${esc(loose)}</pre></div>`);
     put($("dlg"), `<header><h2 id="dlgT">${T.filesTitle}</h2>${kb(T.copy, "copy", "copyfile", "ln")}${kb("", "x", "closedlg", "", { "aria-label": T.close })}</header><div><nav aria-label="${T.files}">${Object.keys(X.files).map((f) => `<button type="button" class="k-b${f === S.file ? " on" : ""}" data-k="file:${esc(f)}"${f === S.file ? ' aria-current="true"' : ""}>${esc(f)}</button>`).join("")}</nav><pre tabindex="0">${esc(X.files[S.file]())}</pre></div>`);
   }
   async function clip(text, what) {
     try { await navigator.clipboard.writeText(text); say(`${what} ${T.copied}`); return true; } catch (e) { say(T.noCopy); return false; }
   }
   const flash = async (b, p) => { const ok = await p, s = b.querySelector("span"), was = s.textContent; s.textContent = ok ? T.copyDone : T.copyFail; setTimeout(() => { s.textContent = was; }, 1400); };
-  const tokenDiff = () => JSON.stringify(Object.fromEntries(Object.entries(S.tok).map(([k, v]) => [k, Array.isArray(v) ? { light: v[0], dark: v[1] } : { value: v, unit: "px" }])), null, 2);
+  /* Copy the changed tokens. If the browser refuses, show them selected, so that the keyboard can copy them. */
+  async function copyTokens() {
+    const text = JSON.stringify(tokenChanges(), null, 2), ok = await clip(text, T.tokensCopied);
+    if (ok) say(`${T.tokensCopied} ${T.copied} ${lowNote()}`.trim());
+    else { loose = text; drawFiles(); $("dlg").showModal(); const pre = $("dlg").querySelector("pre"); pre.focus(); getSelection()?.selectAllChildren(pre); }
+    return ok;
+  }
 
   /* ---------- Controls ---------- */
   function onClick(e) {
@@ -618,9 +644,9 @@ const Studio = (() => {
       trace: () => (S.trace === x ? unfilter() : filter(x)),
       state: () => { S.st[x] = +y; drawInsp(); }, ex: () => { S.ex[x] = +y; drawInsp(); },
       undo: () => { S.tok = S.undo.pop(); paintTokens(); commitTok(); }, reset: () => { S.undo.push(copy(S.tok)); S.tok = {}; paintTokens(); commitTok(); },
-      copytok: () => flash(b, clip(tokenDiff(), T.tokensCopied)),
+      copytok: () => flash(b, copyTokens()),
       rerun: () => { X.tests.rerun(); refreshBoards(flagged("tests")); drawInsp(); say(`${X.tests.results().filter((r) => r.pass).length} ${T.passCount}`); },
-      file: () => { S.file = x; drawFiles(); if (!$("dlg").open) $("dlg").showModal(); $("dlg").querySelector("pre").scrollTop = 0; }, copyfile: () => flash(b, clip(X.files[S.file](), S.file)), closedlg: () => $("dlg").close(),
+      file: () => { loose = null; S.file = x; drawFiles(); if (!$("dlg").open) $("dlg").showModal(); $("dlg").querySelector("pre").scrollTop = 0; }, copyfile: () => flash(b, clip(X.files[S.file](), S.file)), closedlg: () => $("dlg").close(),
       try: () => { startTrial(x); drawTrial(true); $("try").showModal(); $("tryBox").scrollTop = 0; }, "try-reset": () => again(), "try-close": () => $("try").close(), theme: flipTheme, fam: () => { if (slim.matches) tree(false); openFam(x); },
       "try-state": () => again({ start: one.states[x] }), "try-variant": () => again({ variant: one.variants[x][0] }), "try-size": () => again({ size: one.sizes[x][0] }),
       play: () => begin({ ...X.prototype.from(x)(), sc: "" }), dev: () => { P.dev = x; drawPlay(); }, sc: () => startScene(x), help: () => X.prototype.help[x](), drop: () => { P.drop = !P.drop; drawSide(); },
@@ -777,7 +803,7 @@ const Studio = (() => {
   return {
     define, start, tool: STUDIO_TOOL, project: () => X, text: () => T,
     esc, attr, copy, ic, code, pretty, flat, chip, chips, kb,
-    tokVal, contrast, cssName, palette, sizes, kit, impact, kindOf, missing, gapBoard,
+    tokVal, contrast, cssName, tokenChanges, palette, sizes, kit, impact, kindOf, missing, gapBoard,
     say, send, record, draw: drawPlay, last: () => P.last,
   };
 })();
