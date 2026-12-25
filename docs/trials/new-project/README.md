@@ -2,6 +2,8 @@
 
 Does Karsa take a short brief in a new domain to work packages that others can start from? Asked by [#16](https://github.com/href0/karsa/issues/16). One run at dc50254 with hosted Claude Code sessions on Linux. It shows that the way worked once. It measures no quality and no saving.
 
+The first agent opened files of two examples. [A second trial](library.md) with another brief ran without them.
+
 The project itself is in the gallery as [Kos Beres](../../../examples/kos-beres/README.md), as it came out. It is also used for [#15](https://github.com/href0/karsa/issues/15) and [#17](https://github.com/href0/karsa/issues/17).
 
 ## Brief
