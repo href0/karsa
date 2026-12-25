@@ -11,8 +11,8 @@ FIXTURE = json.loads((Path(__file__).resolve().parent / "fixtures.json").read_te
 PEOPLE = FIXTURE["people"]
 TECHNICIANS = sorted(({"id": p["technician_id"], "name": p["name"]} for p in PEOPLE.values() if p["role"] == "technician"), key=lambda t: t["name"])
 LIMIT, PHOTO_MAX, BODY_MAX = 500000, 1000000, 1400000
-ROLE = {"create": "tenant", "technicians": "manager", "assign": "manager", "decision": "owner", "start": "technician", "finish": "technician", "confirm": "tenant"}
-COMMANDS = ("assign", "decision", "start", "finish", "confirm")
+ROLE = {"create": "tenant", "technicians": "manager", "assign": "manager", "decision": "owner", "start": "technician", "finish": "technician", "confirm": "tenant", "decline": "manager"}
+COMMANDS = ("assign", "decision", "start", "finish", "confirm", "decline")
 
 
 class Refused(Exception):
@@ -38,7 +38,7 @@ def whole(value, low, high=10**9):
 def check(action, body):
     """Isian saja. True kalau sesuai skema permintaan dan aturan antar isian."""
     fields = {"create": {"request_key", "description", "photo"}, "assign": {"version", "technician_id", "estimate"}, "decision": {"version", "decision", "reason"},
-              "start": {"version"}, "finish": {"version", "note"}, "confirm": {"version", "result", "note"}}[action]
+              "start": {"version"}, "finish": {"version", "note"}, "confirm": {"version", "result", "note"}, "decline": {"version", "reason"}}[action]
     if not isinstance(body, dict) or set(body) != fields:
         return False
     if action == "create":
@@ -62,6 +62,8 @@ def check(action, body):
         return (body["decision"] == "APPROVE" and body["reason"] is None) or (body["decision"] == "REJECT" and text(body["reason"], 3))
     if action == "finish":
         return text(body["note"], 3)
+    if action == "decline":
+        return text(body["reason"], 3)
     if action == "confirm":
         return (body["result"] == "FIXED" and body["note"] is None) or (body["result"] == "NOT_FIXED" and text(body["note"], 3))
     return True
@@ -84,7 +86,7 @@ class Store:
         new = max(self.reports, default=100) + 1
         self.reports[new] = {"id": new, "house_name": person["house"], "room": person["room"], "reporter_name": person["name"], "description": content[0],
                              "reported_at": self.now, "work": "REPORTED", "approval": "NOT_REQUIRED", "technician_id": None, "technician_name": None, "estimate": None,
-                             "approval_limit": LIMIT, "reject_reason": None, "finish_note": None, "reopen_note": None, "version": 1}
+                             "approval_limit": LIMIT, "reject_reason": None, "finish_note": None, "reopen_note": None, "decline_reason": None, "version": 1}
         self.photos[new], self.keys[key] = body["photo"], (new, content)
         return 201, self.reports[new]
 
@@ -99,7 +101,8 @@ class Store:
         if body["version"] != report["version"]:
             raise Refused(409, "STALE_VERSION")
         fits = {"assign": report["work"] in ("REPORTED", "ASSIGNED"), "decision": report["approval"] == "PENDING", "start": report["work"] == "ASSIGNED",
-                "finish": report["work"] == "IN_PROGRESS", "confirm": report["work"] == "DONE"}[action]
+                "finish": report["work"] == "IN_PROGRESS", "confirm": report["work"] == "DONE",
+                "decline": report["work"] == "ASSIGNED" and report["approval"] == "REJECTED"}[action]
         if not fits:
             raise Refused(409, "INVALID_STATE")
         if action == "assign":
@@ -116,6 +119,8 @@ class Store:
             change = {"work": "IN_PROGRESS"}
         elif action == "finish":
             change = {"work": "DONE", "finish_note": body["note"].strip(), "reopen_note": None}
+        elif action == "decline":
+            change = {"work": "DECLINED", "decline_reason": body["reason"].strip()}
         else:
             change = {"work": "CONFIRMED"} if body["result"] == "FIXED" else {"work": "ASSIGNED", "reopen_note": body["note"].strip()}
         report.update(change, version=report["version"] + 1)
@@ -171,7 +176,7 @@ class Handler(BaseHTTPRequestHandler):
                     raise Refused(403, "FORBIDDEN")
                 return 200, {"technicians": TECHNICIANS}
             if match and number is None:
-                mine = sorted((r for r in store.reports.values() if visible(person, r)), key=lambda r: (r["work"] == "CONFIRMED", -r["id"]))
+                mine = sorted((r for r in store.reports.values() if visible(person, r)), key=lambda r: (r["work"] in ("CONFIRMED", "DECLINED"), -r["id"]))
                 return 200, {"total": len(mine), "reports": mine[:50]}
             if match and part in (None, "photo"):
                 report = store.find(person, number)

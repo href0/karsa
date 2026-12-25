@@ -25,7 +25,7 @@ flowchart LR
 
 ## Read and write paths
 
-Baca: request → sesi → peran → laporan dalam jangkauan BR-08 → jawaban. Daftar berisi paling banyak 50 laporan, yang belum selesai lebih dulu, lalu yang terbaru. `total` memberi jumlah semuanya.
+Baca: request → sesi → peran → laporan dalam jangkauan BR-08 → jawaban. Daftar berisi paling banyak 50 laporan, yang belum CONFIRMED atau DECLINED lebih dulu, lalu yang terbaru. `total` memberi jumlah semuanya.
 
 Tulis: request → sesi → peran → isian → transaksi (kunci laporan, jangkauan, versi, status, tulis) → laporan lengkap.
 
@@ -39,6 +39,7 @@ Tulis: request → sesi → peran → isian → transaksi (kunci laporan, jangka
 | startRepair | Baris Report dan version | work, version | – | Satu berhasil, yang lain STALE_VERSION |
 | finishRepair | Baris Report dan version | work, finish_note, reopen_note, version | – | Satu berhasil, yang lain STALE_VERSION |
 | confirmRepair | Baris Report dan version | work, reopen_note, version | – | Satu berhasil, yang lain STALE_VERSION |
+| declineRepair | Baris Report dan version | work, decline_reason, version | – | Satu berhasil, yang lain STALE_VERSION |
 
 ## Server-owned invariants
 
@@ -48,6 +49,7 @@ Tulis: request → sesi → peran → isian → transaksi (kunci laporan, jangka
 | INV-02 | APPROVED selalu untuk estimate yang sedang tersimpan | BR-05 | assignTechnician menghitung ulang approval | version pada decideCost | TC-09, service pending |
 | INV-03 | Satu kunci permintaan milik satu penghuni punya paling banyak satu laporan | BR-02 | createReport | UNIQUE (reporter_id, request_key) | TC-02, service pending |
 | INV-04 | technician_id dan estimate keduanya kosong hanya pada REPORTED | BR-03 | assignTechnician | CHECK pada tabel report | TC-04, service pending |
+| INV-05 | DECLINED hanya ada bersama REJECTED dan decline_reason, dan decline_reason kosong pada status lain | BR-10 | declineRepair, di dalam transaksi | CHECK pada tabel report | TC-22, api/test_server.py |
 
 ## Critical path trace
 
@@ -65,7 +67,7 @@ Perintah termahal: decideCost, karena mengizinkan uang keluar.
 
 ## Data and operations
 
-Indeks: report(reporter_id), report(technician_id), report(house_id), masing-masing dengan id. Migrasi pertama membuat tabel report dan photo dalam satu langkah dan bisa dibatalkan dengan menghapus keduanya selama belum ada data sungguhan. Penyimpanan foto dan cadangan menunggu OQ-08.
+Indeks: report(reporter_id), report(technician_id), report(house_id), masing-masing dengan id. Migrasi pertama membuat tabel report dan photo dalam satu langkah dan bisa dibatalkan dengan menghapus keduanya selama belum ada data sungguhan. Migrasi kedua menambah DECLINED dan decline_reason. Cara maju dan mundurnya ada di [catatan perubahan](../changes/2-tutup-tanpa-perbaikan/README.md). Penyimpanan foto dan cadangan menunggu OQ-08.
 
 ## Production controls and mock behavior
 
@@ -74,7 +76,7 @@ Indeks: report(reporter_id), report(technician_id), report(house_id), masing-mas
 | Identity | Sesi masuk dari sistem akun | Header `X-Demo-User` dengan nama buatan | Paket backend |
 | Durability | Tersimpan sebelum jawaban | Memori, hilang saat dimulai ulang | Paket backend |
 | Concurrency | Transaksi dengan kunci baris | Satu permintaan pada satu waktu | Paket backend, TC-09 |
-| Foto | Isi diperiksa sebagai gambar, data lokasi di dalam foto dibuang | Hanya byte pertama yang diperiksa | Paket backend |
+| Foto | Isi diperiksa sebagai gambar. Data lokasi di dalam foto menunggu OQ-11 | Hanya byte pertama yang diperiksa | Paket backend |
 
 ## ADR-01 · Foto dikirim sebagai base64 di dalam JSON
 

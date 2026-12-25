@@ -1,20 +1,20 @@
-# Kos Beres · revisi 1
+# Kos Beres · revisi 2
 
 Laporan kerusakan di beberapa rumah kos, dari penghuni sampai penghuni memastikan sudah beres. Semua nama dan angka contoh adalah buatan.
 
 ## Outcome
 
-Setiap laporan kerusakan punya satu catatan yang tidak hilang, dan berakhir hanya kalau penghuni sendiri bilang sudah beres.
+Setiap laporan kerusakan punya satu catatan yang tidak hilang, dan berakhir hanya dengan dua cara: penghuni sendiri bilang sudah beres, atau pengelola menutupnya tanpa perbaikan setelah pemilik menolak biayanya, dengan alasan yang dibaca penghuni.
 
 - Pelaku: penghuni, pengelola, teknisi, pemilik kos
 - Pemicu: ada barang atau bagian kamar yang rusak
 - Sekarang: laporan lewat chat, sering hilang (dari brief). Berapa yang hilang tidak diketahui
-- Ukuran yang diusulkan: setiap laporan bulan ini berstatus CONFIRMED atau punya penanggung jawab yang jelas. Angka awal belum ada
+- Ukuran yang diusulkan: setiap laporan bulan ini berstatus CONFIRMED atau DECLINED, atau punya penanggung jawab yang jelas. Angka awal belum ada
 - Biaya kalau salah: kerusakan tidak ditangani, atau uang pemilik terpakai tanpa izin
 
 ## Scope
 
-Termasuk: melapor dengan satu foto, memilih teknisi dan perkiraan biaya, persetujuan pemilik untuk perbaikan mahal, mengerjakan, memastikan sudah beres.
+Termasuk: melapor dengan satu foto, memilih teknisi dan perkiraan biaya, persetujuan pemilik untuk perbaikan mahal, mengerjakan, memastikan sudah beres, menutup laporan yang biayanya ditolak.
 
 Tidak termasuk: chat, notifikasi, pembayaran teknisi, sewa kamar, jadwal kunjungan, laporan bulanan, pendaftaran akun.
 
@@ -28,6 +28,7 @@ Asumsi: akun, kamar, rumah kos dan pemiliknya sudah ada di sistem. Satu pengelol
 | REQ-04 | Pemilik kos memutuskan perbaikan mahal sebelum dikerjakan | BR-04, BR-05, BR-09 | Perkiraan Rp750.000. Bu Wati menyetujui, lalu Anton bisa mulai | Kalau ditolak, pengelola melihat alasannya dan bisa mengubah perkiraan atau teknisi |
 | REQ-05 | Teknisi mengerjakan laporan yang diberikan kepadanya | BR-04, BR-06, BR-09 | Anton menekan Mulai kerjakan, lalu Selesai dengan catatan "Karet keran diganti" | Mulai ditolak selama pemilik belum setuju. Tidak ada yang berubah |
 | REQ-06 | Penghuni memastikan sudah beres | BR-07, BR-09 | Rani menekan Sudah beres. Laporan menjadi CONFIRMED dan selesai | Rani menekan Belum beres dengan catatan. Laporan kembali ke teknisi yang sama |
+| REQ-07 | Pengelola menutup laporan yang tidak akan diperbaiki, dan penghuni tahu alasannya | BR-10, BR-09 | Bu Wati menolak Rp750.000. Sari menekan Tutup tanpa perbaikan dengan alasan "Lemari diganti saat kontrak baru". Laporan menjadi DECLINED, dan Rani membaca alasan itu | Sebelum pemilik menolak, laporan tidak bisa ditutup. Laporan yang sudah ditutup tidak bisa dibuka lagi. Rani bisa melapor lagi |
 
 ## Business rules
 
@@ -39,9 +40,10 @@ Asumsi: akun, kamar, rumah kos dan pemiliknya sudah ada di sistem. Satu pengelol
 | BR-04 | Perkiraan di atas Rp500.000 harus disetujui pemilik rumah kos itu sebelum pekerjaan dimulai | Rp500.000 tanpa persetujuan | Rp500.001, mulai ditolak dengan APPROVAL_REQUIRED | server | Persetujuan dari brief. Angkanya asumsi, OQ-01 |
 | BR-05 | Persetujuan hanya berlaku untuk pilihan teknisi dan perkiraan yang dilihat pemilik. Setiap pilihan baru dinilai ulang dari awal | Setujui versi terbaru | Setujui setelah perkiraan berubah, STALE_VERSION | server | Asumsi |
 | BR-06 | Hanya teknisi yang dipilih yang memulai dan menyelesaikan pekerjaan. Catatan hasil 3 sampai 500 karakter | Anton pada laporannya | Budi pada laporan Anton, NOT_FOUND | server | Dari brief. Panjang catatan adalah asumsi |
-| BR-07 | Hanya penghuni yang melapor yang menutup laporan. Belum beres butuh catatan 3 sampai 500 karakter dan mengembalikan laporan ke teknisi yang sama, dengan persetujuan yang sama | Rani pada laporannya | Pengelola menutup laporan, FORBIDDEN | server | Dari brief. Pengembalian ke teknisi yang sama adalah asumsi |
+| BR-07 | Hanya penghuni yang melapor yang menyatakan perbaikan sudah beres. Belum beres butuh catatan 3 sampai 500 karakter dan mengembalikan laporan ke teknisi yang sama, dengan persetujuan yang sama | Rani pada laporannya | Pengelola menyatakan sudah beres, FORBIDDEN | server | Dari brief. Pengembalian ke teknisi yang sama adalah asumsi |
 | BR-08 | Penghuni melihat laporannya sendiri, teknisi yang diberikan kepadanya, pemilik yang ada di rumah kosnya, pengelola semuanya | Bu Wati membuka laporan Kos Melati | Pak Hadi membuka laporan Kos Melati, NOT_FOUND | server | Asumsi |
 | BR-09 | Setiap perintah menyebut versi laporan yang dilihat orang itu. Versi lama ditolak tanpa mengubah apa pun | Versi terbaru | Satu versi di belakang, STALE_VERSION | server | Asumsi, supaya dua orang tidak saling menimpa |
+| BR-10 | Pengelola boleh menutup laporan tanpa perbaikan hanya selama biayanya ditolak pemilik, dengan alasan 3 sampai 500 karakter. Laporan yang ditutup sudah selesai: tidak ada perintah lagi, dan penghuni membaca alasannya | ASSIGNED dengan REJECTED | ASSIGNED dengan PENDING, INVALID_STATE | server | OQ-07, keputusan simulasi 2026-12-25 |
 
 ## Open decisions
 
@@ -53,10 +55,11 @@ Asumsi: akun, kamar, rumah kos dan pemiliknya sudah ada di sistem. Satu pengelol
 | OQ-04 | Apa yang terjadi kalau penghuni tidak pernah memastikan? | Laporan tetap DONE sampai penghuni menjawab | Pengelola | BR-07, REQ-06 | Dipakai sungguhan |
 | OQ-05 | Cukupkah satu foto, dan sebesar apa? | Satu foto, 1.000.000 byte | Pengelola | BR-01, REQ-01 | Uji dengan HP penghuni |
 | OQ-06 | Bolehkah penghuni dan teknisi melihat perkiraan biaya? | Data laporan sama untuk semua yang boleh membukanya. Layar penghuni tidak menampilkan biaya | Pemilik kos | BR-08, REQ-02 | Dipakai sungguhan |
-| OQ-07 | Bolehkah laporan ditutup tanpa diperbaiki, misalnya karena pemilik menolak? | Tidak bisa. Laporan menunggu pilihan baru dari pengelola | Pengelola | BR-05, BR-07 | Dipakai sungguhan |
+| OQ-07 | Bolehkah laporan ditutup tanpa diperbaiki, misalnya karena pemilik menolak? | **Diputuskan 2026-12-25, simulasi:** ya, oleh pengelola, hanya setelah pemilik menolak biayanya. Lihat BR-10 dan [catatan perubahan](../changes/2-tutup-tanpa-perbaikan/README.md) | Pengelola | BR-07, BR-10, REQ-07 | – |
 | OQ-08 | Berapa lama foto dan laporan disimpan, dan siapa yang boleh menghapus? | Tidak ada penghapusan | Pemilik kos | BR-01, BR-08 | Dipakai sungguhan |
 | OQ-09 | Apakah setiap orang perlu diberi tahu saat gilirannya tiba? | Belum dibuat. Daftar laporan menandai yang butuh tindakan | Pengelola | REQ-02 | Dipakai sungguhan |
 | OQ-10 | Sistem akun apa yang dipakai, dan bagaimana orang masuk? | Belum dibuat. Tanpa mode uji, service menjawab 401 untuk semua orang | Pengelola | BR-08, semua REQ | Dipakai sungguhan |
+| OQ-11 | Haruskah server membuang data lokasi dari foto? ARCHITECTURE.md bilang ya, kontrak menjanjikan foto seperti yang dikirim | Foto disimpan apa adanya. Web menggambar ulang foto sebelum mengirim, tetapi klien lain tidak | Pemilik kos | BR-01, BR-02, REQ-01 | Dipakai sungguhan |
 
 ## Omitted sections
 
