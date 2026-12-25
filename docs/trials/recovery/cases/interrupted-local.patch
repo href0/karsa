@@ -1,0 +1,39 @@
+diff --git a/spec/mock.py b/spec/mock.py
+index b71d507..174d240 100644
+--- a/spec/mock.py
++++ b/spec/mock.py
+@@ -39,10 +39,10 @@ def check(action, body):
+     """Isian saja. True kalau sesuai skema permintaan dan aturan antar isian."""
+     fields = {"create": {"request_key", "description", "photo"}, "assign": {"version", "technician_id", "estimate"}, "decision": {"version", "decision", "reason"},
+               "start": {"version"}, "finish": {"version", "note"}, "confirm": {"version", "result", "note"}}[action]
+-    if not isinstance(body, dict) or set(body) != fields:
++    if not isinstance(body, dict) or not set(body) <= fields:
+         return False
+     if action == "create":
+-        photo = body["photo"]
++        photo = body.get("photo")
+         if not (isinstance(photo, dict) and set(photo) == {"media_type", "data"} and isinstance(photo["data"], str)):
+             return False
+         try:
+@@ -51,6 +51,8 @@ def check(action, body):
+             return False
+         if len(data) > PHOTO_MAX:
+             raise Refused(413, "PHOTO_TOO_LARGE")
++        if set(body) != fields:
++            return False
+         start = {"image/png": b"\x89PNG\r\n\x1a\n", "image/jpeg": b"\xff\xd8\xff"}.get(photo["media_type"])
+         return bool(start and data.startswith(start) and text(body["description"], 10)
+                     and isinstance(body["request_key"], str) and re.fullmatch(r"[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", body["request_key"]))
+diff --git a/web/app.css b/web/app.css
+index e273f90..867cf72 100644
+--- a/web/app.css
++++ b/web/app.css
+@@ -6,7 +6,7 @@ body { margin: 0; background: var(--surface-page); }
+ .kb.screen { width: 100%; max-width: 480px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: 20px 16px 28px; display: flex; flex-direction: column; gap: 14px; }
+ .kb h1 { font-size: 24px; line-height: 1.2; margin: 0; text-wrap: balance; }
+ .kb p { margin: 0; }
+-.kb .muted { color: var(--text-muted); font-size: 14px; }
++.kb .muted { color: var(--text-muted); font-size: 15px; }
+ .kb .top { display: flex; flex-direction: column; gap: 4px; }
+ .kb .back { align-self: flex-start; font: inherit; font-size: 14px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--action-primary); text-decoration: underline; cursor: pointer; }
+ .kb .btn { font: inherit; font-weight: 650; width: 100%; min-height: 48px; padding: 0 var(--space-control); border: 1.5px solid transparent; border-radius: var(--radius-control); background: var(--action-primary); color: var(--action-on); cursor: pointer; }

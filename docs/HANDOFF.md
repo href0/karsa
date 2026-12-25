@@ -57,14 +57,14 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 
 ## Blueprint and specialist pilots · 2026-12-25
 
-Karsa remains the working name. Branding exploration is paused and does not block delivery. See [role pilots](https://github.com/href0/karsa/issues/24) for the role work. Keep the functional skills callable by name. The blueprint ends at a reviewed handoff for parallel client and service work.
+Karsa remains the working name. Branding exploration is paused and does not block delivery. The role work is finished and [#24](https://github.com/href0/karsa/issues/24) is closed, see [the ownership map](SPECIALISTS.md). Keep the functional skills callable by name. The blueprint ends at a reviewed handoff for parallel client and service work.
 
 ## Target blueprint checkpoint · 2026-12-25
 
 - **Done** — [Lereng](../examples/lereng/README.md) is stored as the approved target with its own specification and check. See ADR-007 and ADR-008 in the [decision log](DECISIONS.md).
 - **Design source** — UI UX Pro Max 2.15.0 matched npm latest. The comparison is recorded in [the Lereng design notes](../examples/lereng/spec/DESIGN.md).
 - **Still open** — Screen readers, real touch devices, Safari and Firefox. Done since: the reusable studio follow-ups.
-- **Next** — See the studio inventory below. Role work is tracked in #24.
+- **Next** — See the studio inventory below. The role work of #24 is finished.
 
 ## Studio canvas · #5 · 2026-12-25
 
@@ -165,20 +165,22 @@ gh pr list -R href0/karsa --state open
 python3 scripts/next.py --live
 ```
 
-Read the selected issue using `gh issue view NUMBER -R href0/karsa --comments` and inspect the PR diff before resuming. If a newer checkpoint conflicts with the current code, report the mismatch and follow the verified state.
+Read the selected issue using `gh issue view NUMBER -R href0/karsa --comments` and inspect the PR diff before resuming. Then follow [Resume](../skills/karsa-handoff/SKILL.md#resume). It says what counts when Git, a decision and these notes disagree. An issue often has no checkpoint of its own. Then look for the pull request that names it, also a closed one, and read its text as the checkpoint. The branch may move while you read, so compare its head again before the first change.
 
 ## Checkpoint for an issue or PR
 
-Use at a meaningful stopping point, including before changing sessions. Keep it short and update the same work item.
+Use at a meaningful stopping point, before changing sessions and before a long run. When you may not post on GitHub, put it in the pull request text or in your report and say that it is unpublished. Keep it short and update the same work item.
 
 ```md
 ### Checkpoint · YYYY-MM-DD
-- Issue / branch / base SHA / last pushed SHA or local-only
+- Issue / PR / branch / base SHA / last pushed SHA
+- Local only: what is not pushed and where it is, or none
+- Who continues, who reviews and merges
 - Done and evidence (paths, PR, test output)
 - Still open (unchecked criteria, blockers, owners)
 - Decisions and changed assumptions
 - Checks run, failures and checks skipped
-- Next action (one file, operation or command)
+- Next action (one file, operation or command) and the result to expect
 ```
 
 For multiple contributors, each lane records progress on its own issue. The integrator reconciles this snapshot when the recommended next step changes. Avoid concurrent edits to a shared progress journal.

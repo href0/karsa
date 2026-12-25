@@ -1,0 +1,25 @@
+diff --git a/spec/HANDOFF.md b/spec/HANDOFF.md
+index 906ebbf..4ea09cf 100644
+--- a/spec/HANDOFF.md
++++ b/spec/HANDOFF.md
+@@ -5,8 +5,8 @@
+ - Decisions and open assumptions: OQ-01 sampai OQ-10 di [PRD.md](PRD.md), OQ-04 sudah diputuskan. ADR-01 sampai ADR-03 di [ARCHITECTURE.md](ARCHITECTURE.md)
+ - Checks: semua perintah di [README.md](../README.md) lulus di `main` pada 2026-12-25
+ - Not checked: tidak ada yang pernah dibuka di browser. Skenario gabungan hanya dijalankan lewat kode layar, tanpa browser
+-- Unfinished work: tidak ada
+-- Next action: jalankan skenario gabungan di browser terhadap service
++- Unfinished work: cabang `batas-isian`, dikerjakan frontend. Digabung oleh pemegang spesifikasi setelah ditinjau
++- Next action: frontend mengerjakan batas panjang di setiap isian teks, cabang `batas-isian`. Kontrak 0.1.0 tidak berubah selama itu
+ 
+ ## Frozen for every lane
+ 
+@@ -26,7 +26,8 @@
+ 
+ ### Frontend
+ 
+-1. Skenario gabungan di browser terhadap service, 390 px dan lebar layar komputer. Done when hasil akhirnya sama dengan Expected end
++1. Batas panjang di bawah setiap isian teks, sebelum orang menekan kirim: keterangan laporan, catatan hasil teknisi, catatan belum beres, alasan penolakan. Angkanya dari PRD.md. Done when `web/check/scenario.mjs` memeriksa keempatnya
++2. Skenario gabungan di browser terhadap service, 390 px dan lebar layar komputer. Done when hasil akhirnya sama dengan Expected end
+ 
+ ### Backend
+ 
