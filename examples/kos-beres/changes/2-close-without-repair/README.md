@@ -8,6 +8,10 @@ Contract 0.1.0 → 0.2.0. This is the rehearsal that [#15](https://github.com/hr
 
 In short: when the owner refuses the cost and there is no other way, the report hangs forever. The manager must be able to close it with a reason that the tenant can read. It answers OQ-07 in [PRD.md](../../spec/PRD.md#open-decisions).
 
+![Kos Beres prototype after the change: the tenant Rani reads why the report was closed, the manager Sari sees the same report as not repaired, and the owner Wati sees the refusal](closed.jpg)
+
+The scenario was played in hosted Chromium at 1440 × 900 px, from commit 5a0a819. It uses the mock in the page.
+
 ## Impact
 
 | Kind | Changed | Unchanged on purpose |
