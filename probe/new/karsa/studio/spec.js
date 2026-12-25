@@ -153,7 +153,7 @@ Object.assign(Studio, (() => {
     const idsIn = (s) => [...new Set([...(s.match(ID) || []).filter((x) => KIND[x.split("-")[0]]), ...bare(s).split(/[\s,;()]+/).filter((w) => ops[w])])];
     /* "TC-01 to TC-03" names three tests. */
     const spread = (s) => s.replace(/\b([A-Z]{2,4})-(\d{2,3})\s*(?:to|through|until|sampai|hingga|–|—|\.{2,3})\s*\1-(\d{2,3})\b/g, (all, k, a, z) => (+z > +a ? Array.from({ length: z - a + 1 }, (_, i) => `${k}-${String(+a + i).padStart(a.length, "0")}`).join(", ") : all));
-    /* The columns follow karsa/docs/TRACEABILITY.md in the source repository, so this view and that check read the same links: a column holds one
+    /* The columns follow docs/TRACEABILITY.md in the source repository, so this view and that check read the same links: a column holds one
        kind of ID, the first column of a kind counts, and text in other columns, such as an owner, links nothing. */
     const leads = (s) => { const m = bare(s).match(STARTS); return m ? KIND[m[1].split("-")[0]] : ops[bare(s).split(/[\s,;]/)[0]] ? "op" : ""; };
     const opsIn = (s) => [...new Set(bare(s).split(/[\s,;/&+]+/).filter((w) => ops[w] || (Object.keys(ops).length && !/[<>]/.test(s) && /^[a-z_][\w.-]*$/i.test(w) && !/^(and|dan|n)$/i.test(w))))];

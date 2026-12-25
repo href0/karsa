@@ -116,7 +116,7 @@ const Studio = (() => {
   <button class="k-b ico" id="tbtn" aria-label="${T.contents}" aria-expanded="false">${ic("panel-left")}</button>
   ${MARK}
   <h1>${esc(X.name)}<span>${esc(X.tagline || "")}</span></h1>
-  <div class="k-seg" role="group" aria-label="${T.mode}"${X.prototype ? "" : ' style="visibility:hidden"'}><button class="k-b" id="mCanvas">${T.canvas}</button><button class="k-b" id="mPlay">${T.play}</button></div>
+  <div class="k-seg" role="group" aria-label="${T.mode}"${X.prototype ? "" : " hidden"}><button class="k-b" id="mCanvas">${T.canvas}</button><button class="k-b" id="mPlay">${T.play}</button></div>
   <button class="k-b" id="theme"></button>
   <button class="k-b" id="files" title="${T.filesTitle}" data-k="file:${esc(S.file)}">${ic("file-text")}<span>${T.files}</span></button>
 </header>
@@ -708,7 +708,7 @@ const Studio = (() => {
     ro.observe(V); ro.observe($("play"));
   }
   function start() {
-    if (!Object.keys(X.sections).length) { document.body.innerHTML = `<div class="k-none"><h1>${T.noData}</h1><p>${T.noDataHelp}</p>${code("node karsa/studio/build.mjs .")}</div>`; return; }
+    if (!Object.keys(X.sections).length) { document.body.innerHTML = `<div class="k-none"><h1>${T.noData}</h1><p>${T.noDataHelp}</p>${code("node studio/build.mjs .")}</div>`; return; }
     const hot = self.claude?.hot; // lets a host that reloads the page restore the session
     hot?.snapshot?.(() => ({ S, P }));
     if (hot?.ready) hot.ready(run); else run(hot?.data);
