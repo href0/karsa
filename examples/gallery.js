@@ -17,6 +17,17 @@ const LEVELS = {
    simulated what a visitor could take for real */
 const GALLERY = [
   {
+    folder: "kos-beres", name: "Kos Beres", domain: "Housing", maturity: "service", language: "Indonesian",
+    text: "Tenants of boarding houses report damage with a photo, and only they say that it is fixed. Agents made it from a short brief with Karsa, and it is kept as it came out.",
+    roles: [["Tenant", "Penghuni"], ["Manager", "Pengelola"], ["Owner", "Pemilik"], ["Technician", "Teknisi"]],
+    shows: ["Approval above a limit", "Two people decide at once", "Lost answer", "Permissions"],
+    refused: { tries: "Wati approves a cost that Sari has just raised", code: "STALE_VERSION", next: "Wati sees the new amount and decides again" },
+    files: ["Requirements", "Rules", "Architecture", "Design", "Contract", "Tests", "Trace table", "Handoff", "Canvas", "Prototype", "HTTP mock", "Reference service", "Typed client"],
+    entry: "blueprint/index.html",
+    reset: "Press Ulangi skenario beside the prototype, or reload the page.",
+    simulated: ["All decisions of the product are assumptions, nobody owns it", "Four phones on one page, without a sign-in", "The page handles one request at a time and calls no server", "The mock and the service run on your computer and accept invented people"],
+  },
+  {
     folder: "lereng", name: "Lereng", domain: "Rental", maturity: "blueprint", language: "Indonesian",
     text: "A shop rents tents and gear for the mountains. A customer books on a phone, the counter hands over, takes back and settles the deposit.",
     roles: [["Customer", "Penyewa"], ["Clerk", "Petugas"], ["Owner", "Pemilik"]],
