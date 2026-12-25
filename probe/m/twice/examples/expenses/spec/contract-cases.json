@@ -1,0 +1,17 @@
+{
+  "valid": [
+    {"name": "Waiting claim", "schema": "Claim", "value": {"id": "C-206", "claimant": "Lia", "title": "Lunch with the auditors", "spent_on": "2026-12-22", "amount": 480000, "state": "WAITING", "decided_by": null, "decided_at": null, "reason": null}},
+    {"name": "Rejection with a reason", "schema": "Decision", "value": {"decision": "REJECTED", "reason": "Order this through the office account."}},
+    {"name": "Empty list", "schema": "ClaimList", "value": {"me": "Ari", "manager": false, "claims": []}}
+  ],
+  "invalid": [
+    {"name": "Decision that names who decides", "schema": "Decision", "error": "/decided_by additionalProperties", "value": {"decision": "APPROVED", "reason": null, "decided_by": "Lia"}},
+    {"name": "Unknown decision", "schema": "Decision", "error": "/decision enum", "value": {"decision": "PAID", "reason": null}},
+    {"name": "Reason left out", "schema": "Decision", "error": "/reason required", "value": {"decision": "APPROVED"}},
+    {"name": "Amount with a fraction", "schema": "Claim", "error": "/amount type", "value": {"id": "C-204", "claimant": "Ari", "title": "Train", "spent_on": "2026-12-21", "amount": 325000.5, "state": "WAITING", "decided_by": null, "decided_at": null, "reason": null}}
+  ],
+  "breaking": [
+    {"name": "Amount in another unit", "rule": "money", "set": {"/components/schemas/Claim/properties/amount/x-unit": "USD cents"}},
+    {"name": "A decision may be taken back", "rule": "enum", "set": {"/components/schemas/Claim/properties/state/enum": ["WAITING", "APPROVED", "REJECTED", "REOPENED"]}}
+  ]
+}

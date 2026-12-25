@@ -1,0 +1,128 @@
+openapi: 3.0.3
+info:
+  title: Team expenses, claims for review
+  version: 0.1.0
+  description: Example contract. No service exists. The person and the role come from the session, never from the request.
+servers:
+  - url: http://127.0.0.1:4010
+security:
+  - session: []
+paths:
+  /claims:
+    get:
+      operationId: listClaims
+      summary: The newest claims that the caller may read, newest first. A member gets their own, a manager those of the team.
+      responses:
+        '200':
+          description: At most 100 claims, and who is asking
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ClaimList'}
+              example:
+                me: Nadia
+                manager: false
+                claims:
+                  - {id: C-205, claimant: Nadia, title: Printer paper for the office, spent_on: '2026-12-22', amount: 212000, state: WAITING, decided_by: null, decided_at: null, reason: null}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+  /claims/{id}/decision:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, pattern: '^C-[0-9]{3,6}$'}
+        example: C-204
+    put:
+      operationId: decideClaim
+      summary: Approve or reject a waiting claim, once. The same decision by the same manager can be sent again and returns the stored claim.
+      description: The checks run in the order 401, FORBIDDEN, NOT_FOUND, SELF_APPROVAL, INVALID_REQUEST, ALREADY_DECIDED. A refusal changes nothing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Decision'}
+            examples:
+              approve: {summary: Approve, value: {decision: APPROVED, reason: null}}
+              reject: {summary: Reject with a reason, value: {decision: REJECTED, reason: Order this through the office account.}}
+      responses:
+        '200':
+          description: The claim as it is stored now
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Claim'}
+              example: {id: C-204, claimant: Ari, title: Train to the client in Surabaya, spent_on: '2026-12-21', amount: 325000, state: APPROVED, decided_by: Lia, decided_at: '2026-12-28T09:12:00+07:00', reason: null}
+        '400':
+          description: INVALID_REQUEST
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: {code: INVALID_REQUEST}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403':
+          description: FORBIDDEN, SELF_APPROVAL
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              examples:
+                member: {summary: The caller is no manager, value: {code: FORBIDDEN}}
+                own: {summary: The caller is the claimant, value: {code: SELF_APPROVAL}}
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: {code: NOT_FOUND}
+        '409':
+          description: ALREADY_DECIDED
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: {code: ALREADY_DECIDED}
+components:
+  securitySchemes:
+    session: {type: http, scheme: bearer, description: The server reads the person and the role from the session.}
+  responses:
+    Unauthenticated:
+      description: UNAUTHENTICATED
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {code: UNAUTHENTICATED}
+  schemas:
+    Claim:
+      type: object
+      additionalProperties: false
+      required: [id, claimant, title, spent_on, amount, state, decided_by, decided_at, reason]
+      properties:
+        id: {type: string, pattern: '^C-[0-9]{3,6}$'}
+        claimant: {type: string, description: The person who is paid back.}
+        title: {type: string, minLength: 1, maxLength: 80}
+        spent_on: {type: string, format: date, description: Day on the receipt.}
+        amount: {type: integer, minimum: 1, x-unit: IDR, description: Whole rupiah.}
+        state: {type: string, enum: [WAITING, APPROVED, REJECTED]}
+        decided_by: {type: string, nullable: true, description: The manager who decided. Null while the claim waits. Never the claimant.}
+        decided_at: {type: string, format: date-time, nullable: true, description: Time of the server. Null while the claim waits. A repeat keeps the first time.}
+        reason: {type: string, nullable: true, minLength: 1, maxLength: 200, description: Only for a rejection. Null while the claim waits and after an approval.}
+    ClaimList:
+      type: object
+      additionalProperties: false
+      required: [me, manager, claims]
+      properties:
+        me: {type: string, description: The signed-in person. A screen uses it to keep their own claims apart.}
+        manager: {type: boolean, description: Whether the person may decide claims. The server checks it again for every decision.}
+        claims:
+          type: array
+          maxItems: 100
+          items: {$ref: '#/components/schemas/Claim'}
+    Decision:
+      type: object
+      additionalProperties: false
+      required: [decision, reason]
+      properties:
+        decision: {type: string, enum: [APPROVED, REJECTED]}
+        reason: {type: string, nullable: true, minLength: 1, maxLength: 200, description: Required text for REJECTED. Null for APPROVED. The server removes spaces at both ends and then counts.}
+    Error:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: {type: string, enum: [UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, SELF_APPROVAL, INVALID_REQUEST, ALREADY_DECIDED]}
