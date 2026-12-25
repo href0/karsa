@@ -7,6 +7,8 @@
 .ex small, .ex p, .ex dt { color: var(--text-muted); font-size: 15px; }
 .ex .top { margin-bottom: -10px; }
 .ex section { display: grid; gap: 8px; }
+/* The buttons of a panel stand inside it, so that focus finds its way back when it closes. */
+.ex [data-panel] { flex: 1; display: flex; flex-direction: column; }
 .rows { list-style: none; display: grid; gap: 8px; }
 .row { font: inherit; color: inherit; text-align: left; width: 100%; min-height: 68px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 12px var(--space-row); border: 0; border-radius: var(--radius-control); background: var(--surface-sunken); }
 button.row { cursor: pointer; }
