@@ -16,43 +16,12 @@
     ]
   },
   {
-    "number": 4,
-    "version": "0.2",
-    "priority": "P0",
-    "title": "Render the interactive component and state showcase",
-    "depends_on": [
-      2,
-      3
-    ]
-  },
-  {
     "number": 5,
     "version": "0.2",
     "priority": "P0",
     "title": "Show multiple artboards on a navigable canvas",
     "depends_on": [
       2
-    ]
-  },
-  {
-    "number": 6,
-    "version": "0.2",
-    "priority": "P1",
-    "title": "Inspect component properties and preview token edits",
-    "depends_on": [
-      3,
-      4,
-      5
-    ]
-  },
-  {
-    "number": 7,
-    "version": "0.2",
-    "priority": "P0",
-    "title": "Fix keyboard, dialog and responsive behavior across the POS flow",
-    "depends_on": [
-      4,
-      5
     ]
   },
   {
@@ -69,6 +38,25 @@
     "version": "0.3",
     "priority": "P1",
     "title": "Promote clinic booking into a second worked specification",
+    "depends_on": [
+      8
+    ]
+  },
+  {
+    "number": 18,
+    "version": "0.3",
+    "priority": "P0",
+    "title": "Scaffold a project safely with a minimal CLI",
+    "depends_on": [
+      8,
+      10
+    ]
+  },
+  {
+    "number": 27,
+    "version": "0.3",
+    "priority": "P0",
+    "title": "Connect product rules, screens, contracts and tests on one canvas",
     "depends_on": [
       8
     ]
@@ -131,6 +119,15 @@
     ]
   },
   {
+    "number": 19,
+    "version": "0.5",
+    "priority": "P1",
+    "title": "Document and test portable coding-agent integrations",
+    "depends_on": [
+      18
+    ]
+  },
+  {
     "number": 16,
     "version": "0.6",
     "priority": "P0",
@@ -150,23 +147,34 @@
     ]
   },
   {
-    "number": 18,
-    "version": "0.7",
+    "number": 4,
+    "version": "0.8",
     "priority": "P0",
-    "title": "Scaffold a project safely with a minimal CLI",
+    "title": "Render the interactive component and state showcase",
     "depends_on": [
-      8,
-      10,
-      17
+      2,
+      3
     ]
   },
   {
-    "number": 19,
-    "version": "0.7",
+    "number": 6,
+    "version": "0.8",
     "priority": "P1",
-    "title": "Document and test portable coding-agent integrations",
+    "title": "Inspect component properties and preview token edits",
     "depends_on": [
-      18
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "number": 7,
+    "version": "0.8",
+    "priority": "P0",
+    "title": "Fix keyboard, dialog and responsive behavior across the POS flow",
+    "depends_on": [
+      4,
+      5
     ]
   },
   {
