@@ -184,13 +184,25 @@ Every step can be completed with either input. The keyboard pass needed extra Ta
 | CF-09 | CMP-16, SCR-03 at 500 px | Payment status and Detail are out of view | P | Keep status and action visible | High | [#7](https://github.com/href0/karsa/issues/7) |
 | CF-10 | SCR-01 to SCR-05, 701 to 1200 px | The board is scaled down instead of reflowed | P, S | Real layout for tablet widths | Medium | [#7](https://github.com/href0/karsa/issues/7) |
 | CF-11 | CMP-10, SCR-01 | Total and actions sit below the fold at 1440 × 813 and far below the products at 500 px | K, P | Keep them visible | Medium | [#7](https://github.com/href0/karsa/issues/7) |
-| CF-12 | CMP-12, CMP-01 | Hover hides the selected fill on Tempo, and disabled primary buttons still react to hover | P | Selected and disabled states win over hover | Low | [#3](https://github.com/href0/karsa/issues/3) |
-| CF-13 | All controls | The control border has 1.25:1 contrast on white and no focus token exists | S | Define border and focus tokens | Medium | [#3](https://github.com/href0/karsa/issues/3) |
+| CF-12 | CMP-12, CMP-01 | Hover hides the selected fill on Tempo, and disabled primary buttons still react to hover | P | Selected and disabled states win over hover | Low | Resolved by [#3](https://github.com/href0/karsa/issues/3), see below |
+| CF-13 | All controls | The control border has 1.25:1 contrast on white and no focus token exists | S | Define border and focus tokens | Medium | Resolved by [#3](https://github.com/href0/karsa/issues/3), see below |
 | CF-14 | CMP-26, STU-02 | The page shows no hover, focus, pressed or empty samples. Its only busy sample is static, its error field has no label and the success notice is stretched | P | Show each state from this matrix | Medium | [#4](https://github.com/href0/karsa/issues/4) |
 | CF-15 | CMP-23, CMP-24 | Opening Piutang as warehouse changes the role to owner without a notice. [The design](DESIGN.md) describes this | P | Say that the role changed | Low | [#5](https://github.com/href0/karsa/issues/5) |
 | CF-16 | CMP-22, CMP-25 | Panning works only with a pointer and the zoom resets on every page change | K, S | Keyboard panning and a kept zoom level | Low | [#5](https://github.com/href0/karsa/issues/5) |
 | CF-17 | CMP-24, CMP-11 | The picker opens over a dialog, Tab skips it and Escape closes both | K, P | One layer at a time | Low | [#5](https://github.com/href0/karsa/issues/5) |
 | CF-18 | CMP-01, SCR-04 | Settling from Piutang ends on Pesanan | K, P | Return to the screen where the action started, or confirm the move is wanted | Low | Product decision |
+
+## Token change for #3
+
+Checked on 72a71b4 in the same hosted browser on 2026-12-25, at 1440 × 900 in both themes and at 500 × 900 in the dark theme. The tables above still describe the studio before this change.
+
+| Finding | Before | After | Evidence |
+|---|---|---|---|
+| CF-12 | Hover hid the selected fill on Tunai and Tempo. A disabled primary button darkened on hover | The selected fill and the disabled look stay the same under the pointer | P for Tunai and the disabled confirm button, S for Tempo |
+| CF-13, border | 1.25:1 on white, 1.18:1 on the page | Light 3.30:1 and 3.13:1, dark 4.04:1 and 4.53:1 | S, visible in both themes P |
+| CF-13, focus | The browser's own ring | One 3 px ring, dark in the light theme, white in the dark theme and violet in the studio header | K |
+| CMP-07 | Ring cut at the grid edge | Ring drawn inside the card and fully visible | K |
+| Board size label | 3.80:1 on the canvas | 5.23:1 | S |
 
 ## Untested
 
