@@ -1,0 +1,37 @@
+/* Boards that only Lereng has. The studio styles the rest. */
+.k-ways { grid-template-columns: 1fr 1fr; padding-top: 14px; }
+.k-way h3 { font-size: 21px; padding-top: 16px; }
+.k-way small { display: block; padding-top: 6px; }
+.k-wf { position: relative; height: 300px; border-radius: 14px; background: var(--k-sec); overflow: hidden; }
+.k-wf i { position: absolute; border-radius: 5px; background: color-mix(in srgb, var(--k-ink) 16%, var(--k-sec)); }
+.k-wf .h { background: color-mix(in srgb, var(--k-ink) 38%, var(--k-sec)); border-radius: 0; }
+.k-wf .c { background: var(--k-panel); }
+.k-wf .f { background: color-mix(in srgb, var(--k-ink) 58%, var(--k-sec)); }
+.k-way.on .k-wf { box-shadow: 0 0 0 3px var(--k-acc); } .k-way.on .f { background: var(--k-acc); }
+.k-tarp { display: grid; grid-template-columns: 2fr 1fr; margin: 30px -48px 34px; }
+.k-tarp div { height: 236px; padding: 28px 48px; display: flex; flex-direction: column; justify-content: end; background-image: linear-gradient(rgb(255 255 255 / .07) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .07) 1px, transparent 1px); background-size: 14px 14px; font-size: 18px; }
+.k-tarp b { font-size: 26px; font-weight: 650; letter-spacing: -.5px; }
+.k-tarp .a { background-color: var(--surface-brand); color: var(--text-on-brand); } .k-tarp .z { background-color: var(--accent-now); color: var(--accent-on); padding-inline: 30px; }
+.k-ty { display: flex; flex-direction: column; } .k-ty > .k-type { flex: 1; }
+.k-type { display: flex; flex-direction: column; justify-content: space-between; gap: 15px; overflow: visible; background: none; color: inherit; color-scheme: inherit; }
+.k-type > div { display: grid; gap: 1px; } .k-type small { font: 450 14px Geist, sans-serif; }
+.k-type div > span { line-height: 1.15; }
+.k-arts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; background: none; color: inherit; color-scheme: inherit; overflow: visible; }
+.k-arts span { display: grid; place-items: center; border-radius: 14px; height: 138px; } .k-arts svg { height: 122px; } .k-arts b { display: block; font: 550 16px Geist, sans-serif; padding-top: 7px; }
+.k-track { position: relative; height: var(--size-row); background: linear-gradient(90deg, var(--border-default) 1px, transparent 1px) 0 0 / 25% 100%; }
+.k-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 44px; padding-top: 32px; }
+.k-reqs > div { display: grid; grid-template-columns: 84px 230px 1fr 1fr; gap: 22px; padding: 16px 0; border-top: 1px solid var(--k-line); align-items: start; font-size: 16px; line-height: 1.42; }
+.k-reqs b { font-weight: 600; display: block; line-height: 1.3; }
+.k-no { color: var(--k-mut); }
+.k-open { padding: 0 0 16px; }
+.k-open b { font-weight: 600; }
+.k-open small { display: flex; gap: 8px; align-items: center; padding-top: 5px; }
+.k-fig { margin: 0; padding-top: 14px; } .k-fig svg { width: 100%; height: auto; display: block; font-family: Geist, sans-serif; }
+.k-fig figcaption { padding-top: 26px; font-size: 18px; max-width: 44em; }
+.k-rules > div { display: grid; grid-template-columns: 76px 1fr; gap: 16px; padding: 14px 0; border-top: 1px solid var(--k-line); }
+.k-rules > div:first-child { border-top: 0; padding-top: 6px; }
+.k-rules b { font-weight: 650; }
+.k-x { font-style: normal; color: var(--k-mut); }
+.k-lanes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding-top: 14px; } .k-lanes > div { background: var(--k-sec); border-radius: 16px; padding: 24px; } .k-lanes h3 { font-size: 23px; } .k-lanes dl { margin: 0; } .k-lanes dt { color: var(--k-mut); font-size: 15px; padding-top: 12px; } .k-lanes dd { margin: 0; line-height: 1.4; }
+.k-cell > :not(button.b, .bd, .sp) { width: 100%; }
+.k-free { width: auto; height: auto; overflow: visible; background: none; }

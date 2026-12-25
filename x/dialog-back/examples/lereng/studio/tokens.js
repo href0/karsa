@@ -1,0 +1,31 @@
+/* Semantic tokens. `on` names the color it is used with, for the contrast check. Colors come from a two-sided tarpaulin, blue outside and orange inside. */
+const TOKENS = {
+  color: {
+    "surface.brand": { light: "#0F56B3", dark: "#0B3D80", role: "Kepala layar dan bidang merek", on: "text.on-brand" },
+    "text.on-brand": { light: "#FFFFFF", dark: "#FFFFFF", role: "Teks di atas bidang merek", on: "surface.brand" },
+    "action.primary": { light: "#0F56B3", dark: "#86B6FF", role: "Aksi utama, alat sedang dibawa", on: "action.on" },
+    "action.on": { light: "#FFFFFF", dark: "#071F3D", role: "Teks di atas aksi utama", on: "action.primary" },
+    "accent.now": { light: "#F47B20", dark: "#FF9447", role: "Hari ini, tanggal terpilih, terlambat, tiket", on: "accent.on" },
+    "accent.on": { light: "#23130A", dark: "#23130A", role: "Teks di atas aksen", on: "accent.now" },
+    "surface.page": { light: "#FFFFFF", dark: "#13181E", role: "Latar halaman", on: "text.default" },
+    "surface.sunken": { light: "#F3F3F1", dark: "#1C232B", role: "Panel samping dan kolom isian", on: "text.muted" },
+    "text.default": { light: "#17212B", dark: "#EDF0F3", role: "Teks utama", on: "surface.page" },
+    "text.muted": { light: "#56606A", dark: "#AAB4BE", role: "Keterangan", on: "surface.sunken" },
+    "border.default": { light: "#D8DAD7", dark: "#38424D", role: "Garis pemisah" },
+    "status.booked.bg": { light: "#DCE8FA", dark: "#17355F", role: "Latar status dipesan", on: "status.booked.fg" },
+    "status.booked.fg": { light: "#0C408A", dark: "#BBD5FF", role: "Teks status dipesan", on: "status.booked.bg" },
+    "status.late.bg": { light: "#FFE0CC", dark: "#4C2510", role: "Latar terlambat dan sisa 1", on: "status.late.fg" },
+    "status.late.fg": { light: "#8A3303", dark: "#FFC29C", role: "Teks terlambat dan sisa 1", on: "status.late.bg" },
+    "status.back.bg": { light: "#E6E8E4", dark: "#2C343C", role: "Latar sudah kembali", on: "status.back.fg" },
+    "status.back.fg": { light: "#46515B", dark: "#C0C8D0", role: "Teks sudah kembali", on: "status.back.bg" },
+    "status.danger.bg": { light: "#FBE3E0", dark: "#4B1E1B", role: "Latar pesan ditolak", on: "status.danger.fg" },
+    "status.danger.fg": { light: "#9E2018", dark: "#FFB9B1", role: "Teks pesan ditolak", on: "status.danger.bg" },
+    "focus.ring": { light: "#17212B", dark: "#FFFFFF", role: "Cincin fokus papan tik", on: "surface.page" },
+  },
+  dimension: {
+    "radius.control": { value: 8, min: 0, max: 24, role: "Sudut tombol dan isian" },
+    "radius.card": { value: 14, min: 0, max: 28, role: "Sudut panel dan kartu" },
+    "space.control": { value: 16, min: 8, max: 28, role: "Jarak samping tombol" },
+    "size.row": { value: 37, min: 30, max: 40, role: "Tinggi baris papan sewa" },
+  },
+};

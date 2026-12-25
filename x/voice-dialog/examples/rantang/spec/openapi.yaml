@@ -1,0 +1,145 @@
+openapi: 3.0.3
+info:
+  title: Rantang, team lunch
+  version: 0.1.0
+  description: Example contract. Times are in Asia/Jakarta and decided by the server.
+servers:
+  - url: http://127.0.0.1:4010
+security:
+  - session: []
+paths:
+  /days/{date}:
+    parameters:
+      - $ref: '#/components/parameters/Date'
+    get:
+      operationId: getDay
+      summary: Today's menu, the closing time and the caller's own choice.
+      responses:
+        '200':
+          description: Day as the caller may see it
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Day'}
+              example: {date: '2026-12-28', closes_at: '10:00', open: true, menu: [soto, pecel, gudeg], mine: null}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /days/{date}/meals/mine:
+    parameters:
+      - $ref: '#/components/parameters/Date'
+    put:
+      operationId: chooseMeal
+      summary: Store the caller's meal for the day. A new choice replaces the earlier one.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Choice'}
+            example: {meal: soto}
+      responses:
+        '200':
+          description: Choice stored
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Day'}
+              example: {date: '2026-12-28', closes_at: '10:00', open: true, menu: [soto, pecel, gudeg], mine: soto}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '409':
+          description: The day is closed, nothing changed
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: {code: DAY_CLOSED}
+        '422':
+          description: The meal is not on the menu, nothing changed
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: {code: UNKNOWN_MEAL}
+  /days/{date}/meals:
+    parameters:
+      - $ref: '#/components/parameters/Date'
+    get:
+      operationId: listMeals
+      summary: Every choice of the day with totals per meal, for the organizer.
+      responses:
+        '200':
+          description: Kitchen list
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/KitchenList'}
+              example:
+                date: '2026-12-28'
+                open: true
+                totals: {soto: 1, pecel: 0, gudeg: 1}
+                meals:
+                  - {person: Bram, meal: gudeg}
+                  - {person: Citra, meal: soto}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403':
+          description: Only the organizer may read the list
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: {code: FORBIDDEN}
+components:
+  securitySchemes:
+    session: {type: http, scheme: bearer, description: The role comes from the session on the server.}
+  parameters:
+    Date:
+      name: date
+      in: path
+      required: true
+      schema: {type: string, format: date}
+      example: '2026-12-28'
+  responses:
+    Unauthorized:
+      description: No valid session
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {code: UNAUTHORIZED}
+  schemas:
+    Meal: {type: string, enum: [soto, pecel, gudeg]}
+    Choice:
+      type: object
+      additionalProperties: false
+      required: [meal]
+      properties:
+        meal: {$ref: '#/components/schemas/Meal'}
+    Day:
+      type: object
+      additionalProperties: false
+      required: [date, closes_at, open, menu, mine]
+      properties:
+        date: {type: string, format: date}
+        closes_at: {type: string, pattern: '^[0-2][0-9]:[0-5][0-9]$'}
+        open: {type: boolean}
+        menu: {type: array, items: {$ref: '#/components/schemas/Meal'}}
+        mine:
+          type: string
+          nullable: true
+          enum: [soto, pecel, gudeg, null]
+    KitchenList:
+      type: object
+      additionalProperties: false
+      required: [date, open, totals, meals]
+      properties:
+        date: {type: string, format: date}
+        open: {type: boolean}
+        totals:
+          type: object
+          additionalProperties: {type: integer, minimum: 0}
+        meals:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [person, meal]
+            properties:
+              person: {type: string}
+              meal: {$ref: '#/components/schemas/Meal'}
+    Error:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: {type: string, enum: [UNAUTHORIZED, FORBIDDEN, DAY_CLOSED, UNKNOWN_MEAL]}
