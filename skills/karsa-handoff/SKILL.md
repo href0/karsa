@@ -11,9 +11,13 @@ Use the current project brief and [review rules](../../rules/README.md). Treat u
 
 Current Git revision, task status and check results. To resume, also the existing HANDOFF.md.
 
-## Resume
+## Procedure
 
-Git shows what exists. The newest decision of the owner or a reviewer says what should exist. Notes only say where to look. Follow this order when they disagree.
+Start at Resume when somebody worked on this before. Otherwise start at the second part.
+
+### Resume
+
+Git shows what exists. The newest decision of the owner or a reviewer says what should exist. Notes only say where to look. When they disagree, trust them in this order.
 
 1. Run `git fetch`. Compare the working tree, the branch, its remote and the main branch with what HANDOFF.md names. If the project uses issues or pull requests, open the linked ones, also closed ones, with their newest comments and reviews. A closed issue is neither open work nor proof of delivery. Find the change or the decision behind it.
 2. Repeat the last check that the notes report before you build on it.
@@ -22,12 +26,12 @@ Git shows what exists. The newest decision of the owner or a reviewer says what 
 5. Continue the one unfinished task, in its own files. Write down what else you find, such as a task of another lane, an open question or a rule that could be clearer, and leave it to its owner.
 6. Correct the lines of HANDOFF.md that were wrong, together with the work.
 
-## Pause or finish
+### Pause or finish
 
 Write this down before a long run too, because an interruption gives no warning.
 
 1. Inspect the latest revision and working tree. Identify any changes since the last checkpoint.
-2. Push the branch, or name the computer or patch that holds what is not pushed. Record who continues and who merges.
+2. Push the branch if you may, or name the computer or patch that holds what is not pushed. Record who continues and who merges.
 3. Summarize the active goal, decisions, changed paths and unfinished work. Exclude secrets and conversation dumps.
 4. Record commands, outcomes and the next independent action per lane. Name what nobody has run or looked at. When a frozen file changed, follow the same steps as above.
 

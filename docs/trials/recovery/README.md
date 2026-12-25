@@ -1,6 +1,6 @@
 # Session recovery · 2026-12-25
 
-Can someone go on with interrupted work from what is written down, without the earlier conversation, and do they notice when the notes are wrong? Asked by [#17](https://github.com/href0/karsa/issues/17). Eight runs with fresh hosted Claude Code agents on Linux, in two rounds. It shows that recovery worked in these cases. It measures no rate of success.
+Can someone go on with interrupted work from what is written down, without the earlier conversation, and do they notice when the notes are wrong? Asked by [#17](https://github.com/href0/karsa/issues/17). Eight runs with fresh hosted Claude Code agents on Linux, in two rounds. It shows that recovery worked in these cases. It measures no rate of success. Round 1 used Karsa at 3e781eb, round 2 the changed files at 45b6402. After round 2 only headings and two sentences of the skill were reworded.
 
 ## Cases
 
