@@ -2,6 +2,8 @@
 
 Does Karsa take a short brief in a new domain to work packages that others can start from? Asked by [#16](https://github.com/href0/karsa/issues/16). One run at dc50254 with hosted Claude Code sessions on Linux. It shows that the way worked once. It measures no quality and no saving.
 
+The first agent opened files of two examples. [A second trial](library.md) with another brief ran without them.
+
 The project itself is in the gallery as [Kos Beres](../../../examples/kos-beres/README.md), as it came out. It is also used for [#15](https://github.com/href0/karsa/issues/15) and [#17](https://github.com/href0/karsa/issues/17).
 
 ## Brief
@@ -69,6 +71,6 @@ Asked by [#15](https://github.com/href0/karsa/issues/15). One rule of the projec
 
 ## Open
 
-- The changed starter files have not been used by a fresh agent. #17 and a second trial are the next occasion.
+- The changed starter files were used in [the second trial](library.md), up to the packages. Nobody has built from those packages yet.
 - Canvas, prototype and web were never seen in a browser. No Codex, no person, no macOS or Windows.
 - Ten decisions of the product wait for an owner who does not exist: from which amount a repair is expensive, who estimates it, what happens when the cost turns out higher or the tenant never confirms, how many photos and how large, who sees the cost, closing without a repair, how long data is kept, notifications, and the account system.
