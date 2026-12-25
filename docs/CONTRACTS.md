@@ -17,7 +17,7 @@ Product data and product rules stay in these files. The tool in `tools/contract/
 Node 20+ is required. Install the pinned packages once per clone, and again when the lock changes.
 
 ```sh
-npm ci --prefix tools/contract --ignore-scripts
+npm ci --prefix tools/contract --ignore-scripts --no-bin-links
 node tools/contract/contract.mjs check path/to/your/spec
 node tools/contract/contract.mjs compare old.yaml new.yaml
 ```
@@ -75,6 +75,18 @@ The tool never stays silent about a difference it does not know. It reports it a
 - Components that no operation uses, and the OpenAPI patch version.
 
 The tool compares structure. It cannot see a changed meaning behind the same schema, such as a new rounding rule, a different order of checks or a business rule in a description. Treat such a change as breaking and raise the version by hand.
+
+## Photos and other files
+
+Decide this before writing the operation. The contract check accepts any content type, but the tools behind it speak JSON only: [the typed client](CLIENT.md) leaves out an operation with another body or answer, and [the provider tests](PROVIDER_TESTS.md) cannot send one. The recommended way keeps every business command in JSON:
+
+1. **Upload on its own.** One operation takes the bytes as `image/jpeg` or another exact type and answers with JSON, such as `{"photo_id": "p-7"}`. State the largest size and the codes for a file that is too large or of another type.
+2. **Refer to it.** The command that follows, such as creating a report, carries `photo_id`. It can be repeated safely without sending the file again. Say when a file that nobody refers to is deleted.
+3. **Download by address.** One operation answers with the image itself, so a page shows it with `<img src>`.
+
+Screens send the upload with a plain `fetch(url, { method: "POST", body: file })`. [The mock](../studio/README.md#one-mock-in-the-page-and-over-http) learns type and size of the file, and can answer with a sample image. Test the upload in the service's own tests.
+
+Base64 inside JSON works with every tool, but it is a third larger and has to fit into memory. Use it for small images only, such as a signature.
 
 ## Version numbers
 

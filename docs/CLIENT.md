@@ -22,6 +22,8 @@ It writes `api.js` and its types `api.d.ts`, and nothing else. They need no pack
 | 1 | `--check` found a missing or an old file |
 | 2 | No client can be written. The message names the operation and the reason |
 
+An operation that this client cannot do, such as a photo upload, is left out. The command names it with the reason, and so does the first part of both files. Call it with `fetch`. The other operations are written as usual. See [photos and other files](CONTRACTS.md#photos-and-other-files).
+
 ## Call an operation
 
 ```js
@@ -67,7 +69,7 @@ const { result } = await order.send("settle", () => api.settleOrder({ id: 1049, 
 
 | Setting | Says |
 |---|---|
-| `open`, required | When the command fits the record. Take it from the lifecycle in DOMAIN.md. It has to turn false once the command is stored |
+| `open`, required | When the command fits the record. Take it from the lifecycle in DOMAIN.md. It has to turn false once the command is stored. If the command can lead back to the same state, such as assigning again, compare the version of the record too |
 | `done` | When the record in a successful answer shows the command. Without it, that `open` is false is enough. Asked only with `returns` |
 | `returns` | Every command answers with the whole record. Otherwise it is read again after a success |
 | `is` | Which record is the followed one. An answer with another one counts as no answer |
@@ -96,7 +98,7 @@ node tools/client/serve.mjs path/to/your/pages --api http://127.0.0.1:4010
 node tools/client/serve.mjs path/to/your/pages --api http://127.0.0.1:4011 --port 4021
 ```
 
-Open the printed address and use `/api` as `baseUrl`. It listens on this computer only, refuses requests that come from other sites, hides files that start with a dot and does not follow links out of the folder. If the server behind it is down it answers 502, which the client treats as unknown. In production, serve both from one origin or agree on the allowed origins with the backend.
+Open the printed address and use `/api` as `baseUrl`. It listens on this computer only, refuses requests that come from other sites, hides files that start with a dot and does not give out anything above the folder. So generate the client into the folder of the pages, such as `web/client`. If the server behind it is down it answers 502, which the client treats as unknown. In production, serve both from one origin or agree on the allowed origins with the backend.
 
 To show that a screen behaves the same on the mock and on the service, let [journeys](JOURNEYS.md) follow it on both.
 
@@ -106,7 +108,7 @@ The runtime inside `api.js` comes from [templates/client/](../templates/client/)
 
 ## Limits
 
-- OpenAPI 3.0 with JSON, as [the contract check](CONTRACTS.md#limits) reads it. Other content, cookie parameters, redirects and unusual ways to write a parameter stop with a message.
+- OpenAPI 3.0 with JSON, as [the contract check](CONTRACTS.md#limits) reads it. An operation with other content, a cookie parameter, a redirect or an unusual way to write a parameter is left out.
 - `nullable` and `properties` need a `type` next to them, otherwise the generator stops. To allow null for a reference, write `nullable: true` into the schema that is referred to, and reach it through `allOf`, `oneOf` or `anyOf`.
 - A leap second in a date-time, such as 23:59:60Z, counts as unreadable, because a browser cannot read it.
 - `readOnly` and `writeOnly` are not applied. Use two schemas.

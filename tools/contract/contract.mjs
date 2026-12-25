@@ -7,7 +7,7 @@ import { isDeepStrictEqual } from "node:util";
 import { compare, operations, pointer, resolve, versionProblem } from "./compare.mjs";
 import { errors, find, reader } from "./read.mjs";
 
-const { compiler, load } = await reader().catch((e) => stop(e.message));
+const { compiler, load } = await reader().catch((e) => stop(e.message, 2)); // 2: nothing was checked
 
 function checkContract(file) {
   const problems = [], notes = [], count = { examples: 0, data: 0, rejected: 0 };
@@ -87,7 +87,7 @@ function checkCases(cases, source, doc, dir, { problems, notes, count, compile, 
 }
 
 function line({ rule, at, text }) { return `${rule} · ${at}: ${text}`; }
-function stop(text) { console.error(text); process.exit(1); }
+function stop(text, code = 1) { console.error(text); process.exit(code); }
 function files(path) { try { return find(path, ["openapi.yaml"]); } catch (e) { return stop(e.message); } }
 
 const [command, ...args] = process.argv.slice(2);

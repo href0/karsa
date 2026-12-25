@@ -18,7 +18,7 @@ TARGET = ROOT / "skills" / NAME
 NOTICE = ROOT / "licenses/ui-ux-pro-max-MIT.txt"
 MARKER = ".karsa-source.json"
 FLAGS = ["--registry=https://registry.npmjs.org", "--fetch-retries=1",
-         "--fetch-timeout=20000", "--ignore-scripts", "--no-audit", "--no-fund"]
+         "--fetch-timeout=20000", "--ignore-scripts", "--no-bin-links", "--no-audit", "--no-fund"]
 
 
 def run(cwd, *args):

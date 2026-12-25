@@ -4,7 +4,7 @@ One set of cases runs against every server of a contract: the mock, a reference 
 
 ## Run the cases
 
-They use the packages of [the contract check](CONTRACTS.md#run-the-check), installed once per clone. Start a server, then replay the cases on it.
+They use the packages of [the contract check](CONTRACTS.md#run-the-check), installed once per clone. Start a server, then replay the cases on it. [The mock of the prototype](../studio/README.md#one-mock-in-the-page-and-over-http) is one: `node studio/mock.mjs .` from the project folder.
 
 ```sh
 node tools/provider/provider.mjs path/to/your/spec --url http://127.0.0.1:4010
@@ -66,8 +66,8 @@ The file lies next to openapi.yaml. Test IDs are defined in TESTS.md and linked 
 |---|---|
 | `identities` | Headers for each test identity. An empty object sends none |
 | `path` | Values for the path of every operation. A step can replace them |
-| `read` | Requests that show the stored state, each with a name |
-| `returns` | The entry of `read` that a successful command answers with. Leave it out if commands answer with something else |
+| `read` | Requests that show the stored state, each with a name. They run before and after every step of every case. Status 404 means that the record is not there, and counts as null |
+| `returns` | The entry of `read` that a successful command answers with. Leave it out if commands answer with something else. A step can name another entry, or null for none |
 | `seeds` | Records to start from |
 | `$from` | A record from a file of the specification. Other fields beside it replace its fields |
 | `repeat` | Runs of the case, each from a new seed. Use it for requests at the same time |
@@ -77,6 +77,18 @@ A step has a request, the expected answer and optionally the stored state.
 | Request | Answer | State |
 |---|---|---|
 | `call` with an operationId, `as`, `path`, `query`, and `body`. `raw` sends text as it is. `pad` fills the body with spaces up to a number of bytes | `status`, `code` for an error, `match` for the fields that matter | `stored`, by the names in `read`, with the fields that matter |
+
+A field in `match` or `stored` that holds a list is compared as a whole. To check only the length, let the contract return a total.
+
+**A case that creates a record** starts from a seed without it. The seed fixes the next ID, so add an entry to `read` for the record that will exist, with its own `path`. It is null before and in the other cases:
+
+```json
+"read": {"list": {"call": "listReports", "as": "owner"}, "new": {"call": "getReport", "as": "owner", "path": {"id": 102}}}
+```
+
+```json
+{"call": "createReport", "as": "tenant", "body": {"text": "Leaking tap"}, "status": 201, "returns": "new", "stored": {"list": {"total": 2}}}
+```
 
 With `together`, two to six requests leave at the same moment on separate connections. `outcomes` lists the expected answers in any order, because either request may win.
 
@@ -94,8 +106,8 @@ Such a test can pass by luck, because two requests may miss each other by a mome
 
 ## Limits
 
-- An ID that the server creates during a case cannot be used in a later step. Seed the record instead.
-- Only JSON bodies are read. Response headers are not checked.
+- An ID that the server makes up at random cannot be used in a later step. Seed the record instead.
+- Only JSON bodies are sent and read, so [files](CONTRACTS.md#photos-and-other-files) are outside. Response headers are not checked.
 - Cases run one after another on one server, since each reset replaces everything. Start one server for each run.
 - A single-threaded mock passes the cases with `together` without proving anything about a service.
 - Load, response time and loss of power are outside these tests.

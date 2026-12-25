@@ -74,16 +74,19 @@ function limits(s) {
 }
 const comment = (s, extra) => note(extra, s.description, s["x-unit"] && `In ${s["x-unit"]}`, s.format && `Format ${s.format}`, ...limits(s), s.deprecated && "Deprecated");
 
+/** What the contract may say and this client cannot do, such as sending a file. The operation is left out, the others are not. */
+class Unsupported extends Error {}
+
 /** Everything the client needs to know about one operation, for the runtime and for the types. */
 function describe(op, use) {
-  const at = op.key, stop = (why) => { throw new Error(`${at}: ${why}`); }, params = {}, needs = [], fields = [];
+  const at = op.key, stop = (why) => { throw new Error(`${at}: ${why}`); }, skip = (why) => { throw new Unsupported(`${at}: ${why}`); }, params = {}, needs = [], fields = [];
   if (!op.id) stop("has no operationId");
   if (op.id === "__proto__") stop("cannot use this operationId");
   for (const p of Object.values(op.parameters)) {
     if (p.in === "header" && /^(accept|content-type|authorization)$/i.test(p.name)) continue; // OpenAPI leaves these to the client
     const s = p.schema, list = s?.type === "array", kind = list ? s.items?.type : s?.type;
-    if (p.in === "cookie") stop(`cookie ${p.name} is not supported, a browser sends cookies by itself`);
-    if (!["string", "integer", "number", "boolean"].includes(kind) || (list && (p.in !== "query" || p.explode === false)) || (p.style && p.style !== { path: "simple", query: "form", header: "simple" }[p.in])) stop(`the way ${p.name} is written is not supported`);
+    if (p.in === "cookie") skip(`cookie ${p.name} is not supported, a browser sends cookies by itself`);
+    if (!["string", "integer", "number", "boolean"].includes(kind) || (list && (p.in !== "query" || p.explode === false)) || (p.style && p.style !== { path: "simple", query: "form", header: "simple" }[p.in])) skip(`the way ${p.name} is written is not supported`);
     if (p.name === "body" || p.name === "__proto__" || Object.hasOwn(params, p.name)) stop(`two inputs would be called ${p.name}`);
     params[p.name] = p.in;
     if (p.required && p.in !== "header") needs.push(p.name);
@@ -92,7 +95,7 @@ function describe(op, use) {
   }
   const json = (content, where) => {
     const media = Object.entries(content || {}).find(([name]) => /[/+]json\b/.test(name))?.[1];
-    if (!media && Object.keys(content || {}).length) stop(`${where} is not JSON, which is not supported`);
+    if (!media && Object.keys(content || {}).length) skip(`${where} is not JSON, which is not supported`);
     return media && (media.schema || {});
   };
   const body = op.body && (json(op.body.content, "the request") ?? stop("the request has no content"));
@@ -101,8 +104,8 @@ function describe(op, use) {
   // Next to a declared success, "default" stands for the errors. Alone it stands for everything.
   const answers = {}, results = [], success = Object.keys(op.responses).some((status) => status[0] === "2");
   for (const [status, response] of Object.entries(op.responses)) {
-    if (!STATUS.test(status)) stop(`status ${status} is not supported`);
-    if (/^[13]/.test(status)) stop(`status ${status} never reaches a client`);
+    if (!STATUS.test(status)) skip(`status ${status} is not supported`);
+    if (/^[13]/.test(status)) skip(`status ${status} never reaches a client`);
     const schema = json(response.content, `the answer ${status}`);
     const listed = codes(status, response), number = /^\d+$/.test(status) ? status : "number", bodyType = schema ? type(schema) : "undefined";
     answers[status] = { ...(schema ? { body: shape(schema, use) } : {}), codes: listed, ...(status === "default" && success ? { errors: true } : {}) };
@@ -116,16 +119,23 @@ function describe(op, use) {
   };
 }
 
-/** Both files of a client, by name. The same contract always gives the same text. */
-export function generate(source, { global, file = "openapi.yaml" } = {}) {
+/** Both files of a client, by name. The same contract always gives the same text. `left` hears about each operation that is left out. */
+export function generate(source, { global, file = "openapi.yaml", left = () => {} } = {}) {
   if (global !== undefined && !NAME.test(global)) throw new Error(`${global} cannot be the name of a variable`);
   const marked = structuredClone(source), schemas = marked.components?.schemas || {};
   for (const [name, schema] of Object.entries(schemas)) if (!schema.$ref) { if (!NAME.test(name)) throw new Error(`schema ${name} cannot be the name of a type`); schema[NAMED] = name; }
-  const doc = resolve(marked), used = new Set(), ops = operations(doc).map((op) => [op, describe(op, (name) => used.add(name))]), ids = ops.map(([op]) => op.id);
+  const doc = resolve(marked), used = new Set(), all = operations(doc), ids = all.map((op) => op.id), missing = [];
+  const ops = all.flatMap((op) => {
+    const names = [];
+    try { const found = describe(op, (name) => names.push(name)); names.forEach((name) => used.add(name)); return [[op, found]]; }
+    catch (e) { if (!(e instanceof Unsupported)) throw e; missing.push(e.message.replace(/\s+/g, " ")); return []; }
+  });
+  if (missing.length && !ops.length) throw new Error(missing.join("\n"));
+  missing.forEach((why) => left(why));
   const twice = ids.find((id, i) => ids.indexOf(id) !== i);
   if (twice) throw new Error(`operationId ${twice} is used twice`);
   const contract = { title: doc.info.title, version: doc.info.version };
-  const head = `${MARK}${global ? ` --global ${global}` : ""} from ${file}, version ${doc.info.version}. Do not edit.\n`;
+  const head = `${MARK}${global ? ` --global ${global}` : ""} from ${file}, version ${doc.info.version}. Do not edit.\n${missing.map((why) => `// Left out, call it with fetch · ${why}\n`).join("")}`;
 
   // A set visits what is added on the way, so the schemas inside of schemas follow.
   const shapes = {};
@@ -170,7 +180,7 @@ async function main(args) {
   // Dependent work builds on the accepted version. A proposal in openapi.yaml reaches the client when it is accepted.
   const source = !statSync(from).isDirectory() ? from : [join(from, "openapi.accepted.yaml"), join(from, "openapi.yaml")].find(existsSync);
   if (!source) throw new Error(`${from} has no openapi.yaml`);
-  const { load } = await reader(), files = generate(load(source), { global, file: basename(source) });
+  const { load } = await reader(), files = generate(load(source), { global, file: basename(source), left: (why) => console.error(`Left out · ${why}`) });
   const now = Object.fromEntries(Object.keys(files).map((name) => [name, existsSync(join(to, name)) ? readFileSync(join(to, name), "utf8").replace(/\r\n/g, "\n") : null]));
   const old = Object.keys(files).filter((name) => now[name] !== files[name]);
   if (check) {

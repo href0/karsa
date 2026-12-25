@@ -4,7 +4,7 @@ Start with a focused issue or branch. State the user outcome, affected files and
 
 For a new skill include a short trigger, prerequisites, numbered procedure, output paths and a concrete stopping condition. Name the files it reads and writes, and give each written file a row in [the starter pack](templates/README.md#who-writes-what). `scripts/check_skills.py` compares both. For an example include a runnable path, scope, reset behavior, negative scenario and trace table.
 
-Before a pull request run `npm ci --prefix tools/contract --ignore-scripts` and `npm ci --prefix tools/typescript --ignore-scripts` once, then `python3 scripts/check.py`. When changing an API follow [the contract rules](docs/CONTRACTS.md) and [the trace rules](docs/TRACEABILITY.md) and update the examples. For visible changes record browser, viewport and interaction results. Include compatibility notes and any checks you could not run.
+Before a pull request run `npm ci --prefix tools/contract --ignore-scripts --no-bin-links` and `npm ci --prefix tools/typescript --ignore-scripts` once, then `python3 scripts/check.py`. When changing an API follow [the contract rules](docs/CONTRACTS.md) and [the trace rules](docs/TRACEABILITY.md) and update the examples. For visible changes record browser, viewport and interaction results. Include compatibility notes and any checks you could not run.
 
 [A workflow](.github/workflows/check.yml) runs the same checks on every pull request and on main. It may only read the repository and uses no secrets.
 

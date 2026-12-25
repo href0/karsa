@@ -263,7 +263,7 @@ const tests = {
     for (const f of readdirSync(join(root, "spec")).filter((f) => /\.(md|yaml)$/.test(f))) put(root, `spec/${f}`, get(root, `spec/${f}`).replace(/<[^<>\n]+>/g, "a real answer<br>"));
     const build = () => assert.equal(spawnSync(process.execPath, [`${HOME}/studio/build.mjs`, "."], { cwd: root }).status, 0), good = get(root, handoff);
     const says = (code, ...lines) => { build(); const r = cli("check", root); assert.equal(r.code, code, r.all); for (const line of lines) assert.ok(r.out.includes(line), `${line}\n${r.out}`); return r.out; };
-    assert.doesNotMatch(says(0, "Handoff: in order\n  work packages: Frontend, Backend, QA\n", "Not run or not looked at:\n  - the canvas in a browser"), /Fixtures|provider-cases|journeys/);
+    assert.doesNotMatch(says(0, "Fixtures: 1 entry named for the contract check\n", "Handoff: in order\n  work packages: Frontend, Backend, QA\n", "Not run or not looked at:\n  - the canvas in a browser"), /not compared|provider-cases|journeys/);
 
     // The copy inside the project checks the same and cannot write.
     assert.deepEqual([own("check", ".").code, own("check", ".").out], [0, cli("check", root).out]);
@@ -282,11 +282,11 @@ const tests = {
 
     const record = { status: "ok" }, valid = (...at) => put(root, "spec/contract-cases.json", JSON.stringify({ ...cases, valid: at.map((a) => ({ name: a, schema: "Health", file: "fixtures.json", at: a })) }));
     put(root, "spec/fixtures.json", JSON.stringify({ people: ["Ana"], states: { up: record, "a/b": record } }));
-    says(3, "Fixtures: open points\n  - nothing compares spec/fixtures.json");
+    valid(); says(3, "Fixtures: open points\n  - nothing compares spec/fixtures.json");
     valid("/states/up"); says(0, "Fixtures: 1 entry named for the contract check\n  not compared: /people, /states/a~1b\n");
     valid("/states/up", "/states/a~1b"); put(root, "spec/provider-cases.json", "{}"); put(root, "spec/journeys.json", "{}"); says(0, "not compared: /people\n", "provider.mjs spec --url", "journey.mjs spec");
     put(root, "spec/fixtures.json", JSON.stringify({ states: { up: { state: "ok" }, "a/b": record } })); says(3, "API contract: open points", "/states/up: fails /status required");
-    put(root, "spec/fixtures.json", "{"); says(3, "spec/fixtures.json is not valid JSON");
+    put(root, "spec/fixtures.json", "{"); const broken = cli("check", root); assert.equal(broken.code, 3, broken.all); assert.match(broken.out, /spec\/fixtures\.json is not valid JSON/);
   },
 
   "remove takes the setup away and nothing else"() {

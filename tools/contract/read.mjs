@@ -1,8 +1,11 @@
 // Read an OpenAPI file with the pinned packages. Shared by the contract, trace and provider checks.
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const INSTALL = "npm ci --prefix tools/contract --ignore-scripts";
+// No links to programs, because nothing here starts one and not every disk can hold a link.
+const HERE = relative(process.cwd(), fileURLToPath(new URL(".", import.meta.url))).split(sep).join("/") || ".";
+const INSTALL = `npm ci --prefix ${/\s/.test(HERE) ? JSON.stringify(HERE) : HERE} --ignore-scripts --no-bin-links`;
 
 const where = (e) => `${e.instancePath}${e.params.missingProperty ? "/" + e.params.missingProperty : e.params.additionalProperty ? "/" + e.params.additionalProperty : ""} ${e.keyword}`;
 /** What a compiled schema refuses about a value, such as "/due_date required". */
@@ -14,7 +17,7 @@ export async function reader() {
   for (const [name, pin] of Object.entries(pins)) {
     let found = "nothing";
     try { found = JSON.parse(readFileSync(new URL(`node_modules/${name}/package.json`, import.meta.url))).version; } catch { /* reported below */ }
-    if (found !== pin) throw new Error(`Contract check needs ${name} ${pin}, found ${found}. Run from the repository root: ${INSTALL}`);
+    if (found !== pin) throw new Error(`Contract check needs ${name} ${pin}, found ${found}. Run: ${INSTALL}`);
   }
   const [{ default: Ajv }, { default: formats }, { parse }, { openapi }] = (await Promise.all(["ajv-draft-04", "ajv-formats", "yaml", "@apidevtools/openapi-schemas"].map((name) => import(name))))
     .map((m) => (m.default?.default ? { ...m, default: m.default.default } : m));
