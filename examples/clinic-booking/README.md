@@ -45,9 +45,10 @@ The page and the tests share one mock, as [ADR-008](../../docs/DECISIONS.md) all
 | Thirteen rules broken in the mock on purpose, one at a time | All noticed by a test |
 | Contract examples against their schemas with Python jsonschema 4.26 | 32 valid, including parameters. Three wrong values refused |
 | Storage design on PostgreSQL 16.16 with parallel connections | One winner out of twenty. See [the trial](ARCHITECTURE.md#proposed-storage) |
-| Study in a browser | Pending |
+| Study in a hosted Chromium at 1440 and 500 px wide | Both winners, the offered alternative, a lost answer, a refused seat change and a late cancellation behaved as described. No sideways scrolling |
+| Focus in the same browser | It moves to the refusal. Tab and Enter choose 09:45 and lead to Book this time |
 
-**Still open:** requests at the same moment against a service, HTTP behavior, screen readers, touch devices, Safari and Firefox.
+**Still open:** requests at the same moment against a service, HTTP behavior, the manager's seat change in a browser, 360 px, 200% zoom, screen readers, touch devices, Safari and Firefox.
 
 ## Where the starter pack did not fit
 
