@@ -148,6 +148,13 @@ def check_storage():
 accepted = re.search(r"^  version: (\S+)$", (HERE.parent / "openapi.accepted.yaml").read_text(), re.M)[1]
 assert accepted == service.CONTRACT, f"The service was built against {service.CONTRACT}, but {accepted} is accepted"
 
+# Allowed or denied, every test identity has a step for every operation.
+cases = json.loads((HERE.parent / "provider-cases.json").read_text())
+steps = [r for case in cases["cases"] for step in case["steps"] for r in step.get("together", [step])] + list(cases["read"].values())
+operations = re.findall(r"operationId: (\w+)", (HERE.parent / "openapi.accepted.yaml").read_text())
+untested = {(who, call) for who in cases["identities"] for call in operations} - {(r["as"], r["call"]) for r in steps}
+assert not untested, f"No case for {sorted(untested)}"
+
 with ThreadPoolExecutor() as pool:
     jobs = [pool.submit(*job) for job in ((on_mock,), (on, service.Orders), (on, Slow), (on, NoLock), (on, NoLockNoKey), (on, WholeOrder),
                                           (on, Slow, "--only", "TC-09"), (on, NoLockNoKey, "--only", "TC-09"), (check_restart,), (check_storage,))]

@@ -61,7 +61,7 @@ A client may send only `method`, `received` and `due_date`. The server ignores n
 | INV-06 | Credit has a registered customer. Cash may have none | BR-02 | Command refuses credit without a customer | Foreign key and check constraint. An unknown ID cannot be stored with an order | TC-06 for a missing customer, TC-16 for an unknown one |
 | INV-07 | The due date was later than the business day when credit was confirmed | BR-02 | Command uses the server clock | None. A constraint against today would block later shipment of an overdue order | TC-02 with a fixed date, TC-14 after midnight in Jakarta |
 | INV-08 | Shipping changes no payment field, and paying changes no shipment field | BR-03, BR-04 | Command writes only its own columns | None | TC-03, TC-04, TC-11 at the same time |
-| INV-09 | Only the listed roles can run a command | REQ-03, REQ-04, contract | Service, before the order is read | None | TC-03, TC-04 with synthetic roles |
+| INV-09 | Only the listed roles can run a command | REQ-03, REQ-04, contract | Service, before the order is read | None | TC-03, TC-04, TC-17, TC-18 with synthetic roles |
 | INV-10 | paid_by and paid_at exist exactly while payment is PAID, and come from the server | BR-04, OQ-03 | Command inserts the payment record with the state change | Required columns in payments | TC-04, TC-06. The request schema refuses extra fields, TC-08 |
 
 ## Proposed storage

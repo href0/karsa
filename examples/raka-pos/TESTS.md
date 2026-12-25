@@ -1,11 +1,11 @@
 # Raka acceptance tests
 
-TC-01 to TC-14 are in [provider-cases.json](provider-cases.json) and run over HTTP on the [mock](../../scripts/mock.py) and the [reference service](service/server.py). Each starts from its own seed. After every step the stored order is read, and a refusal must leave it unchanged. TC-15 and TC-16 need a database and run in [the service tests](service/test.py). `python3 scripts/check.py` runs all of them.
+TC-01 to TC-14, TC-17 and TC-18 are in [provider-cases.json](provider-cases.json) and run over HTTP on the [mock](../../scripts/mock.py) and the [reference service](service/server.py). Each starts from its own seed. After every step the stored order is read, and a refusal must leave it unchanged. TC-15 and TC-16 need a database and run in [the service tests](service/test.py). `python3 scripts/check.py` runs all of them.
 
 | ID | Requirement | Scenario | Expected result |
 |---|---|---|---|
 | TC-01 | REQ-01 | Read the stored draft, then try to ship it | Draft totals 164500. Shipping gives INVALID_STATE |
-| TC-02 | REQ-02 | Confirm with credit due today, then with a later date | Same-day credit rejected, later date accepted |
+| TC-02 | REQ-02 | Confirm with credit due today, then with a later date, then once more with cash | Same-day credit rejected, later date accepted, the repeat conflicts |
 | TC-03 | REQ-03 | Cashier, then warehouse ships a credit sale, with and without content, and once more | Cashier denied, content refused, warehouse ships and payment stays the same. The repeat conflicts |
 | TC-04 | REQ-04 | Confirm on credit, ship, then the warehouse and the owner settle with 200000, and the owner repeats it | Warehouse denied, change 35500, collector and time recorded, repeated payment conflicts |
 | TC-05 | REQ-02 | Confirm with cash one rupiah short, then with the exact amount | Short cash rejected, exact cash accepted with change 0 |
@@ -16,12 +16,25 @@ TC-01 to TC-14 are in [provider-cases.json](provider-cases.json) and run over HT
 | TC-10 | REQ-03 | Warehouse and owner ship the same order at the same time | One succeeds, the other gets INVALID_STATE |
 | TC-11 | REQ-04 | The warehouse ships and the owner settles at the same time | Both succeed. The order is shipped and paid |
 | TC-12 | REQ-02 | One draft is confirmed with cash and on credit at the same time | One succeeds and is stored, the other gets INVALID_STATE |
-| TC-13 | REQ-02 | Broken JSON, a list, a day that does not exist, 4097 bytes, then 4096 bytes | Refused as INVALID_REQUEST, except the last |
+| TC-13 | REQ-02 | Broken JSON, a list, an amount that is true, empty, a fraction, negative or too high, a due date that is no date, an unknown method, 4097 bytes, then 4096 bytes | Refused as INVALID_REQUEST, except the last |
 | TC-14 | REQ-02 | At 00:30 in Jakarta, still the day before in UTC, ask for credit due on the new day, then a day later | The new day is refused, the next one accepted |
 | TC-15 | REQ-04 | The service is killed right after it confirmed a payment, then started again | The paid order is still there and the repeat conflicts. The reset does not exist |
 | TC-16 | REQ-02 | Store ten orders that break an invariant, such as an unknown customer or credit without a date | The database refuses each one and keeps the earlier order |
+| TC-17 | REQ-01, REQ-02 | On a draft: no identity or an unknown one reads and confirms, the warehouse confirms, and an unknown order | UNAUTHENTICATED, FORBIDDEN, NOT_FOUND. The draft stays |
+| TC-18 | REQ-03, REQ-04 | On a credit sale: no identity or an unknown one ships and settles, the cashier ships, the warehouse settles, and an unknown order | The same refusals. The order stays |
 
 [contract-cases.json](contract-cases.json) holds data that the schemas must accept or refuse.
+
+## Roles and operations
+
+Every pair of a test identity and an operation has a step. Allowed pairs that need two requests at once are in TC-09 to TC-12.
+
+| Identity | getOrder | confirmOrder | shipOrder | settleOrder |
+|---|---|---|---|---|
+| Cashier | TC-01 | TC-02 | denied, TC-03, TC-18 | TC-07 |
+| Warehouse | TC-01 | denied, TC-17 | TC-03 | denied, TC-04, TC-18 |
+| Owner | after every step | TC-12 | TC-10 | TC-04 |
+| None or unknown | denied, TC-17 | denied, TC-17 | denied, TC-18 | denied, TC-08, TC-18 |
 
 ## Two at once
 

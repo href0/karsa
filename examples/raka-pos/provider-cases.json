@@ -58,7 +58,8 @@
           "body": {"$from": "fixtures.json#/credit"},
           "status": 200,
           "match": {"status": "PROCESSING", "payment": "CREDIT", "due_date": "2027-01-08", "change": 0, "paid_by": null, "paid_at": null}
-        }
+        },
+        {"call": "confirmOrder", "as": "cashier", "body": {"$from": "fixtures.json#/cash"}, "status": 409, "code": "INVALID_STATE"}
       ]
     },
     {
@@ -155,6 +156,7 @@
         {"call": "settleOrder", "as": "owner", "path": {"id": 1}, "body": {}, "status": 404, "code": "NOT_FOUND"},
         {"call": "settleOrder", "as": "owner", "body": {}, "status": 400, "code": "INVALID_REQUEST"},
         {"call": "settleOrder", "as": "owner", "body": {"$from": "fixtures.json#/cash", "received": "200000"}, "status": 400, "code": "INVALID_REQUEST"},
+        {"call": "settleOrder", "as": "owner", "body": {"$from": "fixtures.json#/cash", "received": true}, "status": 400, "code": "INVALID_REQUEST"},
         {"call": "settleOrder", "as": "owner", "body": {"$from": "fixtures.json#/cash", "total": 1}, "status": 400, "code": "INVALID_REQUEST"},
         {"call": "settleOrder", "as": "owner", "body": {"$from": "fixtures.json#/credit"}, "status": 400, "code": "INVALID_REQUEST"},
         {"call": "settleOrder", "as": "owner", "body": {"$from": "fixtures.json#/cash", "received": 1}, "status": 409, "code": "INVALID_STATE"}
@@ -220,12 +222,21 @@
     },
     {
       "id": "TC-13",
-      "name": "Unreadable and oversized requests are refused, 4096 bytes are accepted",
+      "name": "Requests that do not match the schema or are too long are refused, 4096 bytes are accepted",
       "seed": "draft",
       "steps": [
         {"call": "confirmOrder", "as": "cashier", "raw": "{\"method\":", "status": 400, "code": "INVALID_REQUEST"},
         {"call": "confirmOrder", "as": "cashier", "raw": "[]", "status": 400, "code": "INVALID_REQUEST"},
         {"call": "confirmOrder", "as": "cashier", "body": {"$from": "fixtures.json#/credit", "due_date": "2027-02-30"}, "status": 400, "code": "INVALID_REQUEST"},
+        {"call": "confirmOrder", "as": "cashier", "body": {"$from": "fixtures.json#/cash", "received": true}, "status": 400, "code": "INVALID_REQUEST"},
+        {"call": "confirmOrder", "as": "cashier", "body": {"$from": "fixtures.json#/cash", "received": null}, "status": 400, "code": "INVALID_REQUEST"},
+        {"call": "confirmOrder", "as": "cashier", "body": {"$from": "fixtures.json#/cash", "received": 164500.5}, "status": 400, "code": "INVALID_REQUEST"},
+        {"call": "confirmOrder", "as": "cashier", "body": {"$from": "fixtures.json#/cash", "received": -1}, "status": 400, "code": "INVALID_REQUEST"},
+        {"call": "confirmOrder", "as": "cashier", "body": {"$from": "fixtures.json#/cash", "received": 1000000001}, "status": 400, "code": "INVALID_REQUEST"},
+        {"call": "confirmOrder", "as": "cashier", "body": {"$from": "fixtures.json#/credit", "due_date": null}, "status": 400, "code": "INVALID_REQUEST"},
+        {"call": "confirmOrder", "as": "cashier", "body": {"$from": "fixtures.json#/credit", "due_date": 20270108}, "status": 400, "code": "INVALID_REQUEST"},
+        {"call": "confirmOrder", "as": "cashier", "body": {"$from": "fixtures.json#/credit", "due_date": "2027-01-08T00:00:00+07:00"}, "status": 400, "code": "INVALID_REQUEST"},
+        {"call": "confirmOrder", "as": "cashier", "body": {"method": "TRANSFER", "received": 200000}, "status": 400, "code": "INVALID_REQUEST"},
         {"call": "confirmOrder", "as": "cashier", "body": {"$from": "fixtures.json#/cash"}, "pad": 4097, "status": 400, "code": "INVALID_REQUEST"},
         {"call": "confirmOrder", "as": "cashier", "body": {"$from": "fixtures.json#/cash"}, "pad": 4096, "status": 200, "match": {"payment": "PAID"}}
       ]
@@ -243,6 +254,38 @@
           "status": 200,
           "match": {"due_date": "2026-12-27"}
         }
+      ]
+    },
+    {
+      "id": "TC-17",
+      "name": "Without a known identity nobody reads or confirms a draft, and the warehouse may not confirm it",
+      "seed": "draft",
+      "steps": [
+        {"call": "getOrder", "as": "nobody", "status": 401, "code": "UNAUTHENTICATED"},
+        {"call": "getOrder", "as": "visitor", "status": 401, "code": "UNAUTHENTICATED"},
+        {"call": "confirmOrder", "as": "nobody", "body": {"$from": "fixtures.json#/cash"}, "status": 401, "code": "UNAUTHENTICATED"},
+        {"call": "confirmOrder", "as": "visitor", "body": {"$from": "fixtures.json#/cash"}, "status": 401, "code": "UNAUTHENTICATED"},
+        {"call": "getOrder", "as": "nobody", "path": {"id": 1}, "status": 401, "code": "UNAUTHENTICATED"},
+        {"call": "confirmOrder", "as": "warehouse", "body": {"$from": "fixtures.json#/cash"}, "status": 403, "code": "FORBIDDEN"},
+        {"call": "confirmOrder", "as": "warehouse", "body": {"$from": "fixtures.json#/credit"}, "status": 403, "code": "FORBIDDEN"},
+        {"call": "confirmOrder", "as": "warehouse", "path": {"id": 1}, "body": {}, "status": 403, "code": "FORBIDDEN"},
+        {"call": "getOrder", "as": "cashier", "path": {"id": 1}, "status": 404, "code": "NOT_FOUND"},
+        {"call": "confirmOrder", "as": "cashier", "path": {"id": 1}, "body": {}, "status": 404, "code": "NOT_FOUND"}
+      ]
+    },
+    {
+      "id": "TC-18",
+      "name": "Without a known identity nobody ships or collects, and a denied role learns nothing about the order",
+      "seed": "credit",
+      "steps": [
+        {"call": "shipOrder", "as": "nobody", "status": 401, "code": "UNAUTHENTICATED"},
+        {"call": "shipOrder", "as": "visitor", "status": 401, "code": "UNAUTHENTICATED"},
+        {"call": "settleOrder", "as": "nobody", "body": {"$from": "fixtures.json#/cash"}, "status": 401, "code": "UNAUTHENTICATED"},
+        {"call": "settleOrder", "as": "visitor", "body": {"$from": "fixtures.json#/cash"}, "status": 401, "code": "UNAUTHENTICATED"},
+        {"call": "shipOrder", "as": "cashier", "status": 403, "code": "FORBIDDEN"},
+        {"call": "shipOrder", "as": "cashier", "path": {"id": 1}, "status": 403, "code": "FORBIDDEN"},
+        {"call": "settleOrder", "as": "warehouse", "body": {"$from": "fixtures.json#/cash"}, "status": 403, "code": "FORBIDDEN"},
+        {"call": "shipOrder", "as": "warehouse", "path": {"id": 1}, "status": 404, "code": "NOT_FOUND"}
       ]
     }
   ]
