@@ -6,7 +6,7 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 
 - **Done** — [`studio/`](../studio/README.md) shows any project's specification, screens, contract, tests and work packages on one canvas. Lereng runs on it. [Rantang](../examples/rantang/README.md) is a second project in another domain. See ADR-011 in the [decision log](DECISIONS.md).
 - **Still open** — #27 also asks for restoring the prior view after a filter, and for a check on Raka, whose files can be read but have no blueprint page. Real touch devices, screen readers, Safari and Firefox are untested.
-- **Plan** — The owner agreed to bring the CLI forward and move the Raka studio work back. See [the reasons](PLAN.md#why-the-cli-comes-before-later-stages).
+- **Plan** — The CLI came first. #4, #6 and #7 now concern this studio, with Lereng as the reference, and each issue lists what is already on main. See [the reasons](PLAN.md#why-the-cli-comes-before-later-stages).
 - **Next** — The command line below copies the studio into a project.
 
 ## Command line · #18 · 2026-12-25
