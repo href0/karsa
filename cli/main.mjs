@@ -4,8 +4,8 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { Stop, inspect, plan, prompts, target, textOf, write } from "./project.mjs";
-import { HOME, VERSION, collect } from "./source.mjs";
+import { inspect, plan, prompts, target, textOf, write } from "./project.mjs";
+import { HOME, Stop, VERSION, collect } from "./source.mjs";
 import { plain as words } from "./text.mjs";
 
 const say = (text) => console.log(text), warn = (text) => console.error(text);
@@ -52,7 +52,7 @@ function check(path) {
   for (const p of left) say(words.prompt(p));
   for (const [name, needs, able, [script, ...args]] of checks) {
     const run = existsSync(join(root, needs)) && able ? spawnSync(process.execPath, [join(HOME, script), ...args], { cwd: root, encoding: "utf8" }) : null;
-    const result = !existsSync(join(root, needs)) ? "absent" : !able ? "skipped" : run.status === 0 ? "ok" : run.status === 1 ? "open" : "failed";
+    const result = !existsSync(join(root, needs)) ? "absent" : !able ? "skipped" : run.status === 0 ? "ok" : run.status === 1 ? "open" : run.status === 3 ? "unfilled" : "failed";
     say(words.check(words.checks[name], words.result[result]));
     if (run?.status) say(`${run.stdout}${run.stderr}`.trimEnd().replace(/^/gm, "  "));
     if (result !== "ok" && result !== "absent") open = true;

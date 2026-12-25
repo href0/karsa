@@ -17,6 +17,17 @@ Start with a hero. [Oracle](../../skills/karsa-oracle/SKILL.md) scopes an idea a
 3. Before changing a rule, list what it touches. Keep IDs stable.
 4. Run the checks below and report what they say.
 
+### Without skill discovery
+
+For any other agent, a chat with access to the files, or an agent that does not know the skill names:
+
+1. Ask it to read `AGENTS.md`, then this file.
+2. Name the file instead of the skill: "Read `skills/karsa-oracle/SKILL.md` and follow it. Scope a booking tool for two rooms." Links in that file start at its own folder.
+3. Go on with the skill for the next file. [The starter pack](../../templates/README.md#who-writes-what) lists which skill writes which file.
+4. End with `skills/karsa-handoff/SKILL.md`, and start the next session with the same file and the words "resume from `spec/HANDOFF.md`".
+
+You can do the same steps yourself. They are plain Markdown.
+
 ## Commands
 
 Run them from the project folder. Node 20 or later is needed, and the last two need the packages of the second line.

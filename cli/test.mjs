@@ -152,6 +152,15 @@ const tests = {
     put(copy, "rules/own.log", "private"); put(copy, "personal ignore", "*.secret\n"); git("config", "core.excludesFile", join(copy, "personal ignore")); put(copy, "skills/karsa-mock/key.secret", "private"); put(copy, ".git/info/exclude", "*.pem\n"); put(copy, "studio/key.pem", "private");
     r = setup(); assert.match(r.revision, /^[0-9a-f]{40}$/); assert.deepEqual(walk(r.root).filter((p) => /own\.log|\.secret|\.pem/.test(p)), []);
 
+    symlinkSync("own.log", join(copy, "rules/link.pem")); assert.equal(run(copy, "init", fresh(), "--dry-run").code, 0, "an ignored link is not copied and stops nothing"); rmSync(join(copy, "rules/link.pem"));
+
+    // Git is there but does not answer. Nothing would tell the ignored files apart.
+    for (const env of [{ GIT_TEST_ASSUME_DIFFERENT_OWNER: "1" }, { PATH: base }]) for (const extra of [[], ["--dry-run"]]) {
+      const root = fresh(), stopped = spawnSync(process.execPath, [join(copy, "cli"), "init", root, ...extra], { encoding: "utf8", env: { ...process.env, ...env } });
+      assert.equal(stopped.status, 2, stopped.stdout); assert.match(stopped.stderr, env.PATH ? /Git cannot read it[^]*ENOENT/ : /Git cannot read it[^]*dubious ownership/); assert.equal(existsSync(root), false);
+    }
+    const pointer = join(copy, ".git"); renameSync(pointer, join(base, "aside")); writeFileSync(pointer, "gitdir: /nowhere\n"); assert.equal(run(copy, "init", fresh()).code, 2); rmSync(pointer); renameSync(join(base, "aside"), pointer);
+
     // New and changed files are used and named, even when a setting hides new ones.
     git("config", "status.showUntrackedFiles", "no"); put(copy, "rules/draft.md", "new\n"); put(copy, "skills/karsa-new/SKILL.md", get(copy, "skills/karsa-mock/SKILL.md").replace("karsa-mock", "karsa-new")); put(copy, "LICENSE", `${get(copy, "LICENSE")}\n`);
     r = setup(); assert.match(r.revision, /^[0-9a-f]{40}-dirty$/); assert.deepEqual(r.named, ["LICENSE", "rules/draft.md", "skills/karsa-new/SKILL.md"]); assert.ok(existsSync(join(r.root, ".claude/skills/karsa-new/SKILL.md")));
@@ -163,7 +172,7 @@ const tests = {
   },
 
   "text that only looks like a starter prompt does not count"() {
-    const root = ready(), prompt = /<[^<>\n]+>/g, spec = readdirSync(join(root, "spec")).filter((f) => f.endsWith(".md"));
+    const root = ready(), prompt = /<[^<>\n]+>/g, spec = readdirSync(join(root, "spec")).filter((f) => /\.(md|yaml)$/.test(f));
     for (const f of spec) for (const code of get(ROOT, `templates/${f}`).match(/^```[\s\S]*?^```|`[^`\n]+`/gm) || []) assert.doesNotMatch(code, prompt, `templates/${f} has a prompt in code, which check cannot see`);
     for (const f of spec) for (const [tag] of get(ROOT, `templates/${f}`).matchAll(prompt)) assert.doesNotMatch(tag, /^<(a|abbr|b|br|code|dd|del|details|div|dl|dt|em|hr|i|img|ins|kbd|li|mark|ol|p|pre|q|s|samp|small|span|strong|sub|summary|sup|table|td|th|tr|u|ul|var)>$/i, `templates/${f} has a prompt that is also an HTML tag`);
     for (const f of spec) put(root, `spec/${f}`, get(root, `spec/${f}`).replace(prompt, "a real answer"));
@@ -232,12 +241,12 @@ const tests = {
     const root = ready(), pack = join(root, HOME, "tools/contract/node_modules");
     let r = cli("check", root); assert.equal(r.code, 3, r.all); assert.match(r.out, /not run, install the packages first/);
     symlinkSync(join(ROOT, "tools/contract/node_modules"), pack);
-    r = cli("check", root); assert.equal(r.code, 3, r.all); assert.match(r.out, /still a starter prompt[^]*API contract: in order/);
+    r = cli("check", root); assert.equal(r.code, 3, r.all); assert.match(r.out, /Links between IDs: not filled in yet[^]*still a starter prompt[^]*API contract: in order/);
     put(root, "spec/TRACEABILITY.md", "# Traceability\n\n| Requirement | Business rule | Screen | Operation | Test |\n|---|---|---|---|---|\n| REQ-01 | BR-01 | SCR-01 | getHealth | TC-01, TC-02 |\n");
     assert.match(cli("check", root).out, /data\.js is out of date/);
     assert.equal(spawnSync(process.execPath, [`${HOME}/studio/build.mjs`, "."], { cwd: root }).status, 0);
     r = cli("check", root); assert.equal(r.code, 3, "prompts are left"); assert.match(r.out, /spec\/PRD\.md has \d+ left, the first is <Product> in line 1\n/); assert.doesNotMatch(r.out, /TRACEABILITY\.md has/);
-    for (const f of readdirSync(join(root, "spec")).filter((f) => f.endsWith(".md"))) put(root, `spec/${f}`, get(root, `spec/${f}`).replace(/<[^<>\n]+>/g, "a real answer<br>"));
+    for (const f of readdirSync(join(root, "spec")).filter((f) => /\.(md|yaml)$/.test(f))) put(root, `spec/${f}`, get(root, `spec/${f}`).replace(/<[^<>\n]+>/g, "a real answer<br>"));
     assert.equal(spawnSync(process.execPath, [`${HOME}/studio/build.mjs`, "."], { cwd: root }).status, 0);
     const before = snapshot(root); r = cli("check", root); assert.equal(r.code, 0, r.all); assert.deepEqual(snapshot(root), before, "check wrote something");
     put(root, `${HOME}/studio/spec.js`, "broken"); rmSync(join(root, `.claude/skills/${TOOL.prefix}-oracle/SKILL.md`));

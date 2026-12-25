@@ -1,6 +1,6 @@
 # Raka component inventory
 
-Behavior of the [studio](studio/index.html) before any interface change, recorded with the [component matrix template](../../templates/COMPONENTS.md). This is a snapshot. The inventory itself changed no UI and no API. CMP-05 and CF-01 were updated after the search fix in 777f73b. Desired behavior below is a proposal for the linked issues.
+Behavior of the [studio](studio/index.html) before any interface change, recorded with the [component matrix template](../../templates/COMPONENTS.md). This is a snapshot. The inventory itself changed no UI and no API. CMP-05 and CF-01 were updated after the search fix in 777f73b. Desired behavior below is a proposal. CF-02 to CF-11 and CF-14 stay open as findings of this example. No issue covers them, because work on the canvas now goes into the shared studio, see [the plan](../../docs/PLAN.md).
 
 ## Review record
 
@@ -154,7 +154,7 @@ Closing payment never moves focus on purpose. It only looks restored when focus 
 | 500 × 800 | SCR-02 dialog | Fits the width with every control visible | None seen | Keep |
 | 500 × 800 | SCR-03 prototype | The table scrolls sideways. Pembayaran is cut and Detail is out of view | Payment status and the only action are hidden | Stacked rows or a pinned action |
 | 500 × 800 | STU-01 canvas | The board fits at 39% | POS text is too small to read | Out of scope for POS use |
-| 701 to 1200 px wide | All prototype screens | Same scaling rule S | Same as 768 px | See [#7](https://github.com/href0/karsa/issues/7) |
+| 701 to 1200 px wide | All prototype screens | Same scaling rule S | Same as 768 px | See CF-10 |
 
 ## Scenario walkthrough
 
@@ -175,19 +175,19 @@ Every step can be completed with either input. The keyboard pass needed extra Ta
 | ID | Component and screen | Observed | Evidence | Desired | Severity | Follow-up |
 |---|---|---|---|---|---|---|
 | CF-01 | CMP-05, SCR-01 | Fixed in 777f73b. Typing in the search never filtered the products. The inline handler called `list()`, which resolved to the input's own empty `list` property and threw. The function is now `listProducts()`. No other inline handler in the studio has this name clash | K, P, S | The list filters on every keystroke | High | None, resolved |
-| CF-02 | CMP-11, all dialogs | Focus does not enter the dialog, the page behind stays reachable and closing does not restore the trigger. aria-modal is missing | K, P, S | Move focus in, keep it there and restore it on every close route | High | [#7](https://github.com/href0/karsa/issues/7) |
-| CF-03 | CMP-03, CMP-04, CMP-06, CMP-09, CMP-12, CMP-20, CMP-22 to CMP-25 | Activating the control redraws it and drops focus. After Kurangi the next Tab lands on Kosongkan keranjang | K, P, S | Focus stays on the control or its replacement | High | [#7](https://github.com/href0/karsa/issues/7) |
-| CF-04 | CMP-02, SCR-01 | Kosongkan keranjang clears the cart, the customer and the draft link at once, without a confirmation or undo | P, S | Confirm or offer undo | Medium | [#7](https://github.com/href0/karsa/issues/7) |
-| CF-05 | CMP-15, SCR-02 | A past due date disables Catat tempo without a reason | K | Say which dates are accepted, next to the field | Medium | [#7](https://github.com/href0/karsa/issues/7) |
-| CF-06 | CMP-13, SCR-02 and SCR-04 | The low amount message is plain text. The field is not marked invalid and nothing is announced | K | Link the message to the field and announce it | Medium | [#7](https://github.com/href0/karsa/issues/7) |
-| CF-07 | CMP-16, CMP-09 | Repeated controls share one name. Rows expose only Detail, cart lines only Kurangi and Tambah | K, S | Include the order number or product | Medium | [#7](https://github.com/href0/karsa/issues/7) |
-| CF-08 | CMP-03, CMP-06, CMP-12, CMP-20 | The selected option is shown by color only | S | Expose the current or pressed state | Medium | [#7](https://github.com/href0/karsa/issues/7) |
-| CF-09 | CMP-16, SCR-03 at 500 px | Payment status and Detail are out of view | P | Keep status and action visible | High | [#7](https://github.com/href0/karsa/issues/7) |
-| CF-10 | SCR-01 to SCR-05, 701 to 1200 px | The board is scaled down instead of reflowed | P, S | Real layout for tablet widths | Medium | [#7](https://github.com/href0/karsa/issues/7) |
-| CF-11 | CMP-10, SCR-01 | Total and actions sit below the fold at 1440 × 813 and far below the products at 500 px | K, P | Keep them visible | Medium | [#7](https://github.com/href0/karsa/issues/7) |
+| CF-02 | CMP-11, all dialogs | Focus does not enter the dialog, the page behind stays reachable and closing does not restore the trigger. aria-modal is missing | K, P, S | Move focus in, keep it there and restore it on every close route | High | Open, no issue |
+| CF-03 | CMP-03, CMP-04, CMP-06, CMP-09, CMP-12, CMP-20, CMP-22 to CMP-25 | Activating the control redraws it and drops focus. After Kurangi the next Tab lands on Kosongkan keranjang | K, P, S | Focus stays on the control or its replacement | High | Open, no issue |
+| CF-04 | CMP-02, SCR-01 | Kosongkan keranjang clears the cart, the customer and the draft link at once, without a confirmation or undo | P, S | Confirm or offer undo | Medium | Open, no issue |
+| CF-05 | CMP-15, SCR-02 | A past due date disables Catat tempo without a reason | K | Say which dates are accepted, next to the field | Medium | Open, no issue |
+| CF-06 | CMP-13, SCR-02 and SCR-04 | The low amount message is plain text. The field is not marked invalid and nothing is announced | K | Link the message to the field and announce it | Medium | Open, no issue |
+| CF-07 | CMP-16, CMP-09 | Repeated controls share one name. Rows expose only Detail, cart lines only Kurangi and Tambah | K, S | Include the order number or product | Medium | Open, no issue |
+| CF-08 | CMP-03, CMP-06, CMP-12, CMP-20 | The selected option is shown by color only | S | Expose the current or pressed state | Medium | Open, no issue |
+| CF-09 | CMP-16, SCR-03 at 500 px | Payment status and Detail are out of view | P | Keep status and action visible | High | Open, no issue |
+| CF-10 | SCR-01 to SCR-05, 701 to 1200 px | The board is scaled down instead of reflowed | P, S | Real layout for tablet widths | Medium | Open, no issue |
+| CF-11 | CMP-10, SCR-01 | Total and actions sit below the fold at 1440 × 813 and far below the products at 500 px | K, P | Keep them visible | Medium | Open, no issue |
 | CF-12 | CMP-12, CMP-01 | Hover hides the selected fill on Tempo, and disabled primary buttons still react to hover | P | Selected and disabled states win over hover | Low | Resolved by [#3](https://github.com/href0/karsa/issues/3), see below |
 | CF-13 | All controls | The control border has 1.25:1 contrast on white and no focus token exists | S | Define border and focus tokens | Medium | Resolved by [#3](https://github.com/href0/karsa/issues/3), see below |
-| CF-14 | CMP-26, STU-02 | The page shows no hover, focus, pressed or empty samples. Its only busy sample is static, its error field has no label and the success notice is stretched | P | Show each state from this matrix | Medium | [#4](https://github.com/href0/karsa/issues/4) |
+| CF-14 | CMP-26, STU-02 | The page shows no hover, focus, pressed or empty samples. Its only busy sample is static, its error field has no label and the success notice is stretched | P | Show each state from this matrix | Medium | Open, no issue |
 | CF-15 | CMP-23, CMP-24 | Opening Piutang as warehouse changes the role to owner without a notice. [The design](DESIGN.md) describes this | P | Say that the role changed | Low | Resolved by [#5](https://github.com/href0/karsa/issues/5), see below |
 | CF-16 | CMP-22, CMP-25 | Panning works only with a pointer and the zoom resets on every page change | K, S | Keyboard panning and a kept zoom level | Low | Resolved by [#5](https://github.com/href0/karsa/issues/5), see below |
 | CF-17 | CMP-24, CMP-11 | The picker opens over a dialog, Tab skips it and Escape closes both | K, P | One layer at a time | Low | Resolved by [#5](https://github.com/href0/karsa/issues/5), see below |
@@ -231,7 +231,7 @@ Checked on 53b6e0b and 8449812 in the same hosted browser on 2026-12-25, at 1366
 
 - The canvas at 390 px in a real browser, a real mouse wheel or trackpad, and touch. Pinch zoom is not built, so touch zooms with the buttons.
 
-- Widths below 500 px, including 360 and 390 px. The hosted browser stops at 500 px. #7 asks for 360, 768 and 1440 px.
+- Widths below 500 px, including 360 and 390 px. The hosted browser stops at 500 px. A review of the findings above needs 360, 768 and 1440 px.
 - 200% browser zoom and text-only zoom.
 - Touch, real devices, Safari, Firefox, forced colors and reduced motion.
 - Screen readers. Names and roles come from the browser's accessibility tree, not from a reader.

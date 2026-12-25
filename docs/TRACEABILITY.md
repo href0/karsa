@@ -54,7 +54,10 @@ Each problem names the affected IDs and every file and line where they appear.
 | `orphan` | An ID is defined, but no row links it to anything and no reason is given |
 | `duplicate` | One ID is defined twice or in two files |
 | `mismatch` | A home file links two IDs that the trace table does not link, or an ID is both linked and left out |
-| `unreadable` | A cell holds something else than IDs, a starter prompt is still there, or the contract cannot be read |
+| `unreadable` | A cell holds something else than IDs, or the contract cannot be read |
+| `unfilled` | Not wrong, but not done. The trace table still holds a starter prompt, or an ID has no link yet while the table or its own entry holds one. The sample contract counts as an entry until its title is changed |
+
+A specification with only `unfilled` entries is still being written, for example during discovery. The check names every place and ends with its own exit code, never with 0. As soon as one other problem exists, the check fails as before, and a finished table turns each missing link into `orphan`.
 
 A requirement or rule without a test is a note and not a failure. The person who reviews decides whether it needs one.
 
@@ -77,6 +80,7 @@ Add `--json` to either command for one JSON object on standard output.
 | 0 | In order |
 | 1 | The specification has problems, or the ID is unknown |
 | 2 | The command could not run: wrong arguments, no such directory, no specification in it, or packages missing |
+| 3 | Nothing is wrong, but starter prompts are left. Treat it as a failure for work that should be finished |
 
 `check` returns `ok` and `specs`, each with `spec`, `ok`, `count`, `problems` (`kind`, `ids`, `at`, `message`) and `notes`. `impact` returns `ok`, `exists`, `id`, `title`, `at`, `leftOut`, `rows`, `affected` with one list per kind, `fixtures`, `contractData`, `mentions` and `problems`. With exit code 2 the object holds `ok` and `error`. The words in the table above are stable. Sentences in `message` may change.
 
