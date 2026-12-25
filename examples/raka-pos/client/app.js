@@ -91,6 +91,7 @@ async function submit(name) {
   mark(name, wrong || "");
   if (wrong) return;
   say(null);
+  el("sim-note").textContent = "";
   last = { command: name, body };
   const outcome = await (name === "ship" ? mine.ship() : mine[name](body));
   if (mine !== raka) return;
@@ -107,7 +108,7 @@ function pick() { const method = el("confirm").elements.method.value; for (const
 for (const name of COMMANDS) el(name).addEventListener("submit", (/** @type {Event} */ e) => { e.preventDefault(); submit(name); });
 el("confirm").addEventListener("change", (/** @type {any} */ e) => { if (e.target.name === "method") { pick(); mark("confirm", ""); } });
 el("refresh").addEventListener("click", () => { if (!raka.order.state.busy) check(); });
-el("role").addEventListener("change", () => say(null));
+el("role").addEventListener("change", () => { if (!raka.order.state.doubt) say(null); });
 
 // Someone else at another device. It uses its own client, without the failures above, and this page hears nothing of it.
 el("other").addEventListener("click", async () => {

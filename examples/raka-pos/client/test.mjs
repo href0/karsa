@@ -77,13 +77,20 @@ const journeys = {
     assert.deepEqual([raka.order.state.record.payment, raka.order.state.record.paid_by, raka.order.state.fresh], ["PAID", "demo-owner", true]);
     assert.match(explain(late, raka.order.state, "settle", cash).text, /demo-owner[^]*Rp200\.000/);
   },
+  async "cash for an order that someone else put on credit is still to be recorded"({ raka, other }) {
+    await raka.order.refresh(); await other.order.refresh(); await other.confirm(credit);
+    const late = await raka.confirm(cash);
+    assert.equal(late.answer.code, "INVALID_STATE");
+    assert.match(explain(late, raka.order.state, "confirm", cash).text, /belum tercatat[^]*Lunasi tunai/);
+    assert.equal((await raka.settle(cash)).result, "done");
+  },
   async "a lost answer is not paid twice"({ raka, sent }) {
     await raka.order.refresh(); await raka.confirm(credit);
     sent.posts = 0; sent.fault = "lost";
     const outcome = await raka.settle(cash);
     assert.deepEqual([outcome.result, sent.posts, raka.order.state.doubt], ["changed", 1, null]);
     assert.equal(raka.order.state.record.paid_by, "demo-cashier");
-    assert.match(explain(outcome, raka.order.state, "settle", cash).text, /demo-cashier[^]*Jangan terima uang lagi/);
+    assert.match(explain(outcome, raka.order.state, "settle", cash).text, /Jangan terima uang lagi[^]*demo-cashier/);
     assert.equal(OPEN.settle(raka.order.state.record), false, "the page offers no second payment");
   },
   async "a command that never arrived may be sent again"({ raka, sent }) {

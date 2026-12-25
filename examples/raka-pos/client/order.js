@@ -37,7 +37,7 @@ function readRupiah(text) {
 }
 
 /** Who took the cash. The shop owner resolves a doubt, by OQ-03. @param {Order} o */
-const collected = (o) => `Pesanan sudah lunas. Uang dicatat oleh ${o.paid_by}, ${moment(o.paid_at || "")}, kembalian ${rupiah(o.change)}.`;
+const collected = (o) => `Pesanan sudah lunas. Jangan terima uang lagi.\nDicatat oleh ${o.paid_by}, ${moment(o.paid_at || "")}, kembalian ${rupiah(o.change)}. Jika itu bukan Anda, laporkan kepada pemilik toko.`;
 
 /** @type {Record<RakaApi.Schemas.Error["code"], string>} */
 const REFUSED = {
@@ -62,11 +62,12 @@ function explain(outcome, { record, fresh }, command, body = {}) {
   if (result === "read") return { tone: "good", text: "Data pesanan sudah terbaru." };
   if (result === "done") return { tone: "good", text: command === "ship" ? "Pesanan dikirim. Pembayaran tidak berubah." : cash ? `Pembayaran tercatat. Kembalian ${rupiah(record?.change || 0)}.` : "Pesanan dikonfirmasi dengan tempo." };
   if (result === "open") return { tone: "warn", text: "Belum tercatat di server. Isian Anda masih ada, jadi Anda bisa mengirim lagi. Jika kiriman pertama ternyata menyusul, server menolak yang kedua." };
-  if (result === "changed" && cash && record?.payment === "CREDIT") return { tone: "warn", text: `Uang ini belum tercatat, karena pesanan sudah dikonfirmasi dengan tempo. Catat lewat Lunasi tunai.${typed}` };
-  if (result === "changed") return { tone: "warn", text: cash ? `${now}\nJangan terima uang lagi. Jika bukan Anda yang tercatat, laporkan kepada pemilik toko.${typed}` : `Perintah ini, atau perintah orang lain, sudah tercatat. ${now}` };
+  const behind = result === "changed" || (answer?.kind === "refused" && answer.code === "INVALID_STATE");
+  if (behind && cash && fresh && record?.payment === "CREDIT") return { tone: "warn", text: `Uang ini belum tercatat, karena pesanan sudah dikonfirmasi dengan tempo. Catat lewat Lunasi tunai.${typed}` };
+  if (result === "changed") return { tone: "warn", text: cash ? now + typed : `Perintah ini, atau perintah orang lain, sudah tercatat. ${now}` };
   if (result === "unknown") return { tone: "bad", text: `Hasil belum diketahui.${cash ? " Periksa pesanan sebelum menerima uang lagi." : " Periksa pesanan sebelum mengirim lagi."}` };
   if (answer?.kind !== "refused") return { tone: "bad", text: "Server tidak menjawab. Data yang terlihat mungkin sudah lama." };
-  if (answer.code === "INVALID_STATE") return { tone: "warn", text: `${REFUSED.INVALID_STATE} ${now}${typed}` };
+  if (behind) return { tone: "warn", text: `${REFUSED.INVALID_STATE} ${now}${typed}` };
   if (answer.code === "INVALID_PAYMENT") return { tone: "bad", field: true, text: cash ? "Masukkan nominal rupiah yang cukup." : "Tempo memerlukan pelanggan terdaftar dan tanggal setelah hari ini, menurut tanggal server." };
   return { tone: "bad", text: REFUSED[/** @type {keyof typeof REFUSED} */ (answer.code)] || "Permintaan ditolak." };
 }

@@ -10,6 +10,7 @@ h2 { font-size: var(--type-heading); }
 main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); align-items: start; gap: var(--space-control); }
 section, aside { min-width: 0; display: grid; gap: var(--space-control); padding: var(--space-panel); background: var(--surface-raised); border: 1px solid var(--border-subtle); border-radius: var(--radius-panel); }
 aside { background: none; border: 1px dashed var(--border-control); font-size: var(--type-control); }
+section:not(:has(> :not(:empty, [hidden]))) { display: none; }
 form { display: grid; gap: var(--space-control); }
 fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: var(--space-inline); }
 legend { padding: 0; margin-bottom: var(--space-inline); font-weight: var(--weight-control); }
@@ -27,7 +28,7 @@ button.main:hover { background: var(--action-hover); }
 :focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
 [aria-invalid=true] { border-color: var(--border-danger); }
 .error { color: var(--status-overdue-fg); }
-.error:empty, #notice:empty, #sim-note:empty, #source-note:empty { display: none; }
+.error:empty, #badges:empty, #facts:empty, #notice:empty, #sim-note:empty, #source-note:empty { display: none; }
 #badges { display: flex; flex-wrap: wrap; gap: var(--space-inline); }
 #badges span { padding: var(--space-tight) var(--space-compact); border-radius: var(--radius-pill); font-size: var(--type-control); font-weight: var(--weight-strong); }
 dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: var(--space-inline) var(--space-control); }
