@@ -1,5 +1,14 @@
 # Handoff
 
+## Revisi 2
+
+- Perubahan: laporan bisa ditutup tanpa perbaikan setelah pemilik menolak biayanya, REQ-07 dan BR-10. Kontrak 0.2.0. Dampak, urutan pengiriman, migrasi dan cara mundur ada di [catatan perubahan](../changes/2-close-without-repair/README.md)
+- Status: service, web, tiruan dan tes sudah mengikuti 0.2.0. Keputusan pemiliknya simulasi
+- Belum diperiksa: web di browser, dan jalur yang dikerjakan orang atau agent terpisah
+- Berikutnya: putuskan OQ-11 tentang data lokasi di foto
+
+Bagian di bawah ini adalah pembagian kerja revisi 1, seperti saat paketnya dibagikan.
+
 - Feature and revision: Kos Beres revisi 1, REQ-01 sampai REQ-06, tag Git `baseline-1`
 - Status: draft. Belum ditinjau pengelola atau pemilik kos. Kontrak 0.1.0 dibekukan untuk ketiga paket di bawah
 - Decisions and open assumptions: OQ-01 sampai OQ-10 di [PRD.md](PRD.md), ADR-01 sampai ADR-03 di [ARCHITECTURE.md](ARCHITECTURE.md). Tidak satu pun sudah dijawab pemiliknya

@@ -1,0 +1,58 @@
+diff --git a/spec/HANDOFF.md b/spec/HANDOFF.md
+index 906ebbf..872b4bb 100644
+--- a/spec/HANDOFF.md
++++ b/spec/HANDOFF.md
+@@ -5,8 +5,8 @@
+ - Decisions and open assumptions: OQ-01 sampai OQ-10 di [PRD.md](PRD.md), OQ-04 sudah diputuskan. ADR-01 sampai ADR-03 di [ARCHITECTURE.md](ARCHITECTURE.md)
+ - Checks: semua perintah di [README.md](../README.md) lulus di `main` pada 2026-12-25
+ - Not checked: tidak ada yang pernah dibuka di browser. Skenario gabungan hanya dijalankan lewat kode layar, tanpa browser
+-- Unfinished work: tidak ada
+-- Next action: jalankan skenario gabungan di browser terhadap service
++- Unfinished work: cabang `tc-22`, commit terakhir yang di-push 87c8645, tidak ada yang hanya di satu komputer. Siapa pun yang melanjutkan boleh. Digabung oleh pemegang spesifikasi setelah ditinjau
++- Next action: gabungkan cabang `tc-22` ke `main`. Tes ada di 87c8645, `spec/mock.py` sudah diperbaiki, dan `node tests/check.mjs` lulus semuanya. Setelah itu skenario gabungan di browser terhadap service
+ 
+ ## Frozen for every lane
+ 
+diff --git a/spec/TESTS.md b/spec/TESTS.md
+index f412426..1a5e35e 100644
+--- a/spec/TESTS.md
++++ b/spec/TESTS.md
+@@ -25,6 +25,7 @@ Semua tes mulai dari benih di `provider-cases.json` dan orang buatan: Rani (kama
+ | TC-19 | REQ-06 | Catatan 2 dan 501 karakter, catatan pada Sudah beres. Belum beres pada perbaikan yang sudah disetujui, lalu dikerjakan lagi | 422. Persetujuan dan catatan hasil lama tetap, reopen_note dikosongkan oleh Selesai | tiruan |
+ | TC-20 | REQ-02 | Empat laporan, yang terbaru CONFIRMED. Sari membuka daftar. Lalu 51 laporan | Yang belum selesai lebih dulu, lalu id terbesar. 50 laporan dengan total 51 | tiruan. 51 laporan: tests/check.mjs |
+ | TC-21 | REQ-01 | Laporan dengan kunci dan isi yang sama tiba dua kali bersamaan | 201 dan 200, jumlah naik satu | tiruan satu per satu, service bersamaan |
++| TC-22 | REQ-01 | Foto 1.000.001 byte pada laporan yang isiannya juga salah: tanpa keterangan, dengan isian yang tidak dikenal, keterangan 9 karakter | 413 PHOTO_TOO_LARGE. Ukuran foto diperiksa sebelum isian lain | tests/check.mjs, tiruan dan service |
+ 
+ ## TC-09 · Pemilik menyetujui saat pengelola mengganti perkiraan
+ - Seed and actors: 101 PENDING Rp750.000 version 2. Wati dan Sari sudah melihat version 2
+diff --git a/spec/TRACEABILITY.md b/spec/TRACEABILITY.md
+index 4fada90..52ca614 100644
+--- a/spec/TRACEABILITY.md
++++ b/spec/TRACEABILITY.md
+@@ -4,7 +4,7 @@ This table decides which IDs belong together. Every requirement, rule, screen, o
+ 
+ | Requirement | Business rule | Screen | Operation | Fixture | Test | Owner | Evidence |
+ |---|---|---|---|---|---|---|---|
+-| REQ-01 | BR-01, BR-02 | SCR-01 | createReport | fixtures.json#/new_report | TC-01, TC-02, TC-03, TC-15, TC-21 | Pengelola | mock.py |
++| REQ-01 | BR-01, BR-02 | SCR-01 | createReport | fixtures.json#/new_report | TC-01, TC-02, TC-03, TC-15, TC-21, TC-22 | Pengelola | mock.py |
+ | REQ-02 | BR-08 | SCR-02 | listReports, getReport, getReportPhoto | fixtures.json#/reports/other | TC-12, TC-17, TC-20 | Pengelola | mock.py |
+ | REQ-03 | BR-03, BR-04, BR-09 | SCR-03 | getReport, getReportPhoto, listTechnicians, assignTechnician | fixtures.json#/reports/reported | TC-04, TC-14 | Pengelola | mock.py |
+ | REQ-04 | BR-04, BR-05, BR-09 | SCR-03, SCR-04, SCR-05 | getReport, getReportPhoto, assignTechnician, decideCost, startRepair | fixtures.json#/reports/pending | TC-05, TC-06, TC-07, TC-08, TC-09, TC-16 | Pemilik kos | mock.py |
+diff --git a/tests/check.mjs b/tests/check.mjs
+index 52f9049..b7242fe 100644
+--- a/tests/check.mjs
++++ b/tests/check.mjs
+@@ -46,6 +46,13 @@ async function limits(name, url) {
+     const got = await post("/reports", "rani", body).catch((e) => ({ status: e.cause?.code || e.message }));
+     say(got.status === wanted, `${name}, ${text}: ${got.status}${got.status === wanted ? "" : `, seharusnya ${wanted}`}`);
+   }
++  /* TC-22: ukuran foto diperiksa sebelum isian lain, DOMAIN.md, Error mapping. */
++  const big = JSON.parse(report(png(1000001))), { description: _, ...without } = big;
++  for (const [text, body] of [["tanpa keterangan", without], ["dengan isian yang tidak dikenal", { ...big, room: "12" }], ["dengan keterangan 9 karakter", { ...big, description: "123456789" }]]) {
++    await seed([]);
++    const got = await post("/reports", "rani", JSON.stringify(body)).catch((e) => ({ status: e.cause?.code || e.message }));
++    say(got.status === 413, `${name}, TC-22 foto terlalu besar ${text}: ${got.status}${got.status === 413 ? "" : ", seharusnya 413"}`);
++  }
+   await seed(Array.from({ length: 51 }, (_, i) => ({ ...fixtures.reports.reported, id: 101 + i })));
+   const list = await (await fetch(`${url}/reports`, { headers: { "X-Demo-User": "sari" } })).json();
+   say(list.total === 51 && list.reports?.length === 50 && list.reports[0].id === 151, `${name}, TC-20 dengan 51 laporan: total ${list.total}, ${list.reports?.length} dikirim`);

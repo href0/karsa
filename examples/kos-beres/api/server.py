@@ -1,4 +1,4 @@
-"""Service Kos Beres: python3 api/server.py --port 4011 --db kos.db [--test]
+"""Service Kos Beres: python3 api/server.py --port 4011 --db kos.db [--test] [--back]
 
 Tanpa --test belum ada sistem akun (OQ-10), jadi semua orang menerima 401. Dengan --test orang berasal dari
 spec/fixtures.json lewat X-Demo-User, dan POST /test/reset mengganti SEMUA data dengan benih.
@@ -19,34 +19,69 @@ from pathlib import Path
 LIMIT, PHOTO_MAX, BODY_MAX, DRAIN_MAX = 500_000, 1_000_000, 1_400_000, 32_000_000
 WIB = timezone(timedelta(hours=7))
 UUID = re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", re.IGNORECASE)
-ROUTE = re.compile(r"/reports(?:/([0-9]{1,18})(?:/(photo|assign|decision|start|finish|confirm))?)?")
-ROLE = {"create": "tenant", "technicians": "manager", "assign": "manager", "decision": "owner", "start": "technician", "finish": "technician", "confirm": "tenant"}
+ROUTE = re.compile(r"/reports(?:/([0-9]{1,18})(?:/(photo|assign|decision|start|finish|confirm|decline))?)?")
+ROLE = {"create": "tenant", "technicians": "manager", "assign": "manager", "decision": "owner", "start": "technician", "finish": "technician", "confirm": "tenant",
+        "decline": "manager"}
 FIELDS = {"create": {"request_key", "description", "photo"}, "assign": {"version", "technician_id", "estimate"}, "decision": {"version", "decision", "reason"},
-          "start": {"version"}, "finish": {"version", "note"}, "confirm": {"version", "result", "note"}}
+          "start": {"version"}, "finish": {"version", "note"}, "confirm": {"version", "result", "note"}, "decline": {"version", "reason"}}
 OUT = ("id", "house_name", "room", "reporter_name", "description", "reported_at", "work", "approval", "technician_id", "technician_name", "estimate",
-       "reject_reason", "finish_note", "reopen_note", "version")
+       "reject_reason", "finish_note", "reopen_note", "decline_reason", "version")
 
-# Pembatalan selama belum ada data sungguhan: DROP TABLE photo; DROP TABLE report; PRAGMA user_version = 0.
-MIGRATION = """
-CREATE TABLE report (
+COLUMNS = ("id, house_id, house_name, room, reporter_id, reporter_name, request_key, description, reported_at, work, approval, technician_id, technician_name, "
+           "estimate, reject_reason, finish_note, reopen_note, version")
+
+
+def report_table(name, declined):
+    """Tabel report versi 1, atau versi 2 yang mengenal DECLINED (BR-10)."""
+    return f"""
+CREATE TABLE {name} (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   house_id TEXT NOT NULL, house_name TEXT NOT NULL, room TEXT NOT NULL,
   reporter_id TEXT NOT NULL, reporter_name TEXT NOT NULL, request_key TEXT NOT NULL,
   description TEXT NOT NULL, reported_at TEXT NOT NULL,
-  work TEXT NOT NULL CHECK (work IN ('REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'DONE', 'CONFIRMED')),
+  work TEXT NOT NULL CHECK (work IN ('REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'DONE', 'CONFIRMED'{", 'DECLINED'" if declined else ""})),
   approval TEXT NOT NULL CHECK (approval IN ('NOT_REQUIRED', 'PENDING', 'APPROVED', 'REJECTED')),
   technician_id TEXT, technician_name TEXT, estimate INTEGER CHECK (estimate BETWEEN 0 AND 100000000),
   reject_reason TEXT, finish_note TEXT, reopen_note TEXT,
-  version INTEGER NOT NULL CHECK (version >= 1),
-  CONSTRAINT inv_01 CHECK (work IN ('REPORTED', 'ASSIGNED') OR approval IN ('NOT_REQUIRED', 'APPROVED')),
+  version INTEGER NOT NULL CHECK (version >= 1),{" decline_reason TEXT," if declined else ""}
+  CONSTRAINT inv_01 CHECK (work IN ('REPORTED', 'ASSIGNED'{", 'DECLINED'" if declined else ""}) OR approval IN ('NOT_REQUIRED', 'APPROVED')),
   CONSTRAINT inv_03 UNIQUE (reporter_id, request_key),
-  CONSTRAINT inv_04 CHECK ((work = 'REPORTED') = (technician_id IS NULL) AND (work = 'REPORTED') = (estimate IS NULL))
-);
-CREATE TABLE photo (report_id INTEGER PRIMARY KEY REFERENCES report (id), media_type TEXT NOT NULL, data BLOB NOT NULL CHECK (length(data) <= 1000000));
+  CONSTRAINT inv_04 CHECK ((work = 'REPORTED') = (technician_id IS NULL) AND (work = 'REPORTED') = (estimate IS NULL)){""",
+  CONSTRAINT inv_05 CHECK ((work = 'DECLINED') = (decline_reason IS NOT NULL) AND (work <> 'DECLINED' OR approval = 'REJECTED'))""" if declined else ""}
+);"""
+
+
+def rebuilt(declined):
+    """SQLite tidak bisa mengubah CHECK, jadi tabelnya disalin. Id terakhir tetap, supaya id tidak dipakai dua kali."""
+    return f"""{report_table("report_new", declined)}
+INSERT INTO report_new ({COLUMNS}) SELECT {COLUMNS} FROM report;
+UPDATE sqlite_sequence SET seq = (SELECT seq FROM sqlite_sequence WHERE name = 'report') WHERE name = 'report_new';
+INSERT INTO sqlite_sequence (name, seq) SELECT 'report_new', seq FROM sqlite_sequence WHERE name = 'report' AND NOT EXISTS (SELECT 1 FROM sqlite_sequence WHERE name = 'report_new');
+DROP TABLE report;
+ALTER TABLE report_new RENAME TO report;{INDEXES}"""
+
+
+INDEXES = """
 CREATE INDEX report_reporter ON report (reporter_id, id);
 CREATE INDEX report_technician ON report (technician_id, id);
-CREATE INDEX report_house ON report (house_id, id);
+CREATE INDEX report_house ON report (house_id, id);"""
+
+# Versi 1. Pembatalan selama belum ada data sungguhan: DROP TABLE photo; DROP TABLE report; PRAGMA user_version = 0.
+MIGRATION_1 = f"""{report_table("report", False)}
+CREATE TABLE photo (report_id INTEGER PRIMARY KEY REFERENCES report (id), media_type TEXT NOT NULL, data BLOB NOT NULL CHECK (length(data) <= 1000000));{INDEXES}
 INSERT INTO sqlite_sequence (name, seq) VALUES ('report', 100);
+PRAGMA user_version = 1;
+"""
+# Versi 2 menambah DECLINED dan decline_reason.
+MIGRATION_2 = f"""{rebuilt(True)}
+PRAGMA user_version = 2;
+"""
+# Kembali ke versi 1 untuk service lama: --back. Service lama tidak mengenal DECLINED, jadi laporan itu kembali menunggu pilihan pengelola,
+# dengan version baru. Alasannya pindah ke tabel declined_note, yang tidak dibaca siapa pun, supaya tidak hilang.
+BACK_TO_1 = f"""
+CREATE TABLE IF NOT EXISTS declined_note (report_id INTEGER NOT NULL, reason TEXT NOT NULL);
+INSERT INTO declined_note SELECT id, decline_reason FROM report WHERE work = 'DECLINED';
+UPDATE report SET work = 'ASSIGNED', decline_reason = NULL, version = version + 1 WHERE work = 'DECLINED';{rebuilt(False)}
 PRAGMA user_version = 1;
 """
 
@@ -145,6 +180,8 @@ def read_input(action, raw):
         clean.update(technician_id=body["technician_id"], estimate=whole(body["estimate"], 0, 100_000_000))
     elif action == "finish":
         clean["note"] = text(body["note"], 3)
+    elif action == "decline":
+        clean["reason"] = text(body["reason"], 3)
     elif action in ("decision", "confirm"):
         choice, words, plain, explained = ("decision", "reason", "APPROVE", "REJECT") if action == "decision" else ("result", "note", "FIXED", "NOT_FIXED")
         if body[choice] not in (plain, explained) or (body[choice] == plain and body[words] is not None):
@@ -175,6 +212,29 @@ def transaction(db, mode="IMMEDIATE"):
         raise
 
 
+def migrate(db, script):
+    """Satu langkah: selesai semua atau tidak sama sekali. Kunci asing dimatikan, karena tabel report diganti di bawah tabel photo."""
+    db.execute("PRAGMA foreign_keys = OFF")
+    try:
+        db.executescript(f"BEGIN IMMEDIATE; {script} COMMIT;")
+    except BaseException:
+        if db.in_transaction:
+            db.execute("ROLLBACK")
+        raise
+    if db.execute("PRAGMA foreign_key_check").fetchone():
+        raise SystemExit("Foto tanpa laporan setelah migrasi.")
+    db.execute("PRAGMA foreign_keys = ON")
+
+
+def go_back(path):
+    with closing(connect(path)) as db:
+        if db.execute("PRAGMA user_version").fetchone()[0] != 2:
+            raise SystemExit("Berkas --db bukan versi 2.")
+        moved = db.execute("SELECT count(*) FROM report WHERE work = 'DECLINED'").fetchone()[0]
+        migrate(db, BACK_TO_1)
+    return moved
+
+
 def prepare(path, test):
     """Berkas mode uji dan berkas biasa tidak saling tertukar, karena /test/reset menghapus semuanya."""
     mark = 0x4B4F5354 if test else 0x4B4F5352
@@ -183,9 +243,11 @@ def prepare(path, test):
         if state == 0:
             if db.execute("SELECT count(*) FROM sqlite_master").fetchone()[0]:
                 raise SystemExit("Berkas --db berisi data lain.")
-            db.executescript(f"BEGIN IMMEDIATE; {MIGRATION} PRAGMA application_id = {mark}; COMMIT;")
-        elif state != 1 or db.execute("PRAGMA application_id").fetchone()[0] != mark:
+            migrate(db, f"{MIGRATION_1} PRAGMA application_id = {mark};")
+        elif state > 2 or db.execute("PRAGMA application_id").fetchone()[0] != mark:
             raise SystemExit("Berkas --db dibuat dengan mode lain (--test atau tanpa --test) atau versi lain.")
+        if state < 2:
+            migrate(db, MIGRATION_2)
 
 
 def scope(person):
@@ -216,7 +278,8 @@ def insert(db, report, media_type, data):
 def change(action, row, body, technicians):
     """Status, persetujuan dan teknisi. Dijalankan di dalam transaksi, setelah versi diperiksa."""
     fits = {"assign": row["work"] in ("REPORTED", "ASSIGNED"), "decision": row["work"] == "ASSIGNED" and row["approval"] == "PENDING",
-            "start": row["work"] == "ASSIGNED", "finish": row["work"] == "IN_PROGRESS", "confirm": row["work"] == "DONE"}
+            "start": row["work"] == "ASSIGNED", "finish": row["work"] == "IN_PROGRESS", "confirm": row["work"] == "DONE",
+            "decline": row["work"] == "ASSIGNED" and row["approval"] == "REJECTED"}
     if not fits[action]:
         raise Refused(409, "INVALID_STATE")
     if action == "assign":
@@ -232,6 +295,8 @@ def change(action, row, body, technicians):
         return {"work": "IN_PROGRESS"}
     if action == "finish":
         return {"work": "DONE", "finish_note": body["note"], "reopen_note": None}
+    if action == "decline":
+        return {"work": "DECLINED", "decline_reason": body["reason"]}
     return {"work": "CONFIRMED"} if body["result"] == "FIXED" else {"work": "ASSIGNED", "reopen_note": body["note"]}
 
 
@@ -253,7 +318,7 @@ class Service:
         where, values = scope(person)
         with closing(connect(self.path)) as db, transaction(db, "DEFERRED"):
             total = db.execute(f"SELECT count(*) FROM report WHERE {where}", values).fetchone()[0]
-            rows = db.execute(f"SELECT * FROM report WHERE {where} ORDER BY work = 'CONFIRMED', id DESC LIMIT 50", values).fetchall()
+            rows = db.execute(f"SELECT * FROM report WHERE {where} ORDER BY work IN ('CONFIRMED', 'DECLINED'), id DESC LIMIT 50", values).fetchall()
         return 200, {"total": total, "reports": [shown(r) for r in rows]}
 
     def read(self, person, number, photo):
@@ -395,7 +460,11 @@ if __name__ == "__main__":
     options.add_argument("--port", type=int, default=4011)
     options.add_argument("--db", required=True)
     options.add_argument("--test", action="store_true", help="orang buatan dan /test/reset, untuk data uji saja")
+    options.add_argument("--back", action="store_true", help="kembalikan berkas --db ke versi 1 untuk service lama, lalu berhenti")
     chosen = options.parse_args()
+    if chosen.back:
+        print(f"Berkas kembali ke versi 1. {go_back(chosen.db)} laporan yang ditutup kembali menunggu pengelola.")
+        raise SystemExit
     with Server(("127.0.0.1", chosen.port), Handler) as app:
         app.service = Service(chosen.db, chosen.test)
         print(f"Service Kos Beres di http://127.0.0.1:{app.server_port}{' (mode uji)' if chosen.test else ''}", flush=True)

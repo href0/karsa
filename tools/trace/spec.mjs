@@ -300,6 +300,10 @@ export function impactOf(spec, id) {
   const affected = Object.fromEntries(Object.entries(TRACED).map(([kind, name]) => [`${name}s`, of(kind)]));
   const operationIds = [...new Set([...(defined.get(id)?.kind === "operation" ? [id] : []), ...affected.operations.map((o) => o.id)])];
 
+  // An open decision is in no row. Its own entry names the rules that it is about, and those have rows.
+  const own = defined.get(id), entry = !touched.length && own?.file.endsWith(".md") ? readFileSync(join(dir, own.file), "utf8").split(/\r?\n/)[own.line - 1] : "";
+  const named = idsIn(entry).filter((name) => name !== id && defined.has(name)).map(about);
+
   const contractData = [];
   if (contract) {
     const schemas = new Set();
@@ -333,7 +337,7 @@ export function impactOf(spec, id) {
     });
   }
   return {
-    ...about(id), leftOut: exceptions.get(id)?.reason || null, rows: touched.map((row) => place(TRACE, row.line)), affected,
+    ...about(id), leftOut: exceptions.get(id)?.reason || null, rows: touched.map((row) => place(TRACE, row.line)), affected, named,
     fixtures: [...new Set(touched.flatMap((row) => row.fixtures))], contractData, mentions,
   };
 }
