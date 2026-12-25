@@ -10,7 +10,9 @@
 
 | Screen | Role | Action | Component | States | Operation | Recovery |
 |---|---|---|---|---|---|---|
-| SCR-01 | <role> | <action> | CMP-01 | <states> | <operationId> | <retry> |
+| SCR-01 · <screen name> | <role> | <action> | CMP-01 | <states> | <operationId> | <retry> |
+
+Put colors and sizes with their light and dark values in [tokens.json](tokens.json).
 
 ## Components
 

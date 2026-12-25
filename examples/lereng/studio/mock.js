@@ -2,7 +2,7 @@
 const day = (s) => Date.parse(s + "T00:00:00Z") / 864e5;
 const iso = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
 const isDay = (s) => typeof s === "string" && /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(day(s)) && iso(day(s)) === s;
-const copy = (o) => JSON.parse(JSON.stringify(o));
+const { copy } = Studio;
 const perNight = (units) => units.reduce((sum, u) => sum + gearOf(u).rate, 0);
 
 function makeBooking(code, renter, units, from, to, goods = "BOOKED", deposit = "NONE") {

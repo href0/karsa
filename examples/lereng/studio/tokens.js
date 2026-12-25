@@ -1,33 +1,31 @@
-/* Semantic tokens: [light, dark, role, contrast pair]. Colors come from a two-sided tarpaulin, blue outside and orange inside. */
-const TOK = {
-  "surface.brand": ["#0F56B3", "#0B3D80", "Kepala layar dan bidang merek", "text.on-brand"],
-  "text.on-brand": ["#FFFFFF", "#FFFFFF", "Teks di atas bidang merek", "surface.brand"],
-  "action.primary": ["#0F56B3", "#86B6FF", "Aksi utama, alat sedang dibawa", "action.on"],
-  "action.on": ["#FFFFFF", "#071F3D", "Teks di atas aksi utama", "action.primary"],
-  "accent.now": ["#F47B20", "#FF9447", "Hari ini, tanggal terpilih, terlambat, tiket", "accent.on"],
-  "accent.on": ["#23130A", "#23130A", "Teks di atas aksen", "accent.now"],
-  "surface.page": ["#FFFFFF", "#13181E", "Latar halaman", "text.default"],
-  "surface.sunken": ["#F3F3F1", "#1C232B", "Panel samping dan kolom isian", "text.muted"],
-  "text.default": ["#17212B", "#EDF0F3", "Teks utama", "surface.page"],
-  "text.muted": ["#56606A", "#AAB4BE", "Keterangan", "surface.sunken"],
-  "border.default": ["#D8DAD7", "#38424D", "Garis pemisah", ""],
-  "status.booked.bg": ["#DCE8FA", "#17355F", "Latar status dipesan", "status.booked.fg"],
-  "status.booked.fg": ["#0C408A", "#BBD5FF", "Teks status dipesan", "status.booked.bg"],
-  "status.late.bg": ["#FFE0CC", "#4C2510", "Latar terlambat dan sisa 1", "status.late.fg"],
-  "status.late.fg": ["#8A3303", "#FFC29C", "Teks terlambat dan sisa 1", "status.late.bg"],
-  "status.back.bg": ["#E6E8E4", "#2C343C", "Latar sudah kembali", "status.back.fg"],
-  "status.back.fg": ["#46515B", "#C0C8D0", "Teks sudah kembali", "status.back.bg"],
-  "status.danger.bg": ["#FBE3E0", "#4B1E1B", "Latar pesan ditolak", "status.danger.fg"],
-  "status.danger.fg": ["#9E2018", "#FFB9B1", "Teks pesan ditolak", "status.danger.bg"],
-  "focus.ring": ["#17212B", "#FFFFFF", "Cincin fokus papan tik", "surface.page"],
+/* Semantic tokens. `on` names the color it is used with, for the contrast check. Colors come from a two-sided tarpaulin, blue outside and orange inside. */
+const TOKENS = {
+  color: {
+    "surface.brand": { light: "#0F56B3", dark: "#0B3D80", role: "Kepala layar dan bidang merek", on: "text.on-brand" },
+    "text.on-brand": { light: "#FFFFFF", dark: "#FFFFFF", role: "Teks di atas bidang merek", on: "surface.brand" },
+    "action.primary": { light: "#0F56B3", dark: "#86B6FF", role: "Aksi utama, alat sedang dibawa", on: "action.on" },
+    "action.on": { light: "#FFFFFF", dark: "#071F3D", role: "Teks di atas aksi utama", on: "action.primary" },
+    "accent.now": { light: "#F47B20", dark: "#FF9447", role: "Hari ini, tanggal terpilih, terlambat, tiket", on: "accent.on" },
+    "accent.on": { light: "#23130A", dark: "#23130A", role: "Teks di atas aksen", on: "accent.now" },
+    "surface.page": { light: "#FFFFFF", dark: "#13181E", role: "Latar halaman", on: "text.default" },
+    "surface.sunken": { light: "#F3F3F1", dark: "#1C232B", role: "Panel samping dan kolom isian", on: "text.muted" },
+    "text.default": { light: "#17212B", dark: "#EDF0F3", role: "Teks utama", on: "surface.page" },
+    "text.muted": { light: "#56606A", dark: "#AAB4BE", role: "Keterangan", on: "surface.sunken" },
+    "border.default": { light: "#D8DAD7", dark: "#38424D", role: "Garis pemisah" },
+    "status.booked.bg": { light: "#DCE8FA", dark: "#17355F", role: "Latar status dipesan", on: "status.booked.fg" },
+    "status.booked.fg": { light: "#0C408A", dark: "#BBD5FF", role: "Teks status dipesan", on: "status.booked.bg" },
+    "status.late.bg": { light: "#FFE0CC", dark: "#4C2510", role: "Latar terlambat dan sisa 1", on: "status.late.fg" },
+    "status.late.fg": { light: "#8A3303", dark: "#FFC29C", role: "Teks terlambat dan sisa 1", on: "status.late.bg" },
+    "status.back.bg": { light: "#E6E8E4", dark: "#2C343C", role: "Latar sudah kembali", on: "status.back.fg" },
+    "status.back.fg": { light: "#46515B", dark: "#C0C8D0", role: "Teks sudah kembali", on: "status.back.bg" },
+    "status.danger.bg": { light: "#FBE3E0", dark: "#4B1E1B", role: "Latar pesan ditolak", on: "status.danger.fg" },
+    "status.danger.fg": { light: "#9E2018", dark: "#FFB9B1", role: "Teks pesan ditolak", on: "status.danger.bg" },
+    "focus.ring": { light: "#17212B", dark: "#FFFFFF", role: "Cincin fokus papan tik", on: "surface.page" },
+  },
+  dimension: {
+    "radius.control": { value: 8, min: 0, max: 24, role: "Sudut tombol dan isian" },
+    "radius.card": { value: 14, min: 0, max: 28, role: "Sudut panel dan kartu" },
+    "space.control": { value: 16, min: 8, max: 28, role: "Jarak samping tombol" },
+    "size.row": { value: 37, min: 30, max: 40, role: "Tinggi baris papan sewa" },
+  },
 };
-const DIM = {
-  "radius.control": [8, 0, 24, "Sudut tombol dan isian"],
-  "radius.card": [14, 0, 28, "Sudut panel dan kartu"],
-  "space.control": [16, 8, 28, "Jarak samping tombol"],
-  "size.row": [37, 30, 40, "Tinggi baris papan sewa"],
-};
-const cssName = (t) => "--" + t.replace(/\./g, "-");
-const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
-const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-const isHex = (s) => /^#[0-9a-f]{6}$/i.test(s);

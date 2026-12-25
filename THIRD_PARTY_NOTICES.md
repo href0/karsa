@@ -13,11 +13,15 @@ The adapter selects the core skill from the distribution and normalizes its head
 - Lucide 0.468.0 icon subset, ISC. Lucide Contributors 2022, portions Cole Bemis 2013-2022 as part of Feather (MIT). [Notice](examples/raka-pos/studio/icons-license.txt), with the Feather MIT text added
 - Plus Jakarta Sans 2.071, SIL OFL 1.1. Copyright 2020 The Plus Jakarta Sans Project Authors. [License](examples/raka-pos/studio/font-license.txt). The [example gallery](examples/index.html) loads the same file
 
+## Shared studio assets
+
+- Lucide 1.96.0 icon subset, ISC, Copyright (c) 2026 Lucide Icons and Contributors. Icons from Feather, MIT, Copyright (c) 2013-present Cole Bemis. [Notice](studio/icons-license.txt)
+- Geist 1.800, SIL OFL 1.1. Copyright 2024 The Geist Project Authors. [License](studio/fonts/geist-license.txt)
+
 ## Lereng assets
 
 - Lucide 1.96.0 icon subset, ISC, Copyright (c) 2026 Lucide Icons and Contributors. Icons from Feather, MIT, Copyright (c) 2013-present Cole Bemis. [Notice](examples/lereng/studio/icons-license.txt)
 - Barlow 1.408, SIL OFL 1.1. Copyright 2017 The Barlow Project Authors. [License](examples/lereng/studio/fonts/barlow-license.txt)
 - Barlow Semi Condensed 1.408, SIL OFL 1.1. Copyright 2017 The Barlow Project Authors. [License](examples/lereng/studio/fonts/barlow-semi-condensed-license.txt)
-- Geist 1.800, SIL OFL 1.1. Copyright 2024 The Geist Project Authors. [License](examples/lereng/studio/fonts/geist-license.txt)
 
 These notices cover their respective works. Karsa's original work is under the [MIT license](LICENSE), and `templates/` is under [MIT-0](templates/LICENSE). Neither replaces the terms above.
