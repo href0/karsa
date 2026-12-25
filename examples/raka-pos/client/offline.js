@@ -1,5 +1,5 @@
 // The contract of order 1049 inside the page, so that the demo runs from disk without a server.
-// It answers like scripts/mock.py, and test.mjs compares the two. It protects nothing.
+// It answers like the mock and the reference service, and test.mjs compares them. It protects nothing.
 /** @type {{ business_date: string, now: string, order: RakaApi.Schemas.Order }} */
 const SEED = {
   business_date: "2026-12-25", now: "2026-12-25T15:30:00+07:00",

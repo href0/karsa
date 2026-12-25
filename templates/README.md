@@ -30,6 +30,7 @@ Work from top to bottom. Each fact has one home. Other files refer to its ID.
 | Component gallery of a project without the studio | showcase.html, without a starter | [karsa-showcase](../skills/karsa-showcase/SKILL.md) | prototype |
 | Prototype of a project without the studio | prototype.html, without a starter | [karsa-prototype](../skills/karsa-prototype/SKILL.md) | testing, planning |
 | Acceptance tests | [TESTS.md](TESTS.md) | [karsa-testing](../skills/karsa-testing/SKILL.md) | planning, audit |
+| The same tests over HTTP for the mock and every service | provider-cases.json, without a starter, explained in [provider tests](../docs/PROVIDER_TESTS.md) | [karsa-testing](../skills/karsa-testing/SKILL.md) | mock, audit |
 | Findings of a review | REVIEW.md, without a starter | [karsa-audit](../skills/karsa-audit/SKILL.md) | whoever made the change |
 | Trace table, the only home of links between IDs | [TRACEABILITY.md](TRACEABILITY.md), explained in [the trace rules](../docs/TRACEABILITY.md) | Started by [karsa-product](../skills/karsa-product/SKILL.md). Each later skill fills its column | audit |
 | Work lanes and next action | [HANDOFF.md](HANDOFF.md) | [karsa-planning](../skills/karsa-planning/SKILL.md) and [karsa-handoff](../skills/karsa-handoff/SKILL.md) | whoever resumes |

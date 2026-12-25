@@ -29,21 +29,39 @@ python3 scripts/mock.py
 node tools/client/serve.mjs examples/raka-pos --api http://127.0.0.1:4010
 ```
 
-The server is opt-in. Without `?source=server` the page keeps using its own data until you choose **Server lokal lewat /api**. Another server of the contract only needs another `--api`. The dashed box holds what a real screen would not have: a lost answer, a request that never arrives, a cut network and an owner on another device. What each result says to the cashier follows the [error mapping](DOMAIN.md#error-mapping).
+The server is opt-in. Without `?source=server` the page keeps using its own data until you choose **Server lokal lewat /api**. For the [reference service](#mock-and-reference-service) use `--api http://127.0.0.1:4011`. The dashed box holds what a real screen would not have: a lost answer, a request that never arrives, a cut network and an owner on another device. What each result says to the cashier follows the [error mapping](DOMAIN.md#error-mapping).
 
 | File in client/ | Holds |
 |---|---|
 | `api.js`, `api.d.ts` | Generated from [openapi.accepted.yaml](openapi.accepted.yaml). Never edit them |
 | `order.js` | When a command fits an order, and the Indonesian texts |
-| `offline.js` | The order inside the page. A test compares its answers with the mock |
+| `offline.js` | The order inside the page. A test compares its answers with the mock and the service |
 | `index.html`, `app.js`, `app.css` | One screen on the colors of [tokens.json](tokens.json) |
-| `test.mjs` | The journeys in both sources. With `--url` it uses a running server that has `POST /test/reset` |
+| `test.mjs` | The journeys on the data in the page, the mock and the service. With `--url` it uses a running server that has `POST /test/reset` |
 
 After a new version of the contract is accepted, write the client again:
 
 ```sh
 node tools/client/client.mjs examples/raka-pos examples/raka-pos/client --global RakaApi
 ```
+
+## Mock and reference service
+
+The [reference service](service/server.py) answers the same contract from a database, with commands that cannot half happen. It needs Python 3.10 or later and nothing else. It is a target for tests on this computer, not a base for a shop: its identities are test identities, and it listens on loopback only.
+
+```sh
+python3 examples/raka-pos/service/server.py                  # port 4011, temporary database
+python3 examples/raka-pos/service/server.py --db orders.db   # keeps its orders, uses today's date, has no reset
+```
+
+Replay [the same cases](provider-cases.json) on either server. Only the address changes. See [provider tests](../../docs/PROVIDER_TESTS.md).
+
+```sh
+node tools/provider/provider.mjs examples/raka-pos --url http://127.0.0.1:4010
+node tools/provider/provider.mjs examples/raka-pos --url http://127.0.0.1:4011
+```
+
+`python3 examples/raka-pos/service/test.py` starts both servers itself, replays the cases and shows that they fail on three services that are broken on purpose. It also compares every answer and stored order of both servers, which are the same wherever only one request runs at a time. What differs behind them is listed in [the architecture](ARCHITECTURE.md#production-controls-and-mock-behavior).
 
 The [work split](HANDOFF.md) for frontend, backend and QA has its own file.
 
@@ -58,4 +76,4 @@ npm ci --prefix tools/contract --ignore-scripts
 node tools/contract/contract.mjs check examples/raka-pos
 ```
 
-[openapi.accepted.yaml](openapi.accepted.yaml) is version 0.2.0, the baseline for the client and the service. Change it only through [the contract rules](../../docs/CONTRACTS.md#accept-a-version). Provider verification is separate.
+[openapi.accepted.yaml](openapi.accepted.yaml) is version 0.2.0, the baseline for the client and the service. Change it only through [the contract rules](../../docs/CONTRACTS.md#accept-a-version).

@@ -16,7 +16,7 @@ export const HOME = TOOL.prefix; // folder of the toolkit inside a project
 export const MANIFEST = `${HOME}/manifest.json`;
 const ONLINE = "https://github.com/href0/karsa";
 
-const COPIED = ["LICENSE", "docs/CLIENT.md", "docs/CONTRACTS.md", "docs/DESIGN_INTELLIGENCE.md", "docs/TRACEABILITY.md", "docs/UPSTREAM.md", "licenses/ui-ux-pro-max-MIT.txt", "rules", "scripts/check_agent_links.py", "scripts/uipro.py", "skills", "studio", "templates", "tools/client", "tools/contract", "tools/trace", "tools/uipro"];
+const COPIED = ["LICENSE", "docs/CLIENT.md", "docs/CONTRACTS.md", "docs/DESIGN_INTELLIGENCE.md", "docs/PROVIDER_TESTS.md", "docs/TRACEABILITY.md", "docs/UPSTREAM.md", "licenses/ui-ux-pro-max-MIT.txt", "rules", "scripts/check_agent_links.py", "scripts/uipro.py", "skills", "studio", "templates", "tools/client", "tools/contract", "tools/provider", "tools/trace", "tools/uipro"];
 const SKIPPED = /^(\..*|node_modules|__pycache__|test\.mjs)$/;
 const NOT_A_STARTER = ["README.md", "LICENSE", "COMPONENTS.md"]; // COMPONENTS.md is for an interface that exists already, and repeats the IDs of DESIGN.md. client/ is the runtime that tools/client writes into a client
 const AGENTS = [".agents/skills", ".claude/skills"];

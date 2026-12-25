@@ -21,8 +21,8 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 - **Done** — [The typed client](CLIENT.md): a generator and a development server in `tools/client/`, and a runtime that keeps a lost answer from becoming a second payment. [Raka's client page](../examples/raka-pos/README.md#use-the-client) uses it for order 1049, from disk or over HTTP. See ADR-018 in the [decision log](DECISIONS.md).
 - **Baseline** — Raka contract 0.2.0, unchanged. The client is written from the accepted file.
 - **Needs once per clone** — `npm ci --prefix tools/typescript --ignore-scripts`.
-- **Still open** — The page has not been seen in a browser with a server behind it. Its journeys over HTTP run in Node. Safari, Firefox, touch and screen readers are untested.
-- **Next** — #13 can run `examples/raka-pos/client/test.mjs --url` on the mock and the service. The prototype stage of the shared studio needs a mock that may answer later before its screens can use a client.
+- **Still open** — The page has not been seen in a browser with a server behind it. Its journeys over HTTP run in Node, on the mock and the reference service. Safari, Firefox, touch and screen readers are untested.
+- **Next** — #13 can build on `examples/raka-pos/client/test.mjs`, which already runs the same journeys on the mock and the service. The prototype stage of the shared studio needs a mock that may answer later before its screens can use a client.
 
 ## Specialist evaluation v3 · 2026-12-25
 
@@ -116,6 +116,13 @@ The [upstream adapter](UPSTREAM.md) and [decision log](DECISIONS.md) record the 
 - **Examples corrected** — Raka now has [TESTS.md](../examples/raka-pos/TESTS.md), and SCR-05 is left out with a reason. The clinic row for BR-06 now names listSlots, which its front desk screen already listed.
 - **Still open** — A reworded rule behind the same ID needs a reviewer. Lereng has no Fixture column, because its files are generated from studio code.
 - **Next** — #18 can call both commands with `--json`. #15 can use `impact` for its rehearsal.
+
+## Reference service and provider tests · #11 · 2026-12-25
+
+- **Done** — [Provider tests](PROVIDER_TESTS.md) replay the cases of a specification on any server, with a generic runner in `tools/provider/`. Raka has a [reference service](../examples/raka-pos/service/server.py) that passes the same 16 cases as the mock. See ADR-016 in the [decision log](DECISIONS.md).
+- **Baseline** — Raka contract 0.2.0, unchanged. The service test fails if another version is accepted.
+- **Still open** — Real sign-in, loss of power, load and other operating systems.
+- **Next** — #13 can point the [typed client](#typed-client--12--2026-12-25) at port 4011 and use the same reset. The mock and the service allow no other browser origin, so a page goes through the development server.
 
 ## Cold start
 

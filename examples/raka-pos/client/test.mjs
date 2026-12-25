@@ -1,9 +1,10 @@
 // Run the Raka client against the page's own server, the mock, or any other server of the contract.
-//   node examples/raka-pos/client/test.mjs                    starts scripts/mock.py for each journey
+//   node examples/raka-pos/client/test.mjs                    starts the mock and the reference service for each journey
 //   node examples/raka-pos/client/test.mjs --url http://…     uses a running server that offers POST /test/reset
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { serve } from "../../../tools/client/serve.mjs";
 
 const here = (name) => readFileSync(new URL(name, import.meta.url), "utf8");
@@ -13,11 +14,11 @@ assert.deepEqual(SEED, { business_date: fixtures.business_date, now: fixtures.no
 
 const at = process.argv.indexOf("--url"), given = at > 0 && process.argv[at + 1];
 
-/** The mock on a free port, with a new order. */
-async function mock() {
-  const code = "import sys; sys.path.insert(0, sys.argv[1]); import mock; app = mock.server(0); print(app.server_port, flush=True); app.serve_forever()";
-  const child = spawn(process.platform === "win32" ? "python" : "python3", ["-c", code, new URL("../../../scripts", import.meta.url).pathname], { stdio: ["ignore", "pipe", "ignore"] });
-  const port = await new Promise((ok, no) => { child.once("error", no); child.once("exit", () => no(new Error("the mock did not start"))); child.stdout.once("data", (d) => ok(String(d).trim())); });
+/** A server on a free port, with a new order. `module` is mock or server, in that folder. */
+async function start(folder, module) {
+  const code = "import sys, importlib; sys.path.insert(0, sys.argv[1])\nwith importlib.import_module(sys.argv[2]).server(0) as app: print(app.server_port, flush=True); app.serve_forever()";
+  const child = spawn(process.platform === "win32" ? "python" : "python3", ["-c", code, fileURLToPath(new URL(folder, import.meta.url)), module], { stdio: ["ignore", "pipe", "ignore"] });
+  const port = await new Promise((ok, no) => { child.once("error", no); child.once("exit", () => no(new Error(`${module}.py did not start`))); child.stdout.once("data", (d) => ok(String(d).trim())); });
   return { url: `http://127.0.0.1:${port}`, stop: () => child.kill() };
 }
 async function remote() {
@@ -26,13 +27,14 @@ async function remote() {
   return { url: given, stop() {} };
 }
 /** Each source is a base address and a fetch, with a fresh order. HTTP goes through the development server, as in a browser. */
+const http = (open) => async () => {
+  const behind = await open(), front = serve(fileURLToPath(new URL("..", import.meta.url)), behind.url);
+  await new Promise((ok) => front.listen(0, "127.0.0.1", ok));
+  return { baseUrl: `http://127.0.0.1:${front.address().port}/api`, fetch: (url, init) => fetch(url, init), stop: () => { front.close(); front.closeAllConnections(); behind.stop(); } };
+};
 const sources = {
   page: async () => ({ baseUrl: "/api", fetch: inPage(SEED), stop() {} }),
-  http: async () => {
-    const behind = await (given ? remote() : mock()), front = serve(new URL("..", import.meta.url).pathname, behind.url);
-    await new Promise((ok) => front.listen(0, "127.0.0.1", ok));
-    return { baseUrl: `http://127.0.0.1:${front.address().port}/api`, fetch: (url, init) => fetch(url, init), stop: () => { front.close(); front.closeAllConnections(); behind.stop(); } };
-  },
+  ...(given ? { [given]: http(remote) } : { mock: http(() => start("../../../scripts", "mock")), service: http(() => start("../service", "server")) }),
 };
 
 const lose = (send, sent = { posts: 0, fault: null, cut: false }) => Object.assign(async (url, init) => {
@@ -68,6 +70,7 @@ const journeys = {
     assert.deepEqual([raka.order.state.record, raka.order.state.fresh], [SEED.order, true]);
     as("cashier"); assert.equal((await raka.confirm({ ...cash, received: 164500 })).result, "done");
   },
+  // TC-19
   async "someone else was faster: 409, then the stored order"({ raka, other }) {
     await raka.order.refresh(); await raka.confirm(credit);
     await other.order.refresh(); assert.equal((await other.settle(cash)).result, "done");
@@ -84,6 +87,7 @@ const journeys = {
     assert.match(explain(late, raka.order.state, "confirm", cash).text, /belum tercatat[^]*Lunasi tunai/);
     assert.equal((await raka.settle(cash)).result, "done");
   },
+  // TC-20
   async "a lost answer is not paid twice"({ raka, sent }) {
     await raka.order.refresh(); await raka.confirm(credit);
     sent.posts = 0; sent.fault = "lost";
@@ -93,6 +97,7 @@ const journeys = {
     assert.match(explain(outcome, raka.order.state, "settle", cash).text, /Jangan terima uang lagi[^]*demo-cashier/);
     assert.equal(OPEN.settle(raka.order.state.record), false, "the page offers no second payment");
   },
+  // TC-21
   async "a command that never arrived may be sent again"({ raka, sent }) {
     await raka.order.refresh(); await raka.confirm(credit);
     sent.posts = 0; sent.fault = "unsent";
@@ -127,21 +132,21 @@ for (const [name, open] of Object.entries(sources)) for (const [title, run] of O
   finally { stop(); }
 }
 
-// The page's own server and the HTTP one give the same answers, also to requests that this client would never send.
-const wrong = [undefined, "", "{", "[]", "null", "1", '""', "{}", '{"method":"CASH"}', '{"method":"CASH","received":1.5}', '{"method":"CASH","received":-1}', '{"method":"CASH","received":1000000001}', '{"method":"CASH","received":"200000"}',
+// The page's own server and the others give the same answers, also to requests that this client would never send.
+const wrong = [undefined, "", "{", "[]", "null", "1", '""', "{}", '{"method":"CASH"}', '{"method":"CASH","received":1.5}', '{"method":"CASH","received":-1}', '{"method":"CASH","received":1000000001}', '{"method":"CASH","received":"200000"}', '{"method":"CASH","received":true}', '{"method":"CASH","received":null}', '{"method":"CASH","received":""}', '{"method":"CARD","received":200000}',
   '{"method":"CASH","received":200000,"total":1}', '{"method":"CREDIT","due_date":"2026-02-30"}', '{"method":"CREDIT","due_date":"2027-1-8"}', '{"method":"CREDIT","due_date":"2026-12-25"}', '{"method":"CREDIT","due_date":null}', '{"method":"CASH","received":1}'];
 const actions = ["", "confirm", "ship", "settle"], roles = ["cashier", "warehouse", "owner", "visitor", null];
 const requests = [...wrong.flatMap((body) => actions.slice(1).map((action) => [action === "ship" ? "owner" : "cashier", 1049, action, body])), ...roles.flatMap((role) => actions.flatMap((action) => [[role, 1, action, "{}"], [role, 1049, action, "[]"]]))];
 const steps = [...requests, ["cashier", 1049, "confirm", JSON.stringify(credit)], ...requests, ["warehouse", 1049, "ship"], ...requests, ["owner", 1049, "settle", JSON.stringify(cash)], ...requests];
-const both = [await sources.page(), await sources.http()];
+const all = await Promise.all(Object.values(sources).map((open) => open()));
 try {
   for (const [role, id, action, body] of steps) {
     const method = action ? "POST" : "GET", headers = { ...(role ? { "X-Demo-Role": role } : {}), "Content-Type": "application/json" };
-    const [page, http] = await Promise.all(both.map(async ({ baseUrl, fetch: send }) => { const r = await send(`${baseUrl}/orders/${id}${action && `/${action}`}`, { method, headers, body: action ? body : undefined }); return [r.status, JSON.parse(await r.text())]; }));
-    assert.deepEqual(page, http, `the page and HTTP answer differently to ${[role, id, action || "read", body].join(" ")}`);
+    const [page, ...others] = await Promise.all(all.map(async ({ baseUrl, fetch: send }) => { const r = await send(`${baseUrl}/orders/${id}${action && `/${action}`}`, { method, headers, body: action ? body : undefined }); return [r.status, JSON.parse(await r.text())]; }));
+    for (const [i, other] of others.entries()) assert.deepEqual(page, other, `the page and ${Object.keys(sources)[i + 1]} answer differently to ${[role, id, action || "read", body].join(" ")}`);
   }
-} finally { for (const s of both) s.stop(); }
+} finally { for (const s of all) s.stop(); }
 
 for (const [typed, amount] of [["200000", 200000], [" 200.000 ", 200000], ["Rp1.000.000.000", 1e9], ["1000000001", null], ["", null], ["200,5", null], ["20.00", null], ["-5", null], ["2e5", null], ["0", 0]]) assert.equal(readRupiah(typed), amount, typed);
 assert.equal(RakaApi.CONTRACT.version, "0.2.0", "the texts and forms were written for contract 0.2.0, review them with the new version");
-console.log(`Raka client: ${count} journeys passed on the page's own server and over HTTP, ${steps.length} requests answered alike`);
+console.log(`Raka client: ${count} journeys passed on ${Object.keys(sources).join(", ")}, ${steps.length} requests answered alike`);
