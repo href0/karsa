@@ -257,7 +257,8 @@ const Studio = (() => {
   /* A section may group its rows. A group with a title, such as a family of components, gets a heading above its first row. */
   const families = (only) => Object.entries(X.sections).filter(([k, s]) => s.groups && (!only || k === only)).flatMap(([k, s]) => { let row = 0; return s.groups.map((g, i) => { const from = row; row += g.rows.length; return { key: `${k}:${i}`, title: g.title, from, boards: g.rows.flat() }; }); }).filter((f) => f.title);
   const bw = (k) => Wd.querySelector(`.k-bw[data-b="${k}"]`);
-  function refreshBoards(keys) { keys.forEach((k) => { const n = bw(k).querySelector(".k-brd"), doc = () => n.querySelector(".k-doc")?.style || {}, tall = doc().minHeight || ""; n.innerHTML = X.boards[k].html(); doc().minHeight = tall; mute(n); }); // as tall as its row, like before if (S.trace) markTrace(); }
+  /* A document keeps the height of its row, which arrange() gave it. */
+  function refreshBoards(keys) { keys.forEach((k) => { const n = bw(k).querySelector(".k-brd"), doc = () => n.querySelector(".k-doc")?.style || {}, tall = doc().minHeight || ""; n.innerHTML = X.boards[k].html(); doc().minHeight = tall; mute(n); }); if (S.trace) markTrace(); }
   function arrange(gap = 380) {
     let y = 0;
     labs.length = 0;
