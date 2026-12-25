@@ -1,0 +1,13 @@
+diff --git a/spec/PRD.md b/spec/PRD.md
+index 6d1c03c..ccb999c 100644
+--- a/spec/PRD.md
++++ b/spec/PRD.md
+@@ -50,7 +50,7 @@ Asumsi: akun, kamar, rumah kos dan pemiliknya sudah ada di sistem. Satu pengelol
+ | OQ-01 | Mulai berapa rupiah perbaikan disebut mahal, dan apakah sama untuk semua rumah kos? | Di atas Rp500.000, sama untuk semua | Pemilik kos | BR-04, REQ-04 | Dipakai sungguhan |
+ | OQ-02 | Siapa yang memperkirakan biaya, pengelola atau teknisi setelah melihat ke lokasi? | Pengelola, saat memilih teknisi | Pengelola | BR-03, REQ-03 | Dipakai sungguhan |
+ | OQ-03 | Apa yang terjadi kalau biaya sebenarnya ternyata lebih besar dari perkiraan? | Belum dibuat. Pekerjaan yang sudah dimulai tidak punya jalan untuk mengubah perkiraan | Pemilik kos | BR-04, BR-05 | Dipakai sungguhan |
+-| OQ-04 | Apa yang terjadi kalau penghuni tidak pernah memastikan? | Laporan tetap DONE sampai penghuni menjawab | Pengelola | BR-07, REQ-06 | Dipakai sungguhan |
++| OQ-04 | Apa yang terjadi kalau penghuni tidak pernah memastikan? | **Diputuskan 2026-12-25:** laporan tetap DONE sampai penghuni menjawab. Tidak ada penutupan otomatis | Pengelola | BR-07, REQ-06 | Sudah dijawab |
+ | OQ-05 | Cukupkah satu foto, dan sebesar apa? | Satu foto, 1.000.000 byte | Pengelola | BR-01, REQ-01 | Uji dengan HP penghuni |
+ | OQ-06 | Bolehkah penghuni dan teknisi melihat perkiraan biaya? | Data laporan sama untuk semua yang boleh membukanya. Layar penghuni tidak menampilkan biaya | Pemilik kos | BR-08, REQ-02 | Dipakai sungguhan |
+ | OQ-07 | Bolehkah laporan ditutup tanpa diperbaiki, misalnya karena pemilik menolak? | Tidak bisa. Laporan menunggu pilihan baru dari pengelola | Pengelola | BR-05, BR-07 | Dipakai sungguhan |

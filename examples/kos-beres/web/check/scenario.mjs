@@ -147,6 +147,36 @@ const CASES = {
     must((await read("sari")).reports[0].estimate === 300000, "tidak tersimpan");
   },
 
+  async "Ditutup tanpa perbaikan"({ hp, read }) {
+    const wati = await hp("wati", "pending"), sari = await hp("sari"), rani = await hp("rani"), anton = await hp("anton");
+    await sari.tap(KERAN);
+    sari.hides("Tutup tanpa perbaikan"); // BR-10: hanya setelah pemilik menolak
+    await wati.tap(KERAN);
+    await wati.tap("Tolak dengan alasan");
+    wati.type("reason", "Terlalu mahal");
+    await wati.tap("Tolak biaya");
+    await sari.tap("Kembali ke daftar");
+    await sari.tap(KERAN);
+    await sari.tap("Tutup tanpa perbaikan");
+    sari.type("why", "ya");
+    await sari.tap("Tutup laporan");
+    sari.sees("Tulis alasannya supaya penghuni tahu");
+    sari.type("why", "Keran diganti saat renovasi");
+    sari.lose.next = "answer"; // tersimpan, jawabannya hilang
+    await sari.tap("Tutup laporan");
+    sari.sees("Laporan ini sudah berubah", "Tidak diperbaiki", "Keran diganti saat renovasi");
+    sari.hides("Tutup laporan", "Simpan pilihan");
+    await rani.tap("Muat ulang");
+    rani.sees("Tidak diperbaiki");
+    await rani.tap(KERAN);
+    rani.sees("Keran diganti saat renovasi", "buat laporan baru");
+    rani.hides("Terlalu mahal", "Rp750.000"); // OQ-06
+    await anton.tap(KERAN);
+    anton.hides("Mulai kerjakan");
+    const { reports: [r] } = await read("sari");
+    must(r.work === "DECLINED" && r.version === 4, `${r.work} version ${r.version}`);
+  },
+
   async "Isian salah ditolak sebelum dikirim"({ hp }) {
     const anton = await hp("anton", "in_progress");
     await anton.tap(KERAN);

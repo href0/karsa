@@ -1,0 +1,182 @@
+diff --git a/blueprint/mock.js b/blueprint/mock.js
+index a1ef3a9..d2ce56e 100644
+--- a/blueprint/mock.js
++++ b/blueprint/mock.js
+@@ -23,7 +23,7 @@ function api(db, { method, path, role: who, body = {} }) {
+   const needs = { listTechnicians: "manager", createReport: "tenant", assignTechnician: "manager", decideCost: "owner", startRepair: "technician", finishRepair: "technician", confirmRepair: "tenant" }[op];
+   if (needs && p.role !== needs) return no(403, "FORBIDDEN");
+   if (op === "createReport" && body.photo?.size > 1000000) return no(413, "PHOTO_TOO_LARGE");
+-  const valid = { createReport: () => long(body.description, 10) && body.photo, assignTechnician: () => Number.isInteger(body.estimate) && body.estimate >= 0 && body.estimate <= 100000000 && long(body.technician_id, 1), decideCost: () => (body.decision === "APPROVE" && body.reason === null) || (body.decision === "REJECT" && long(body.reason, 3)), startRepair: () => true, finishRepair: () => long(body.note, 3), confirmRepair: () => (body.result === "FIXED" && body.note === null) || (body.result === "NOT_FIXED" && long(body.note, 3)) }[op];
++  const valid = { createReport: () => long(body.description, 10) && body.photo, assignTechnician: () => Number.isInteger(body.estimate) && body.estimate >= 0 && body.estimate <= 100000000 && long(body.technician_id, 1), decideCost: () => (body.decision === "APPROVE" && body.reason === null) || (body.decision === "REJECT" && long(body.reason, 10)), startRepair: () => true, finishRepair: () => long(body.note, 3), confirmRepair: () => (body.result === "FIXED" && body.note === null) || (body.result === "NOT_FIXED" && long(body.note, 3)) }[op];
+   if (valid && !valid()) return no(422, "INVALID_INPUT");
+   if (op === "listTechnicians") return ok({ technicians: TECHNICIANS });
+   if (op === "listReports") { const mine = Object.values(db.reports).filter((r) => sees(p, r)).sort((a, b) => (a.work === "CONFIRMED") - (b.work === "CONFIRMED") || b.id - a.id); return ok({ total: mine.length, reports: mine.slice(0, 50) }); }
+diff --git a/blueprint/views.js b/blueprint/views.js
+index 9007a34..83761cd 100644
+--- a/blueprint/views.js
++++ b/blueprint/views.js
+@@ -89,7 +89,7 @@ const ACTIONS = {
+   create(d, dev) { if (d.form.description.trim().length < 10) return bad(d, "Tulis paling sedikit 10 huruf"); d.busy = "create"; d.bad = ""; Studio.send(dev, ask(d.who, "/reports", { request_key: d.form.key, description: d.form.description, photo: d.form.photo }), "created"); },
+   assign(d, dev) { if (!/^\d+$/.test(d.form.estimate)) return bad(d, "Tulis rupiah utuh, tanpa titik"); command(dev, "assign", "assign", { technician_id: d.form.technician_id, estimate: Number(d.form.estimate) }); },
+   approve: (d, dev) => command(dev, "approve", "decision", { decision: "APPROVE", reason: null }),
+-  reject(d, dev) { if (d.form.reason.trim().length < 3) return bad(d, "Tulis alasannya supaya pengelola tahu"); command(dev, "reject", "decision", { decision: "REJECT", reason: d.form.reason }); },
++  reject(d, dev) { if (d.form.reason.trim().length < 10) return bad(d, "Tulis alasannya supaya pengelola tahu"); command(dev, "reject", "decision", { decision: "REJECT", reason: d.form.reason }); },
+   start: (d, dev) => command(dev, "start", "start", {}),
+   finish(d, dev) { if (d.form.note.trim().length < 3) return bad(d, "Tulis apa yang sudah dikerjakan"); command(dev, "finish", "finish", { note: d.form.note }); },
+   fixed: (d, dev) => command(dev, "fixed", "confirm", { result: "FIXED", note: null }),
+diff --git a/spec/DOMAIN.md b/spec/DOMAIN.md
+index e2f6673..149c464 100644
+--- a/spec/DOMAIN.md
++++ b/spec/DOMAIN.md
+@@ -68,7 +68,7 @@ erDiagram
+ | Report.technician_name | string, data pribadi | nama | null: belum dipilih | server | assignTechnician | contract |
+ | Report.estimate | integer, IDR | 0 sampai 100000000. 0 berarti tanpa biaya | null: belum diperkirakan | client | assignTechnician | BR-04 |
+ | Report.approval_limit | integer, IDR | 500000 | never | server | saat OQ-01 diputuskan | BR-04 |
+-| Report.reject_reason | string | 3 sampai 500 karakter | null: tidak sedang ditolak | client | decideCost, dikosongkan oleh assignTechnician | BR-05 |
++| Report.reject_reason | string | 10 sampai 500 karakter | null: tidak sedang ditolak | client | decideCost, dikosongkan oleh assignTechnician | BR-05 |
+ | Report.finish_note | string | 3 sampai 500 karakter | null: belum pernah selesai | client | finishRepair | BR-06 |
+ | Report.reopen_note | string | 3 sampai 500 karakter | null: tidak sedang dikembalikan | client | confirmRepair, dikosongkan oleh finishRepair | BR-07 |
+ | Report.version | integer | 1 ke atas | never | server | naik satu pada setiap perintah yang berhasil | BR-09 |
+diff --git a/spec/HANDOFF.md b/spec/HANDOFF.md
+index 4ea09cf..6b6a98e 100644
+--- a/spec/HANDOFF.md
++++ b/spec/HANDOFF.md
+@@ -1,19 +1,19 @@
+ # Handoff
+ 
+ - Feature and revision: Kos Beres revisi 1, REQ-01 sampai REQ-06. Ketiga paket sudah digabung di `main`
+-- Status: draft. Belum ditinjau pengelola atau pemilik kos. Kontrak 0.1.0
++- Status: draft. Belum ditinjau pengelola atau pemilik kos. Kontrak 0.2.0
+ - Decisions and open assumptions: OQ-01 sampai OQ-10 di [PRD.md](PRD.md), OQ-04 sudah diputuskan. ADR-01 sampai ADR-03 di [ARCHITECTURE.md](ARCHITECTURE.md)
+-- Checks: semua perintah di [README.md](../README.md) lulus di `main` pada 2026-12-25
++- Checks: semua perintah di [README.md](../README.md) lulus pada kontrak 0.1.0. Pada 0.2.0 service gagal di TC-07 dan klien di `web/client/` belum dibuat ulang, sampai kedua paket menyusul
+ - Not checked: tidak ada yang pernah dibuka di browser. Skenario gabungan hanya dijalankan lewat kode layar, tanpa browser
+ - Unfinished work: cabang `batas-isian`, dikerjakan frontend. Digabung oleh pemegang spesifikasi setelah ditinjau
+-- Next action: frontend mengerjakan batas panjang di setiap isian teks, cabang `batas-isian`. Kontrak 0.1.0 tidak berubah selama itu
++- Next action: frontend mengerjakan batas panjang di setiap isian teks, cabang `batas-isian`. Kontrak berubah ke 0.2.0, lihat Frozen for every lane
+ 
+ ## Frozen for every lane
+ 
+ | What | Where | Version or commit | Only editor |
+ |---|---|---|---|
+ | Requirements, rules, screens | PRD.md, DOMAIN.md, DESIGN.md | `baseline-1`, ditambah keputusan OQ-04 | Pemegang spesifikasi |
+-| API contract | openapi.accepted.yaml | 0.1.0 | Pemegang spesifikasi |
++| API contract | openapi.accepted.yaml | 0.2.0. Alasan penolakan paling sedikit 10 karakter, sebelumnya 3 (BR-05). Spesifikasi, tiruan dan TC-07 sudah ikut. **Frontend** membuat ulang klien di `web/client/` dan memakai angka baru. **Backend** mengubah batasnya di `api/` | Pemegang spesifikasi |
+ | Mock and its records | mock.py, fixtures.json, provider-cases.json | `main` | QA |
+ 
+ ## Lanes
+@@ -31,7 +31,8 @@
+ 
+ ### Backend
+ 
+-1. Menunggu keputusan tentang data lokasi di foto: ARCHITECTURE.md menyuruh membuangnya, kontrak bilang foto kembali seperti yang dikirim. Done when keduanya berbunyi sama dan diuji
++1. Alasan penolakan 10 sampai 500 karakter, kontrak 0.2.0. Done when `node tests/check.mjs` lulus lagi pada service
++2. Menunggu keputusan tentang data lokasi di foto: ARCHITECTURE.md menyuruh membuangnya, kontrak bilang foto kembali seperti yang dikirim. Done when keduanya berbunyi sama dan diuji
+ 
+ ### QA
+ 
+diff --git a/spec/PRD.md b/spec/PRD.md
+index ccb999c..d36c86e 100644
+--- a/spec/PRD.md
++++ b/spec/PRD.md
+@@ -37,7 +37,7 @@ Asumsi: akun, kamar, rumah kos dan pemiliknya sudah ada di sistem. Satu pengelol
+ | BR-02 | Satu kunci permintaan membuat paling banyak satu laporan untuk penghuni itu | Kunci dan isi yang sama, dijawab dengan laporan yang sudah ada | Kunci sama dengan isi berbeda, KEY_REUSED | server | Asumsi, supaya sinyal buruk tidak membuat laporan ganda |
+ | BR-03 | Hanya pengelola yang memilih teknisi dan perkiraan biaya. Boleh diganti sampai pekerjaan dimulai | Ganti saat ASSIGNED | Ganti saat IN_PROGRESS, INVALID_STATE | server | Pemilihan dari brief. Batas waktunya asumsi |
+ | BR-04 | Perkiraan di atas Rp500.000 harus disetujui pemilik rumah kos itu sebelum pekerjaan dimulai | Rp500.000 tanpa persetujuan | Rp500.001, mulai ditolak dengan APPROVAL_REQUIRED | server | Persetujuan dari brief. Angkanya asumsi, OQ-01 |
+-| BR-05 | Persetujuan hanya berlaku untuk pilihan teknisi dan perkiraan yang dilihat pemilik. Setiap pilihan baru dinilai ulang dari awal | Setujui versi terbaru | Setujui setelah perkiraan berubah, STALE_VERSION | server | Asumsi |
++| BR-05 | Persetujuan hanya berlaku untuk pilihan teknisi dan perkiraan yang dilihat pemilik. Setiap pilihan baru dinilai ulang dari awal | Setujui versi terbaru. Penolakan dengan alasan 10 karakter | Setujui setelah perkiraan berubah, STALE_VERSION. Alasan 9 karakter, INVALID_INPUT | server | Asumsi. Alasan 10 sampai 500 karakter diputuskan pemilik kos 2026-12-25, supaya pengelola tahu apa yang harus diubah |
+ | BR-06 | Hanya teknisi yang dipilih yang memulai dan menyelesaikan pekerjaan. Catatan hasil 3 sampai 500 karakter | Anton pada laporannya | Budi pada laporan Anton, NOT_FOUND | server | Dari brief. Panjang catatan adalah asumsi |
+ | BR-07 | Hanya penghuni yang melapor yang menutup laporan. Belum beres butuh catatan 3 sampai 500 karakter dan mengembalikan laporan ke teknisi yang sama, dengan persetujuan yang sama | Rani pada laporannya | Pengelola menutup laporan, FORBIDDEN | server | Dari brief. Pengembalian ke teknisi yang sama adalah asumsi |
+ | BR-08 | Penghuni melihat laporannya sendiri, teknisi yang diberikan kepadanya, pemilik yang ada di rumah kosnya, pengelola semuanya | Bu Wati membuka laporan Kos Melati | Pak Hadi membuka laporan Kos Melati, NOT_FOUND | server | Asumsi |
+diff --git a/spec/TESTS.md b/spec/TESTS.md
+index f412426..37fba4e 100644
+--- a/spec/TESTS.md
++++ b/spec/TESTS.md
+@@ -12,7 +12,7 @@ Semua tes mulai dari benih di `provider-cases.json` dan orang buatan: Rani (kama
+ | TC-04 | REQ-03 | Laporan 101 REPORTED. Sari memilih Anton dengan Rp500.000, Anton mulai, Sari mencoba mengganti | 200 NOT_REQUIRED, 200 IN_PROGRESS, 409 INVALID_STATE | tiruan |
+ | TC-05 | REQ-04 | Sari memilih Anton dengan Rp500.001, Anton mencoba mulai | 200 PENDING, 409 APPROVAL_REQUIRED. Tetap ASSIGNED | tiruan |
+ | TC-06 | REQ-04 | 101 menunggu Rp750.000. Wati menyetujui version 2, mengulang hal yang sama, lalu Anton mulai | 200 APPROVED, 409 STALE_VERSION, 200 IN_PROGRESS | tiruan, perjalanan |
+-| TC-07 | REQ-04 | Wati menolak tanpa alasan, lalu dengan alasan. Anton mencoba mulai. Sari menurunkan ke Rp400.000 | 422, 200 REJECTED, 409 APPROVAL_REQUIRED, 200 NOT_REQUIRED dengan alasan dikosongkan | tiruan, perjalanan |
++| TC-07 | REQ-04 | Wati menolak tanpa alasan, dengan 9 karakter, lalu dengan alasan. Anton mencoba mulai. Sari menurunkan ke Rp400.000 | 422, 422, 200 REJECTED, 409 APPROVAL_REQUIRED, 200 NOT_REQUIRED dengan alasan dikosongkan | tiruan, perjalanan |
+ | TC-08 | REQ-04 | Sari, lalu Hadi, mencoba menyetujui 101 | 403 FORBIDDEN, 404 NOT_FOUND. Tetap PENDING | tiruan |
+ | TC-10 | REQ-05, REQ-06 | 101 siap. Budi mencoba mulai. Anton mulai dan selesai. Rani memastikan | 404, 200, 200 DONE dengan catatan, 200 CONFIRMED | tiruan |
+ | TC-11 | REQ-06 | 101 DONE. Rani bilang belum beres tanpa catatan, lalu dengan catatan. Sari mencoba menutup | 422, 200 ASSIGNED dengan reopen_note dan teknisi yang sama, 403 | tiruan, perjalanan |
+diff --git a/spec/mock.py b/spec/mock.py
+index b71d507..624e1ce 100644
+--- a/spec/mock.py
++++ b/spec/mock.py
+@@ -59,7 +59,7 @@ def check(action, body):
+     if action == "assign":
+         return text(body["technician_id"], 1) and whole(body["estimate"], 0, 100000000)
+     if action == "decision":
+-        return (body["decision"] == "APPROVE" and body["reason"] is None) or (body["decision"] == "REJECT" and text(body["reason"], 3))
++        return (body["decision"] == "APPROVE" and body["reason"] is None) or (body["decision"] == "REJECT" and text(body["reason"], 10))
+     if action == "finish":
+         return text(body["note"], 3)
+     if action == "confirm":
+diff --git a/spec/openapi.accepted.yaml b/spec/openapi.accepted.yaml
+index 042afba..1b615f3 100644
+--- a/spec/openapi.accepted.yaml
++++ b/spec/openapi.accepted.yaml
+@@ -1,7 +1,7 @@
+ openapi: 3.0.3
+ info:
+   title: Kos Beres API
+-  version: 0.1.0
++  version: 0.2.0
+   description: |
+     Laporan kerusakan rumah kos. Urutan pemeriksaan ada di DOMAIN.md, Error mapping: sesi, peran, ukuran foto,
+     isian, kunci permintaan, jangkauan, version, status, persetujuan, teknisi. Kesalahan pertama yang dijawab.
+@@ -343,7 +343,7 @@ components:
+       properties:
+         version: {type: integer, minimum: 1}
+         decision: {type: string, enum: [APPROVE, REJECT]}
+-        reason: {type: string, nullable: true, minLength: 3, maxLength: 500, description: Wajib teks saat REJECT dan harus null saat APPROVE}
++        reason: {type: string, nullable: true, minLength: 10, maxLength: 500, description: Wajib teks saat REJECT dan harus null saat APPROVE}
+     Start:
+       type: object
+       additionalProperties: false
+diff --git a/spec/openapi.yaml b/spec/openapi.yaml
+index 042afba..1b615f3 100644
+--- a/spec/openapi.yaml
++++ b/spec/openapi.yaml
+@@ -1,7 +1,7 @@
+ openapi: 3.0.3
+ info:
+   title: Kos Beres API
+-  version: 0.1.0
++  version: 0.2.0
+   description: |
+     Laporan kerusakan rumah kos. Urutan pemeriksaan ada di DOMAIN.md, Error mapping: sesi, peran, ukuran foto,
+     isian, kunci permintaan, jangkauan, version, status, persetujuan, teknisi. Kesalahan pertama yang dijawab.
+@@ -343,7 +343,7 @@ components:
+       properties:
+         version: {type: integer, minimum: 1}
+         decision: {type: string, enum: [APPROVE, REJECT]}
+-        reason: {type: string, nullable: true, minLength: 3, maxLength: 500, description: Wajib teks saat REJECT dan harus null saat APPROVE}
++        reason: {type: string, nullable: true, minLength: 10, maxLength: 500, description: Wajib teks saat REJECT dan harus null saat APPROVE}
+     Start:
+       type: object
+       additionalProperties: false
+diff --git a/spec/provider-cases.json b/spec/provider-cases.json
+index aa47ad7..2b05d4d 100644
+--- a/spec/provider-cases.json
++++ b/spec/provider-cases.json
+@@ -471,6 +471,17 @@
+      "status": 422,
+      "code": "INVALID_INPUT"
+     },
++    {
++     "call": "decideCost",
++     "as": "wati",
++     "body": {
++      "version": 2,
++      "decision": "REJECT",
++      "reason": "Mahal nih"
++     },
++     "status": 422,
++     "code": "INVALID_INPUT"
++    },
+     {
+      "call": "decideCost",
+      "as": "wati",

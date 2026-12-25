@@ -113,6 +113,10 @@
    },
    "reports": [
     {
+     "$from": "fixtures.json#/reports/declined",
+     "id": 105
+    },
+    {
      "$from": "fixtures.json#/reports/done",
      "id": 104,
      "work": "CONFIRMED"
@@ -126,6 +130,16 @@
     },
     {
      "$from": "fixtures.json#/reports/other"
+    }
+   ]
+  },
+  "rejected": {
+   "now": {
+    "$from": "fixtures.json#/now"
+   },
+   "reports": [
+    {
+     "$from": "fixtures.json#/reports/rejected"
     }
    ]
   }
@@ -1567,7 +1581,7 @@
      "as": "sari",
      "status": 200,
      "match": {
-      "total": 4,
+      "total": 5,
       "reports": [
        {
         "$from": "fixtures.json#/reports/ready",
@@ -1578,6 +1592,10 @@
        },
        {
         "$from": "fixtures.json#/reports/reported"
+       },
+       {
+        "$from": "fixtures.json#/reports/declined",
+        "id": 105
        },
        {
         "$from": "fixtures.json#/reports/done",
@@ -1623,6 +1641,318 @@
      "stored": {
       "list": {
        "total": 2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC-22",
+   "name": "Tutup tanpa perbaikan setelah pemilik menolak",
+   "seed": "rejected",
+   "steps": [
+    {
+     "call": "declineRepair",
+     "as": "sari",
+     "body": {
+      "version": 3,
+      "reason": "  Lemari diganti saat kontrak baru "
+     },
+     "status": 200,
+     "match": {
+      "work": "DECLINED",
+      "approval": "REJECTED",
+      "reject_reason": "Terlalu mahal",
+      "decline_reason": "Lemari diganti saat kontrak baru",
+      "version": 4
+     },
+     "stored": {
+      "report": {
+       "$from": "fixtures.json#/reports/declined"
+      }
+     }
+    },
+    {
+     "call": "listReports",
+     "as": "rani",
+     "status": 200,
+     "match": {
+      "total": 1,
+      "reports": [
+       {
+        "$from": "fixtures.json#/reports/declined"
+       }
+      ]
+     }
+    },
+    {
+     "call": "declineRepair",
+     "as": "sari",
+     "body": {
+      "version": 3,
+      "reason": "Lemari diganti saat kontrak baru"
+     },
+     "status": 409,
+     "code": "STALE_VERSION"
+    },
+    {
+     "call": "declineRepair",
+     "as": "sari",
+     "body": {
+      "version": 4,
+      "reason": "Lemari diganti saat kontrak baru"
+     },
+     "status": 409,
+     "code": "INVALID_STATE"
+    },
+    {
+     "call": "assignTechnician",
+     "as": "sari",
+     "body": {
+      "version": 4,
+      "technician_id": "tek-budi",
+      "estimate": 100000
+     },
+     "status": 409,
+     "code": "INVALID_STATE"
+    },
+    {
+     "call": "decideCost",
+     "as": "wati",
+     "body": {
+      "version": 4,
+      "decision": "APPROVE",
+      "reason": null
+     },
+     "status": 409,
+     "code": "INVALID_STATE"
+    },
+    {
+     "call": "startRepair",
+     "as": "anton",
+     "body": {
+      "version": 4
+     },
+     "status": 409,
+     "code": "INVALID_STATE"
+    },
+    {
+     "call": "confirmRepair",
+     "as": "rani",
+     "body": {
+      "version": 4,
+      "result": "FIXED",
+      "note": null
+     },
+     "status": 409,
+     "code": "INVALID_STATE",
+     "stored": {
+      "report": {
+       "$from": "fixtures.json#/reports/declined"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC-23",
+   "name": "Penutupan yang ditolak",
+   "seed": "pending",
+   "steps": [
+    {
+     "call": "declineRepair",
+     "as": "sari",
+     "body": {
+      "version": 2,
+      "reason": "Lemari diganti saat kontrak baru"
+     },
+     "status": 409,
+     "code": "INVALID_STATE"
+    },
+    {
+     "call": "decideCost",
+     "as": "wati",
+     "body": {
+      "version": 2,
+      "decision": "REJECT",
+      "reason": "Terlalu mahal"
+     },
+     "status": 200,
+     "match": {
+      "approval": "REJECTED"
+     }
+    },
+    {
+     "call": "declineRepair",
+     "as": "nobody",
+     "body": {
+      "version": 3,
+      "reason": "Lemari diganti saat kontrak baru"
+     },
+     "status": 401,
+     "code": "UNAUTHENTICATED"
+    },
+    {
+     "call": "declineRepair",
+     "as": "rani",
+     "body": {
+      "version": 3,
+      "reason": "Lemari diganti saat kontrak baru"
+     },
+     "status": 403,
+     "code": "FORBIDDEN"
+    },
+    {
+     "call": "declineRepair",
+     "as": "wati",
+     "body": {
+      "version": 3,
+      "reason": "Lemari diganti saat kontrak baru"
+     },
+     "status": 403,
+     "code": "FORBIDDEN"
+    },
+    {
+     "call": "declineRepair",
+     "as": "anton",
+     "body": {
+      "version": 3,
+      "reason": "Lemari diganti saat kontrak baru"
+     },
+     "status": 403,
+     "code": "FORBIDDEN"
+    },
+    {
+     "call": "declineRepair",
+     "as": "sari",
+     "body": {
+      "version": 3,
+      "reason": "ya"
+     },
+     "status": 422,
+     "code": "INVALID_INPUT"
+    },
+    {
+     "call": "declineRepair",
+     "as": "sari",
+     "body": {
+      "version": 3,
+      "reason": null
+     },
+     "status": 422,
+     "code": "INVALID_INPUT"
+    },
+    {
+     "call": "declineRepair",
+     "as": "sari",
+     "body": {
+      "version": 3,
+      "reason": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "status": 422,
+     "code": "INVALID_INPUT"
+    },
+    {
+     "call": "declineRepair",
+     "as": "sari",
+     "body": {
+      "version": 3,
+      "reason": "Lemari diganti saat kontrak baru"
+     },
+     "status": 404,
+     "code": "NOT_FOUND",
+     "path": {
+      "id": 999
+     }
+    },
+    {
+     "call": "declineRepair",
+     "as": "sari",
+     "body": {
+      "version": 2,
+      "reason": "Lemari diganti saat kontrak baru"
+     },
+     "status": 409,
+     "code": "STALE_VERSION",
+     "stored": {
+      "report": {
+       "work": "ASSIGNED",
+       "approval": "REJECTED",
+       "decline_reason": null,
+       "version": 3
+      }
+     }
+    },
+    {
+     "call": "assignTechnician",
+     "as": "sari",
+     "body": {
+      "version": 3,
+      "technician_id": "tek-budi",
+      "estimate": 400000
+     },
+     "status": 200,
+     "match": {
+      "approval": "NOT_REQUIRED",
+      "reject_reason": null
+     }
+    },
+    {
+     "call": "declineRepair",
+     "as": "sari",
+     "body": {
+      "version": 4,
+      "reason": "Lemari diganti saat kontrak baru"
+     },
+     "status": 409,
+     "code": "INVALID_STATE",
+     "stored": {
+      "report": {
+       "work": "ASSIGNED",
+       "version": 4
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC-24",
+   "name": "Tutup dan pilihan baru bersamaan",
+   "seed": "rejected",
+   "repeat": 10,
+   "steps": [
+    {
+     "together": [
+      {
+       "call": "declineRepair",
+       "as": "sari",
+       "body": {
+        "version": 3,
+        "reason": "Lemari diganti saat kontrak baru"
+       }
+      },
+      {
+       "call": "assignTechnician",
+       "as": "sari",
+       "body": {
+        "version": 3,
+        "technician_id": "tek-budi",
+        "estimate": 400000
+       }
+      }
+     ],
+     "outcomes": [
+      {
+       "status": 200
+      },
+      {
+       "status": 409,
+       "code": "STALE_VERSION"
+      }
+     ],
+     "stored": {
+      "report": {
+       "version": 4
       }
      }
     }

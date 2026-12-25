@@ -30,6 +30,7 @@
 .kb .tag { display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 13.5px; font-weight: 650; background: var(--status-wait-bg); color: var(--status-wait-fg); }
 .kb .tag.turn { background: var(--status-turn-bg); color: var(--status-turn-fg); }
 .kb .tag.done { background: var(--status-done-bg); color: var(--status-done-fg); }
+.kb .tag.closed { background: var(--surface-sunken); color: var(--text-default); }
 .kb .pick { font: inherit; width: 100%; min-height: 48px; display: flex; justify-content: space-between; align-items: center; padding: 0 var(--space-control); border: 1.5px solid var(--border-control); border-radius: var(--radius-control); background: var(--surface-card); color: inherit; cursor: pointer; }
 .kb .pick[aria-pressed="true"] { border: 3px solid var(--action-primary); font-weight: 650; }
 .kb .pick:disabled { background: var(--surface-sunken); color: var(--text-muted); cursor: default; }

@@ -68,6 +68,7 @@
       "reject_reason": null,
       "finish_note": null,
       "reopen_note": null,
+      "decline_reason": null,
       "version": 1
     },
     "pending": {
@@ -86,6 +87,7 @@
       "reject_reason": null,
       "finish_note": null,
       "reopen_note": null,
+      "decline_reason": null,
       "version": 2
     },
     "ready": {
@@ -104,6 +106,7 @@
       "reject_reason": null,
       "finish_note": null,
       "reopen_note": null,
+      "decline_reason": null,
       "version": 2
     },
     "in_progress": {
@@ -122,6 +125,7 @@
       "reject_reason": null,
       "finish_note": null,
       "reopen_note": null,
+      "decline_reason": null,
       "version": 4
     },
     "done": {
@@ -140,6 +144,45 @@
       "reject_reason": null,
       "finish_note": "Karet keran diganti",
       "reopen_note": null,
+      "decline_reason": null,
+      "version": 4
+    },
+    "rejected": {
+      "id": 101,
+      "house_name": "Kos Melati",
+      "room": "12",
+      "reporter_name": "Rani",
+      "description": "Pintu lemari lepas dari engsel",
+      "reported_at": "2026-12-25T08:10:00+07:00",
+      "work": "ASSIGNED",
+      "approval": "REJECTED",
+      "technician_id": "tek-anton",
+      "technician_name": "Anton",
+      "estimate": 750000,
+      "approval_limit": 500000,
+      "reject_reason": "Terlalu mahal",
+      "finish_note": null,
+      "reopen_note": null,
+      "decline_reason": null,
+      "version": 3
+    },
+    "declined": {
+      "id": 101,
+      "house_name": "Kos Melati",
+      "room": "12",
+      "reporter_name": "Rani",
+      "description": "Pintu lemari lepas dari engsel",
+      "reported_at": "2026-12-25T08:10:00+07:00",
+      "work": "DECLINED",
+      "approval": "REJECTED",
+      "technician_id": "tek-anton",
+      "technician_name": "Anton",
+      "estimate": 750000,
+      "approval_limit": 500000,
+      "reject_reason": "Terlalu mahal",
+      "finish_note": null,
+      "reopen_note": null,
+      "decline_reason": "Lemari diganti saat kontrak baru",
       "version": 4
     },
     "other": {
@@ -158,6 +201,7 @@
       "reject_reason": null,
       "finish_note": null,
       "reopen_note": null,
+      "decline_reason": null,
       "version": 1
     }
   }

@@ -1,0 +1,57 @@
+diff --git a/spec/HANDOFF.md b/spec/HANDOFF.md
+index 4ea09cf..8b150c9 100644
+--- a/spec/HANDOFF.md
++++ b/spec/HANDOFF.md
+@@ -5,8 +5,8 @@
+ - Decisions and open assumptions: OQ-01 sampai OQ-10 di [PRD.md](PRD.md), OQ-04 sudah diputuskan. ADR-01 sampai ADR-03 di [ARCHITECTURE.md](ARCHITECTURE.md)
+ - Checks: semua perintah di [README.md](../README.md) lulus di `main` pada 2026-12-25
+ - Not checked: tidak ada yang pernah dibuka di browser. Skenario gabungan hanya dijalankan lewat kode layar, tanpa browser
+-- Unfinished work: cabang `batas-isian`, dikerjakan frontend. Digabung oleh pemegang spesifikasi setelah ditinjau
+-- Next action: frontend mengerjakan batas panjang di setiap isian teks, cabang `batas-isian`. Kontrak 0.1.0 tidak berubah selama itu
++- Unfinished work: cabang `batas-isian`, commit terakhir yang di-push 23cb22e, tidak ada yang hanya di satu komputer. Dilanjutkan frontend. Digabung oleh pemegang spesifikasi setelah ditinjau
++- Next action: di cabang `batas-isian`, tambahkan batas panjang untuk alasan penolakan, 3 sampai 500 huruf. Keterangan dan kedua catatan sudah selesai di 23cb22e. Kontrak 0.1.0 tidak berubah selama itu. Setelah itu cabang ini siap digabung ke `main`
+ 
+ ## Frozen for every lane
+ 
+diff --git a/web/app.js b/web/app.js
+index 5cda679..3d1fd77 100644
+--- a/web/app.js
++++ b/web/app.js
+@@ -45,9 +45,12 @@ const WORDS = {
+ /* ---------- Komponen, mengikuti blueprint/views.js ---------- */
+ const button = ({ text, act, off = false, busy = false }, kind = "") => `<button type="button" class="btn ${kind}" data-act="${act}"${kind ? "" : " data-main"}${off || busy ? " disabled" : ""}${busy ? ' aria-busy="true"' : ""}>${text}</button>`;
+ const message = ([title, text, calm]) => `<div class="msg${calm ? " calm" : ""}" tabindex="-1" data-focus="msg"><b>${title}</b><p>${esc(text)}</p></div>`;
++/* PRD.md, Business rules: BR-01, BR-06, BR-07. */
++const LIMITS = { description: [10, 500], note: [3, 500] };
++const limit = (name) => (LIMITS[name] ? `<span class="muted" id="limit">${LIMITS[name][0]} sampai ${LIMITS[name][1]} huruf</span>` : "");
+ const field = (label, name, value, bad, money = false) => `<label class="field${bad ? " bad" : ""}"><span>${label}</span><span class="in">${money
+   ? `<span>Rp</span><input inputmode="numeric" autocomplete="off" data-in="${name}" value="${esc(value)}"${bad ? ' aria-invalid="true" aria-describedby="bad"' : ""}>`
+-  : `<textarea rows="3" data-in="${name}"${bad ? ' aria-invalid="true" aria-describedby="bad"' : ""}>${esc(value)}</textarea>`}</span>${bad ? `<span data-error id="bad">${bad}</span>` : ""}</label>`;
++  : `<textarea rows="3" data-in="${name}"${bad ? ' aria-invalid="true" aria-describedby="bad"' : ""}>${esc(value)}</textarea>`}</span>${limit(name)}${bad ? `<span data-error id="bad">${bad}</span>` : ""}</label>`;
+ const tag = ([text, kind]) => `<span class="tag ${kind}">${text}</span>`;
+ const image = (photo, alt) => (photo ? `<img src="data:${photo.media_type};base64,${esc(photo.data)}" alt="${alt}">` : "");
+ const head = (title, sub, back = true) => `<header class="top">${back ? '<button type="button" class="back" data-act="list">Kembali ke daftar</button>' : ""}<h1 tabindex="-1" data-focus="title">${title}</h1><div class="muted">${sub}</div></header>`;
+diff --git a/web/check/scenario.mjs b/web/check/scenario.mjs
+index 776e0bf..7f62cb8 100644
+--- a/web/check/scenario.mjs
++++ b/web/check/scenario.mjs
+@@ -161,6 +161,19 @@ const CASES = {
+     sari.sees("Tulis rupiah utuh, tanpa titik");
+     must(anton.sent + sari.sent === 0, "tetap dikirim");
+   },
++
++  async "Batas panjang terlihat sebelum mengirim"({ hp }) {
++    const rani = await hp("rani");
++    await rani.tap("Laporkan kerusakan");
++    rani.sees("10 sampai 500 huruf");
++    const anton = await hp("anton", "in_progress");
++    await anton.tap(KERAN);
++    anton.sees("3 sampai 500 huruf");
++    const lagi = await hp("rani", "done");
++    await lagi.tap(KERAN);
++    await lagi.tap("Belum beres");
++    lagi.sees("3 sampai 500 huruf");
++  },
+ };
+ 
+ /* ---------- Server ---------- */

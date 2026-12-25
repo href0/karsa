@@ -173,6 +173,9 @@ await within(async (dir) => {
   for (const part of [/Operations\n {2}borrowBook · POST \/loans/, /Screens\n {2}SCR-01 · Desk/, /Fixtures\n.*data.json#\/loan/, /Tests\n {2}TC-01 · /]) assert.match(text.text, part);
   assert.deepEqual(JSON.parse((await run("impact", "returnBook", dir, "--json")).out).affected.rules.map((x) => x.id), ["BR-02"]);
   assert.equal((await run("impact", "BR-09", dir)).status, 1);
+  // An open decision is in no row, so its own entry leads on. A linked rule needs no such lead.
+  assert.deepEqual([JSON.parse((await run("impact", "OQ-01", dir, "--json")).out).named.map((x) => x.id), found.named], [["BR-01"], []]);
+  assert.match((await run("impact", "OQ-01", dir)).text, /run impact for each of these\n {2}BR-01/);
 
   const good = JSON.parse((await run("check", dir, "--json")).out);
   assert.equal(good.ok, true);

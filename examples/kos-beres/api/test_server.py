@@ -222,10 +222,36 @@ class Storage(Case):
         seed(base, "pending", "other")
         db = sqlite3.connect(self.db)
         self.addCleanup(db.close)
-        for change in ("work = 'IN_PROGRESS' WHERE id = 101", "work = 'REPORTED' WHERE id = 101", "estimate = NULL WHERE id = 101", "technician_id = 'tek-budi' WHERE id = 102",
+        for change in ("work = 'IN_PROGRESS' WHERE id = 101", "work = 'REPORTED' WHERE id = 101", "estimate = NULL WHERE id = 101", "technician_id = 'tek-budi' WHERE id = 102", "work = 'DECLINED' WHERE id = 101", "decline_reason = 'x' WHERE id = 101",
                        "reporter_id = 'rani', request_key = 'seed-101' WHERE id = 102"):
             with self.subTest(change), self.assertRaises(sqlite3.IntegrityError):
                 db.execute(f"UPDATE report SET {change}")
+
+    def test_migration_forward_and_back(self):
+        """Berkas versi 1 dengan data, maju ke versi 2, menutup laporan, lalu mundur untuk service lama."""
+        base = self.start("--test")[1]
+        rejected, old = FIXTURE["reports"]["rejected"], {**FIXTURE["reports"]["pending"], "id": 107}
+        call(base, None, "POST", "/test/reset", {"now": FIXTURE["now"], "reports": [rejected, FIXTURE["reports"]["other"], old]})
+        shape = lambda db: db.execute("SELECT type, name, replace(sql, '\"', '') FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' AND name <> 'declined_note' ORDER BY name").fetchall()
+        fresh = sqlite3.connect(":memory:")
+        fresh.executescript(server.MIGRATION_1)
+        self.addCleanup(fresh.close)
+        db = sqlite3.connect(self.db)
+        self.addCleanup(db.close)
+        whole = shape(db), db.execute("SELECT * FROM report ORDER BY id").fetchall(), db.execute("SELECT * FROM photo ORDER BY report_id").fetchall()
+
+        self.assertEqual(server.go_back(self.db), 0)
+        self.assertEqual((shape(db), db.execute("PRAGMA user_version").fetchone()[0]), (shape(fresh), 1))
+        server.prepare(self.db, True)
+        self.assertEqual((shape(db), db.execute("SELECT * FROM report ORDER BY id").fetchall(), db.execute("SELECT * FROM photo ORDER BY report_id").fetchall()), whole)
+
+        self.assertEqual(call(base, "sari", "POST", "/reports/101/decline", {"version": 3, "reason": "Lemari diganti"})[0], 200)
+        self.assertEqual(server.go_back(self.db), 1)
+        self.assertEqual(db.execute("SELECT work, approval, reject_reason, version FROM report WHERE id = 101").fetchone(), ("ASSIGNED", "REJECTED", "Terlalu mahal", 5))
+        self.assertEqual(db.execute("SELECT * FROM declined_note").fetchall(), [(101, "Lemari diganti")])
+        self.assertEqual(db.execute("SELECT count(*) FROM photo").fetchone()[0], 3)
+        base = self.start("--test")[1]  # maju sekali lagi, dan id tidak dipakai ulang
+        self.assertEqual(call(base, "rani", "POST", "/reports", new())[1]["id"], 108)
 
     def test_without_test_mode_nobody_gets_in(self):
         process, base = self.start()

@@ -22,6 +22,7 @@ async function open(server, who, id = 101) {
     start: () => act("mulai", "startRepair", {}, (r) => r.work === "ASSIGNED"),
     finish: (note) => act("selesai", "finishRepair", { note }, (r) => r.work === "IN_PROGRESS"),
     confirm: (result, note = null) => act("pastikan", "confirmRepair", { result, note }, (r) => r.work === "DONE"),
+    decline: (reason) => act("tutup", "declineRepair", { reason }, (r) => r.approval === "REJECTED" && r.work === "ASSIGNED"),
   };
 }
 const expect = async (sent, wanted) => { const got = tell(await sent); must(got === wanted, `hasilnya ${got}, seharusnya ${wanted}`); };
@@ -95,6 +96,18 @@ export default [
       must(rani.now().work === "ASSIGNED" && rani.now().technician_id === "tek-anton" && rani.now().reopen_note === "Masih menetes", "laporan tidak kembali ke Anton");
       const sari = as("sari", server), closed = await server.step("sari: menutup", () => sari.confirmRepair({ id: 101, body: { version: 5, result: "FIXED", note: null } }), (a) => a.code);
       must(closed.code === "FORBIDDEN", `Sari menutup: ${closed.kind}`);
+    },
+  },
+  {
+    id: "TC-22", name: "Tutup tanpa perbaikan, jawaban hilang", seed: "rejected",
+    async run(original) {
+      const { server, lose } = losing(original), sari = await open(server, "sari"), why = "Lemari diganti saat kontrak baru";
+      lose();
+      await expect(sari.decline(why), "changed");
+      must(sari.now().work === "DECLINED" && sari.now().version === 4, "laporan tidak DECLINED version 4");
+      await expect(sari.decline(why), "refused INVALID_STATE");
+      const rani = await server.step("rani: daftar", () => as("rani", server).listReports(), (a) => a.body?.reports[0]?.work);
+      must(rani.body?.reports[0]?.decline_reason === why, "Rani tidak membaca alasannya");
     },
   },
   {
