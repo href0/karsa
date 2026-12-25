@@ -68,3 +68,22 @@ Links between IDs appeared in several files, and a deleted test or a renamed ope
 **Alternatives considered.** A separate file with all links as data would be easier to read by a script, but people would maintain the same links twice. Deriving links from every mention in the text needs no table, but a sentence that only refers to a rule would then count as a link.
 
 **Consequences.** An ID that no row can link needs a written reason. A missing home file fails unless PRD.md records it as omitted. The check reads the contract with the same code as [the contract check](CONTRACTS.md), so it needs the same packages and adds none.
+
+## ADR-013 · The command line runs from a checkout and copies one folder
+
+[#18](https://github.com/href0/karsa/issues/18) asks for a repeatable setup that loses no data. The command is described in [its own page](CLI.md).
+
+| Choice | Reason | Alternative left out |
+|---|---|---|
+| Node 20, no packages | The studio, contract and trace tools already need Node. Their code is reused | Python, which would add a second runtime for every user. A CLI library, for two commands |
+| It runs from a checkout: `node karsa/cli init my-project` | Works today and pins an exact commit. The name is provisional and a release needs its own decision. `cli/package.json` is private, so it cannot be published by accident | npm or a global install, which stay separate work. A single bundled file, which needs a build |
+| Everything of Karsa goes into one folder, with the same layout as here | Links between skills, rules and docs keep working. A project's own `docs/`, `tools/` and `scripts/` stay untouched. Removal is simple | The same folders in the root of the project. Links to an online copy, which needs a network and can change |
+| Commands and links in copied texts are adapted by one function | A skill that says `node tools/trace/trace.mjs` would fail in a project. The function works on text, so a test follows every link and command in a new project | A note that asks agents to translate paths. A second copy of the texts |
+| Agents find a skill through a small file that leads to the steps | It survives Windows, archives and a project that already has skills. The steps keep one home, as [ADR-005](#adr-005--two-clients-one-copy) asks | Symbolic links, as this repository uses for itself |
+| Starter files belong to the project after the first run. Files of Karsa are replaced only if unchanged | A user's work is never at risk, and an update is still possible | Merging changes, or asking per file, which a script cannot answer |
+| One conflict stops the whole run | A project is never set up in part | Writing the rest and reporting what is missing |
+| A skill's version is a hash of its files | Nobody has to remember to raise a number, and it cannot be wrong | A version field in each skill |
+
+**The voice can change later.** The sentences are in `cli/text.mjs`, apart from the logic, so hero personas can be added as a second voice. The plain voice stays.
+
+**Reconsider** when a release is decided, or when projects ask to choose their own folder names.

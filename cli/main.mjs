@@ -1,0 +1,77 @@
+// Set up the toolkit in a project: node <checkout>/cli init <project>. See docs/CLI.md.
+// Exit code 0: in order. 1: conflict or damaged setup. 2: could not run or finish. 3: the specification has open points.
+import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { parseArgs } from "node:util";
+import { Stop, inspect, plan, target, textOf, write } from "./project.mjs";
+import { HOME, VERSION, collect } from "./source.mjs";
+import { plain as words } from "./text.mjs";
+
+const say = (text) => console.log(text), warn = (text) => console.error(text);
+
+function init(path, dry) {
+  const root = target(path), steps = plan(root, collect()), of = (action) => steps.filter((s) => s.action === action);
+  const conflicts = of("conflict"), changes = [...of("create"), ...of("update")];
+  say(words.heading(root, dry));
+  for (const { action, path, why } of steps) if (action !== "same" && action !== "conflict") say(words.step(action, path, words.why[why]));
+  if (of("same").length) say(words.same(of("same").length));
+  if (of("leftover").length) say(words.leftover);
+  for (const { action, path, why } of conflicts) warn(words.step(action, path, words.why[why]));
+  if (conflicts.length) { warn(words.conflicts(conflicts.length)); return 1; }
+  if (dry) { say(words.dryDone(changes.length)); return 0; }
+  say(words.done(write(root, steps)));
+
+  const first = of("create").some((s) => s.path === "blueprint/index.html");
+  if (first) say(words.next(of("create").some((s) => s.path === "blueprint/data.js")));
+  const guide = steps.find((s) => s.path === "AGENTS.md"), entry = steps.find((s) => s.path === "CLAUDE.md"), named = (file, text) => textOf(root, file).includes(text);
+  if (guide.why === "yours" && !named("AGENTS.md", `${HOME}/README.md`)) say(words.hint("AGENTS.md", words.hintLine));
+  if (entry.why === "yours" && !["AGENTS.md", `${HOME}/README.md`].some((x) => named("CLAUDE.md", x)) && textOf(root, "CLAUDE.md") !== textOf(root, "AGENTS.md")) say(words.hint("CLAUDE.md", "@AGENTS.md"));
+  return 0;
+}
+
+function check(path) {
+  const root = target(path), { manifest, problems, count } = inspect(root);
+  for (const p of problems) warn(words.step("problem", p.path, words.why[p.why]));
+  if (problems.length) { warn(`${words.damaged(problems.length)}\n${words.repair}`); return 1; }
+  say(words.setup(count, manifest.version, manifest.revision));
+  if (!existsSync(join(root, "spec"))) { say(words.noSpec); return 3; }
+
+  // The project's own copies do the work, so the result is the same as without this command.
+  const ready = existsSync(join(root, HOME, "tools/contract/node_modules"));
+  const checks = [
+    ["canvas", "blueprint/index.html", true, ["studio/build.mjs", ".", "--check"]],
+    ["trace", "spec", ready, ["tools/trace/trace.mjs", "check", "spec"]],
+    ["contract", "spec/openapi.yaml", ready, ["tools/contract/contract.mjs", "check", "spec"]],
+  ];
+  let open = false;
+  for (const [name, needs, able, [script, ...args]] of checks) {
+    const run = existsSync(join(root, needs)) && able ? spawnSync(process.execPath, [join(HOME, script), ...args], { cwd: root, encoding: "utf8" }) : null;
+    const result = !existsSync(join(root, needs)) ? "absent" : !able ? "skipped" : run.status === 0 ? "ok" : run.status === 1 ? "open" : "failed";
+    say(words.check(words.checks[name], words.result[result]));
+    if (run?.status) say(`${run.stdout}${run.stderr}`.trimEnd().replace(/^/gm, "  "));
+    if (result !== "ok" && result !== "absent") open = true;
+  }
+  say(open ? words.stillOpen : words.allGood);
+  return open ? 3 : 0;
+}
+
+function main() {
+  if (Number(process.versions.node.split(".")[0]) < 20) throw new Stop("node", process.versions.node);
+  let options, args;
+  try {
+    ({ values: options, positionals: args } = parseArgs({ allowPositionals: true, options: { "dry-run": { type: "boolean" }, plain: { type: "boolean" }, version: { type: "boolean" }, help: { type: "boolean", short: "h" } } }));
+  } catch (e) { throw new Stop("arguments", e.message.split(". ")[0]); }
+  const [command, path, ...more] = args;
+  if (options.version) { say(VERSION); return 0; }
+  if (options.help) { say(words.usage); return 0; }
+  if (command === "init" && path && !more.length) return init(path, options["dry-run"]);
+  if (command === "check" && path && !more.length && !options["dry-run"]) return check(path);
+  throw new Stop("arguments");
+}
+
+try { process.exitCode = main(); } catch (e) {
+  warn(e instanceof Stop ? words.stop[e.code](e.detail) : words.failed(e.message));
+  if (e.written !== undefined) warn(words.written(e.written));
+  process.exitCode = 2;
+}

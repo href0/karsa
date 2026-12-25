@@ -30,7 +30,7 @@ node tools/contract/contract.mjs compare old.yaml new.yaml
 - The data under `valid` matches. Each entry under `invalid` fails with exactly the stated error and no other. Each edit under `breaking` is reported by the stated rule.
 - The version number fits the change since `openapi.accepted.yaml`.
 
-`python3 scripts/check.py` runs it for the examples and templates here, together with [the tests of the rules](../tools/contract/test.mjs).
+In the Karsa repository `python3 scripts/check.py` runs it for the examples and templates, together with [the tests of the rules](../tools/contract/test.mjs).
 
 ### Entries in contract-cases.json
 

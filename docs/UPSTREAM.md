@@ -1,6 +1,6 @@
 # Upstream policy
 
-[UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) by Next Level Builder is Karsa's design reference. Karsa supports Codex and Claude Code only. Use Python 3.10+, Node 20+ and npm from the repository root.
+[UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) by Next Level Builder is Karsa's design reference. Karsa supports Codex and Claude Code only. Use Python 3.10+, Node 20+ and npm from the repository root. In a project set up with [the command line](CLI.md) the same commands start with the toolkit folder. The agent links and `scripts/check.py` below exist in the Karsa repository only.
 
 ## Commands
 

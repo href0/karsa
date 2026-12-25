@@ -1,0 +1,79 @@
+// Every sentence of the command line. main.mjs decides which one is shown, never how it reads.
+// `plain` stays for scripts and for everyone who wants no persona. Another voice is another object with the same keys.
+import { HOME, TOOL, VERSION } from "./source.mjs";
+
+const files = (n) => `${n} file${n === 1 ? "" : "s"}`;
+const packages = `npm ci --prefix ${HOME}/tools/contract --ignore-scripts`;
+
+export const plain = {
+  usage: `${TOOL.name} ${VERSION}
+
+  node <checkout>/cli init <project> [--dry-run]   set up ${TOOL.name} in a project folder, or update it
+  node <checkout>/cli check <project>              check the setup and the specification
+
+  --dry-run   show every path and write nothing
+  --plain     plain sentences without a persona. This is the only voice today
+  --version   show the version
+  --help      show this text
+
+Exit codes
+  0   in order
+  1   a conflict, or a damaged setup. init has written nothing
+  2   the command could not run or finish
+  3   check only: the setup is in order, the specification still has open points`,
+
+  why: {
+    outside: "leads outside the project through a link",
+    blocked: "has a file or a broken link where a folder is needed",
+    folder: "is a folder",
+    link: "is not a regular file",
+    shared: "is the same place as another file of the setup",
+    taken: "exists already, with other content",
+    edited: "was changed since the setup",
+    missing: "is missing",
+    yours: "belongs to the project",
+    removed: "was removed by the project",
+  },
+
+  stop: {
+    arguments: (detail) => `${detail ? `${detail}\n` : ""}Run with --help to see the commands.`,
+    node: (detail) => `${TOOL.name} needs Node 20 or later, this is ${detail}.`,
+    notFolder: (path) => `${path} is not a folder.`,
+    insideTool: (path) => `${path} is part of the ${TOOL.name} checkout. Choose a folder outside it.`,
+    toolInTheWay: (path) => `The checkout of ${TOOL.name} is in ${path}, at the place where the setup goes. Move the checkout elsewhere.`,
+    badManifest: (path) => `${path} cannot be read as a manifest of ${TOOL.name}. Restore it from version control. Without a copy, move it away and run init again: unchanged files are recognized.`,
+    newerManifest: (path) => `${path} was written by a newer version of ${TOOL.name}. Use a newer checkout.`,
+    noManifest: (path) => `${TOOL.name} is not set up in ${path}. Run init first.`,
+    changed: (path) => `${path} changed while the command was running.`,
+  },
+  failed: (message) => `Could not finish: ${message}`,
+  written: (n) => (n ? `${files(n)} had been written before that. Run the same command again to continue.` : "Nothing was written."),
+
+  heading: (root, dry) => `${root}${dry ? "\nDry run, nothing is written" : ""}`,
+  step: (action, path, why) => `  ${action.padEnd(8)}  ${path}${why ? `  · ${why}` : ""}`,
+  same: (n) => `  ${files(n)} already up to date`,
+  leftover: `Files marked leftover come from an earlier version and are no longer used. Delete them when you no longer need them.`,
+  conflicts: (n) => `\n${n} conflict${n === 1 ? "" : "s"}, nothing was written.\nMove or rename what is in the way, or delete a changed copy to get the original back. Then run init again.`,
+  dryDone: (n) => (n ? `\n${files(n)} would be written.` : "\nNothing to do."),
+  done: (n) => (n ? `\n${files(n)} written.` : "\nNothing to do."),
+
+  next: (canvas) => `
+Next, from the project folder
+  1. ${canvas ? "" : `Run node ${HOME}/studio/build.mjs . and then `}${canvas ? "Open" : "open"} blueprint/index.html in a browser.
+  2. Ask your agent to start with a hero: /${TOOL.prefix}-oracle in Claude Code, $${TOOL.prefix}-oracle in Codex.
+  3. Run node ${HOME}/studio/build.mjs . after each change in spec/.
+  4. Install the packages of the checks once: ${packages}
+${HOME}/README.md explains the rest.`,
+  hint: (file, line) => `\nYour ${file} was not changed. Add this line so that agents find ${TOOL.name}:\n  ${line}`,
+  hintLine: `Read ${HOME}/README.md before changing the specification, the design, the API contract or the tests.`,
+
+  setup: ({ toolkit, untouched, edited, removed }, version, revision) => `Setup: version ${version}${revision ? ` from ${revision}` : ""}, ${files(toolkit)} in order. Your files: ${edited} edited, ${untouched} as delivered, ${removed} removed.`,
+  damaged: (n) => `Setup: ${n} problem${n === 1 ? "" : "s"}. The specification was not checked.`,
+  repair: `Do not edit files that belong to ${TOOL.name}. Delete a changed one and run init again to get the original back.`,
+  checks: { canvas: "Canvas", trace: "Links between IDs", contract: "API contract" },
+  result: { ok: "in order", open: "open points", absent: "not part of this project", skipped: `not run, install the packages first: ${packages}`, failed: "could not run" },
+  check: (name, result) => `${name}: ${result}`,
+  allGood: "\nSetup and specification are in order.",
+  stillOpen: "\nThe setup is in order. The specification still has open points, which is normal until the starter prompts are filled in.",
+  noSpec: "There is no spec folder, so there is nothing more to check.",
+};

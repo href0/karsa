@@ -67,7 +67,7 @@ Everything else was written for this repository by the owner or by coding agents
 
 ## Packaging check
 
-`git archive` was compared with the table above. There is no published package yet, so repeat this when the CLI in [#18](https://github.com/href0/karsa/issues/18) defines one.
+`git archive` was compared with the table above. There is no published package yet, so repeat this when one is defined.
 
 | Copied unit | Notices present |
 |---|---|
@@ -78,6 +78,7 @@ Everything else was written for this repository by the owner or by coding agents
 | `examples/rantang/` | Contains no third-party files. The page needs `studio/` from the root |
 | `examples/raka-pos/studio/` | Yes |
 | `templates/` | Contains no third-party files. Its MIT-0 text is inside the folder |
+| The folder that [the command line](CLI.md) copies into a project | Yes, for Karsa, the studio's font and icons, the templates and UI UX Pro Max. `cli/test.mjs` compares them |
 | `skills/`, `rules/`, `scripts/` or an example on its own | No Karsa license inside. Copy the root `LICENSE` too |
 | `examples/index.html` with only `font.woff2` | No. Copy `font-license.txt` too |
 
