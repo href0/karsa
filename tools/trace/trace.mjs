@@ -1,7 +1,7 @@
 // Check the trace table of a specification, or list what a change touches. See docs/TRACEABILITY.md.
 //   node tools/trace/trace.mjs check <directory>... [--json]
 //   node tools/trace/trace.mjs impact <ID> <directory> [--json]
-// Exit code 0: in order. 1: the specification has problems. 2: the command could not run.
+// Exit code 0: in order. 1: the specification has problems. 2: the command could not run. 3: nothing is wrong, but it is not filled in yet.
 import { existsSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { find } from "../contract/read.mjs";
@@ -13,6 +13,8 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const directory = (path) => { if (!existsSync(path) || !statSync(path).isDirectory()) throw new Error(`${path} is not a directory`); return path; };
 const nameOf = (dir) => { const near = relative(process.cwd(), dir) || "."; return near.startsWith("..") ? dir : near; };
 const read = (dir) => readSpec(nameOf(dir));
+/** Problems of one or more specifications as an exit code. One real problem outweighs every open prompt. */
+const verdict = (problems) => (!problems.length ? 0 : problems.every((p) => p.kind === "unfilled") ? 3 : 1);
 const line = ({ kind, ids, at, message }) => `${kind}${ids.length ? ` · ${ids.join(", ")}` : ""} · ${message}\n${at.map((a) => `    ${a}`).join("\n")}`;
 
 function count(spec) {
@@ -30,17 +32,17 @@ async function check(paths) {
   else for (const spec of specs) {
     for (const note of spec.notes) console.log(`  note · ${note}`);
     const c = count(spec);
-    if (spec.problems.length) console.error(`${spec.dir} failed, ${plural(spec.problems.length, "problem")}\n- ${spec.problems.map(line).join("\n- ")}`);
+    if (spec.problems.length) console.error(`${spec.dir} ${verdict(spec.problems) === 3 ? `is not filled in yet, ${plural(spec.problems.length, "open point")}` : `failed, ${plural(spec.problems.length, "problem")}`}\n- ${spec.problems.map(line).join("\n- ")}`);
     else console.log(`${spec.dir}: ${Object.values(TRACED).map((name) => plural(c[`${name}s`], name)).join(", ")} linked in ${plural(c.rows, "row")}${c.leftOut ? `, ${c.leftOut} left out with a reason` : ""}`);
   }
-  return ok ? 0 : 1;
+  return verdict(specs.flatMap((s) => s.problems));
 }
 
 async function impact(id, path) {
   if (![TRACE, "PRD.md"].some((name) => existsSync(join(directory(path), name)))) throw new Error(`${path} is no specification. It holds neither ${TRACE} nor PRD.md`);
   const spec = await read(path), found = impactOf(spec, id), exists = spec.defined.has(id) || found.rows.length > 0;
   const ok = exists && !spec.problems.length;
-  if (json) { console.log(JSON.stringify({ ok, spec: spec.dir, exists, ...found, problems: spec.problems }, null, 2)); return ok ? 0 : 1; }
+  if (json) { console.log(JSON.stringify({ ok, spec: spec.dir, exists, ...found, problems: spec.problems }, null, 2)); return exists ? verdict(spec.problems) : 1; }
   if (!exists) { console.error(`${id} is not defined in ${spec.dir}. IDs come from ${[...new Set(Object.values(HOMES).flat())].join(", ")}`); return 1; }
   const list = (title, items) => { console.log(`\n${title}${items.length ? "" : ": none linked"}`); for (const item of items) console.log(`  ${item}`); };
   console.log(`${id}${found.title ? ` · ${found.title}` : ""}\n  ${found.at || "defined nowhere"}`);
@@ -50,8 +52,8 @@ async function impact(id, path) {
   list("Fixtures", found.fixtures.map((f) => join(spec.dir, f)));
   if (found.contractData.length) list("Contract data of these operations", found.contractData.map((c) => `${c.section} · ${c.name} · ${c.schema} · ${c.data}`));
   list("Also named in", found.mentions);
-  if (spec.problems.length) console.error(`\n${spec.dir} has ${plural(spec.problems.length, "problem")}, so this list may be incomplete. Run: trace.mjs check ${spec.dir}`);
-  return ok ? 0 : 1;
+  if (spec.problems.length) console.error(`\n${spec.dir} has ${plural(spec.problems.length, verdict(spec.problems) === 3 ? "open point" : "problem")}, so this list may be incomplete. Run: trace.mjs check ${spec.dir}`);
+  return verdict(spec.problems);
 }
 
 try {

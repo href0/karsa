@@ -107,12 +107,12 @@ Two new sessions of hosted Claude Code agents (client 2.1.358) worked on one new
 
 So the way without discovery works for this agent, and the handoff carried the state. It is one run with one brief, prompted to log what it did, and not a measure of quality. The brief and the owner's answers were written for the test.
 
-The run also showed four rough edges. The first two are fixed, the last two are open.
+The run also showed four rough edges. All are dealt with since. The run was not repeated.
 
 - `AGENTS.md` of a new project did not say what to do when a skill name is unknown.
 - It sent open decisions to HANDOFF.md, while their home is PRD.md.
-- The trace check cannot pass during discovery. Replacing the example requirement in PRD.md leaves its ID in the other starter files, so an honest first draft fails in more places than the untouched starter.
-- HANDOFF.md has lanes for frontend, backend and QA, but none for work that waits for its owner.
+- The trace check cannot pass during discovery. Replacing the example requirement in PRD.md leaves its ID in the other starter files, so an honest first draft failed in more places than the untouched starter. It still does not pass, but it now says "not filled in yet" and ends with [its own exit code](TRACEABILITY.md#for-scripts) as long as nothing else is wrong.
+- HANDOFF.md had lanes for frontend, backend and QA, but none for work that waits for its owner. It has a section for that now.
 
 ### Not tested
 

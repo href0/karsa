@@ -59,7 +59,8 @@ A new project gives code 3 until its starter prompts are filled in. `check` list
 ## Which files of the checkout are used
 
 - **In a Git checkout:** the files of the commit and new ones that nobody has committed yet, so that a new skill can be tried out. `init` names each file that differs from the commit before it writes anything, also with `--dry-run`. What Git ignores, by any ignore file or setting, is left out without a word.
-- **In a copy without Git history,** such as a downloaded archive, or when Git is missing or refuses to read the folder: every file in the copied folders, since nothing tells which ones belong there. `init` says so, and `revision` is null.
+- **In a copy without Git history,** such as a downloaded archive: every file in the copied folders, since nothing tells which ones belong there. `init` says so, and `revision` is null.
+- **When there is a history but Git cannot read it,** for example because another user owns the folder or Git is not installed: nothing. `init` stops with code 2 and shows Git's answer, because it could not tell your ignored files apart.
 
 ## Update
 

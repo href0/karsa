@@ -1,12 +1,9 @@
 // Plan, write and check the files of one project. Never writes outside it and never replaces a file somebody changed.
 import { constants, copyFileSync, linkSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { HOME, MANIFEST, ROOT, TOOL, VERSION, digest } from "./source.mjs";
+import { HOME, MANIFEST, ROOT, Stop, TOOL, VERSION, digest } from "./source.mjs";
 
 const FORMAT = 1;
-
-/** An expected reason to stop. `code` names a sentence in text.mjs. */
-export class Stop extends Error { constructor(code, detail = "") { super(`${code} ${detail}`); this.code = code; this.detail = detail; } }
 
 const look = (path) => { try { return lstatSync(path); } catch (e) { if (e.code === "ENOENT" || e.code === "ENOTDIR") return null; throw e; } };
 const within = (root, path) => { const way = relative(root, path); return way !== ".." && !way.startsWith(`..${sep}`) && !isAbsolute(way); };
@@ -167,7 +164,7 @@ const withoutCode = (text) => text.replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?
 /** Starter prompts such as <role> that are still in the specification, by file. Only the exact words of the starter files count. */
 export function prompts(root) {
   const found = [];
-  for (const name of readdirSync(join(root, "spec")).filter((f) => f.endsWith(".md")).sort()) {
+  for (const name of readdirSync(join(root, "spec")).filter((f) => /\.(md|yaml)$/.test(f)).sort()) {
     const all = (text) => [...text.matchAll(/<[^<>\n]+>/g)], starter = new Set(all(textOf(root, `${HOME}/templates/${name}`)).map((m) => m[0]));
     const text = withoutCode(textOf(root, `spec/${name}`)), left = all(text).filter((m) => starter.has(m[0]));
     if (left.length) found.push({ path: `spec/${name}`, count: left.length, first: left[0][0], line: text.slice(0, left[0].index).split("\n").length });
