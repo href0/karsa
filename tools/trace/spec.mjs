@@ -1,7 +1,7 @@
 // Read one specification directory: which IDs exist, where they are defined and what the trace table links.
 // The rules are in docs/TRACEABILITY.md. This module never writes and knows no product.
-import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { join, relative, resolve as absolute, sep } from "node:path";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { basename, join, relative, resolve as absolute, sep } from "node:path";
 import { operations, pointer, resolve } from "../contract/compare.mjs";
 import { reader } from "../contract/read.mjs";
 
@@ -19,7 +19,14 @@ const ID = `(?<![\\w-])(?:${KINDS})-\\d+(?![\\w-])`;
 const STARTS = new RegExp(`^(${ID})(.*)$`);
 const RANGE = new RegExp(`(${ID})\\s*(?:to|through|until|sampai|hingga|–|—|\\.{2,3})\\s*(${ID})`, "g");
 const NOTHING = /^(?:[-–—]*|n\/a)$/i;
-const PROMPT = /<(?!br\b)[^<>]+>/i;
+/**
+ * A starter prompt, such as <role>, <file#/pointer>, <403 FORBIDDEN> or <1. actor and command>. Everything else in angle brackets is
+ * content: "< 5 or > 10", "<5, >3", List<Item>, an address and an HTML tag.
+ */
+const TAG = "(?:a|b|br|code|dd|del|details|div|dl|dt|em|hr|i|img|ins|kbd|li|mark|ol|p|pre|q|s|small|span|strong|sub|summary|sup|table|td|th|tr|u|ul)";
+export const PROMPT = new RegExp(`(?<!\\w)<(?!${TAG}\\s*/?>)(?=[A-Za-z]|\\d+\\. |\\d{3} [A-Z])(?![^<>]*(?:=|@|\\w:\\S))[^<>]*[^<>\\s]>`, "i");
+/** Whether a line still holds a starter prompt. Text in code spans is no prompt. */
+const isOpen = (text) => PROMPT.test(text.replace(/(`+)[^`]+\1/g, " "));
 const kindOf = (id) => id.match(/^([A-Z]+)-\d+$/)?.[1];
 
 /** Remove code marks, emphasis and link targets. A link to another project keeps its text only when asked. */
@@ -76,11 +83,11 @@ export async function readSpec(dir) {
   const names = walk(dir), docs = {};
   for (const name of names) if (name.endsWith(".md")) docs[name] = markdown(readFileSync(join(dir, name), "utf8"));
 
-  // Definitions. id → { kind, title, file, line }
+  // Definitions. id → { kind, title, file, line, open }. An open one still holds a starter prompt.
   const defined = new Map();
-  const define = (kind, id, title, file, line) => {
+  const define = (kind, id, title, file, line, open = false) => {
     const first = defined.get(id);
-    if (!first) return void defined.set(id, { kind, title, file, line });
+    if (!first) return void defined.set(id, { kind, title, file, line, open });
     const two = first.file !== file;
     add("duplicate", id, [place(first.file, first.line), place(file, line)], two ? `is defined in two files. Keep one of them and refer to its ID in the other` : `is defined twice. Give the second one a new ID that was never used`);
   };
@@ -96,7 +103,7 @@ export async function readSpec(dir) {
         if (!op.id) { add("unreadable", [], place("openapi.yaml"), `${op.key} has no operationId`); continue; }
         const line = source.findIndex((text, i) => !used.has(i) && text.replace(/["']/g, "").match(/operationId\s*:\s*([^\s,}]+)/)?.[1] === op.id);
         used.add(line);
-        define("operation", op.id, op.key, "openapi.yaml", line + 1);
+        define("operation", op.id, op.key, "openapi.yaml", line + 1, isOpen(contract.info.title)); // the sample operation goes with the sample title
       }
     } catch (e) { broken = true; add("unreadable", [], place("openapi.yaml"), e.message); }
   }
@@ -135,12 +142,12 @@ export async function readSpec(dir) {
         if (detail && !own.has(row.id) && !gone.has(row.id)) { gone.add(row.id); strays.push({ id: row.id, file, line: row.line }); }
         if (detail || gone.has(row.id) || (kind === "CMP" && own.get(row.id) === row.title)) continue; // one component may have a row per screen
         own.set(row.id, row.title);
-        define(kind, row.id, row.title, file, row.line);
+        define(kind, row.id, row.title, file, row.line, row.cells.some(isOpen));
       }
     }
     for (const { line, value } of doc.items) {
       const m = value.match(STARTS);
-      if (m && kindOf(m[1]) === kind && !gone.has(m[1]) && /^\s*[·:—–-]/.test(m[2])) { own.set(m[1], ""); define(kind, m[1], m[2].replace(/^[\s·:—–-]+/, ""), file, line); }
+      if (m && kindOf(m[1]) === kind && !gone.has(m[1]) && /^\s*[·:—–-]/.test(m[2])) { own.set(m[1], ""); define(kind, m[1], m[2].replace(/^[\s·:—–-]+/, ""), file, line, isOpen(value)); }
     }
     const blocks = new Set(); // a heading may hold the details of a table row, so only a second heading is a duplicate
     for (const { line, value } of doc.heads) {
@@ -148,7 +155,7 @@ export async function readSpec(dir) {
       if (!m || kindOf(m[1]) !== kind) continue;
       const title = m[2].replace(/^[\s·:—–-]+/, "");
       if (title) claims.push({ id: m[1], file, line, ...list(title) });
-      if ((!own.has(m[1]) && !gone.has(m[1])) || blocks.has(m[1])) define(kind, m[1], title, file, line);
+      if ((!own.has(m[1]) && !gone.has(m[1])) || blocks.has(m[1])) define(kind, m[1], title, file, line, isOpen(value));
       blocks.add(m[1]);
     }
   }
@@ -158,6 +165,7 @@ export async function readSpec(dir) {
   // The trace table.
   const rows = [], exceptions = new Map(), columns = new Set();
   const trace = docs[TRACE];
+  let unfinished = false; // a row that links IDs still holds a starter prompt
   if (!trace) add("missing", [], place(TRACE), "does not exist, although this directory has requirements. Start from templates/TRACEABILITY.md");
   for (const table of trace?.tables || []) {
     const width = table.header.length, kinds = [];
@@ -181,7 +189,7 @@ export async function readSpec(dir) {
           if (kind === "fixture" && !PROMPT.test(cell)) { if (!NOTHING.test(plain(cell))) row.fixtures.push(...plain(cell).split(/\s*,\s*/).filter(Boolean)); return; }
           const { ids, rest, prompt } = list(cell, kind);
           if (kind !== "fixture") row.ids[kind] = ids;
-          if (prompt) add("unreadable", [], at, `"${cell}" is still a starter prompt. Fill it in, or write – when nothing applies`);
+          if (prompt) { unfinished = true; add("unfilled", [], at, `"${cell}" is still a starter prompt. Fill it in, or write – when nothing applies`); }
           else if (rest) add("unreadable", idsIn(rest), at, `"${rest}" does not belong in the column ${table.header[c]}, which holds ${TRACED[kind] || kind} IDs. Write – when nothing applies`);
         });
         if (kinds.includes("REQ") && row.ids.REQ.length !== 1) add("unreadable", row.ids.REQ, at, `the row names ${row.ids.REQ.length || "no"} requirements. Each row links exactly one`);
@@ -194,7 +202,7 @@ export async function readSpec(dir) {
       table.rows.forEach(({ line, cells }, i) => {
         const at = place(TRACE, line), reason = plain(cells[1] || "");
         if (subjects[i].rest) add("unreadable", [], at, `"${cells[0]}" is no known ID or operation`);
-        if (NOTHING.test(reason) || PROMPT.test(cells[1] || "")) add("unreadable", subjects[i].ids, at, "gives no reason for leaving this out of the trace table");
+        if (NOTHING.test(reason) || isOpen(cells[1] || "")) add(isOpen(cells[1] || "") ? "unfilled" : "unreadable", subjects[i].ids, at, "gives no reason for leaving this out of the trace table");
         for (const id of subjects[i].ids) exceptions.set(id, { line, reason });
       });
     }
@@ -242,8 +250,9 @@ export async function readSpec(dir) {
     const guess = near || (lonely.length === 1 && kind === "operation" ? lonely[0] : null);
     add("missing", id, at, `is not defined in ${home}. ${guess ? `Was it renamed to ${guess}? ` : ""}Restore it there, or correct every place that names it`);
   }
+  // While the table or the entry itself holds starter prompts, a link that is not there yet is no mistake.
   if (trace) for (const [id, d] of orphans)
-    add("orphan", id, place(d.file, d.line), `is in no row of ${TRACE} with another ID. Link this ${TRACED[d.kind]}, or list it there with a reason in the table of IDs left out`);
+    add(unfinished || d.open ? "unfilled" : "orphan", id, place(d.file, d.line), `is in no row of ${TRACE} with another ID. Link this ${TRACED[d.kind]}, or list it there with a reason in the table of IDs left out`);
   for (const [id, { line }] of exceptions) if (linked.has(id)) add("mismatch", id, place(TRACE, line), "is listed as left out, but a row links it. Remove one of the two");
 
   // A link that a home file repeats must also be in the trace table.
@@ -260,13 +269,13 @@ export async function readSpec(dir) {
     }
   }
 
-  // Fixtures: the file exists, and the part after # is in it.
-  const checked = new Set();
+  // Fixtures: the file exists, and the part after # is in it. A project on the studio keeps its mock beside spec/, in blueprint/. data.js there is only a copy of the specification.
+  const checked = new Set(), drawn = (file) => basename(absolute(dir)) === "spec" && file.startsWith(join("../blueprint/")) && basename(file) !== "data.js" && statSync(join(dir, file), { throwIfNoEntry: false })?.isFile();
   for (const { line, fixtures } of rows) for (const fixture of fixtures) {
     const cut = fixture.indexOf("#"), file = cut < 0 ? fixture : fixture.slice(0, cut), part = cut < 0 ? "" : fixture.slice(cut + 1), path = join(dir, file);
     if (checked.has(fixture)) continue;
     checked.add(fixture);
-    let wrong = names.includes(join(file)) ? null : "is not a file of this specification";
+    let wrong = names.includes(join(file)) || drawn(join(file)) ? null : "is not a file of this specification";
     if (!wrong && part) try {
       const text = readFileSync(path, "utf8");
       if (file.endsWith(".json")) pointer(JSON.parse(text), part.startsWith("/") ? part : `/${part}`);

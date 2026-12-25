@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raka · Pesanan 1049 lewat API</title>
+<link rel="stylesheet" href="../studio/tokens.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <h1>Pesanan 1049</h1>
+  <label>Peran <select id="role"><option value="cashier">Kasir</option><option value="warehouse">Gudang</option><option value="owner">Pemilik</option></select></label>
+</header>
+<main>
+  <section id="order" aria-label="Data pesanan">
+    <p id="customer"></p>
+    <p id="badges"></p>
+    <dl id="facts"></dl>
+    <p id="stale" hidden>Data ini mungkin sudah berubah di server.</p>
+    <button type="button" id="refresh">Periksa pesanan</button>
+  </section>
+  <section aria-label="Tindakan">
+    <div id="notice" role="status" tabindex="-1"></div>
+    <form id="confirm" novalidate hidden>
+      <h2>Konfirmasi pembayaran</h2>
+      <fieldset><legend>Cara bayar</legend>
+        <label><input type="radio" name="method" value="CASH" checked> Tunai</label>
+        <label><input type="radio" name="method" value="CREDIT"> Tempo</label>
+      </fieldset>
+      <label data-for="CASH">Uang diterima (Rp) <input name="received" inputmode="numeric" autocomplete="off" aria-describedby="confirm-error"></label>
+      <label data-for="CREDIT" hidden>Jatuh tempo <input name="due_date" type="date" aria-describedby="confirm-error"></label>
+      <p class="error" id="confirm-error"></p>
+      <button class="main">Konfirmasi pesanan</button>
+    </form>
+    <form id="settle" novalidate hidden>
+      <h2>Lunasi tunai</h2>
+      <label>Uang diterima (Rp) <input name="received" inputmode="numeric" autocomplete="off" aria-describedby="settle-error"></label>
+      <p class="error" id="settle-error"></p>
+      <button class="main">Terima pembayaran</button>
+    </form>
+    <form id="ship" novalidate hidden>
+      <h2>Pengiriman</h2>
+      <p class="error" id="ship-error"></p>
+      <button class="main">Tandai dikirim</button>
+    </form>
+  </section>
+  <aside aria-labelledby="sim">
+    <h2 id="sim">Simulasi</h2>
+    <p>Bagian ini hanya untuk mencoba kegagalan. Kasir tidak akan melihatnya.</p>
+    <fieldset><legend>Sumber data</legend>
+      <label><input type="radio" name="source" value="page" checked> Contoh di halaman, tanpa server</label>
+      <label><input type="radio" name="source" value="server"> Server lokal lewat /api</label>
+      <p id="source-note"></p>
+    </fieldset>
+    <label>Perintah berikutnya <select id="fault"><option value="">Normal</option><option value="lost">Diproses, tetapi jawabannya hilang</option><option value="unsent">Tidak sampai ke server</option></select></label>
+    <label><input type="checkbox" id="cut"> Jaringan putus</label>
+    <button type="button" id="other">Orang lain bertindak lebih dulu</button>
+    <button type="button" id="restart">Mulai dari awal</button>
+    <p id="sim-note" role="status"></p>
+  </aside>
+</main>
+<script src="api.js"></script>
+<script src="offline.js"></script>
+<script src="order.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

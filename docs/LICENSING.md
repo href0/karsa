@@ -23,14 +23,14 @@ These files come from someone else and are stored in this repository.
 |---|---|---|---|---|
 | `examples/lereng/studio/fonts/barlow-latin-{500,600,700}-normal.woff2` | [Barlow](https://github.com/jpt/barlow) 1.408, Latin subset from npm @fontsource/barlow 5.3.1 | OFL-1.1. Copyright 2017 The Barlow Project Authors | [barlow-license.txt](../examples/lereng/studio/fonts/barlow-license.txt) | Byte-identical to the package |
 | `examples/lereng/studio/fonts/barlow-semi-condensed-latin-{500,600}-normal.woff2` | [Barlow](https://github.com/jpt/barlow) Semi Condensed 1.408, Latin subset from npm @fontsource/barlow-semi-condensed 5.3.1 | OFL-1.1. Copyright 2017 The Barlow Project Authors | [barlow-semi-condensed-license.txt](../examples/lereng/studio/fonts/barlow-semi-condensed-license.txt) | Byte-identical to the package |
-| `studio/fonts/geist-latin-wght-normal.woff2` | [Geist](https://github.com/vercel/geist-font) 1.800, variable Latin subset from npm @fontsource-variable/geist 5.3.1 | OFL-1.1. Copyright 2024 The Geist Project Authors | [geist-license.txt](../studio/fonts/geist-license.txt) | Byte-identical to the package |
-| `examples/raka-pos/studio/font.woff2`, also loaded by `examples/index.html` and `examples/clinic-booking/index.html` | [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) 2.071, variable Latin subset from npm @fontsource-variable/plus-jakarta-sans 5.3.1 | OFL-1.1. Copyright 2020 The Plus Jakarta Sans Project Authors | [font-license.txt](../examples/raka-pos/studio/font-license.txt) | Byte-identical to the package |
+| `studio/fonts/geist-latin-wght-normal.woff2`, also loaded by `examples/index.html` | [Geist](https://github.com/vercel/geist-font) 1.800, variable Latin subset from npm @fontsource-variable/geist 5.3.1 | OFL-1.1. Copyright 2024 The Geist Project Authors | [geist-license.txt](../studio/fonts/geist-license.txt) | Byte-identical to the package |
+| `examples/raka-pos/studio/font.woff2`, also loaded by `examples/clinic-booking/index.html` | [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) 2.071, variable Latin subset from npm @fontsource-variable/plus-jakarta-sans 5.3.1 | OFL-1.1. Copyright 2020 The Plus Jakarta Sans Project Authors | [font-license.txt](../examples/raka-pos/studio/font-license.txt) | Byte-identical to the package |
 | `studio/icons.js`, 22 icons, and `examples/lereng/studio/icons.js`, 23 icons | [Lucide](https://lucide.dev/license) 1.96.0 | ISC. Copyright (c) 2026 Lucide Icons and Contributors. MIT for icons derived from Feather, Copyright (c) 2013-present Cole Bemis | [icons-license.txt](../studio/icons-license.txt), and [the same text](../examples/lereng/studio/icons-license.txt) in Lereng | Shapes match lucide-static 1.96.0. Notice matches upstream |
 | `examples/raka-pos/studio/icons.js`, 35 icons | [Lucide](https://lucide.dev/license) 0.468.0 | ISC. Lucide Contributors 2022, portions Cole Bemis 2013-2022 as part of Feather (MIT) | [icons-license.txt](../examples/raka-pos/studio/icons-license.txt) | Shapes match lucide-static 0.468.0. Notice matches upstream at that version. Karsa added the Feather MIT text, which Lucide published later |
 
 The license texts were compared with the upstream repositories on the same day. All seven font files carry their copyright line and license address in their own metadata. None of the three font projects declares a Reserved Font Name. The Geist repository has since moved its line to 2026. The line stored here matches the font file that is stored here.
 
-`tools/uipro/package-lock.json` and `tools/contract/package-lock.json` hold npm metadata and no package code. The renderer at the end of Raka's `icons.js` and the icon wrapper in the studio are Karsa code.
+`tools/uipro/package-lock.json`, `tools/contract/package-lock.json` and `tools/typescript/package-lock.json` hold npm metadata and no package code. The renderer at the end of Raka's `icons.js` and the icon wrapper in the studio are Karsa code.
 
 ## Used but not redistributed
 
@@ -41,6 +41,7 @@ The license texts were compared with the upstream repositories on the same day. 
 | Google Fonts and Phosphor catalog data | Inside the UI UX Pro Max installation | Not reviewed. Check before copying any of it into Karsa |
 | Georgia and Arial | Named as system fonts in Raka | Not bundled |
 | ajv, ajv-draft-04, ajv-formats, yaml, @apidevtools/openapi-schemas and four packages they need | Installed by npm into the ignored `tools/contract/node_modules` for [the contract check](CONTRACTS.md) | 7 MIT, 1 ISC (yaml), 1 BSD-3-Clause (fast-uri), as declared in the lock |
+| TypeScript 7.1.2 with the compiler package of one platform | Installed by npm into the ignored `tools/typescript/node_modules`, only to check types in this repository. Not copied into projects | Apache-2.0, as declared in the lock |
 | Redocly CLI, Chromium | Mentioned as review tools | Not bundled |
 
 **UI UX Pro Max note.** The README inside the 2.15.0 npm package says CC-BY-NC-4.0. Its package metadata, the npm registry and the repository's LICENSE file say MIT. The repository changed to MIT in 363cd89 on 5 December 2025 and corrected that README line in b2ac9b2 on 6 September 2026, after 2.15.0 was published. The npm package contains no root license file, so keep the stored copy. A search for shared runs of eight words found only generic markup, imports and contrast wording in Karsa. No copied passage was found.
@@ -75,10 +76,11 @@ Everything else was written for this repository by the owner or by coding agents
 | `examples/` | Yes, for its fonts and icons |
 | `studio/` | Yes. Its `LICENSE` is a copy of the root file, and `check_studio.mjs` compares the two |
 | `examples/lereng/studio/` | Yes, for its own fonts and icons. The page needs `studio/` from the root |
-| `examples/rantang/` | Contains no third-party files. The page needs `studio/` from the root |
+| `examples/rantang/`, `examples/expenses/` | Contain no third-party files. Each page needs `studio/` from the root |
 | `examples/raka-pos/studio/` | Yes |
 | `examples/raka-pos/blueprint/` | Contains no third-party files. The page needs `studio/` from the root |
 | `templates/` | Contains no third-party files. Its MIT-0 text is inside the folder |
+| A client written by [the generator](CLIENT.md) | Needs none. Its runtime comes from `templates/client/`, under MIT-0 |
 | The folder that [the command line](CLI.md) copies into a project | Yes, for Karsa, the studio's font and icons, the templates and UI UX Pro Max. `cli/test.mjs` compares them |
 | `skills/`, `rules/`, `scripts/` or an example on its own | No Karsa license inside. Copy the root `LICENSE` too |
 | `examples/index.html` with only `font.woff2` | No. Copy `font-license.txt` too |

@@ -6,13 +6,16 @@ python3 examples/raka-pos/service/server.py --db orders.db  keeps its orders, us
 import argparse
 import json
 import re
+import signal
 import sqlite3
+import sys
 import tempfile
 import traceback
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, nullcontext
 from datetime import date, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Condition
 
 CONTRACT = "0.2.0"  # the accepted version this service was built against
 HERE = Path(__file__).resolve().parent
@@ -171,8 +174,14 @@ class Handler(BaseHTTPRequestHandler):
         return self.rfile.read(int(length))
 
     def answer(self, method):
+        raw = self.body()
+        with self.server.working() as admitted:
+            if admitted:
+                self.reply(method, raw)
+
+    def reply(self, method, raw):
         try:
-            status, value = self.route(method, self.body())
+            status, value = self.route(method, raw)
         except Refused as refusal:
             status, value = refusal.status, {"code": refusal.code}
         except Exception:  # not in the contract. The transaction is rolled back and the client learns nothing about the cause
@@ -210,14 +219,38 @@ class Handler(BaseHTTPRequestHandler):
 
 
 class Server(ThreadingHTTPServer):
-    daemon_threads = True
+    daemon_threads = True  # a connection that never asks anything does not hold up the end
     request_queue_size = 64
+
+    def __init__(self, *args):
+        self.requests, self.closing, self.change = 0, False, Condition()
+        super().__init__(*args)
+
+    @contextmanager
+    def working(self):
+        """Counts a request that may use the database. False once the service is closing."""
+        with self.change:
+            admitted = not self.closing
+            self.requests += admitted
+        try:
+            yield admitted
+        finally:
+            with self.change:
+                self.requests -= admitted
+                self.change.notify_all()
+
+    def server_close(self):
+        """Ends the running requests before the caller takes the database away."""
+        super().server_close()
+        with self.change:
+            self.closing = True
+            self.change.wait_for(lambda: not self.requests)
 
 
 @contextmanager
 def server(port=4011, path=None, kind=Orders):
     """A server on loopback. Without a path it works on a temporary database that can be reset."""
-    with tempfile.TemporaryDirectory() as folder, Server(("127.0.0.1", port), Handler) as app:
+    with nullcontext() if path else tempfile.TemporaryDirectory() as folder, Server(("127.0.0.1", port), Handler) as app:
         app.orders, app.resettable = kind(path or Path(folder) / "orders.db"), path is None
         if app.resettable:
             app.orders.reset(SEED)
@@ -229,6 +262,7 @@ if __name__ == "__main__":
     options.add_argument("--port", type=int, default=4011)
     options.add_argument("--db", metavar="FILE", help="keep the orders in this file. Without it they are gone when the service stops")
     chosen = options.parse_args()
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit())  # a stopped service still removes its temporary database
     fresh = chosen.db and not Path(chosen.db).exists()
     with server(chosen.port, chosen.db) as app:
         if fresh:

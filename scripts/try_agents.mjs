@@ -125,9 +125,10 @@ async function trial(name, command) {
     return "both files written, the next session reads the note";
   });
 
-  await seen("nothing of Karsa is left after the documented removal", async () => {
+  for (const [how, removal] of [["the command line", [process.execPath, join(ROOT, "cli"), "remove", root]], ["the shell lines", ["sh", "-c", removalCommands()]]]) await seen(`nothing of Karsa is left after the removal with ${how}`, async () => {
+    assert.equal(spawnSync(process.execPath, [join(ROOT, "cli"), "init", root]).status, 0);
     const before = ["spec/PRD.md", "blueprint/index.html", `${client.folder}/own-skill/SKILL.md`].map(text);
-    assert.equal(spawnSync("sh", ["-c", removalCommands()], { cwd: root }).status, 0);
+    assert.equal(spawnSync(removal[0], removal.slice(1), { cwd: root }).status, 0);
     const { first } = await open(root, "Hello"), named = await open(root, `${client.prefix}karsa-oracle ${BRIEF}`).catch((e) => ({ first: e.message }));
     assert.deepEqual(client.listed(first), []); assert.match(first, /^- own-skill: /m); assert.ok(!named.first.includes(pointer("karsa-oracle")));
     assert.deepEqual(["spec/PRD.md", "blueprint/index.html", `${client.folder}/own-skill/SKILL.md`].map(text), before);

@@ -143,12 +143,14 @@ Both servers pass the same [cases](provider-cases.json). They differ behind the 
 | Business day | Server clock in Asia/Jakarta | Time of the fixture or the seed | Same. With `--db` the clock of the computer |
 | Customer | Looked up in a register | Checks that the ID is not empty. Accepts a seed with an unknown one | Has a register. Refuses a seed with an unknown customer |
 | Payment evidence | Who, when and how much | Keeps who, when and the change | Keeps a payment record with the amount |
+| Time of a payment | Any UTC offset, as the contract says | Repeats its test clock as it was set | Writes shop time. The same moment, recorded in [journeys.json](journeys.json) |
+| Address that is no order, such as a number with a leading zero, without identity | Refused | 401 | 404. With an identity both answer 404 |
 | Failure inside | A stable answer without details | None expected | 500 without a body, which the contract does not describe. The transaction is undone |
 | Reset | Must not exist | POST /test/reset | The same, only on a temporary database. Absent with `--db` |
-| Transport | HTTPS and an agreed browser origin | Plain HTTP on loopback, no CORS | Same. [#12](https://github.com/href0/karsa/issues/12) decides the local origin |
+| Transport | HTTPS and an agreed browser origin | Plain HTTP on loopback, no CORS. During development [one server](../../docs/CLIENT.md#one-origin-during-development) gives out the page and passes its requests on | Same |
 | Monitoring and logs | Counts by code without personal data | Path and status of each request | Same |
 
-The studio enforces nothing. It hides buttons by role and stores its data in the page.
+The studio enforces nothing. It hides buttons by role and stores its data in the page. The [client page](README.md#use-the-client) enforces nothing either. It offers what the state allows to every role, so that a refusal by the server can be seen.
 
 ## ADR-01 · One service with one relational database
 

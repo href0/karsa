@@ -1,6 +1,6 @@
 # Command line
 
-One command sets up Karsa in a project of your own, and runs again later to update it. It needs Node 20 or later and a checkout of this repository. Nothing is installed globally, downloaded or published. See [ADR-013](DECISIONS.md#adr-013--the-command-line-runs-from-a-checkout-and-copies-one-folder).
+One command sets up Karsa in a project of your own, runs again later to update it and can take it out again. It needs Node 20 or later and a checkout of this repository. Nothing is installed globally, downloaded or published. See [ADR-013](DECISIONS.md#adr-013--the-command-line-runs-from-a-checkout-and-copies-one-folder).
 
 ```sh
 git clone https://github.com/href0/karsa.git
@@ -15,7 +15,7 @@ node karsa/cli check my-project
 
 | Path | Holds | Belongs to |
 |---|---|---|
-| `karsa/` | Skills, review rules, starter files, the [studio](../studio/README.md), the [contract](CONTRACTS.md) and [trace](TRACEABILITY.md) checks, the [provider tests](PROVIDER_TESTS.md) and the design adapter | Karsa. Never edit it |
+| `karsa/` | Skills, review rules, starter files, the [studio](../studio/README.md), the [contract](CONTRACTS.md) and [trace](TRACEABILITY.md) checks, the [client generator](CLIENT.md), the [provider tests](PROVIDER_TESTS.md), the [journeys](JOURNEYS.md) and the design adapter | Karsa. Never edit it |
 | `.claude/skills/karsa-*`, `.agents/skills/karsa-*` | One small file per skill, which leads to the steps in `karsa/skills/` | Karsa |
 | `spec/` | The [starter pack](../templates/README.md) without COMPONENTS.md, which is for an interface that already exists | The project |
 | `blueprint/` | The canvas page and its drawings | The project |
@@ -29,16 +29,16 @@ Skills are read from `skills/`, so a new hero is included without a change to th
 - **Overwrite a change.** A file of Karsa is replaced only while it is exactly what the last run wrote. Anything else is a conflict.
 - **Write half a setup.** One conflict stops the run before the first write, and every conflict is listed.
 - **Leave the project.** A folder on the way may be a link, but only to a folder of the same project. Each place is checked again right before it is written.
-- **Delete.** Files from an earlier version that are no longer used are marked `leftover`.
+- **Delete, unless you run `remove`.** `init` marks files from an earlier version that are no longer used as `leftover`.
 
 To solve a conflict, move or rename what is in the way. If you changed a file of Karsa, delete it and run `init` again to get the original back. If a run is interrupted, repeat it. Each file is either the old one, the new one or not there yet.
 
 ## Exit codes
 
-| Code | `init` | `check` |
+| Code | `init`, `remove` | `check` |
 |---|---|---|
-| 0 | Done, or nothing to do. With `--dry-run`: no conflict. Write permission is not tried | Setup and specification are in order |
-| 1 | A conflict. Nothing was written | A file of Karsa is missing or changed |
+| 0 | Done, or nothing to do, also when `remove` keeps files that you changed. With `--dry-run`: no conflict. Write permission is not tried | Setup and specification are in order |
+| 1 | `init` only: a conflict. Nothing was written | A file of Karsa is missing or changed |
 | 2 | Could not run or finish: wrong arguments, no such folder, unreadable manifest, no permission | Same |
 | 3 | – | The setup is in order. The specification has open points, or a check could not run |
 
@@ -59,11 +59,28 @@ A new project gives code 3 until its starter prompts are filled in. `check` list
 ## Which files of the checkout are used
 
 - **In a Git checkout:** the files of the commit and new ones that nobody has committed yet, so that a new skill can be tried out. `init` names each file that differs from the commit before it writes anything, also with `--dry-run`. What Git ignores, by any ignore file or setting, is left out without a word.
-- **In a copy without Git history,** such as a downloaded archive, or when Git is missing or refuses to read the folder: every file in the copied folders, since nothing tells which ones belong there. `init` says so, and `revision` is null.
+- **In a copy without Git history,** such as a downloaded archive: every file in the copied folders, since nothing tells which ones belong there. `init` says so, and `revision` is null.
+- **When there is a history but Git cannot read it,** for example because another user owns the folder or Git is not installed: nothing. `init` stops with code 2 and shows Git's answer, because it could not tell your ignored files apart.
 
 ## Update
 
 Pull or check out the version you want in the checkout, then run `init --dry-run` and `init` on the project again. The starter files of the project are not updated. Compare them with `karsa/templates/` when a new version matters to you. An older checkout also replaces files, without a warning.
+
+## Remove
+
+```sh
+node karsa/cli remove my-project --dry-run
+node karsa/cli remove my-project
+```
+
+The [manifest](#the-manifest) decides. `remove` deletes a file only if the manifest lists it, it lies in `karsa/` or in a skill folder of Karsa, and it is still exactly as it was written. Without a readable manifest it stops with code 2, so it does nothing in a checkout of Karsa or one folder too high.
+
+- **Your files stay:** `AGENTS.md`, `CLAUDE.md`, `spec/`, `blueprint/` and your own skills, also one whose name starts with `karsa-`. The command lists the lines that still name Karsa, and you change them yourself.
+- **What you changed or added stays too,** and each file or folder is named. That includes packages that `npm ci` or `uipro.py` installed. Then `karsa/` remains with its `.gitignore` until you delete it by hand.
+- **The canvas stops working.** `blueprint/index.html` loads the studio from `karsa/`. The specification stays readable. `init` brings everything back, but creates starter files again that you had deleted.
+- **After an interruption,** run it again. The manifest goes last.
+
+An older or newer checkout can be used as well, because only the manifest counts.
 
 ## Limits
 

@@ -1,10 +1,11 @@
 // Tests of the command line on throwaway projects: node cli/test.mjs
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { plan, target, write } from "./project.mjs";
+import { plan, planRemoval, remove, target, write } from "./project.mjs";
 import { HOME, MANIFEST, ROOT, TOOL, collect } from "./source.mjs";
 import { plain } from "./text.mjs";
 
@@ -20,8 +21,8 @@ const walk = (root, path = "") => (existsSync(join(root, path)) ? readdirSync(jo
 const snapshot = (root) => Object.fromEntries(walk(root).map((p) => { const s = lstatSync(join(root, p)); return [p, s.isSymbolicLink() ? `link ${readlinkSync(join(root, p))}` : s.isFile() ? `${s.mtimeMs} ${readFileSync(join(root, p), "base64")}` : "folder"]; }));
 const ready = () => { const root = fresh(); assert.equal(cli("init", root).code, 0); return root; };
 /** The command stops with this code, and nothing changes in any of the folders. */
-const refuses = (root, code, says, others = []) => {
-  const before = [root, ...others].map(snapshot), dry = cli("init", root, "--dry-run"), real = cli("init", root);
+const refuses = (root, code, says, others = [], command = "init") => {
+  const before = [root, ...others].map(snapshot), dry = cli(command, root, "--dry-run"), real = cli(command, root);
   assert.deepEqual([dry.code, real.code], [code, code], real.all);
   assert.match(real.err, says);
   assert.deepEqual([root, ...others].map(snapshot), before, "a refused run changed something");
@@ -152,6 +153,15 @@ const tests = {
     put(copy, "rules/own.log", "private"); put(copy, "personal ignore", "*.secret\n"); git("config", "core.excludesFile", join(copy, "personal ignore")); put(copy, "skills/karsa-mock/key.secret", "private"); put(copy, ".git/info/exclude", "*.pem\n"); put(copy, "studio/key.pem", "private");
     r = setup(); assert.match(r.revision, /^[0-9a-f]{40}$/); assert.deepEqual(walk(r.root).filter((p) => /own\.log|\.secret|\.pem/.test(p)), []);
 
+    symlinkSync("own.log", join(copy, "rules/link.pem")); assert.equal(run(copy, "init", fresh(), "--dry-run").code, 0, "an ignored link is not copied and stops nothing"); rmSync(join(copy, "rules/link.pem"));
+
+    // Git is there but does not answer. Nothing would tell the ignored files apart.
+    for (const env of [{ GIT_TEST_ASSUME_DIFFERENT_OWNER: "1" }, { PATH: base }]) for (const extra of [[], ["--dry-run"]]) {
+      const root = fresh(), stopped = spawnSync(process.execPath, [join(copy, "cli"), "init", root, ...extra], { encoding: "utf8", env: { ...process.env, ...env } });
+      assert.equal(stopped.status, 2, stopped.stdout); assert.match(stopped.stderr, env.PATH ? /Git cannot read it[^]*ENOENT/ : /Git cannot read it[^]*dubious ownership/); assert.equal(existsSync(root), false);
+    }
+    const pointer = join(copy, ".git"); renameSync(pointer, join(base, "aside")); writeFileSync(pointer, "gitdir: /nowhere\n"); assert.equal(run(copy, "init", fresh()).code, 2); rmSync(pointer); renameSync(join(base, "aside"), pointer);
+
     // New and changed files are used and named, even when a setting hides new ones.
     git("config", "status.showUntrackedFiles", "no"); put(copy, "rules/draft.md", "new\n"); put(copy, "skills/karsa-new/SKILL.md", get(copy, "skills/karsa-mock/SKILL.md").replace("karsa-mock", "karsa-new")); put(copy, "LICENSE", `${get(copy, "LICENSE")}\n`);
     r = setup(); assert.match(r.revision, /^[0-9a-f]{40}-dirty$/); assert.deepEqual(r.named, ["LICENSE", "rules/draft.md", "skills/karsa-new/SKILL.md"]); assert.ok(existsSync(join(r.root, ".claude/skills/karsa-new/SKILL.md")));
@@ -163,7 +173,7 @@ const tests = {
   },
 
   "text that only looks like a starter prompt does not count"() {
-    const root = ready(), prompt = /<[^<>\n]+>/g, spec = readdirSync(join(root, "spec")).filter((f) => f.endsWith(".md"));
+    const root = ready(), prompt = /<[^<>\n]+>/g, spec = readdirSync(join(root, "spec")).filter((f) => /\.(md|yaml)$/.test(f));
     for (const f of spec) for (const code of get(ROOT, `templates/${f}`).match(/^```[\s\S]*?^```|`[^`\n]+`/gm) || []) assert.doesNotMatch(code, prompt, `templates/${f} has a prompt in code, which check cannot see`);
     for (const f of spec) for (const [tag] of get(ROOT, `templates/${f}`).matchAll(prompt)) assert.doesNotMatch(tag, /^<(a|abbr|b|br|code|dd|del|details|div|dl|dt|em|hr|i|img|ins|kbd|li|mark|ol|p|pre|q|s|samp|small|span|strong|sub|summary|sup|table|td|th|tr|u|ul|var)>$/i, `templates/${f} has a prompt that is also an HTML tag`);
     for (const f of spec) put(root, `spec/${f}`, get(root, `spec/${f}`).replace(prompt, "a real answer"));
@@ -232,12 +242,12 @@ const tests = {
     const root = ready(), pack = join(root, HOME, "tools/contract/node_modules");
     let r = cli("check", root); assert.equal(r.code, 3, r.all); assert.match(r.out, /not run, install the packages first/);
     symlinkSync(join(ROOT, "tools/contract/node_modules"), pack);
-    r = cli("check", root); assert.equal(r.code, 3, r.all); assert.match(r.out, /still a starter prompt[^]*API contract: in order/);
+    r = cli("check", root); assert.equal(r.code, 3, r.all); assert.match(r.out, /Links between IDs: not filled in yet[^]*still a starter prompt[^]*API contract: in order/);
     put(root, "spec/TRACEABILITY.md", "# Traceability\n\n| Requirement | Business rule | Screen | Operation | Test |\n|---|---|---|---|---|\n| REQ-01 | BR-01 | SCR-01 | getHealth | TC-01, TC-02 |\n");
     assert.match(cli("check", root).out, /data\.js is out of date/);
     assert.equal(spawnSync(process.execPath, [`${HOME}/studio/build.mjs`, "."], { cwd: root }).status, 0);
     r = cli("check", root); assert.equal(r.code, 3, "prompts are left"); assert.match(r.out, /spec\/PRD\.md has \d+ left, the first is <Product> in line 1\n/); assert.doesNotMatch(r.out, /TRACEABILITY\.md has/);
-    for (const f of readdirSync(join(root, "spec")).filter((f) => f.endsWith(".md"))) put(root, `spec/${f}`, get(root, `spec/${f}`).replace(/<[^<>\n]+>/g, "a real answer<br>"));
+    for (const f of readdirSync(join(root, "spec")).filter((f) => /\.(md|yaml)$/.test(f))) put(root, `spec/${f}`, get(root, `spec/${f}`).replace(/<[^<>\n]+>/g, "a real answer<br>"));
     assert.equal(spawnSync(process.execPath, [`${HOME}/studio/build.mjs`, "."], { cwd: root }).status, 0);
     const before = snapshot(root); r = cli("check", root); assert.equal(r.code, 0, r.all); assert.deepEqual(snapshot(root), before, "check wrote something");
     put(root, `${HOME}/studio/spec.js`, "broken"); rmSync(join(root, `.claude/skills/${TOOL.prefix}-oracle/SKILL.md`));
@@ -245,9 +255,69 @@ const tests = {
     assert.equal(cli("check", fresh()).code, 2);
   },
 
+  "remove takes the setup away and nothing else"() {
+    const root = fresh(), own = { "AGENTS.md": "# Ours\nRead karsa/README.md first.\n", "src/app.js": "x\n", ".claude/settings.json": "{}\n", [`.claude/skills/${TOOL.prefix}-rooms/SKILL.md`]: "our own skill\n", ".agents/skills/deploy/SKILL.md": "ours\n" };
+    for (const [path, text] of Object.entries(own)) put(root, path, text);
+    const before = snapshot(root); assert.equal(cli("init", root).code, 0);
+    put(root, "spec/PRD.md", "# Edited\n"); const during = snapshot(root), dry = cli("remove", root, "--dry-run");
+    assert.equal(dry.code, 0); assert.deepEqual(snapshot(root), during, "a dry run changed something");
+    const planned = [...dry.out.matchAll(/^ {2}delete {4}(.+)$/gm)].map((m) => m[1]), done = cli("remove", root), after = snapshot(root);
+    assert.equal(done.code, 0, done.all); assert.deepEqual(planned.sort(), Object.keys(during).filter((p) => !p.endsWith("/") && !(p in after)).sort());
+    for (const [path, state] of Object.entries(before)) assert.equal(after[path], state, `${path} was touched`);
+    for (const path of Object.keys(during).filter((p) => /^(spec|blueprint)\/|^CLAUDE\.md$/.test(p))) assert.equal(after[path], during[path], `${path} was touched`);
+    assert.deepEqual(Object.keys(after).filter((p) => !(p in before) && !/^(spec|blueprint)\/|^CLAUDE\.md$/.test(p)), [], "something of the setup is left");
+    assert.match(done.out, /canvas in blueprint\/index\.html no longer opens/); assert.match(done.out, /AGENTS\.md: line 2\n/);
+    // Again, and back.
+    refuses(root, 2, /has no karsa\/manifest\.json[^]*Nothing was deleted/, [], "remove");
+    assert.equal(cli("init", root).code, 0); assert.equal(get(root, "spec/PRD.md"), "# Edited\n"); assert.match(cli("check", root).out, /Setup: version/);
+    const bare = ready(); assert.equal(cli("remove", bare).code, 0); assert.deepEqual(readdirSync(bare).sort(), ["AGENTS.md", "CLAUDE.md", "blueprint", "spec"]);
+  },
+
+  "remove keeps and names what was changed or added"() {
+    const root = ready(), kept = { [`${HOME}/rules/README.md`]: "our rule\n", [`.claude/skills/${TOOL.prefix}-oracle/SKILL.md`]: "ours now\n", [`.agents/skills/${TOOL.prefix}-mock/notes.txt`]: "note\n", [`${HOME}/studio/extra.js`]: "x\n", [`${HOME}/tools/contract/node_modules/yaml/index.js`]: "x\n" };
+    for (const [path, text] of Object.entries(kept)) put(root, path, text);
+    const ignore = get(root, `${HOME}/.gitignore`), dry = cli("remove", root, "--dry-run"), r = cli("remove", root); assert.equal(r.code, 0, r.all);
+    assert.deepEqual(walk(root).filter((p) => !p.endsWith("/") && /^karsa\/|^\./.test(p)).sort(), [...Object.keys(kept), `${HOME}/.gitignore`].sort());
+    for (const [path, text] of Object.entries(kept)) assert.equal(get(root, path), text); assert.equal(get(root, `${HOME}/.gitignore`), ignore);
+    for (const out of [dry.out, r.out]) for (const name of ["rules/README.md  · was changed", "karsa-oracle/SKILL.md  · was changed", "karsa-mock/notes.txt  · did not come", "studio/extra.js  · did not come", "contract/node_modules/  · did not come"]) assert.ok(out.includes(name), name);
+  },
+
+  "remove needs a valid manifest and follows it only to places of the setup"() {
+    const above = fresh(); mkdirSync(above); renameSync(ready(), join(above, "shop")); refuses(above, 2, /Nothing was deleted/, [], "remove");
+    const like = fresh(); cpSync(join(ROOT, "skills"), join(like, HOME, "skills"), { recursive: true }); put(like, `${HOME}/AGENTS.md`, "a checkout"); refuses(like, 2, /A checkout of Karsa has no such file/, [], "remove");
+    assert.equal(cli("remove", ROOT).code, 2); assert.equal(cli("remove", fresh()).code, 2);
+    const good = JSON.parse(get(ready(), MANIFEST));
+    for (const text of ["{", "[]", JSON.stringify({ ...good, format: 2 }), JSON.stringify({ ...good, files: { "../x": { kind: "toolkit", sha256: "0".repeat(64) } } })]) { const root = ready(); put(root, MANIFEST, text); refuses(root, 2, /cannot be read|newer version/, [], "remove"); }
+    // Edited by hand: true hashes of files that are not from the setup.
+    const root = ready(), hash = (path) => createHash("sha256").update(readFileSync(join(root, path))).digest("hex"), strangers = ["src/app.js", ".claude/skills/deploy/SKILL.md", "AGENTS.md", "spec/PRD.md"];
+    put(root, "src/app.js", "x"); put(root, ".claude/skills/deploy/SKILL.md", "ours");
+    put(root, MANIFEST, JSON.stringify({ ...good, files: { ...good.files, ...Object.fromEntries(strangers.map((p) => [p, { kind: "toolkit", sha256: hash(p) }])) } }));
+    const r = cli("remove", root); assert.equal(r.code, 0); for (const p of strangers) { assert.ok(existsSync(join(root, p)), p); assert.ok(r.out.includes(`keep      ${p}`)); } assert.equal(existsSync(join(root, HOME)), false);
+  },
+
+  "remove follows no link out of the project and leaves links alone"() {
+    for (const folder of [".claude", ".agents/skills", `${HOME}/studio`]) {
+      const root = ready(), outside = fresh(); renameSync(join(root, folder), outside); symlinkSync(outside, join(root, folder)); const before = snapshot(outside), r = cli("remove", root);
+      assert.equal(r.code, 0, r.all); assert.match(r.out, /leads outside the project/); assert.deepEqual(snapshot(outside), before); assert.ok(lstatSync(join(root, folder)).isSymbolicLink());
+    }
+    const moved = ready(), outside = fresh(); renameSync(join(moved, HOME), outside); symlinkSync(outside, join(moved, HOME)); refuses(moved, 2, /Nothing was deleted/, [outside], "remove");
+    const file = ready(), text = join(base, "same text"); renameSync(join(file, HOME, "LICENSE"), text); symlinkSync(text, join(file, HOME, "LICENSE")); assert.match(cli("remove", file).out, /LICENSE {2}· is not a regular file/); assert.ok(existsSync(text));
+    const root = fresh(); mkdirSync(join(root, ".agents/skills"), { recursive: true }); mkdirSync(join(root, ".claude")); symlinkSync("../.agents/skills", join(root, ".claude/skills")); assert.equal(cli("init", root).code, 0);
+    assert.equal(cli("remove", root).code, 0); assert.deepEqual(readdirSync(join(root, ".claude/skills")), []); assert.equal(cli("init", root).code, 0, "the link still works");
+  },
+
+  "a removal that is cut off can be repeated, and a late change is kept"() {
+    const root = ready(), steps = planRemoval(root), late = `${HOME}/studio/studio.js`; put(root, late, "changed after the plan");
+    assert.throws(() => remove(root, steps), (e) => e.code === "changed" && e.deleted > 0); assert.equal(get(root, late), "changed after the plan"); assert.ok(existsSync(join(root, MANIFEST)));
+    writeFileSync(join(root, HOME, `LICENSE.${HOME}-tmp`), "half"); // left by an init that was cut off
+    const again = cli("remove", root); assert.equal(again.code, 0, again.all); assert.deepEqual(walk(root).filter((p) => p.startsWith(`${HOME}/`) && !p.endsWith("/")), [late]);
+    const last = ready(); for (const p of walk(last).reverse()) if (/^karsa\/|^\./.test(p) && p !== MANIFEST && p !== `${HOME}/`) rmSync(join(last, p), { recursive: true });
+    assert.equal(cli("remove", last).code, 0); assert.equal(existsSync(join(last, HOME)), false);
+  },
+
   "wrong arguments and places are refused"() {
     const file = fresh(); writeFileSync(file, "x");
-    for (const args of [[], ["init"], ["init", "a", "b"], ["check", "a", "--dry-run"], ["remove", "a"], ["init", "a", "--force"], ["init", file], ["init", join(file, "below")], ["init", ROOT], ["init", join(ROOT, "examples/new")]]) assert.equal(cli(...args).code, 2, args.join(" "));
+    for (const args of [[], ["init"], ["init", "a", "b"], ["check", "a", "--dry-run"], ["remove"], ["remove", "a", "b"], ["delete", "a"], ["init", "a", "--force"], ["init", file], ["init", join(file, "below")], ["init", ROOT], ["init", join(ROOT, "examples/new")]]) assert.equal(cli(...args).code, 2, args.join(" "));
     const around = fresh(); mkdirSync(around); cpSync(join(ROOT, "cli"), join(around, HOME, "cli"), { recursive: true }); cpSync(join(ROOT, "studio"), join(around, HOME, "studio"), { recursive: true });
     const r = run(join(around, HOME), "init", around); assert.equal(r.code, 2); assert.match(r.err, /Move the checkout elsewhere/);
     for (const flag of ["--help", "--version"]) assert.equal(cli(flag).code, 0);
@@ -260,9 +330,15 @@ const tests = {
   },
 };
 
+// Every group has its own folders, so three processes share the work. `node cli/test.mjs <word>` runs only the groups with that word in their name.
+const PARTS = 3, [, , wanted, part] = process.argv;
 let failed = 0;
-try {
-  for (const [name, test] of Object.entries(tests)) try { test(); } catch (e) { failed++; console.error(`failed · ${name}\n${e.stack}`); }
+if (!wanted) {
+  rmSync(base, { recursive: true });
+  const codes = await Promise.all(Array.from({ length: PARTS }, (_, i) => new Promise((done) => { spawn(process.execPath, [process.argv[1], "all", String(i)], { stdio: "inherit" }).on("exit", done); })));
+  failed = codes.filter((code) => code !== 0).length;
+} else try {
+  for (const [name, test] of Object.entries(tests).filter(([name], i) => (part ? i % PARTS === Number(part) : name.includes(wanted)))) try { test(); } catch (e) { failed++; console.error(`failed · ${name}\n${e.stack}`); }
 } finally { rmSync(base, { recursive: true, force: true }); }
 if (failed) process.exitCode = 1;
-else console.log(`Command line: ${Object.keys(tests).length} groups of cases passed`);
+else if (!wanted) console.log(`Command line: ${Object.keys(tests).length} groups of cases passed`);

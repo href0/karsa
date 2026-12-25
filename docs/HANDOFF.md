@@ -9,14 +9,30 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 - **Still open** — Real touch devices, screen readers, Safari and Firefox are untested.
 - **Components · #4** — Boards are grouped by family and show sizes. **Try it** opens one component in a dialog with its own data and a reset. See ADR-017 and [the component fields](../studio/README.md#components).
 - **Token changes · #6** — The inspector copies the changed tokens as entries of `tokens.json`, with the pairs that fall below their contrast target. See [how to hand a change back](../studio/README.md#hand-a-token-change-back).
-- **Plan** — The CLI came first. #7 follows in this studio, with Lereng as the reference, and each issue lists what is already on main. See [the reasons](PLAN.md#why-the-cli-comes-before-later-stages).
+- **Keyboard, dialogs and small screens · #7** — Panels, dialogs and refusals move focus on purpose, and components can be selected with the keyboard. [scripts/studio_regression.html](../scripts/studio_regression.html) repeats the interactions on Lereng and Rantang at 360, 390, 768 and 1440 px and in half a window for 200% zoom. See ADR-019 for the choices and the remaining WCAG gaps.
+- **Plan** — The CLI came first, then the studio follow-ups with Lereng as the reference. See [the reasons](PLAN.md#why-the-cli-comes-before-later-stages).
 - **Next** — The command line below copies the studio into a project.
+
+## Example gallery and expenses · #20 · 2026-12-25
+
+- **Done** — [The gallery](../examples/README.md) can be searched and filtered by domain, role and level, and an empty result offers a way out. Its descriptions are in [gallery.js](../examples/gallery.js) and `scripts/check_gallery.mjs` compares them with the files. [Team expenses](../examples/expenses/README.md) is a complete project with a denied self-approval, a decision by another manager and a safe repeat. See ADR-021 in the [decision log](DECISIONS.md).
+- **Checked in hosted Chromium** — [scripts/gallery_regression.html](../scripts/gallery_regression.html) at 360, 768 and 1440 px in both themes, with every example opened from its card. [scripts/studio_regression.html](../scripts/studio_regression.html) now includes the expense prototype.
+- **Still open** — Real touch, screen readers, Safari and Firefox. The expense tests run on the in-page mock only.
+- **Next** — #21 can open both regression pages with a browser driver. It also needs #15.
 
 ## Command line · #18 · 2026-12-25
 
 - **Done** — [`cli/`](../cli/main.mjs) sets up a project from a checkout, updates it and checks it. See [the usage page](CLI.md) and ADR-013 in the [decision log](DECISIONS.md). `python3 scripts/check.py` runs its tests.
 - **Still open** — macOS and Windows are untested. Publication, a global install and hero personas are separate work.
 - **Next** — See agent support below.
+
+## Typed client · #12 · 2026-12-25
+
+- **Done** — [The typed client](CLIENT.md): a generator and a development server in `tools/client/`, and a runtime that keeps a lost answer from becoming a second payment. [Raka's client page](../examples/raka-pos/README.md#use-the-client) uses it for order 1049, from disk or over HTTP. See ADR-018 in the [decision log](DECISIONS.md).
+- **Baseline** — Raka contract 0.2.0, unchanged. The client is written from the accepted file.
+- **Needs once per clone** — `npm ci --prefix tools/typescript --ignore-scripts`.
+- **Still open** — The page has not been seen in a browser with a server behind it. Its journeys over HTTP run in Node, on the mock and the reference service. Safari, Firefox, touch and screen readers are untested.
+- **Next** — See the journeys below. The prototype stage of the shared studio needs a mock that may answer later before its screens can use a client.
 
 ## Specialist evaluation v3 · 2026-12-25
 
@@ -102,7 +118,7 @@ The [upstream adapter](UPSTREAM.md) and [decision log](DECISIONS.md) record the 
 - **Done** — [Clinic booking](../examples/clinic-booking/README.md) is a second worked specification, with a study that reproduces a race for the last seat and a safe alternative.
 - **Template findings** — The starter pack did not fit a schedule in eight places. All eight are now handled in the templates. [The clinic README](../examples/clinic-booking/README.md#where-the-starter-pack-did-not-fit) lists each change.
 - **Still open** — A race against a real service, HTTP, screen readers, touch, Safari and Firefox.
-- **Next** — #14 and #20 can use this example. #18 can copy the revised templates.
+- **Next** — Done since: #14, #18 and #20 used this example and the revised templates.
 
 ## Trace check and impact report · #14 · 2026-12-25
 
@@ -115,8 +131,15 @@ The [upstream adapter](UPSTREAM.md) and [decision log](DECISIONS.md) record the 
 
 - **Done** — [Provider tests](PROVIDER_TESTS.md) replay the cases of a specification on any server, with a generic runner in `tools/provider/`. Raka has a [reference service](../examples/raka-pos/service/server.py) that passes the same 16 cases as the mock. See ADR-016 in the [decision log](DECISIONS.md).
 - **Baseline** — Raka contract 0.2.0, unchanged. The service test fails if another version is accepted.
-- **Still open** — Real sign-in, loss of power, load and other operating systems. No browser client calls either server yet.
-- **Next** — #12 connects a client to the mock. #13 can point it at port 4011 and use the same reset. The mock and the service allow no other browser origin so far.
+- **Still open** — Real sign-in, loss of power, load and other operating systems.
+- **Next** — See the journeys below. The mock and the service allow no other browser origin, so a page goes through the development server.
+
+## The same journey on mock and service · #13 · 2026-12-25
+
+- **Done** — [Journeys](JOURNEYS.md): `tools/journey/` starts the servers named in a project's `journeys.json`, follows the same journeys through the project's own client on each and compares every answer, what the client told and the stored records. [Raka's nine journeys](../examples/raka-pos/README.md#the-same-journey-on-both) pass on the mock and the reference service. See ADR-020 in the [decision log](DECISIONS.md).
+- **Baseline** — Raka contract 0.2.0, unchanged. One accepted difference, the offset in which a payment time is written.
+- **Still open** — The page with a server behind it in a real browser, macOS, Windows, and a client that a project other than Raka wrote.
+- **Next** — #15 can keep its proposal in a separate folder with its own openapi.yaml, seeds and journeys.json. With `openapi.accepted.yaml` beside it, answers of the proposal are held against the old contract and fail. Without it they are judged by the proposal itself. `$from` cannot leave the folder, so it needs its own fixtures.json, while `journeys` may name a module elsewhere. #16 can give `client/` to the frontend, `service/` to the backend, and `journeys.json`, `client/journeys.mjs` and `provider-cases.json` to QA.
 
 ## Cold start
 

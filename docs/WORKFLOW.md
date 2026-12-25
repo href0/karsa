@@ -22,4 +22,4 @@ For a proposed deposit on credit orders, identify the affected payment enum, bal
 
 ## Integration exit
 
-Run the same consumer scenarios against mock and service using isolated records. Compare status, body, errors and state after retries. Verify authorization on the service, reconcile totals and test recovery after a failed request. Record differences and assign owners before declaring the slice ready.
+Run the same consumer scenarios against mock and service using isolated records. Compare status, body, errors and state after retries. [Journeys](JOURNEYS.md) do both with one command, and keep accepted differences with a reason and an owner. Verify authorization on the service, reconcile totals and test recovery after a failed request. Record differences and assign owners before declaring the slice ready.

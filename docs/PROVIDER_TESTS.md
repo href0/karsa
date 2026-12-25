@@ -1,6 +1,6 @@
 # Provider tests
 
-One set of cases runs against every server of a contract: the mock, a reference service and later the real one. Only the address changes. They apply to any project. The tool in `tools/provider/` knows no product. Raka POS is the worked example.
+One set of cases runs against every server of a contract: the mock, a reference service and later the real one. Only the address changes. They apply to any project. The tool in `tools/provider/` knows no product. Raka POS is the worked example. To follow a whole screen on two servers and compare them, see [journeys](JOURNEYS.md).
 
 ## Run the cases
 

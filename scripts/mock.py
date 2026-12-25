@@ -1,4 +1,5 @@
 """Stateful order mock, one request at a time. Test identities are supplied by the caller."""
+import argparse
 import json
 from datetime import date, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -32,7 +33,7 @@ class Handler(BaseHTTPRequestHandler):
     def body(self):
         """The request body, or None if its length is unknown or above 4096 bytes. Read before any answer, or a client may lose the answer."""
         length = self.headers.get("Content-Length", "0")
-        if not re.fullmatch("[0-9]{1,9}", length):
+        if "Transfer-Encoding" in self.headers or not re.fullmatch("[0-9]{1,9}", length):
             return None
         data = self.rfile.read(min(int(length), 65536))
         return data if len(data) <= 4096 else None
@@ -118,6 +119,8 @@ def server(port=4010):
 
 
 if __name__ == "__main__":
-    with server() as app:
-        print("Raka mock on http://127.0.0.1:4010 · restart or POST /test/reset to reset")
+    options = argparse.ArgumentParser(description="Raka mock, on this computer only")
+    options.add_argument("--port", type=int, default=4010)
+    with server(options.parse_args().port) as app:
+        print(f"Raka mock on http://127.0.0.1:{app.server_port} · restart or POST /test/reset to reset", flush=True)
         app.serve_forever()

@@ -29,6 +29,9 @@ flowchart TD
 | scripts | Local example validation and simulation | Python standard library and Node syntax checks |
 | tools/contract | Generic validation and comparison of API contracts | Pinned npm packages, see [the contract rules](CONTRACTS.md) |
 | tools/provider | Generic replay of the same cases on any server of a contract | tools/contract, see [provider tests](PROVIDER_TESTS.md) |
+| tools/client | Writes a typed client from a contract, and serves a page and its API from one origin during development | tools/contract, and the runtime in templates/client, see [the typed client](CLIENT.md) |
+| tools/journey | Follows the same journeys through a project's client on several servers and compares them | tools/provider, and the development server in tools/client, see [journeys](JOURNEYS.md) |
+| tools/typescript | Pinned compiler that proves the generated types in this repository. It is not copied into projects | – |
 | tools/trace | Generic check of links between IDs, and the impact of one change | tools/contract, see [the trace rules](TRACEABILITY.md) |
 
 Product rules own intent. The API owns serialized types and operation names. Design owns presentation and interaction. The trace table connects these sources. If they disagree, document the conflict and update all affected artifacts together.

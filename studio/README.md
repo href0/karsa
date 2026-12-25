@@ -2,7 +2,7 @@
 
 One canvas for a project's brief, rules, tokens, components, screens, API contract, tests and work packages. It opens from disk, without a build server, packages or network access. The folder holds no product content, so every project uses the same copy.
 
-Three examples in the source repository run on it: [Rantang](https://github.com/href0/karsa/tree/main/examples/rantang), a small one filled from specification files, [Lereng](https://github.com/href0/karsa/tree/main/examples/lereng), a large one written by hand, and [Raka](https://github.com/href0/karsa/tree/main/examples/raka-pos), which shows its specification without a single drawn screen.
+Four examples in the source repository run on it: [Rantang](https://github.com/href0/karsa/tree/main/examples/rantang), a small one filled from specification files, [Team expenses](https://github.com/href0/karsa/tree/main/examples/expenses), one with two phones that was started with the command line, [Lereng](https://github.com/href0/karsa/tree/main/examples/lereng), a large one written by hand, and [Raka](https://github.com/href0/karsa/tree/main/examples/raka-pos), which shows its specification without a single drawn screen.
 
 ## Fill it for a new project
 
@@ -154,6 +154,28 @@ Never read the state of the prototype in `try`.
 
 Requests run one at a time inside the page. Roles and denials are simulated and protect nothing. The request log can lose the next answer on purpose, so a scenario can show a safe retry.
 
+### Keyboard focus and messages
+
+The studio draws a device again after every action. It keeps focus on the same control, and moves it on purpose when that control is gone or disabled. Three marks in a project's own HTML tell it enough.
+
+| Mark | Effect |
+|---|---|
+| `data-panel="name"` on a panel | Opening it moves focus to its heading. Closing it returns focus to the control that opened it. Its own buttons, such as Cancel, belong inside it |
+| `role="alert"` on a refusal | Focus moves to a new one. When it goes away, focus returns to the control that was refused |
+| `aria-invalid="true"` on a field, and `data-error` on the message in the same `<label>` | The message is read out while someone types. Another wrapper needs `data-field` |
+
+While a button has `disabled` and `aria-busy="true"`, focus waits beside it, so the next key presses nothing. Without any mark, focus goes to the heading of the same `<section>` or `<aside>`. `Studio.say(text)` reads out what only the eye would notice, also inside an open dialog.
+
+## Keyboard and touch
+
+| Where | Keys |
+|---|---|
+| Canvas | Arrows pan, `+` and `-` zoom, `1` shows everything, `2` the selection. **Enter** selects the next component of the selected screen, **Shift + Enter** the previous one. **Escape** closes a filter, or goes back to the screen |
+| Search | **Enter** opens the first result |
+| Panels and dialogs | **Escape** closes, and focus returns to the button that opened it |
+
+One finger pans, a tap selects and two fingers zoom. Up to 1040 px the contents and the inspector open on top of the canvas. When the stage is narrower than 1000 px, or 760 px without a phone beside a wide screen, it shows one device at a time.
+
 ## Without specification files
 
 A page can pass a full project to `Studio.define()` and leave out `spec.js` and `data.js`. Lereng does so because its files are generated from its own data. The fields are the ones that `fromSpec` returns at the end of `spec.js`. A section holds `rows` of boards, or `groups` of `{ title, rows }` for families. `trace` holds the rows as lists of IDs. `leftOut` maps an ID to the reason, as HTML, and `unknown` maps an undefined ID to the IDs that name it. Both may be missing. A new project should start from specification files.
@@ -175,6 +197,7 @@ A page can pass a full project to `Studio.define()` and leave out `spec.js` and 
 - One prototype per project, with devices side by side
 - No editing of the specification on the canvas. Token edits last until reset, can be [copied](#hand-a-token-change-back), and are never written to `tokens.json`
 - No history or comments
+- A device on the stage is a scaled picture of the product. Its controls can be smaller than in the product itself
 
 ## License
 

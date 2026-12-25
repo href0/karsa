@@ -84,6 +84,8 @@ Links between IDs appeared in several files, and a deleted test or a renamed ope
 | One conflict stops the whole run | A project is never set up in part | Writing the rest and reporting what is missing |
 | A skill's version is a hash of its files | Nobody has to remember to raise a number, and it cannot be wrong | A version field in each skill |
 
+**Removal follows the manifest.** `remove` deletes what the last setup wrote and nobody changed, and only in the places of the setup. Deleting by the pattern `karsa-*` was considered. It would also take a project's own skill with such a name, and one folder too high it would take the checkout. Installed packages are named and left, because the manifest does not list them.
+
 **The voice can change later.** The sentences are in `cli/text.mjs`, apart from the logic, so hero personas can be added as a second voice. The plain voice stays.
 
 **Reconsider** when a release is decided, or when projects ask to choose their own folder names.
@@ -98,7 +100,7 @@ Links between IDs appeared in several files, and a deleted test or a renamed ope
 | Two hosted sessions with a real model are reported in a table of their own | A scripted answer proves nothing about following a skill, and one run proves little | One table with a single "works" column |
 | The script is not part of `scripts/check.py` | A contributor may have neither client, and a client update must not break an unrelated change | A required check that skips silently |
 | The declared files of each skill are part of `scripts/check.py` | The first run found six files that a skill promised and the starter pack did not know | A review by hand |
-| Removal is a short script in the documentation that moves files and deletes none. `scripts/test_removal.mjs` runs it exactly as written | A first version deleted `karsa` and `karsa-*`. That also took a project's own `karsa-rooms` skill, and a whole Karsa checkout when run one folder too high. After a move, a mistake can be undone | Deleting by name. A `remove` command, which could compare each file with the manifest and work on Windows. It is the better home once the CLI is worked on again |
+| Removal is a short script in the documentation that moves files and deletes none. `scripts/test_removal.mjs` runs it exactly as written | A first version deleted `karsa` and `karsa-*`. That also took a project's own `karsa-rooms` skill, and a whole Karsa checkout when run one folder too high. After a move, a mistake can be undone | Deleting by name. A `remove` command, which could compare each file with the manifest and work on Windows. It was the better home and exists since, see ADR-013. The script stays for a project without Node or without a checkout |
 
 **What it changed.** Codex shows its model only the names of skills since version 0.176.0. "Oracle" and "Invoker" do not say what they do, so the documentation asks people to call a skill by name, and a new project's `AGENTS.md` says what the two are for. The CLI could write a setting for Codex into the project. That needs a trusted folder and changes how all skills of the project appear, so it is left to the project.
 
@@ -154,3 +156,82 @@ UI UX Pro Max 2.15.0, equal to npm latest on 2026-12-25 at 11:38 UTC, was asked 
 **Consequences.** A project that updates the studio can get new open points where its table and its drawings disagree. A control that becomes disabled in the dialog hands focus to the example and gets it back later. The prototype still moves focus to a neighbor in that case, which is part of [#7](https://github.com/href0/karsa/issues/7).
 
 **Reconsider** when reviewers need to compare two live examples side by side.
+
+## ADR-018 · The client generator is Karsa code, and a lost answer is a result of its own
+
+[#12](https://github.com/href0/karsa/issues/12) asks for a typed client that can be written again from the contract, and for a page that can use a server without losing its offline demo. The tool and its rules are in [the typed client](CLIENT.md).
+
+| Choice | Reason | Alternative left out |
+|---|---|---|
+| A generator in `tools/client/` that reads the contract with the code of the contract check | It adds no package for a project and refuses the same documents as the check. The codes that each status can return are a rule of [this toolkit](CONTRACTS.md), and only a generator that knows the rule can put them into the types | openapi-typescript 7.13.0, MIT. It writes types only, needs about 30 packages with TypeScript 5, and leaves one list of codes for all errors. @hey-api/openapi-ts 0.99.0, MIT, which has not reached 1.0 and brings its own request code. OpenAPI Generator, which needs Java |
+| Plain JavaScript with a types file next to it | It runs in a browser without a build step and gives the same help in an editor | A TypeScript source, which every project would have to compile |
+| Three kinds of answer: ok, refused, unknown | A lost answer to a payment is neither a success nor a failure. With its own kind, a screen that forgets it does not pass the type check | Exceptions, which are easy to miss and hide the difference between a refusal and a lost answer |
+| `follow()` reads the record before a command can be sent again | It needs nothing but the conflict that BR-04 of Raka already requires, so the accepted contract stays as it is | Sending again by itself. A request key, which would change the contract |
+| The client holds each answer against its types, and a success must show in the record | A wrong 200 after cash was taken would otherwise look like a payment or break the page. The compact shapes stand in the generated file, so no validator is needed | Trusting the server. Ajv in the browser, which adds a package and refuses more than the types promise |
+| A small development server passes `/api/` on | No server has to allow other origins, and nobody copies such a rule into production | CORS in the mock and in the reference service |
+| The runtime lives in `templates/client/` | It is copied into projects, and the owner put everything that is made to be copied under MIT-0 in [ADR-006](#adr-006--attribution-and-licensing) | Keeping it in `tools/`, where each generated client would carry the MIT notice |
+| Raka gets a separate page with one order | The same page runs on data in the page or on a server, which is the case [ADR-008](#adr-008--a-prototype-may-run-the-contract-mock-in-the-page) waits for. Raka's studio stays the standalone demo of ADR-002 and is not developed further | Raka's studio, which creates and confirms in one step, unlike the contract. The prototype stage of the shared [studio](../studio/README.md), whose mock has to answer at once, so it cannot wait for a server |
+
+**Proof of the types.** TypeScript is pinned in `tools/typescript/` and `scripts/check.py` requires it, for the reason in [ADR-010](#adr-010--contracts-are-checked-with-pinned-npm-packages). It costs one more `npm ci` per clone of this repository. Projects do not need it. On 25 December 2026 all 47 schemas and success bodies of the four examples had the same type as in the output of openapi-typescript.
+
+**Consequences.** Karsa has to follow OpenAPI features that projects need. What the generator does not know stops with a message.
+
+**Reconsider** when a contract needs more than JSON over HTTP, when a project already uses another generator, or when the studio's prototype can wait for an answer. Then Lereng and Rantang can use a client too.
+
+## ADR-019 · The studio decides where focus goes, a project only marks its panels
+
+[#7](https://github.com/href0/karsa/issues/7) asks that every panel, dialog and refusal works with the keyboard alone, on small screens and by touch. The studio writes a device again after each action, so the focused control is often a new element, disabled or gone.
+
+| Choice | Reason | Alternative left out |
+|---|---|---|
+| One function redraws everything and places focus by a fixed order: opened panel, opener of a closed panel, same control, new refusal, control that was refused, beside a busy control, heading of the same region | A project gets it without focus code of its own, and a new case has one place to go | Focus calls in every project |
+| Three marks in the project's HTML: `data-panel`, `role="alert"` and `data-error` | The studio cannot guess what is a panel. Two of the marks are ordinary accessible HTML | A list of selectors in `views.js` |
+| Focus waits beside a disabled button, not on a neighbor | A second Enter must not press something else | The next control, as before |
+| Enter on the canvas steps through the components of one screen | Boards stay pictures (ADR-017), so hundreds of drawn controls stay out of the Tab order | Every component as a Tab stop |
+| A plain page, `scripts/studio_regression.html`, runs the interactions in frames of a fixed size | It needs no package and any browser can open it. Layout and focus cannot be measured in Node | A browser driver, which every clone would have to install. #21 can add one and open this page |
+
+`scripts/check_studio.mjs` runs the states of the same flow without a browser. It also compares each screen on the canvas with the prototype, and the table of roles with the answers of the mock.
+
+UI UX Pro Max 2.15.0, equal to npm latest on 2026-12-25 at 12:18 UTC, was asked for "prototype studio keyboard focus management dialog side panel refusal error" and "responsive touch target narrow screen toolbar zoom reflow". Its advice on visible focus, on focus that sticky bars must not cover and on a web target of at least 24 px is followed.
+
+**Known gaps against WCAG 2.2.** This is no certification.
+
+- 2.5.8, target size: the stage scales a device to fit, so the smallest controls of Lereng's counter measure 18 px there at 1440 px. They are 30 px or more at the product's own size.
+- 1.4.10, reflow: Lereng's counter is a 1280 px screen. In a narrow window its picture scrolls in two directions.
+- 4.1.3, status messages: a refusal that stays on screen is written again with each redraw, and some screen readers may repeat it.
+- Not tested: screen readers, a real touch screen, browser zoom itself, Safari, Firefox and forced colors.
+
+**Reconsider** when the studio stops redrawing whole devices.
+
+## ADR-020 · Servers are compared through the client, and a difference needs a reason and an owner
+
+[#13](https://github.com/href0/karsa/issues/13) asks for one checkout journey on the mock and the service, and for their differences on record. The tool and its rules are in [journeys](JOURNEYS.md).
+
+| Choice | Reason | Alternative left out |
+|---|---|---|
+| The journey uses the project's own client, on the page's development server | It shows what a person would see, including what the client does after a refusal or a lost answer. No client code knows which server it is on | The [provider cases](PROVIDER_TESTS.md) alone, which send requests that no client sends and never see a text |
+| Everything is recorded and compared, also what no journey asks for | A payment that also marked the order as shipped passed all assertions. Only the comparison found it | Assertions alone. A comparison alone, which cannot tell which server is right |
+| A difference is accepted in `journeys.json`, with its exact values, a reason and an owner. It fails again when it is gone | An open list of exceptions grows and hides the next fault | A tolerance in the code. Leaving the difference to a document that no check reads |
+| The run starts and stops the servers named in the file | Setup and teardown are the same for everybody, and no old server with other records is used by accident. A small process in between, `hold.mjs`, stops each server as soon as the runner is gone, because the runner cannot tidy up after a crash or a kill | Steps to follow by hand, which stay available for the page |
+
+**Consequences.** `journeys.json` holds commands, so it is code and is reviewed as such. The mock keeps repeating its test clock as it was set. That is allowed, and it shows that the page copes with another offset. The service now removes its temporary database when it is stopped by a signal.
+
+**Reconsider** when a project has to compare two servers whose records cannot be reset, or whose client does not run in Node.
+
+## ADR-021 · The files decide how mature an example is
+
+[#20](https://github.com/href0/karsa/issues/20) asks for a gallery that people can search, with labels that match the files, and for a complete expense example.
+
+| Choice | Reason | Alternative left out |
+|---|---|---|
+| One description per example in `examples/gallery.js`, a plain script | The page opens from disk, where a browser may not read JSON files. The check reads the same file | JSON, which needs a server. Attributes in the HTML, which a check reads less easily |
+| `scripts/check_gallery.mjs` works out the level and the listed files from the folder, and compares roles, error code, language and reset with the example | A label that somebody types goes stale. Raka is the only example that may be called a tested service, because it is the only one with a mock over HTTP, a service and a client | A review by hand. Levels such as “alpha”, which say nothing about the files |
+| Role means a role of the product, such as Cashier | People look for an example that is like their own product | The reader's job, such as backend. Every example would carry all of them |
+| An empty result names each condition that can be dropped and how many examples that brings back | It is always a way out that works | A plain “no results” |
+| What an example only simulates stays out of the search | “Service” would find every card that says “no service” | Searching all text |
+| The expense project was set up with the command line, like a user's project, and then moved here | It shows whether the toolkit works for permissions, outside retail. [Its README](../examples/expenses/README.md#where-the-toolkit-did-not-fit) lists what did not fit | Copying Rantang |
+| The trace table may name a file of `blueprint/` as a fixture when the specification lies in `spec/` | A project on the studio keeps its records in the mock of its prototype | A copy of the records in `spec/`, which would drift |
+
+UI UX Pro Max 2.15.0, equal to npm latest on 2026-12-25 at 13:03 UTC, was asked for "filter search results empty state clear filters". Its advice to offer a next step in an empty result is followed.
+
+**Reconsider** when there are so many examples that a card needs to be shorter than the facts it holds.
