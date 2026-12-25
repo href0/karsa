@@ -6,7 +6,8 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 
 - **Decision** — The remaining work proves Karsa on a new project. The examples are frozen, and so are the typed client, the provider tests and the journeys. See [the focus until 1.0](PLAN.md#focus-until-10).
 - **Cold trial** — [One run](trials/new-project/README.md) went from a brief to three packages, and fresh frontend, backend and QA agents worked from them without questions. Their branches merged without a conflict or a repair. Its findings on work packages, on `check` and on flows changed the [handoff starter](../templates/HANDOFF.md), [parallel delivery](WORKFLOW.md) and [the command line](CLI.md).
-- **Next** — Judge [#16](https://github.com/href0/karsa/issues/16) with this record. #15 and #17 follow on the same trial project and are the first use of the new starter files by a fresh agent. Sections below record finished work. Where their status differs from GitHub, GitHub counts.
+- **Session recovery** — [Fresh agents](trials/recovery/README.md) continued stale and interrupted work from the files alone and noticed what was wrong in the notes. The [handoff skill](../skills/karsa-handoff/SKILL.md#resume) now has steps for resuming.
+- **Next** — Judge [#16](https://github.com/href0/karsa/issues/16) with this record. #15 follows on the same trial project. Sections below record finished work. Where their status differs from GitHub, GitHub counts.
 
 ## Automatic checks · #21 · 2026-12-25
 
