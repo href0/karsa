@@ -156,3 +156,24 @@ UI UX Pro Max 2.15.0, equal to npm latest on 2026-12-25 at 11:38 UTC, was asked 
 **Consequences.** A project that updates the studio can get new open points where its table and its drawings disagree. A control that becomes disabled in the dialog hands focus to the example and gets it back later. The prototype still moves focus to a neighbor in that case, which is part of [#7](https://github.com/href0/karsa/issues/7).
 
 **Reconsider** when reviewers need to compare two live examples side by side.
+
+## ADR-018 · The client generator is Karsa code, and a lost answer is a result of its own
+
+[#12](https://github.com/href0/karsa/issues/12) asks for a typed client that can be written again from the contract, and for a page that can use a server without losing its offline demo. The tool and its rules are in [the typed client](CLIENT.md).
+
+| Choice | Reason | Alternative left out |
+|---|---|---|
+| A generator in `tools/client/` that reads the contract with the code of the contract check | It adds no package for a project and refuses the same documents as the check. The codes that each status can return are a rule of [this toolkit](CONTRACTS.md), and only a generator that knows the rule can put them into the types | openapi-typescript 7.13.0, MIT. It writes types only, needs about 30 packages with TypeScript 5, and leaves one list of codes for all errors. @hey-api/openapi-ts 0.99.0, MIT, which has not reached 1.0 and brings its own request code. OpenAPI Generator, which needs Java |
+| Plain JavaScript with a types file next to it | It runs in a browser without a build step and gives the same help in an editor | A TypeScript source, which every project would have to compile |
+| Three kinds of answer: ok, refused, unknown | A lost answer to a payment is neither a success nor a failure. With its own kind, a screen that forgets it does not pass the type check | Exceptions, which are easy to miss and hide the difference between a refusal and a lost answer |
+| `follow()` reads the record before a command can be sent again | It needs nothing but the conflict that BR-04 of Raka already requires, so the accepted contract stays as it is | Sending again by itself. A request key, which would change the contract |
+| The client holds each answer against its types, and a success must show in the record | A wrong 200 after cash was taken would otherwise look like a payment or break the page. The compact shapes stand in the generated file, so no validator is needed | Trusting the server. Ajv in the browser, which adds a package and refuses more than the types promise |
+| A small development server passes `/api/` on | No server has to allow other origins, and nobody copies such a rule into production | CORS in the mock and in the reference service |
+| The runtime lives in `templates/client/` | It is copied into projects, and the owner put everything that is made to be copied under MIT-0 in [ADR-006](#adr-006--attribution-and-licensing) | Keeping it in `tools/`, where each generated client would carry the MIT notice |
+| Raka gets a separate page with one order | The same page runs on data in the page or on a server, which is the case [ADR-008](#adr-008--a-prototype-may-run-the-contract-mock-in-the-page) waits for. Raka's studio stays the standalone demo of ADR-002 and is not developed further | Raka's studio, which creates and confirms in one step, unlike the contract. The prototype stage of the shared [studio](../studio/README.md), whose mock has to answer at once, so it cannot wait for a server |
+
+**Proof of the types.** TypeScript is pinned in `tools/typescript/` and `scripts/check.py` requires it, for the reason in [ADR-010](#adr-010--contracts-are-checked-with-pinned-npm-packages). It costs one more `npm ci` per clone of this repository. Projects do not need it. On 25 December 2026 all 47 schemas and success bodies of the four examples had the same type as in the output of openapi-typescript.
+
+**Consequences.** Karsa has to follow OpenAPI features that projects need. What the generator does not know stops with a message.
+
+**Reconsider** when a contract needs more than JSON over HTTP, when a project already uses another generator, or when the studio's prototype can wait for an answer. Then Lereng and Rantang can use a client too.

@@ -25,7 +25,7 @@ Read [the vision](docs/VISION.md) and run [karsa-upstream](skills/karsa-upstream
 - Use rules/README.md to find the relevant review checklist. Keep templates generic and product details inside examples.
 - For a behavior change, list the affected IDs with `node tools/trace/trace.mjs impact <ID> <spec directory>` and trace them through the contract, fixtures, mock, prototype and tests. See [the trace rules](docs/TRACEABILITY.md). Resolve conflicting definitions before relying on them.
 - Work against a named revision. Do not silently widen permissions, change money units or break an accepted API.
-- Run `python3 scripts/check.py` from the root. It needs the pinned packages of [the contract check](docs/CONTRACTS.md#run-the-check), installed once per clone. Record checks skipped and reasons. Never describe simulated actions as production safeguards.
+- Run `python3 scripts/check.py` from the root. It needs the pinned packages of [the contract check](docs/CONTRACTS.md#run-the-check) and TypeScript (`npm ci --prefix tools/typescript --ignore-scripts`), installed once per clone. Record checks skipped and reasons. Never describe simulated actions as production safeguards.
 - Record session progress using [the checkpoint format](docs/HANDOFF.md). Keep per-issue status in its issue or PR. Update the repository checkpoint when a merged change alters the next action, constraints or scope. Never store credentials or raw chat transcripts.
 - Use scoped commits. Respect the user's instructions for publication, review and merge.
 

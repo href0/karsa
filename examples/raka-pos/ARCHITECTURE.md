@@ -145,10 +145,10 @@ Both servers pass the same [cases](provider-cases.json). They differ behind the 
 | Payment evidence | Who, when and how much | Keeps who, when and the change | Keeps a payment record with the amount |
 | Failure inside | A stable answer without details | None expected | 500 without a body, which the contract does not describe. The transaction is undone |
 | Reset | Must not exist | POST /test/reset | The same, only on a temporary database. Absent with `--db` |
-| Transport | HTTPS and an agreed browser origin | Plain HTTP on loopback, no CORS | Same. [#12](https://github.com/href0/karsa/issues/12) decides the local origin |
+| Transport | HTTPS and an agreed browser origin | Plain HTTP on loopback, no CORS. During development [one server](../../docs/CLIENT.md#one-origin-during-development) gives out the page and passes its requests on | Same |
 | Monitoring and logs | Counts by code without personal data | Path and status of each request | Same |
 
-The studio enforces nothing. It hides buttons by role and stores its data in the page.
+The studio enforces nothing. It hides buttons by role and stores its data in the page. The [client page](README.md#use-the-client) enforces nothing either. It offers what the state allows to every role, so that a refusal by the server can be seen.
 
 ## ADR-01 · One service with one relational database
 
