@@ -30,12 +30,12 @@ All four index entries should begin with 120000. If Git materialized a link as o
 
 ## Try a skill
 
-| Tool | Local invocation | Linux discovery after sync with 2.15.0 |
+| Tool | Local invocation | Linux discovery on 2026-12-25, without a sign-in or the upstream sync |
 |---|---|---|
-| Codex CLI | `$karsa-discovery` | 0.172.0-alpha.2 · 14 Karsa skills and UI UX Pro Max via skills/list |
-| Claude Code | `/karsa-discovery` | 2.1.358 · 14 Karsa skills and UI UX Pro Max via initialization |
+| Codex CLI | `$karsa-oracle` | 0.180.0 · 16 Karsa skills with both heroes via skills/list |
+| Claude Code | `/karsa-oracle` | 2.1.358 · 16 Karsa skills with both heroes via initialization |
 
-Try a short brief such as “Identify the booking conflict rules and open decisions for a two-room clinic.” Then run the corresponding karsa-handoff skill and verify the next action reflects the decisions. Discovery checks verify registration. They do not evaluate model output. For a browser-based session without a filesystem checkout, read the canonical files through GitHub. See [Project instructions](PROJECT_INSTRUCTIONS.md).
+An earlier check after a sync with 2.15.0 also listed UI UX Pro Max in both clients. Try a short brief such as “Identify the booking conflict rules and open decisions for a two-room clinic.” Then run the corresponding karsa-handoff skill and verify the next action reflects the decisions. Discovery checks verify registration. They do not evaluate model output. For a browser-based session without a filesystem checkout, read the canonical files through GitHub. See [Project instructions](PROJECT_INSTRUCTIONS.md).
 
 ## Reuse in another project
 

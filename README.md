@@ -6,6 +6,19 @@ Karsa is a repository of instructions, reusable specifications and worked exampl
 
 **0.1.0 · Foundation preview**  |  [Gallery](examples/README.md)  ·  [Skills](skills/README.md)  ·  [Roadmap](docs/ROADMAP.md)  ·  [Contribute](CONTRIBUTING.md)
 
+## Start with a hero
+
+Karsa takes its philosophy from the world of Dota 2 and builds its agent roles from the lore. Each hero is an entry point for one kind of work and leads to the skill that holds the steps.
+
+| Hero | Ask it to | What its story brings |
+|---|---|---|
+| [Oracle](skills/karsa-oracle/SKILL.md) | Scope an idea, write or revise requirements and business rules | It could go either way, so open choices stay visible until their owner decides |
+| [Invoker](skills/karsa-invoker/SKILL.md) | Define visual direction, tokens and components, build a component gallery | A few mastered pieces, combined well, instead of a new one per screen |
+
+Run `$karsa-oracle` in Codex or `/karsa-oracle` in Claude Code. You don't need to know the game. For all other work, or to skip the hero, call a [functional skill](skills/README.md) by name. In the [trials so far](docs/SPECIALIST_TRIALS.md) the two heroes showed no visible gain over those skills. They are here because they are the [concept](docs/DECISIONS.md).
+
+Dota 2 is a game by Valve. Karsa is not affiliated with or endorsed by Valve.
+
 ## Design upstream and credit
 
 Karsa builds on [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) by **Next Level Builder** for visual direction, typography, color and interaction guidance. Karsa adds component review, interactive prototypes and a shared specification for frontend, backend and QA. Read the [vision](docs/VISION.md), [references](docs/REFERENCES.md) and [decisions](docs/DECISIONS.md).
@@ -52,7 +65,7 @@ Open [the local gallery](http://127.0.0.1:8000/). Select Raka POS, choose **Simp
 ## Start your own project
 
 1. Copy [templates](templates/) into your project's specification directory. Keep the original examples intact.
-2. Give your agent [AGENTS.md](AGENTS.md) and the relevant [skill](skills/README.md). For example, ask it to “Use karsa-discovery for an appointment scheduler. Identify double-booking rules and open decisions before generating screens.”
+2. Give your agent [AGENTS.md](AGENTS.md) and the relevant [skill](skills/README.md). For example, ask it to “Use karsa-oracle for an appointment scheduler. Identify double-booking rules and open decisions before generating screens.”
 3. Walk through a realistic failure as well as the happy path. Review design, permissions and API examples together.
 4. Record the agreed revision in the handoff. Split work using the [parallel delivery guide](docs/WORKFLOW.md).
 

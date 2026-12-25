@@ -93,7 +93,7 @@ No Dota artwork, audio, icon or font file was found in the repository. The names
 
 - [Brand exploration](BRANDING.md), [specialists](SPECIALISTS.md) and the trial records use Dota 2 hero names and summarize their stories, with links to Valve pages. The texts are written as summaries. They were not compared word for word with Valve's pages.
 - Valve lists Dota, the Dota 2 logo and Defense of the Ancients among its trademarks on its [legal page](https://store.steampowered.com/legal/). Hero names are not on that list. That alone does not show that they are free to use.
-- Pull request #35 would add skills named karsa-oracle and karsa-invoker. This makes hero names part of what users install.
-- Brand exploration states that no affiliation with Valve is intended. The README carries no such statement.
+- The skills karsa-oracle and karsa-invoker carry hero names and are the entry points for their work, see ADR-009 in the [decision log](DECISIONS.md). This makes hero names part of what users install.
+- The README, the vision, the hero roles page and brand exploration state that Karsa claims no affiliation with Valve. Such a statement does not settle the question below.
 - **Open.** The owner keeps the lore as a core concept. Before a public release, decide with qualified advice how hero names may appear in skill names, product naming and promotion.
 - UI UX Pro Max, Figma, Storybook, Codex and Claude Code are named to describe sources, references or supported tools. The name Karsa itself has had no trademark search, as [brand exploration](BRANDING.md) records.

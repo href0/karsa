@@ -1,6 +1,6 @@
 ---
 name: karsa-showcase
-description: Build a browsable component gallery when reviewers need to inspect a visual system.
+description: Build a browsable component gallery when reviewers need to inspect a visual system. Procedure behind karsa-invoker, the usual entry point. Also works on its own when named.
 ---
 
 # showcase
