@@ -235,3 +235,19 @@ UI UX Pro Max 2.15.0, equal to npm latest on 2026-12-25 at 12:18 UTC, was asked 
 UI UX Pro Max 2.15.0, equal to npm latest on 2026-12-25 at 13:03 UTC, was asked for "filter search results empty state clear filters". Its advice to offer a next step in an empty result is followed.
 
 **Reconsider** when there are so many examples that a card needs to be shorter than the facts it holds.
+
+## ADR-022 · A new project writes its mock once, in the page
+
+In the cold trial for [#16](https://github.com/href0/karsa/issues/16) a fresh agent wrote the same rules twice: 204 lines of Python for HTTP and 69 lines of JavaScript for the prototype. The cases over HTTP guarded only the first one.
+
+| Choice | Reason | Alternative left out |
+|---|---|---|
+| `studio/mock.mjs` loads the page as the build does and serves its `prototype.api` | No second set of rules, and the shared cases now test what the reviewer clicks. In the trial project they found two checks that only the Python mock had | A mock generated from the contract, which cannot know the rules. Two starters that have to be kept alike |
+| The canvas data includes `spec/fixtures.json` | Records have one home for the page, the contract cases and the seeds | Records inside `mock.js`, which the seeds cannot refer to |
+| A seed has the form of the mock's `db` | No conversion to write. A service reads the same lists | A hook that builds the records from a seed |
+| The server passes on type and size of a file, never its content | It is enough to refuse a file and to show a sample picture | Upload support in the client and the provider tests, which stay JSON only |
+| The client leaves out what it cannot do and says so in its output and its files | One photo upload stopped the client for all other operations. This replaces the stop of [ADR-018](#adr-018--the-client-generator-is-karsa-code-and-a-lost-answer-is-a-result-of-its-own) for such an operation | Stopping, or an exit code that fails every check of such a project |
+
+This extends [ADR-008](#adr-008--a-prototype-may-run-the-contract-mock-in-the-page). Requests at the same time and real authorization still need a service.
+
+**Reconsider** when a project has a mock over HTTP and no canvas, or when a second project needs to send files through the client.

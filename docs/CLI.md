@@ -42,7 +42,7 @@ To solve a conflict, move or rename what is in the way. If you changed a file of
 | 2 | Could not run or finish: wrong arguments, no such folder, unreadable manifest, no permission | Same |
 | 3 | – | The setup is in order. The specification has open points, or a check could not run |
 
-A new project gives code 3 until its starter prompts are filled in. `check` lists the prompts that are left, by the exact words of the starter files. Text in code spans and code blocks does not count, so write an address such as `/orders/<name>` as code. Then it runs three commands from the project's own copy, and you can run each by itself: the canvas build with `--check`, the trace check and the contract check. The last two need `npm ci --prefix karsa/tools/contract --ignore-scripts` once per clone. The canvas build runs the scripts of `blueprint/`, so use `check` on projects you trust. It writes nothing.
+A new project gives code 3 until its starter prompts are filled in. `check` lists the prompts that are left, by the exact words of the starter files. Text in code spans and code blocks does not count, so write an address such as `/orders/<name>` as code. Then it runs three commands from the project's own copy, and you can run each by itself: the canvas build with `--check`, the trace check and the contract check. The last two need `npm ci --prefix karsa/tools/contract --ignore-scripts --no-bin-links` once per clone. The canvas build runs the scripts of `blueprint/`, so use `check` on projects you trust. It writes nothing.
 
 ## The manifest
 

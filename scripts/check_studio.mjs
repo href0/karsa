@@ -270,7 +270,7 @@ try {
   const views = join(fresh, "blueprint/views.js"), art = readFileSync(views, "utf8"), breaks = (text) => { writeFileSync(views, text); try { return build(fresh).open.join("\n"); } catch (e) { return e.message; } finally { writeFileSync(views, art); } };
   assert.match(breaks(`${art}\nmissing();`), /^views\.js line \d+: missing is not defined/);
   assert.match(breaks(`${art}\nconst = 1;`), /^views\.js line \d+: /);
-  assert.match(breaks(art.replace("html: () => `", "html: () => absent + `")), /board scr-01 cannot be drawn, views\.js line \d+: absent is not defined/);
+  assert.match(breaks(art.replace("html: () => first(", "html: () => absent + first(")), /board scr-01 cannot be drawn, views\.js line \d+: absent is not defined/);
   const flow = art.replace("  screens: {", '  flow: [{ from: "scr-01", on: "button", to: "scr-99", label: "x" }],\n  screens: {');
   assert.match(breaks(flow), /the flow points to unknown board scr-99/);
   writeFileSync(views, flow); build(fresh);

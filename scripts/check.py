@@ -39,6 +39,7 @@ def check_examples():
     subprocess.run(["node", str(ROOT / "scripts/check_studio.mjs")], check=True)
     subprocess.run(["node", str(ROOT / "scripts/check_studio_text.mjs")], check=True)
     subprocess.run(["node", str(ROOT / "scripts/check_gallery.mjs")], check=True)
+    subprocess.run(["node", str(ROOT / "scripts/check_mock.mjs")], check=True)
     for path in sorted((ROOT / "examples").glob("*/check.mjs")):
         subprocess.run(["node", str(path)], check=True)
 
