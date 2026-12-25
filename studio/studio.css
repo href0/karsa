@@ -113,7 +113,7 @@ body.play :is(#tree, #cv, #insp, #tbtn), body:not(.play) :is(#play, #side) { dis
 .k-tab { width: 100%; border-collapse: collapse; font-size: 16px; }
 .k-tab th { text-align: left; font-weight: 550; color: var(--k-mut); padding: 9px 12px 9px 0; }
 .k-tab td { border-top: 1px solid var(--k-line); padding: 12px 12px 12px 0; vertical-align: top; }
-.k-tr { margin-top: 22px; } .k-tr td { padding-block: 17px 12px; } .k-tr .k-id { margin: 0 3px 5px 0; }
+.k-gaps { margin-top: 22px; } .k-tr { margin-top: 22px; } .k-tr td { padding-block: 17px 12px; } .k-tr .k-id { margin: 0 3px 5px 0; }
 .k-pal { grid-template-columns: 1fr 1fr; gap: 20px; }
 .k-pal > div { border-radius: 16px; padding: 22px 22px 16px; font-size: 15px; } .k-pal h3 { padding-bottom: 6px; }
 .k-tl { background: var(--k-p0); color: var(--k-i0); box-shadow: inset 0 0 0 1px #DDDEE1; } .k-td { background: var(--k-p1); color: var(--k-i1); }
