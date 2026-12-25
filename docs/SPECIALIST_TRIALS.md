@@ -2,7 +2,7 @@
 
 Tracking [#31](https://github.com/href0/karsa/issues/31). See the [manual comparisons at cb653fe](trials/cb653fe/README.md) for paired outputs, blind scores and limitations. Native client trials remain open.
 
-The rubric below reached a ceiling. Later rounds use the [pre-registered v2 protocol](trials/v2/PROTOCOL.md), whose scoring key is kept apart from runner inputs. Do not pool v1 and v2 scores. The [first v2 round](trials/v2/8b123bf/README.md) left Oracle at revise by rule on weak evidence and Invoker pending.
+The rubric below reached a ceiling. Later rounds use the [pre-registered v2 protocol](trials/v2/PROTOCOL.md), whose scoring key is kept apart from runner inputs. Do not pool v1 and v2 scores. The [first v2 round](trials/v2/8b123bf/README.md) left Oracle at revise by rule on weak evidence and Invoker pending. The [pre-registered v3 protocol](trials/v3/PROTOCOL.md) is the current one. It runs five pairs per case and records each client separately.
 
 ## Setup
 
