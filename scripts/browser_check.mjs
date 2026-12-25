@@ -44,5 +44,10 @@ async function run() {
 
 try { await Promise.race([run(), gone.then((e) => { throw e; })]); }
 catch (e) { console.error(e.message); process.exitCode = 2; }
-finally { chrome.kill("SIGKILL"); await gone; server.closeAllConnections(); server.close(); rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
+finally {
+  // Asked politely, Chrome ends its helpers too, which still write to the profile.
+  chrome.kill(); setTimeout(() => chrome.kill("SIGKILL"), 5000).unref(); await gone;
+  server.closeAllConnections(); server.close();
+  try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch (e) { console.error(`${profile} stays: ${e.message}`); }
+}
 process.exit();
