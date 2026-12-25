@@ -2,13 +2,10 @@
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
-from threading import Thread
-from urllib.request import Request, urlopen
-from urllib.error import HTTPError
 
-from mock import ROOT, FIXTURE, server
-
+ROOT = Path(__file__).resolve().parents[1]
 POS = ROOT / "examples/raka-pos"
 
 
@@ -57,10 +54,11 @@ def check_traces():
     if subprocess.run(["node", str(tool / "trace.mjs"), "check", "examples"], cwd=ROOT).returncode:
         raise SystemExit("Trace check failed, see the message above")
     subprocess.run(["node", str(tool / "test.mjs")], check=True)
-    # Every Raka test in TESTS.md is a step in check_orders below, and the reverse.
+    # Every Raka test in TESTS.md is a case for all servers or a test of the service alone, and the reverse.
     written = set(re.findall(r"^\| (TC-\d+) \|", (POS / "TESTS.md").read_text(), re.M))
-    run = set(re.findall(r"^ +# (TC-\d+)", Path(__file__).read_text(), re.M))
-    assert written == run, ("Raka tests differ between TESTS.md and check.py", sorted(written ^ run))
+    run = {case["id"] for case in json.loads((POS / "provider-cases.json").read_text())["cases"]}
+    run |= set(re.findall(r"^ +# (TC-\d+)", (POS / "service/test.py").read_text(), re.M))
+    assert written == run, ("Raka tests differ between TESTS.md and what runs", sorted(written ^ run))
 
 
 def check_cli():
@@ -68,84 +66,12 @@ def check_cli():
     subprocess.run(["node", str(ROOT / "scripts/test_removal.mjs")], check=True)
 
 
-def check_orders():
-    with server(0) as app:
-        worker = Thread(target=app.serve_forever, daemon=True)
-        worker.start()
-        url = f"http://127.0.0.1:{app.server_port}/orders/1049"
-
-        def call(action="", role="cashier", body=None, expected=200, code=None):
-            before = app.order.copy()
-            data = None if body is None else json.dumps(body).encode()
-            request = Request(url + action, data=data, method="POST" if action else "GET",
-                              headers={"X-Demo-Role": role, "Content-Type": "application/json"})
-            try:
-                result = urlopen(request, timeout=3)
-            except HTTPError as error:
-                result = error
-            with result:
-                payload = json.load(result)
-                assert result.status == expected, (action, result.status, payload)
-                if code:
-                    assert payload == {"code": code} and before == app.order
-                return payload
-
-        try:
-            # TC-01
-            assert call() == FIXTURE["order"]
-            assert call()["total"] == 74000 + 36500 * 2 + 17500
-            call("/ship", "warehouse", None, 409, "INVALID_STATE")
-            # TC-02
-            credit = FIXTURE["credit"]
-            call("/confirm", "cashier", dict(credit, due_date=FIXTURE["business_date"]),
-                 422, "INVALID_PAYMENT")
-            confirmed = call("/confirm", body=credit)
-            assert confirmed["payment"] == "CREDIT" and confirmed["due_date"] == credit["due_date"]
-            # TC-03
-            call("/ship", "cashier", None, 403, "FORBIDDEN")
-            sent = call("/ship", "warehouse")
-            assert sent == dict(confirmed, status="SHIPPED")
-            # TC-04
-            cash = FIXTURE["cash"]
-            call("/settle", "warehouse", cash, 403, "FORBIDDEN")
-            paid = call("/settle", "owner", cash)
-            assert paid == dict(sent, change=35500, payment="PAID", due_date=None,
-                                paid_by="demo-owner", paid_at=FIXTURE["now"])
-            call("/settle", "owner", cash, 409, "INVALID_STATE")
-            # TC-05
-            app.order = FIXTURE["order"].copy()
-            call("/confirm", "cashier", dict(cash, received=1), 422, "INVALID_PAYMENT")
-            exact = call("/confirm", body=dict(cash, received=164500))
-            assert exact["payment"] == "PAID" and exact["change"] == 0
-            # TC-06
-            app.order = dict(FIXTURE["order"], customer_id=None)
-            call("/confirm", "cashier", credit, 422, "INVALID_PAYMENT")
-            unnamed = call("/confirm", body=cash)
-            assert unnamed["payment"] == "PAID" and unnamed["customer_id"] is None
-            assert unnamed["paid_by"] == "demo-cashier"
-            # TC-07
-            app.order = FIXTURE["order"].copy()
-            call("/confirm", body=credit)
-            early = call("/settle", body=cash)
-            assert (early["status"], early["payment"]) == ("PROCESSING", "PAID")
-            assert call("/ship", "warehouse") == dict(early, status="SHIPPED")
-            # TC-08: 401, 403, 404, 400, 409, 422. Each request also has the failures that come later
-            stored, url = url, url.replace("1049", "1")
-            call("/settle", "visitor", {}, 401, "UNAUTHENTICATED")
-            call("/settle", "warehouse", {}, 403, "FORBIDDEN")
-            call("/settle", "owner", {}, 404, "NOT_FOUND")
-            url = stored
-            for body in ({}, dict(cash, received="200000"), dict(cash, total=1), credit):
-                call("/settle", "owner", body, 400, "INVALID_REQUEST")
-            call("/settle", "owner", dict(cash, received=1), 409, "INVALID_STATE")
-            print("TC-01 through TC-08 passed")
-        finally:
-            app.shutdown()
-            worker.join()
+def check_providers():
+    subprocess.run(["node", str(ROOT / "tools/provider/test.mjs")], check=True)
+    subprocess.run([sys.executable, str(POS / "service/test.py")], check=True)
 
 
 if __name__ == "__main__":
-    import sys
     subprocess.run([sys.executable, str(ROOT / "scripts/next.py")], check=True)
     subprocess.run([sys.executable, str(ROOT / "scripts/check_agent_links.py")], check=True)
     subprocess.run([sys.executable, str(ROOT / "scripts/check_skills.py")], check=True)
@@ -155,4 +81,4 @@ if __name__ == "__main__":
     check_contracts()
     check_traces()
     check_cli()
-    check_orders()
+    check_providers()
