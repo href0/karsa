@@ -92,7 +92,7 @@ body.play :is(#tree, #cv, #insp, #tbtn), body:not(.play) :is(#play, #side) { dis
 #imp { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; background: var(--k-acc); color: var(--k-on); border-radius: 12px; padding: 5px 6px 5px 16px; box-shadow: 0 4px 18px rgb(0 0 0 / .24); z-index: 6; white-space: nowrap; font-weight: 550; width: max-content; max-width: calc(100% - 24px); }
 #imp[hidden] { display: none; }
 #imp p { margin: 0; padding-block: 6px; min-width: 0; white-space: normal; text-wrap: pretty; line-height: 1.35; } #imp small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; font-size: 13px; font-weight: 450; padding-top: 2px; }
-#imp .k-b:hover { background: rgb(0 0 0 / .16); }
+#imp .k-b { flex: none; } #imp .k-b:hover { background: rgb(0 0 0 / .16); }
 #imp :focus-visible { outline-color: currentColor; }
 
 /* Document boards */
@@ -234,7 +234,7 @@ body.play :is(#tree, #cv, #insp, #tbtn), body:not(.play) :is(#play, #side) { dis
 @media (max-width: 720px) {
   #bar { padding: 0 8px; gap: 4px; } #bar h1 span, #bar .k-b:not(.k-seg *) > span { display: none; } #bar .k-b:not(.k-seg *) { width: 40px; padding: 0; height: 40px; } .k-seg .k-b { padding: 0 12px; height: 36px; }
   .k-st button { min-height: 40px; padding-inline: 13px; } .k-in button.k-id { padding: 11px 10px; }
-  #dock .k-b { height: 44px; min-width: 42px; } #dock .opt { display: none; }
+  #dock .k-b { height: 44px; min-width: 42px; } #imp { padding-left: 14px; gap: 2px; } #imp .k-b { width: 44px; height: 44px; } #dock .opt { display: none; }
   #dlg > div { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); } #dlg nav { display: flex; border: 0; border-bottom: 1px solid var(--k-line); padding: 6px 8px; } #dlg nav .k-b { flex: none; } #dlg header .k-b span { display: none; }
 }
 @media (max-width: 420px) { #bar .mk { display: none; } }
