@@ -48,8 +48,8 @@ This is a dependency map. GitHub issues and PRs carry live status. Version numbe
 | Contract examples checked against schemas | #10 |
 | Impact of one rule across screens, operations and tests | #14 |
 | Work packages per lane | #16 |
-| Brief, rules, contract and tests on the same canvas | No issue yet |
-| Two clients sharing one in-page mock | No issue yet, see [ADR-008](DECISIONS.md) |
+| Brief, rules, contract and tests on the same canvas | [#27](https://github.com/href0/karsa/issues/27) |
+| Two clients sharing one in-page mock | [#25](https://github.com/href0/karsa/issues/25), see [ADR-008](DECISIONS.md) |
 
 ## Parallel delivery
 
