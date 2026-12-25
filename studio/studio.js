@@ -238,7 +238,7 @@ const Studio = (() => {
     const from = { cx: (w - a.x) / a.z, cy: (h - a.y) / a.z, l: Math.log(a.z) }, to = { cx: (w - g.x) / g.z, cy: (h - g.y) / g.z, l: Math.log(g.z) }, t0 = performance.now();
     const dz = to.l - from.l;
     const step = (now) => {
-      const t = Math.min(1, (now - t0) / 480), e = 1 - (1 - t) ** 3, z = Math.exp(from.l + dz * e);
+      const t = Math.max(0, Math.min(1, (now - t0) / 480)), e = 1 - (1 - t) ** 3, z = Math.exp(from.l + dz * e);
       const u = Math.abs(dz) < 0.02 ? e : (1 / a.z - 1 / z) / (1 / a.z - 1 / g.z); // keep the path to the target straight while zooming
       cam.z = z; cam.x = w - (from.cx + (to.cx - from.cx) * u) * z; cam.y = h - (from.cy + (to.cy - from.cy) * u) * z;
       if (t === 1) Object.assign(cam, g);
