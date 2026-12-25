@@ -110,6 +110,12 @@
       button:hover {
         background: var(--selected);
       }
+      button:disabled {
+        border-style: dashed;
+        background: none;
+        color: var(--muted);
+        cursor: default;
+      }
       button.main,
       button.main:hover {
         border-color: var(--action);
@@ -163,7 +169,7 @@
       }
       .time span:last-child {
         margin-left: auto;
-        text-align: right;
+        white-space: nowrap;
         font-size: 14px;
       }
       input {
@@ -202,6 +208,9 @@
         margin: 0;
         padding: 0;
         list-style: none;
+      }
+      .row + ul:not(:empty) {
+        margin-top: 12px;
       }
       li {
         display: flex;
@@ -366,7 +375,7 @@
         const own = (time) =>
           phone.zone === ZONE
             ? ""
-            : ` · ${clock(time, phone.zone)} ${ZONE_NAMES[phone.zone]} on this phone`;
+            : ` · ${clock(time, phone.zone)} ${ZONE_NAMES[phone.zone]}`;
         const act = (run) => () => {
           run();
           drawPhone(phone);
@@ -552,6 +561,7 @@
         desk = { id: "desk", name: "Front desk", actor: { role: "receptionist" }, text: "" };
         el("now").value = CLINIC_FIXTURE.now;
         el("lose").checked = false;
+        el("live").replaceChildren();
         for (const p of Object.values(phones)) {
           reload(p);
           drawPhone(p);
