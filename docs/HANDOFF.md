@@ -2,6 +2,10 @@
 
 Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkpoint. Verify live state before choosing work.
 
+## Brand discussion · paused
+
+For naming or rebranding requests, start with [the brand exploration](BRANDING.md). The last open question compares the primordial mind as the origin of one idea with Zet as the guardian of alignment. Karsa remains the working name. No rename is authorized. The engineering queue is unchanged.
+
 ## Planning checkpoint · 2026-12-25
 
 - **Implemented baseline** — [08fe659](https://github.com/href0/karsa/commit/08fe659bed47412d8336a91354dece1795523a11) introduced the 0.1 foundation, 13 skills, templates, three examples and the order lifecycle mock. The planning change adds the issue map and session workflow. It implements no 0.2 feature.
