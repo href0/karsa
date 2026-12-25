@@ -36,6 +36,11 @@ Karsa remains the working name. Branding exploration is paused and does not bloc
 - **Still open** — 360 px, 200% zoom, touch, screen readers, Safari and Firefox.
 - **Next** — Review the inventory, then start [#3](https://github.com/href0/karsa/issues/3) with the border and focus tokens in CF-13.
 
+## Licensing inventory · #22 · 2026-12-25
+
+- **Done** — The [inventory](LICENSING.md) covers bundled fonts, icons and notices, all checked at their sources.
+- **Next** — The owner chooses the project license. The open gaps are listed in the inventory.
+
 ## Planning checkpoint · 2026-12-25
 
 - **Implemented baseline** — [08fe659](https://github.com/href0/karsa/commit/08fe659bed47412d8336a91354dece1795523a11) introduced the 0.1 foundation, 13 skills, templates, three examples and the order lifecycle mock. The planning change adds the issue map and session workflow. It implements no 0.2 feature.

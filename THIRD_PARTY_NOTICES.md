@@ -1,5 +1,7 @@
 # Third-party notices
 
+Versions, evidence, redistribution duties and open questions are in the [licensing inventory](docs/LICENSING.md).
+
 ## UI UX Pro Max
 
 Karsa's visual workflow draws on [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) by Next Level Builder. The official npm package is ui-ux-pro-max-cli. Copyright (c) 2024 Next Level Builder. The [original MIT notice](licenses/ui-ux-pro-max-MIT.txt) is included here and copied into the local skill installation.
@@ -8,14 +10,14 @@ The adapter selects the core skill from the distribution and normalizes its head
 
 ## Raka POS assets
 
-- [Lucide icon subset and license](examples/raka-pos/studio/icons-license.txt)
-- [Plus Jakarta Sans font license](examples/raka-pos/studio/font-license.txt)
+- Lucide 0.468.0 icon subset, ISC. Lucide Contributors 2022, portions Cole Bemis 2013-2022 as part of Feather (MIT). [Notice](examples/raka-pos/studio/icons-license.txt). The Feather MIT text is in the [Lereng notice](examples/lereng/studio/icons-license.txt)
+- Plus Jakarta Sans 2.071, SIL OFL 1.1. Copyright 2020 The Plus Jakarta Sans Project Authors. [License](examples/raka-pos/studio/font-license.txt). The [example gallery](examples/index.html) loads the same file
 
 ## Lereng assets
 
-- [Lucide icon subset and license](examples/lereng/studio/icons-license.txt)
-- [Barlow font license](examples/lereng/studio/fonts/barlow-license.txt)
-- [Barlow Semi Condensed font license](examples/lereng/studio/fonts/barlow-semi-condensed-license.txt)
-- [Geist font license](examples/lereng/studio/fonts/geist-license.txt)
+- Lucide 1.96.0 icon subset, ISC, Copyright (c) 2026 Lucide Icons and Contributors. Icons from Feather, MIT, Copyright (c) 2013-present Cole Bemis. [Notice](examples/lereng/studio/icons-license.txt)
+- Barlow 1.408, SIL OFL 1.1. Copyright 2017 The Barlow Project Authors. [License](examples/lereng/studio/fonts/barlow-license.txt)
+- Barlow Semi Condensed 1.408, SIL OFL 1.1. Copyright 2017 The Barlow Project Authors. [License](examples/lereng/studio/fonts/barlow-semi-condensed-license.txt)
+- Geist 1.800, SIL OFL 1.1. Copyright 2024 The Geist Project Authors. [License](examples/lereng/studio/fonts/geist-license.txt)
 
 These notices cover their respective works. The owner has not selected a license for Karsa's original work. Track [issue #22](https://github.com/href0/karsa/issues/22) for that decision.
