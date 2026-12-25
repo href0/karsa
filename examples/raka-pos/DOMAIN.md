@@ -27,7 +27,7 @@ Sources: the [contract](openapi.yaml) 0.2.0, [fixtures](fixtures.json), [mock](.
 |---|---|---|---|---|
 | Order | `id`, assigned by the server | The shop | Shipment (`status`) and payment (`payment`) | Total never changes in this slice, BR-01 |
 | Customer | `customer_id` | The shop | None | Credit needs a registered customer, BR-02 |
-| Payment | One per order. The order shows who took it and when. The separate record is proposed, storage only | The shop | None | At most one per order, because BR-02 excludes partial payments |
+| Payment | One per order. The order shows who took it and when. The separate record exists in storage only | The shop | None | At most one per order, because BR-02 excludes partial payments |
 | Order line | Outside this slice | Order | None | Lines add up to the total. The contract does not carry lines (OQ-05) |
 
 ## Entity relationships
@@ -81,9 +81,9 @@ All amounts are whole rupiah.
 | Order.paid_by | staff ID | Signed-in person who took the cash | Null unless payment is PAID | Server, never from the request | confirmOrder with cash, settleOrder | BR-04, contract |
 | Order.paid_at | timestamp with offset | Server time | Null unless payment is PAID | Server | confirmOrder with cash, settleOrder | BR-04, contract |
 | Cash.received | integer, IDR | total to 1,000,000,000 | Required | Client | Sent once | Contract |
-| Payment.received | integer, IDR | Equals total + change | Required | Server | Never | Proposed |
-| Payment.recorded_by | staff identity | Signed-in person | Required | Server | Never | Proposed. The contract returns it as paid_by |
-| Payment.recorded_at | timestamp with zone | Server time | Required | Server | Never | Proposed. The contract returns it as paid_at |
+| Payment.received | integer, IDR | Equals total + change | Required | Server | Never | [Reference service](service/schema.sql) |
+| Payment.recorded_by | staff identity | Signed-in person | Required | Server | Never | Reference service. The contract returns it as paid_by |
+| Payment.recorded_at | timestamp with zone | Server time | Required | Server | Never | Reference service. The contract returns it as paid_at |
 
 The customer name and buying history are business data about a real shop. Keep them out of logs and error bodies. Use invented records in fixtures.
 
@@ -146,7 +146,7 @@ Order 1049, total 164,500. Seen on the mock on 2026-12-25. The last two rows als
 
 ## Error mapping
 
-The checks run from top to bottom and the first failure wins. The contract states this order (OQ-09), and TC-08 checks it on the mock. Text in italics is a proposal, because the studio has no server errors yet.
+The checks run from top to bottom and the first failure wins. The contract states this order (OQ-09), and TC-08 checks it on every server. Text in italics is a proposal, because the studio has no server errors yet.
 
 | Order | Failure | Condition | Status and code | Stored state | What the user sees | Safe next step |
 |---|---|---|---|---|---|---|

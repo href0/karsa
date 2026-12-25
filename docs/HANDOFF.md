@@ -8,7 +8,8 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 - **Checked in hosted Chromium** — Filtering and returning on Lereng, Raka and Rantang at 1280 px and in a 390 px frame, by pointer and keyboard. The top bar no longer widens the page between 320 and 1024 px.
 - **Still open** — Real touch devices, screen readers, Safari and Firefox are untested.
 - **Components · #4** — Boards are grouped by family and show sizes. **Try it** opens one component in a dialog with its own data and a reset. See ADR-017 and [the component fields](../studio/README.md#components).
-- **Plan** — The CLI came first. #6 and #7 follow in this studio, with Lereng as the reference, and each issue lists what is already on main. See [the reasons](PLAN.md#why-the-cli-comes-before-later-stages).
+- **Token changes · #6** — The inspector copies the changed tokens as entries of `tokens.json`, with the pairs that fall below their contrast target. See [how to hand a change back](../studio/README.md#hand-a-token-change-back).
+- **Plan** — The CLI came first. #7 follows in this studio, with Lereng as the reference, and each issue lists what is already on main. See [the reasons](PLAN.md#why-the-cli-comes-before-later-stages).
 - **Next** — The command line below copies the studio into a project.
 
 ## Command line · #18 · 2026-12-25
@@ -109,6 +110,13 @@ The [upstream adapter](UPSTREAM.md) and [decision log](DECISIONS.md) record the 
 - **Examples corrected** — Raka now has [TESTS.md](../examples/raka-pos/TESTS.md), and SCR-05 is left out with a reason. The clinic row for BR-06 now names listSlots, which its front desk screen already listed.
 - **Still open** — A reworded rule behind the same ID needs a reviewer. Lereng has no Fixture column, because its files are generated from studio code.
 - **Next** — #18 can call both commands with `--json`. #15 can use `impact` for its rehearsal.
+
+## Reference service and provider tests · #11 · 2026-12-25
+
+- **Done** — [Provider tests](PROVIDER_TESTS.md) replay the cases of a specification on any server, with a generic runner in `tools/provider/`. Raka has a [reference service](../examples/raka-pos/service/server.py) that passes the same 16 cases as the mock. See ADR-016 in the [decision log](DECISIONS.md).
+- **Baseline** — Raka contract 0.2.0, unchanged. The service test fails if another version is accepted.
+- **Still open** — Real sign-in, loss of power, load and other operating systems. No browser client calls either server yet.
+- **Next** — #12 connects a client to the mock. #13 can point it at port 4011 and use the same reset. The mock and the service allow no other browser origin so far.
 
 ## Cold start
 
