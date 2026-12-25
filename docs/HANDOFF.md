@@ -78,6 +78,13 @@ The [upstream adapter](UPSTREAM.md) and [decision log](DECISIONS.md) record the 
 - **Still open** — OpenAPI 3.1, recursive schemas and split files are refused. Changed meaning behind the same schema needs a reviewer. No provider was tested. The Raka studio shows neither the collector nor the new error codes.
 - **Next** — #11 and #12 build on 0.2.0.
 
+## Clinic booking · #9 · 2026-12-25
+
+- **Done** — [Clinic booking](../examples/clinic-booking/README.md) is a second worked specification, with a study that reproduces a race for the last seat and a safe alternative.
+- **Template findings** — Eight places where the starter pack did not fit a schedule are in [its README](../examples/clinic-booking/README.md#where-the-starter-pack-did-not-fit). The templates are unchanged.
+- **Still open** — A race against a real service, HTTP, screen readers, touch, Safari and Firefox.
+- **Next** — Decide which findings change the templates. #14 and #20 can use this example.
+
 ## Cold start
 
 Use the GitHub connector to read main, the selected issue, its newest comments and linked PRs. With a local checkout and authenticated GitHub CLI, the equivalent checks include
