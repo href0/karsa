@@ -37,7 +37,8 @@ async function check(paths) {
 }
 
 async function impact(id, path) {
-  const spec = await read(directory(path)), found = impactOf(spec, id), exists = spec.defined.has(id) || found.rows.length > 0;
+  if (![TRACE, "PRD.md"].some((name) => existsSync(join(directory(path), name)))) throw new Error(`${path} is no specification. It holds neither ${TRACE} nor PRD.md`);
+  const spec = await read(path), found = impactOf(spec, id), exists = spec.defined.has(id) || found.rows.length > 0;
   const ok = exists && !spec.problems.length;
   if (json) { console.log(JSON.stringify({ ok, spec: spec.dir, exists, ...found, problems: spec.problems }, null, 2)); return ok ? 0 : 1; }
   if (!exists) { console.error(`${id} is not defined in ${spec.dir}. IDs come from ${[...new Set(Object.values(HOMES).flat())].join(", ")}`); return 1; }

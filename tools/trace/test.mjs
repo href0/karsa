@@ -91,6 +91,8 @@ const cases = [
   ["requirement twice", change("PRD.md", "| REQ-02 | Return a book | BR-02 |", "| REQ-02 | Return a book | BR-02 |\n| REQ-02 | Lose a book | BR-02 |"), 1, [/duplicate · REQ-02 · is defined twice[^]*PRD.md:5\n[^]*PRD.md:6/]],
   ["requirement twice in two tables", change("PRD.md", "## Rules", "| ID | Story | Rule |\n|---|---|---|\n| REQ-01 | Reserve | BR-01 |\n\n## Rules"), 1, [/duplicate · REQ-01/]],
   ["a second table with details", change("PRD.md", "## Rules", "| ID | Value |\n|---|---|\n| REQ-01 | High |\n\n## Rules"), 0, [/2 requirements/]],
+  ["row deleted, details kept", (f) => { f["PRD.md"] = f["PRD.md"].replace("| REQ-02 | Return a book | BR-02 |\n", "") + "\n| ID | Value |\n|---|---|\n| REQ-01 | High |\n| REQ-02 | Low |\n"; }, 1, [/missing · REQ-02 · is not defined in PRD.md[^]*TRACEABILITY.md:4[^]*PRD.md:/]],
+  ["a number used again in a table of new requirements", (f) => { f["PRD.md"] += "\n| ID | Quality |\n|---|---|\n| REQ-02 | Fast |\n| REQ-03 | Safe |\n| REQ-04 | Clear |\n"; f["TRACEABILITY.md"] += "| REQ-03 | BR-01 | – | – | – | – |\n| REQ-04 | BR-01 | – | – | – | – |\n"; }, 1, [/duplicate · REQ-02/]],
   ["rule in two files", (f) => { f["DOMAIN.md"] = "- BR-01 · At most four books.\n"; }, 1, [/duplicate · BR-01 · is defined in two files[^]*PRD.md:8[^]*DOMAIN.md:1/]],
   ["rules in DOMAIN.md only", (f) => { const at = f["PRD.md"].indexOf("## Rules"), end = f["PRD.md"].indexOf("| ID | Question"); f["DOMAIN.md"] = f["PRD.md"].slice(at, end); f["PRD.md"] = f["PRD.md"].slice(0, at) + f["PRD.md"].slice(end); }, 0, [/2 rules/]],
   ["test block twice", (f) => { f["TESTS.md"] += "\n## TC-02 · REQ-01\n- Again\n"; }, 1, [/duplicate · TC-02/]],
@@ -161,7 +163,9 @@ await within(async (dir) => {
   const partial = await run("impact", "BR-01", dir);
   assert.equal(partial.status, 1);
   assert.match(partial.text, /this list may be incomplete/);
-  for (const args of [[], ["check"], ["check", join(dir, "nowhere")], ["check", dir, "--fix"], ["impact", "BR-01"], ["check", join(dir, "PRD.md")]]) assert.equal((await run(...args)).status, 2, args.join(" "));
+  const empty = join(dir, "empty");
+  mkdirSync(empty);
+  for (const args of [[], ["check"], ["check", join(dir, "nowhere")], ["check", dir, "--fix"], ["impact", "BR-01"], ["impact", "BR-01", empty], ["impact", "BR-01", join(ROOT, "examples")], ["check", empty], ["check", join(dir, "PRD.md")]]) assert.equal((await run(...args)).status, 2, args.join(" "));
   assert.equal(JSON.parse((await run("check", join(dir, "nowhere"), "--json")).out).ok, false);
 });
 

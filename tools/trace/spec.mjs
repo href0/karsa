@@ -124,8 +124,10 @@ export async function readSpec(dir) {
       const rows = table.rows.flatMap((row) => { const m = plain(row.cells[0]).match(STARTS); return m && kindOf(m[1]) === kind && !m[2].startsWith(",") ? [{ ...row, id: m[1], title: m[2].replace(/^[\s·:—–-]+/, "") || row.cells.slice(1).map((c) => plain(c)).find((c) => c && !idsIn(c).includes(c.split(/[\s,]/)[0])) || "" }] : []; });
       if (!rows.length) continue;
       const header = table.header.join("|");
-      // A later table with other columns that brings no new ID only adds detail, such as a state matrix. "CF-03, CF-04" is a reference.
-      const detail = own.size && !headers.has(header) && rows.every((row) => own.has(row.id));
+      // A later table with other columns adds detail, such as a state matrix, when at least half of its IDs are known.
+      // An unknown ID in it lost its own row and is reported as missing. "CF-03, CF-04" is a reference.
+      const ids = [...new Set(rows.map((row) => row.id))];
+      const detail = own.size && !headers.has(header) && ids.filter((id) => own.has(id)).length * 2 >= ids.length;
       if (!detail) headers.add(header);
       for (const row of rows) {
         row.cells.slice(1).forEach((cell, i) => claims.push({ id: row.id, file, line: row.line, ...list(cell, isOperationColumn(table.header[i + 1] || "") && !/\s/.test(plain(cell).replace(/,\s*/g, ",")) ? "operation" : undefined) }));

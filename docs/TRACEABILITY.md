@@ -29,7 +29,7 @@ An ID is a kind, a hyphen and a number. It keeps its meaning. When a requirement
 | `CF` finding | COMPONENTS.md | No |
 | `NFR`, `INV`, `ADR` | ARCHITECTURE.md | No |
 
-An ID is defined where it opens a table row, a heading, or a list item followed by `·`, a colon or a dash. Everywhere else it is a reference. In its home file a heading may give the details of a row, and a later table with other columns may add details to IDs that are already defined.
+An ID is defined where it opens a table row, a heading, or a list item followed by `·`, a colon or a dash. Everywhere else it is a reference. In its home file a heading may give the details of a row, and a later table with other columns may add details to IDs that are already defined. It counts as such a table when at least half of its IDs are known, and an unknown ID in it is reported as missing.
 
 Any other prefix, such as `STU-01`, is not checked.
 
