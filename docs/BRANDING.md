@@ -1,8 +1,8 @@
 # Brand exploration · Karsa
 
-**Reopened on 25 December 2026.** The owner wants to rename now, before deeper investment, and confirmed that the Dota philosophy below leads the search. Karsa remains the working name until the owner picks a replacement. No domain, tagline, logo or migration has been approved.
+**Paused on 25 December 2026.** Keep Karsa while evaluating blueprint roles. Earlier suggestions below remain exploratory. No name, domain, tagline, logo or migration has been approved.
 
-## Current finalists · Oracle and Arc Warden
+## Earlier finalists · Oracle and Arc Warden
 
 The owner reviewed Invokarsa, Maguspec, Fatespec, Zetflux and Spekarsa on 25 December 2026. None clicked. The owner then asked for a deeper search across the six philosophical heroes, with Oracle as the most promising story and Arc Warden close behind. These names start from the idea in the lore and use a word that already means it.
 
@@ -42,7 +42,7 @@ There are two distinct stories to compare in the next session.
 
 Use the Raka POS example to test the story. A cashier, a warehouse operator and a developer may all see a different view of one order. Each view must preserve the fact that a shipped order can still be unpaid. This is what a shared specification protects.
 
-**Next conversation:** Ask which promise should lead, origin or alignment. Consider a third option, Oracle's idea that describing a future helps shape it. Develop a few distinctive names from the chosen story. Avoid repeating a long list of suffix variations. Keep the Indonesian meaning of Karsa in play. Do not rename the repository during exploration.
+**Earlier discussion prompt** — Ask which promise should lead, origin or alignment. Consider a third option, Oracle's idea that describing a future helps shape it. Develop a few distinctive names from the chosen story. Avoid repeating a long list of suffix variations. Keep the Indonesian meaning of Karsa in play. Do not rename the repository during exploration.
 
 Suggested prompt in Indonesian:
 
