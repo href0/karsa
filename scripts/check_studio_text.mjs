@@ -52,6 +52,17 @@ try {
   const unused = /^openapi\.yaml\.(info|components\.schemas)\.|^DESIGN\.md line 1$/; // the studio reads these files without showing this part
   assert.deepEqual(lost.filter((from) => !unused.test(from)), [], "this specification text never shows");
 
+  // The words around a component come from its table row and from views.js: on its board, in the lists, in the inspector and in the example to try.
+  const from = count, words = Object.fromEntries(["family", "title", "variant", "size", "state"].map((w) => [w, `${w} ${mark(`the ${w} of a component`)}`])), act = `go ${mark("an action")}`;
+  const table = `# Look\n\n| ID | Name | Family | Variants | Sizes | States |\n|---|---|---|---|---|---|\n| CMP-01 | ${words.title} | ${words.family} | ${words.variant} | ${words.size} | ${words.state} |\n| CMP-02 | Plain | – | ${words.variant} | ${words.size} | ${words.state} |\n`;
+  const views = `Studio.define(Studio.fromSpec({ components: { "CMP-01": ${JSON.stringify({ states: [words.state, "x"], variants: [["a", words.variant], ["b", "x"]], sizes: [["a", words.size], ["b", "x"]] }).slice(0, -1)}, demo: () => "<button></button>" } } }));`;
+  const parts = openPage(index, { "data.js": dataFile({ "DESIGN.md": table }), "views.js": views });
+  for (const key of ["open:cmp-01", "try:CMP-01", "fam:parts:0", "open:cmp-02"]) parts.press(key);
+  parts.use("tryBox", { act }); parts.find("family");
+  const around = [...parts.html, parts.markup("tryAct")].join("\n");
+  assert.deepEqual([...around.matchAll(/<xss-(\d+)/g)].map((m) => where[m[1]]), [], "studio/ writes the words around a component as markup");
+  for (let n = from + 1; n <= count; n++) assert.ok(around.includes(`&lt;xss-${n} `), `${where[n]} never shows`);
+
   // Token names and values reach a style element, so they are checked as values. What does not fit is left out and named.
   const bad = "red}body{display:none", tricky = JSON.parse(clean["tokens.json"]), pair = { light: "#112233", dark: "#112233" };
   Object.assign(tricky.color, { "a}b{c": pair, "<b>": pair, short: { light: "#123" }, light: { light: bad, dark: "#112233" }, dark: { light: "#112233", dark: `url(//x)${bad}` } });

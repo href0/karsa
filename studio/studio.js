@@ -213,7 +213,7 @@ const Studio = (() => {
         let yy = y + top, wide = 0;
         for (const [n, row] of X.sections[s].rows.entries()) {
           const fam = fams.find((f) => f.from === n), over = fam ? top : n ? gy : top; // the free space above this row, where the names of its boards go
-          if (fam) { const e = Wd.querySelector(`.k-fam[data-f="${fam.key}"]`); e.style.left = x + pad + "px"; e.style.top = yy - (n ? gy : top) + 58 + "px"; yy += 58 + 60 + top - (n ? gy : top); }
+          if (fam) { const e = Wd.querySelector(`.k-fam[data-f="${fam.key}"]`); e.style.left = x + pad + "px"; e.style.top = yy - (n ? gy - 120 : 60) + "px"; yy += (n ? 120 - gy : -60) + 60 + top; }
           let xx = x + pad;
           const els = row.map(bw), even = !scrs && row.length > 1;
           if (even) els.forEach((e) => (e.querySelector(".k-brd").style.minHeight = ""));
@@ -574,9 +574,10 @@ const Studio = (() => {
     put($("tryUi"), `${pills(T.states, "state", (c.states || []).map((s) => [s, s]), data.state)}${pills(T.variants, "variant", c.variants, variant)}${pills(T.sizes, "size", c.sizes, size)}<p class="m">${box.querySelector("button,input,select,textarea,a,[tabindex]") ? T.trial.lead : T.trial.still}</p>`);
     $("tryAct").innerHTML = trial.last;
     if (fresh) return;
-    // A control that waits for an answer cannot hold focus. The example keeps it, and gives it back when the control returns.
-    if (inside && (document.activeElement === document.body || !box.contains(document.activeElement))) box.focus({ preventScroll: true });
-    if (a === box) (box.querySelector(trial.from || "button:enabled") || box).focus({ preventScroll: true });
+    // A control that has just been disabled cannot hold focus. The example takes it, so that the next key does not press a neighbor, and gives it back when the control returns.
+    const from = trial.from && box.querySelector(trial.from);
+    if (inside && (from?.disabled || !box.contains(document.activeElement))) box.focus({ preventScroll: true });
+    if (a === box && from && !from.disabled) from.focus({ preventScroll: true });
   }
   function bindTrial() {
     const box = $("tryBox"), later = (fn) => { const now = trial; setTimeout(() => { if (trial === now) { fn(); drawTrial(); } }, LAG); };
@@ -586,10 +587,10 @@ const Studio = (() => {
       const does = n.dataset.act || "", m = does.match(/^([a-z]+):?(.*)$/s) || ["", "", ""], act = X.components[trial.id].try?.act;
       trial.last = act ? "" : does ? T.trial.asked(`<code>${esc(does)}</code>`) : T.trial.pressed;
       if (!act) { $("tryAct").innerHTML = trial.last; return; } // nothing to redraw, so a ticked box stays ticked
-      trial.from = does ? `[data-act="${CSS.escape(does)}"]:enabled` : "button:enabled";
+      trial.from = does ? `[data-act="${CSS.escape(does)}"]` : "button";
       act(trial.data, m[1], m[2], later); drawTrial();
     });
-    box.addEventListener("input", (e) => { const k = e.target.dataset.in, input = X.components[trial.id].try?.input; if (k && input) { input(trial.data, k, e.target.value); drawTrial(); } });
+    box.addEventListener("input", (e) => { const k = e.target.dataset.in, input = X.components[trial.id].try?.input; if (k && input) { trial.from = ""; input(trial.data, k, e.target.value); drawTrial(); } });
     box.addEventListener("submit", (e) => e.preventDefault());
     $("try").addEventListener("close", () => { const back = trial && I.querySelector(`[data-k="try:${CSS.escape(trial.id)}"]`); trial = null; back?.focus({ preventScroll: true }); }); // an answer that is still on its way finds nothing to change
     $("try").addEventListener("click", (e) => { if (e.target === $("try")) $("try").close(); });

@@ -104,3 +104,21 @@ Links between IDs appeared in several files, and a deleted test or a renamed ope
 **Consequences.** A change to the trace rules has to be made in `tools/trace/` and in `studio/spec.js`. The comparison fails when only one of them changes. The trace tool skips generated files when it looks for mentions, because `blueprint/data.js` repeats the specification.
 
 **Reconsider** when people need to share or bookmark a filtered view.
+
+## ADR-016 · Boards stay pictures, one component at a time can be tried
+
+[#4](https://github.com/href0/karsa/issues/4) asks for a component matrix by family with sizes, and for examples that a reviewer can use and reset without touching the prototype. Lereng is the reference and Rantang the second project.
+
+| Choice | Reason | Alternative left out |
+|---|---|---|
+| Family, variants and sizes are optional columns of the component table | The specification stays the source. A project without them builds as before | A list in `views.js`, which the files would not show |
+| The build compares the listed names with the drawn ones | A promised state that nobody drew is easy to miss on a large canvas | A note that asks people to compare |
+| One component opens in a native dialog, at its real size | The browser keeps focus inside, closes on Escape and hides the page behind it. The canvas can be zoomed far out, so controls there are too small to use | Live boards on the canvas, where a press would also select or drag. A live preview in the 316 px inspector |
+| The studio copies the starting data and passes only that copy | An example cannot reach the prototype by accident. `scripts/check_studio.mjs` tries every state, variant and size of both projects and compares the running scenario and all boards | Trust in each project's code |
+| Without extra code the dialog names the action that the product would receive | Every drawn component can be tried at once, and nothing pretends to work | Hiding the button until a project adds behavior |
+
+UI UX Pro Max 2.15.0, equal to npm latest on 2026-12-25 at 11:38 UTC, was asked for "component gallery playground states variants sizes reset". Its advice on visible focus and on buttons that expose their pressed state is followed. Its palettes, fonts and landing page pattern were not, because the studio already has an approved look.
+
+**Consequences.** A project that updates the studio can get new open points where its table and its drawings disagree. A control that becomes disabled in the dialog hands focus to the example and gets it back later. The prototype still moves focus to a neighbor in that case, which is part of [#7](https://github.com/href0/karsa/issues/7).
+
+**Reconsider** when reviewers need to compare two live examples side by side.
