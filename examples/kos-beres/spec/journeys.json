@@ -1,0 +1,5 @@
+{
+  "journeys": "../web/client/journeys.mjs",
+  "servers": {"mock": {"start": ["python3", "mock.py", "--port", "{port}"]}},
+  "differences": []
+}
