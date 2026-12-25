@@ -98,5 +98,6 @@ if __name__ == "__main__":
         except (AssertionError, SystemExit, subprocess.CalledProcessError) as error:
             failed.append(f"{part.__name__}: {error}")
         sys.stdout.flush()
+    print("NOT RUN: the interaction test of the studio needs a browser. Pull requests run it. After a change to studio/ or a prototype, run `python3 -m http.server` in the root and open /scripts/studio_regression.html")
     if failed:
         raise SystemExit("\nFAILED\n" + "\n".join(failed))

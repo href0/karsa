@@ -55,7 +55,7 @@ Roles are chosen in the side panel and carry no security. The mock keeps state i
 | Widths of 360, 400, 700, 1024, 1280 and 1920 px | No horizontal overflow |
 | [Interaction regression](../../scripts/studio_regression.html) in hosted Chromium, frames of 360, 390, 768, 1440 and 720 × 450 px | Passed, with Rantang 905 of 905 checks |
 
-Still open: screen readers, a real touch screen, Safari and Firefox, two truly concurrent bookings and real authentication. Three product questions wait for an owner in the [requirements](spec/PRD.md).
+Touch was tried with one rental scenario on a real phone, device and browser not known. Still open: screen readers, Safari and Firefox, two truly concurrent bookings and real authentication. Three product questions wait for an owner in the [requirements](spec/PRD.md).
 
 The table describes the page before the shared studio was split out. After the split, every canvas, inspector and prototype state was compared with that version and the markup did not change in any way a reader can see.
 
