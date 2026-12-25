@@ -112,7 +112,25 @@ const Studio = (() => {
   let V, Wd, I, stage, calm, slim;
   const $ = (id) => document.getElementById(id);
   const kb = (t, i, a, cls = "", more = {}) => `<button type="button" class="k-b ${t ? "" : "ico"} ${cls}"${attr({ "data-k": a, ...more })}>${i ? ic(i) : ""}${t ? `<span>${esc(t)}</span>` : ""}</button>`;
-  const say = (t) => { $("say").textContent = t; };
+  /* Spoken messages. A modal dialog silences the rest of the page, so the line moves into it. */
+  let voice = null;
+  const say = (t) => { voice.textContent = t; };
+  /* Name a focused control, so that focus can return after its panel was drawn again. */
+  const spot = (a) => { const box = a?.closest?.("#tree, #insp, #side"), key = box && keyOf(a); return a?.id ? `#${a.id}` : key ? `#${box.id} ${key}` : ""; };
+  /* A project marks the message of a refused field with data-error, inside the same label. It is read out while the reader types. */
+  let faulty = false;
+  function tell(box) {
+    const a = document.activeElement, e = box.contains(a) && a.getAttribute("aria-invalid") === "true" && a.closest("label, [data-field]")?.querySelector("[data-error]");
+    if (e || faulty) say(e ? e.textContent.trim() : "");
+    faulty = !!e;
+  }
+  let backTo = "";
+  function pop(d) { backTo = spot(document.activeElement); d.showModal(); d.append(voice); }
+  /* The browser returns focus to the element that had it. If the panel was drawn again meanwhile, that element is gone. */
+  function bindDialog(d, closed) {
+    d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+    d.addEventListener("close", () => { document.body.append(voice); closed?.(); const a = document.activeElement; if (backTo && (!a || a === document.body || d.contains(a))) document.querySelector(backTo)?.focus({ preventScroll: true }); });
+  }
   const MARK = '<svg class="mk" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 5h18v18H5Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.500 2.500h5v5h-5Zm18 0h5v5h-5Zm-18 18h5v5h-5Zm18 0h5v5h-5Z" fill="currentColor"/><path d="M11 9.500v9M17.500 9.500 11.500 14l6 4.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const shell = () => `<header id="bar">
   <button class="k-b ico" id="tbtn" aria-label="${T.contents}" aria-expanded="false">${ic("panel-left")}</button>
@@ -142,18 +160,37 @@ const Studio = (() => {
 <dialog id="try" aria-labelledby="tryT"><header></header><div id="tryBox" tabindex="-1" autofocus role="group" aria-label="${T.trial.example}"></div><div id="tryUi"></div><p id="tryAct" role="status"></p></dialog>
 <p id="say" role="status"></p>`;
 
-  /* Replace content without losing focus, caret position or scroll offsets. */
-  function put(el, html) {
-    const a = document.activeElement, inside = a && a !== el && el.contains(a);
-    const name = inside && ["in", "act", "k", "t"].find((n) => a.dataset[n] !== undefined), key = name && `[data-${name}="${CSS.escape(a.dataset[name])}"]`;
-    const same = key ? [...el.querySelectorAll(key)].indexOf(a) : 0, end = inside && a.selectionStart === a.value?.length, at = inside && a.type === "text" ? a.selectionStart : null;
-    const rolls = [...el.querySelectorAll("[data-scroll]")].map((n) => [n.dataset.scroll, n.scrollTop]);
+  /* Replace content without losing focus, caret position or scroll offsets. When the focused control is gone or disabled, focus
+     goes on, in this order: into a panel that has just opened, back to what opened a panel that has just closed, to a new message,
+     back to the control that waited for an answer, beside a control that is disabled, and else to the heading of the same region.
+     A project marks a panel with data-panel="name". `land` lists where to go last, and `near` says that the region comes first. */
+  const kept = new WeakMap();
+  const keyOf = (n) => { const k = ["in", "act", "k", "t"].find((x) => n?.dataset?.[x] !== undefined); return k ? `[data-${k}="${CSS.escape(n.dataset[k])}"]` : ""; };
+  function put(el, html, land = "h1, h2", near = false) {
+    const a = document.activeElement, inside = !!a && a !== el && el.contains(a), all = (s) => (s ? [...el.querySelectorAll(s)] : []);
+    const key = inside ? keyOf(a) : "", twins = key || (inside && a.tagName.toLowerCase()), same = Math.max(0, all(twins).indexOf(a)), end = inside && a.selectionStart === a.value?.length, at = inside && a.type === "text" ? a.selectionStart : null;
+    const keep = kept.get(el) || { from: "", waits: null, opener: {} }, waited = inside && keep.waits === a, REGION = "section, aside";
+    const was = !inside ? null : { panel: a.closest("[data-panel]")?.dataset.panel, panels: all("[data-panel]").map((n) => n.dataset.panel), told: all('[role="alert"]').map((n) => n.textContent), message: !!a.closest('[role="alert"]'), region: all(REGION).indexOf(a.closest(REGION)), text: a.textContent };
+    const rolls = all("[data-scroll]").map((n) => [n.dataset.scroll, n.scrollTop]);
     el.innerHTML = html;
     rolls.forEach(([k, t]) => { const n = el.querySelector(`[data-scroll="${k}"]`); if (n) n.scrollTop = t; });
     if (!inside) return;
-    const n = (key && (el.querySelectorAll(key)[same] || el.querySelector(key))) || null;
-    if (n && !n.disabled) { n.focus({ preventScroll: true }); if (at !== null && n.setSelectionRange) { const p = end ? n.value.length : Math.min(at, n.value.length); n.setSelectionRange(p, p); } }
-    else for (const h of el.querySelectorAll('[role="alert"] button, [role="alert"], h1, h2, button:enabled')) { if (!h.matches("button")) h.tabIndex = -1; h.focus({ preventScroll: true }); if (document.activeElement === h) break; } // a hidden one cannot take focus
+    kept.set(el, keep); keep.waits = null;
+    const go = (n) => { if (!n || n.disabled) return false; if (!n.matches("button, input, select, textarea, summary, a[href], [tabindex]")) n.tabIndex = -1; n.focus({ preventScroll: true }); if (document.activeElement !== n) return false; n.scrollIntoView({ block: "nearest", inline: "nearest" }); return true; };
+    const now = all("[data-panel]"), open = now.find((n) => !was.panels.includes(n.dataset.panel)), left = was.panel !== undefined && !now.some((n) => n.dataset.panel === was.panel);
+    if (open) { keep.opener[open.dataset.panel] = left ? keep.opener[was.panel] : waited ? keep.from : key; if (go(open.querySelector(land)) || go(open)) return; }
+    if (left && go(all(keep.opener[was.panel])[0])) return;
+    const n = waited ? null : all(twins)[same] || (key && all(key)[0]);
+    if (n && !n.disabled && (key || n.textContent === was.text)) { n.focus({ preventScroll: true }); if (document.activeElement === n) { if (at !== null && n.setSelectionRange) { const p = end ? n.value.length : Math.min(at, n.value.length); n.setSelectionRange(p, p); } return; } }
+    if (!waited && !was.message) keep.from = key;
+    if (go(all('[role="alert"]').find((m) => !was.told.includes(m.textContent)))) return;
+    const from = all(keep.from)[0];
+    if ((waited || was.message) && go(from)) return;
+    // Focus beside a disabled control, not on a neighbor, so that the next key does not press something else.
+    const off = all('[aria-busy="true"]')[0] || (from?.disabled ? from : null);
+    if (off) { const p = off.parentElement; if (p !== el || el.tabIndex < 0) p.tabIndex = -1; p.focus({ preventScroll: true }); keep.waits = p; return; }
+    if (near && was.region >= 0 && all(REGION)[was.region] && go(all(REGION)[was.region].querySelector("h1, h2, h3"))) return;
+    for (const s of land.split(", ")) for (const h of all(s)) if (go(h)) return; // a hidden one cannot take focus
   }
 
   /* ---------- Tokens ---------- */
@@ -182,7 +219,7 @@ const Studio = (() => {
     if (DIM()[k]) { const { min, max, role } = DIM()[k]; return `<label class="k-dm${changed(k) ? " ch" : ""}" title="${esc(role)}"><b>${k}</b><output>${tokVal(k)} px</output><input type="range" min="${min}" max="${max}" value="${tokVal(k)}" data-t="${k}"></label>`; }
     if (!COLOR()[k]) return "";
     const v = tokVal(k), p = tight(k), role = esc(COLOR()[k].role || "");
-    return `<div class="k-tk${changed(k) ? " ch" : ""}"><input type="color" value="${v.slice(0, 7)}" data-t="${k}" aria-label="${T.colorOf} ${k}"><b title="${k}: ${role}">${k}</b><small class="${p && p.r < p.min ? "bad" : ""}">${p ? conText(p) : role}</small><input class="k-hex" data-t="hex:${k}" value="${v.slice(0, 7).toUpperCase()}" maxlength="7" spellcheck="false" aria-label="${T.codeOf} ${k}"></div>`;
+    return `<div class="k-tk${changed(k) ? " ch" : ""}"><input type="color" value="${v.slice(0, 7)}" data-t="${k}" aria-label="${T.colorOf} ${k}"><b title="${k}: ${role}">${k}</b><small id="con-${k}" class="${p && p.r < p.min ? "bad" : ""}">${p ? conText(p) : role}</small><input class="k-hex" data-t="hex:${k}" value="${v.slice(0, 7).toUpperCase()}" maxlength="7" spellcheck="false" aria-label="${T.codeOf} ${k}" aria-describedby="con-${k}"></div>`;
   }
   /* Pairs below their target in either theme, if one of their colors was changed here. */
   const lowPairs = () => allPairs().filter((p) => changed(p.k) || changed(p.on)).flatMap(({ k, on, min }) => [0, 1].filter((d) => ratio(k, on, d) < min).map((d) => ({ pair: [k, on], theme: d ? "dark" : "light", ratio: Math.floor(ratio(k, on, d) * 100 + 1e-6) / 100, target: min })));
@@ -221,7 +258,8 @@ const Studio = (() => {
   /* A section may group its rows. A group with a title, such as a family of components, gets a heading above its first row. */
   const families = (only) => Object.entries(X.sections).filter(([k, s]) => s.groups && (!only || k === only)).flatMap(([k, s]) => { let row = 0; return s.groups.map((g, i) => { const from = row; row += g.rows.length; return { key: `${k}:${i}`, title: g.title, from, boards: g.rows.flat() }; }); }).filter((f) => f.title);
   const bw = (k) => Wd.querySelector(`.k-bw[data-b="${k}"]`);
-  function refreshBoards(keys) { keys.forEach((k) => { const n = bw(k).querySelector(".k-brd"); n.innerHTML = X.boards[k].html(); mute(n); }); if (S.trace) markTrace(); }
+  /* A document keeps the height of its row, which arrange() gave it. */
+  function refreshBoards(keys) { keys.forEach((k) => { const n = bw(k).querySelector(".k-brd"), doc = () => n.querySelector(".k-doc")?.style || {}, tall = doc().minHeight || ""; n.innerHTML = X.boards[k].html(); doc().minHeight = tall; mute(n); }); if (S.trace) markTrace(); }
   function arrange(gap = 380) {
     let y = 0;
     labs.length = 0;
@@ -353,8 +391,7 @@ const Studio = (() => {
   /* A filter remembers where the reader was: the middle of the view, zoom, selection and focused control. */
   function remember() {
     if (S.trace) return; // moving from one ID to the next keeps the first view
-    const a = document.activeElement, box = a?.closest?.("#tree, #insp");
-    S.back = { x: (V.clientWidth / 2 - cam.x) / cam.z, y: (V.clientHeight / 2 - cam.y) / cam.z, z: cam.z, sel: S.sel, key: a?.id === "find" ? "#find" : box && a.dataset.k ? `#${box.id} [data-k="${CSS.escape(a.dataset.k)}"]` : "" };
+    S.back = { x: (V.clientWidth / 2 - cam.x) / cam.z, y: (V.clientHeight / 2 - cam.y) / cam.z, z: cam.z, sel: S.sel, key: spot(document.activeElement?.closest?.("#tree, #insp") ? document.activeElement : null) };
   }
   function filter(id) { remember(); S.trace = id; markTrace(); drawInsp(); say($("imp").textContent); reach(); }
   /* Bring what is lit into view, but only if none of it is there yet. */
@@ -402,8 +439,18 @@ const Studio = (() => {
   function open(id, opt) {
     if (X.boards[id]) return select({ k: "board", id }, opt);
     if (kindOf(id) === "scr") return select({ k: "board", id: boardOf[id] }, { to: true });
-    if (X.components[id]) { const n = Wd.querySelector(`.k-bw.t-scr [data-c="${id}"]`) || Wd.querySelector(`[data-c="${id}"]`), b = n?.closest(".k-bw"); return b ? select({ k: "cmp", id, b: b.dataset.b, i: [...b.querySelectorAll("[data-c]")].indexOf(n) }, opt) : select({ k: "board", id: boardOf[id] }, { to: true }); }
+    if (X.components[id]) { const at = S.sel?.b || S.sel?.id, n = (X.boards[at]?.kind === "scr" && bw(at).querySelector(`[data-c="${id}"]`)) || Wd.querySelector(`.k-bw.t-scr [data-c="${id}"]`) || Wd.querySelector(`[data-c="${id}"]`), b = n?.closest(".k-bw"); return b ? select({ k: "cmp", id, b: b.dataset.b, i: [...b.querySelectorAll("[data-c]")].indexOf(n) }, opt) : select({ k: "board", id: boardOf[id] }, { to: true }); }
     select({ k: "id", id });
+  }
+  /* From the keyboard: Enter steps through the components of the selected board, Escape goes back to the board. */
+  function stepCmp(by) {
+    const s = S.sel, b = s?.k === "cmp" ? s.b : s?.k === "board" ? s.id : "", every = b && X.boards[b].kind ? [...bw(b).querySelectorAll("[data-c]")] : [], list = every.filter((n) => X.components[n.dataset.c]);
+    if (!list.length) return say(T.noParts);
+    const n = list[s.k === "cmp" ? (list.indexOf(elOf(s)) + by + list.length) % list.length : by > 0 ? 0 : list.length - 1], id = n.dataset.c;
+    select({ k: "cmp", id, b, i: every.indexOf(n) });
+    const r = n.getBoundingClientRect(), o = V.getBoundingClientRect();
+    if (r.right < o.left || r.left > o.right || r.bottom < o.top || r.top > o.bottom) fitSel();
+    say(T.partAt(`${id} ${X.components[id].title}`, list.indexOf(n) + 1, list.length));
   }
   const openFam = (key) => { select({ k: "sec", id: key.split(":")[0] }); fly(rect[key]); };
   function hitOf(t) {
@@ -467,14 +514,17 @@ const Studio = (() => {
     V.addEventListener("pointerleave", () => { if (hover) { hover = null; boxes(); } });
     Wd.addEventListener("mousedown", (e) => { e.preventDefault(); document.body.classList.remove("kbd"); V.focus({ preventScroll: true }); });
     Wd.addEventListener("click", (e) => e.preventDefault(), true);
+    document.addEventListener("focusin", (e) => { if (document.body.classList.contains("tree") && !e.target.closest("#tree, #tbtn")) tree(false); }); // Tab has left the contents panel, which covers the page
     document.addEventListener("keydown", (e) => {
       document.body.classList.add("kbd");
-      if (S.mode !== "canvas" || e.ctrlKey || e.metaKey || e.altKey || $("dlg").open || $("try").open) return;
+      const low = e.key === "Escape" && document.body.classList.contains("sheet") && document.activeElement?.closest?.("#insp, #side");
+      if (low) { document.body.classList.remove("sheet"); const grab = low.querySelector("#grab"); grab.setAttribute("aria-expanded", "false"); return grab.focus(); }
+      if (e.defaultPrevented || S.mode !== "canvas" || e.ctrlKey || e.metaKey || e.altKey || $("dlg").open || $("try").open) return;
       const a = document.activeElement, free = a === document.body || a === V;
-      if (e.key === "Escape") { if (document.body.classList.contains("tree")) return tree(false); if (S.trace) return unfilter(); if (free) return select(null); }
+      if (e.key === "Escape") { if (document.body.classList.contains("tree")) return tree(false); if (S.trace) return unfilter(); if (free) return select(S.sel?.k === "cmp" ? { k: "board", id: S.sel.b } : null); }
       if (!free) return;
       const mv = { ArrowLeft: [90, 0], ArrowRight: [-90, 0], ArrowUp: [0, 90], ArrowDown: [0, -90] }[e.key];
-      const does = { "+": () => zoomAt(1.25), "=": () => zoomAt(1.25), "-": () => zoomAt(0.8), 0: () => zoomAt(1 / cam.z), 1: () => fly(rect.all), 2: fitSel, v: () => setTool("v"), h: () => setTool("h"), f: () => { S.wires = !S.wires; wiresOn(); } }[e.key.toLowerCase()];
+      const does = { enter: () => stepCmp(e.shiftKey ? -1 : 1), "+": () => zoomAt(1.25), "=": () => zoomAt(1.25), "-": () => zoomAt(0.8), 0: () => zoomAt(1 / cam.z), 1: () => fly(rect.all), 2: fitSel, v: () => setTool("v"), h: () => setTool("h"), f: () => { S.wires = !S.wires; wiresOn(); } }[e.key.toLowerCase()];
       if (mv) { cancelAnimationFrame(anim); cam.x += mv[0]; cam.y += mv[1]; paint(); e.preventDefault(); } else if (does) { does(); e.preventDefault(); }
     });
   }
@@ -501,12 +551,12 @@ const Studio = (() => {
     put($("list"), Object.entries(X.sections).map(([k, s]) => `<details${opened.has(k) ? " open" : ""} data-sec="${k}"><summary data-t="sec:${k}">${ic("chevron-right")}${esc(s.title)}</summary>${(s.groups || [{ rows: s.rows }]).map((g, i) => (g.title ? `<button type="button" class="k-row k-fm" data-k="fam:${k}:${i}">${esc(g.title)}</button>` : "") + g.rows.flat().map((b) => row(b, X.boards[b].kind === "op" ? "" : X.boards[b].id, X.boards[b].title, b === cur)).join("")).join("")}</details>`).join(""));
   }
   const sectionOf = (b) => Object.keys(X.sections).find((k) => X.sections[k].rows.flat().includes(b));
-  const tree = (on) => { if (!slim.matches) { document.body.classList.toggle("notree"); $("tbtn").setAttribute("aria-expanded", !document.body.classList.contains("notree")); return; } document.body.classList.toggle("tree", on); $("tbtn").setAttribute("aria-expanded", on); if (on) $("find").focus(); };
+  const tree = (on, to = $("tbtn")) => { const inside = $("tree").contains(document.activeElement); if (!slim.matches) { document.body.classList.toggle("notree"); $("tbtn").setAttribute("aria-expanded", !document.body.classList.contains("notree")); return; } document.body.classList.toggle("tree", on); $("tbtn").setAttribute("aria-expanded", on); if (on) $("find").focus(); else if (inside) to.focus({ preventScroll: true }); };
   function bindTree() {
     $("list").addEventListener("toggle", (e) => { const k = e.target.dataset?.sec; if (k) e.target.open ? opened.add(k) : opened.delete(k); }, true);
     $("list").addEventListener("click", (e) => { const s = e.target.closest("summary"); if (s) { const d = s.parentElement; if (!d.open) fly(rect[d.dataset.sec]); } });
     $("find").addEventListener("input", drawTree);
-    $("find").addEventListener("keydown", (e) => { if (e.key === "Enter") $("list").querySelector(".k-row")?.click(); if (e.key === "Escape" && e.target.value) { e.target.value = ""; drawTree(); e.stopPropagation(); } });
+    $("find").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("list").querySelector(".k-row")?.click(); } if (e.key === "Escape" && e.target.value) { e.target.value = ""; drawTree(); e.stopPropagation(); } });
     $("tbtn").onclick = () => tree(!document.body.classList.contains("tree"));
   }
 
@@ -528,7 +578,7 @@ const Studio = (() => {
     const used = usedAt(id), at = [...new Set(used.map(boardId))].sort();
     const view = (w, st = "") => `<div class="${root(" k-cell")}" style="width:${c.width}px;zoom:${Math.min(1, w / c.width).toFixed(3)};${st}">${c.demo(s)}</div>`;
     const pre = !c.demo ? "" : tok.some(changed) ? `<div class="k-cmp"><div${papered() ? attr({ style: `background:${baseVal(X.paper[0])};color:${baseVal(X.paper[1])}` }) : ""}>${view(116, esc(vars(baseVal, S.theme)))}<small>${T.before}</small></div><div>${view(116)}<small>${T.after}</small></div></div>` : view(254);
-    return [`${id} ${c.title}`, `<div class="k-in">${head(id, c.title, c.lead)}<div class="k-act">${canTry(id) ? kb(T.trial.open, "play", "try:" + id, "k-pri", { "aria-haspopup": "dialog" }) : ""}${impactBtn(id)}</div>${pre ? `<section><div class="k-pre" aria-hidden="true">${pre}</div></section>` : ""}${states.length > 1 ? `<section><h3>${T.states}</h3><div class="k-st">${states.map((x, i) => `<button type="button" class="${i === k ? "on" : ""}" data-k="state:${id}:${i}" aria-pressed="${i === k}">${esc(x)}</button>`).join("")}</div></section>` : ""}${named(T.variants, c.variants)}${named(T.sizes, c.sizes)}${c.family ? `<section><h3>${T.family}</h3><p>${esc(c.family)}</p></section>` : ""}${fields(c)}${tok.length ? `<section><h3>${T.tokensUsed}</h3>${tok.map(tokRowEd).join("")}</section>${tokActs()}` : ""}${at.length ? ids(T.usedAt(used.length), at) : ""}${ids(T.boundTo, c.rules || [])}</div>`];
+    return [`${id} ${c.title}`, `<div class="k-in">${head(id, c.title, c.lead)}<div class="k-act">${canTry(id) ? kb(T.trial.open, "play", "try:" + id, "k-pri", { "aria-haspopup": "dialog" }) : ""}${impactBtn(id)}</div>${pre ? `<section><div class="k-pre" aria-hidden="true" inert>${pre}</div></section>` : ""}${states.length > 1 ? `<section><h3>${T.states}</h3><div class="k-st">${states.map((x, i) => `<button type="button" class="${i === k ? "on" : ""}" data-k="state:${id}:${i}" aria-pressed="${i === k}">${esc(x)}</button>`).join("")}</div></section>` : ""}${named(T.variants, c.variants)}${named(T.sizes, c.sizes)}${c.family ? `<section><h3>${T.family}</h3><p>${esc(c.family)}</p></section>` : ""}${fields(c)}${tok.length ? `<section><h3>${T.tokensUsed}</h3>${tok.map(tokRowEd).join("")}</section>${tokActs()}` : ""}${at.length ? ids(T.usedAt(used.length), at) : ""}${ids(T.boundTo, c.rules || [])}</div>`];
   }
   function pScr(k) {
     const id = boardId(k), s = X.items[id], i = impact(id), used = [...new Set([...bw(k).querySelectorAll("[data-c]")].map((n) => n.dataset.c))].filter((c) => X.components[c]).sort();
@@ -567,14 +617,15 @@ const Studio = (() => {
       if (e.target.type === "range") { setTok(t, +e.target.value); ready(); e.target.parentElement.querySelector("output").value = e.target.value + " px"; return boxes(); }
       const k = t.replace("hex:", ""), v = e.target.value.trim(), good = isHex(v), box = e.target.closest(".k-tk");
       if (t.startsWith("hex:")) e.target.setAttribute("aria-invalid", String(!good));
-      if (!good) return;
+      const n = box.querySelector("small");
+      if (!good) { n.textContent = T.badColor; n.classList.add("bad"); return; }
       setTok(k, v.toLowerCase() + baseVal(k).slice(7)); // keep a transparency that the field does not show
       ready();
       if (t.startsWith("hex:")) box.querySelector("[type=color]").value = v; else box.querySelector(".k-hex").value = v.toUpperCase();
-      const p = tight(k), n = box.querySelector("small");
-      if (p) { n.textContent = conText(p); n.classList.toggle("bad", p.r < p.min); }
+      const p = tight(k);
+      n.textContent = p ? conText(p) : COLOR()[k].role || ""; n.classList.toggle("bad", !!p && p.r < p.min);
     });
-    I.addEventListener("change", (e) => { if (e.target.dataset.t) { commitTok(); whenFree(drawTok); } });
+    I.addEventListener("change", (e) => { const t = e.target.dataset.t; if (!t) return; if (t.startsWith("hex:") && !isHex(e.target.value.trim())) say(T.colorKept(e.target.value.trim())); commitTok(); whenFree(drawTok); });
   }
 
   /* ---------- Try a component ----------
@@ -588,18 +639,14 @@ const Studio = (() => {
     trial = { id, start, variant: was.variant ?? c.variants?.[0][0], size: was.size ?? c.sizes?.[0][0], data: { state: start, ...copy(c.try?.make?.(start) || {}) }, last: "" };
   }
   const trialHtml = () => { const c = X.components[trial.id], { data, variant, size } = trial; return c.try?.html ? c.try.html(data, variant, size) : c.demo(data.state, variant, size); };
-  function drawTrial(fresh) {
-    const { id, start, variant, size, data } = trial, c = X.components[id], box = $("tryBox"), a = document.activeElement, inside = box.contains(a);
+  function drawTrial() {
+    const { id, start, variant, size, data } = trial, c = X.components[id], box = $("tryBox"), inside = box.contains(document.activeElement);
     const pills = (t, key, l, now) => (l?.length > 1 ? `<section><h3 id="try-${key}">${t}</h3><div class="k-st" role="group" aria-labelledby="try-${key}">${l.map(([v, n], i) => `<button type="button" class="${v === now ? "on" : ""}" data-k="try-${key}:${i}" aria-pressed="${v === now}">${esc(n)}</button>`).join("")}</div></section>` : "");
     put($("try").querySelector("header"), `<h2 id="tryT">${T.trial.title(esc(id), esc(c.title))}</h2>${kb(S.theme ? T.dark : T.light, S.theme ? "moon" : "sun", "theme", "ln", { title: T.themeTitle })}${kb(T.trial.reset, "rotate-ccw", "try-reset", "ln")}${kb("", "x", "try-close", "", { "aria-label": T.close })}`);
-    put(box, `<div class="${root(" k-cell")}" style="width:min(${c.width}px,100%)">${trialHtml()}</div>`);
+    put(box, `<div class="${root(" k-cell")}" style="width:min(${c.width}px,100%)">${trialHtml()}</div>`, "", true);
     put($("tryUi"), `${pills(T.states, "state", (c.states || []).map((s) => [s, s]), data.state)}${pills(T.variants, "variant", c.variants, variant)}${pills(T.sizes, "size", c.sizes, size)}<p class="m">${box.querySelector("button,input,select,textarea,a,[tabindex]") ? T.trial.lead : T.trial.still}</p>`);
     $("tryAct").innerHTML = trial.last;
-    if (fresh) return;
-    // A control that has just been disabled cannot hold focus. The example takes it, so that the next key does not press a neighbor, and gives it back when the control returns.
-    const from = trial.from && box.querySelector(trial.from);
-    if (inside && (from?.disabled || !box.contains(document.activeElement))) box.focus({ preventScroll: true });
-    if (a === box && from && !from.disabled) from.focus({ preventScroll: true });
+    if (inside && !box.contains(document.activeElement)) box.focus({ preventScroll: true });
   }
   function bindTrial() {
     const box = $("tryBox"), later = (fn) => { const now = trial; setTimeout(() => { if (trial === now) { fn(); drawTrial(); } }, LAG); };
@@ -609,19 +656,21 @@ const Studio = (() => {
       const does = n.dataset.act || "", m = does.match(/^([a-z]+):?(.*)$/s) || ["", "", ""], act = X.components[trial.id].try?.act;
       trial.last = act ? "" : does ? T.trial.asked(`<code>${esc(does)}</code>`) : T.trial.pressed;
       if (!act) { $("tryAct").innerHTML = trial.last; return; } // nothing to redraw, so a ticked box stays ticked
-      trial.from = does ? `[data-act="${CSS.escape(does)}"]` : "button";
       act(trial.data, m[1], m[2], later); drawTrial();
     });
-    box.addEventListener("input", (e) => { const k = e.target.dataset.in, input = X.components[trial.id].try?.input; if (k && input) { trial.from = ""; input(trial.data, k, e.target.value); drawTrial(); } });
+    box.addEventListener("input", (e) => { const k = e.target.dataset.in, input = X.components[trial.id].try?.input; if (k && input) { input(trial.data, k, e.target.value); drawTrial(); tell(box); } });
     box.addEventListener("submit", (e) => e.preventDefault());
-    $("try").addEventListener("close", () => { const back = trial && I.querySelector(`[data-k="try:${CSS.escape(trial.id)}"]`); trial = null; back?.focus({ preventScroll: true }); }); // an answer that is still on its way finds nothing to change
-    $("try").addEventListener("click", (e) => { if (e.target === $("try")) $("try").close(); });
+    bindDialog($("try"), () => { trial = null; }); // an answer that is still on its way finds nothing to change
   }
   const again = (change = {}) => { startTrial(trial.id, { ...trial, ...change }); drawTrial(); };
 
   /* ---------- Files ---------- */
   let loose = null; // a text that is no file, shown because the browser refused to copy it
   function drawFiles() {
+    fileList();
+    if ($("dlg").open) $("dlg").append(voice);
+  }
+  function fileList() {
     if (loose) return put($("dlg"), `<header><h2 id="dlgT">${T.tokensCopied}</h2>${kb("", "x", "closedlg", "", { "aria-label": T.close })}</header><div class="k-one"><p>${T.byHand}</p><pre tabindex="0">${esc(loose)}</pre></div>`);
     put($("dlg"), `<header><h2 id="dlgT">${T.filesTitle}</h2>${kb(T.copy, "copy", "copyfile", "ln")}${kb("", "x", "closedlg", "", { "aria-label": T.close })}</header><div><nav aria-label="${T.files}">${Object.keys(X.files).map((f) => `<button type="button" class="k-b${f === S.file ? " on" : ""}" data-k="file:${esc(f)}"${f === S.file ? ' aria-current="true"' : ""}>${esc(f)}</button>`).join("")}</nav><pre tabindex="0">${esc(X.files[S.file]())}</pre></div>`);
   }
@@ -637,7 +686,7 @@ const Studio = (() => {
   async function copyTokens() {
     const text = JSON.stringify(tokenChanges(), null, 2), ok = await clip(text, T.tokensCopied);
     if (ok) say(`${T.tokensCopied} ${T.copied} ${lowNote()}`.trim());
-    else { loose = text; drawFiles(); $("dlg").showModal(); const pre = $("dlg").querySelector("pre"); pre.focus(); getSelection()?.selectAllChildren(pre); }
+    else { loose = text; drawFiles(); pop($("dlg")); const pre = $("dlg").querySelector("pre"); pre.focus(); getSelection()?.selectAllChildren(pre); }
     return ok;
   }
 
@@ -648,16 +697,16 @@ const Studio = (() => {
     const run = {
       toolv: () => setTool("v"), toolh: () => setTool("h"), wires: () => { S.wires = !S.wires; wiresOn(); }, in: () => zoomAt(1.25), out: () => zoomAt(0.8), full: () => zoomAt(1 / cam.z), all: () => fly(rect.all),
       fithit: fitSel, untrace: unfilter, sheet: () => { const on = document.body.classList.toggle("sheet"); b.setAttribute("aria-expanded", on); },
-      open: () => { if (slim.matches) tree(false); if (x.startsWith("tok:")) { select(null); const n = I.querySelector(`[data-t="${x.slice(4)}"]`); if (slim.matches) document.body.classList.add("sheet"); n?.scrollIntoView({ block: "center" }); n?.focus(); } else open(x, { to: true }); },
+      open: () => { if (slim.matches) tree(false, V); if (x.startsWith("tok:")) { select(null); const n = I.querySelector(`[data-t="${x.slice(4)}"]`); if (slim.matches) document.body.classList.add("sheet"); n?.scrollIntoView({ block: "center" }); n?.focus(); } else open(x, { to: true }); },
       trace: () => (S.trace === x ? unfilter() : filter(x)),
       state: () => { S.st[x] = +y; drawInsp(); }, ex: () => { S.ex[x] = +y; drawInsp(); },
       undo: () => { commitTok(); S.tok = S.undo.pop() || {}; paintTokens(); drawTok(); }, reset: () => { commitTok(); S.undo.push(copy(S.tok)); S.tok = {}; paintTokens(); drawTok(); },
       copytok: () => flash(b, copyTokens()),
       rerun: () => { X.tests.rerun(); refreshBoards(flagged("tests")); drawInsp(); say(`${X.tests.results().filter((r) => r.pass).length} ${T.passCount}`); },
-      file: () => { loose = null; S.file = x; drawFiles(); if (!$("dlg").open) $("dlg").showModal(); $("dlg").querySelector("pre").scrollTop = 0; }, copyfile: () => flash(b, clip(X.files[S.file](), S.file)), closedlg: () => $("dlg").close(),
-      try: () => { startTrial(x); drawTrial(true); $("try").showModal(); $("tryBox").scrollTop = 0; }, "try-reset": () => again(), "try-close": () => $("try").close(), theme: flipTheme, fam: () => { if (slim.matches) tree(false); openFam(x); },
+      file: () => { loose = null; S.file = x; drawFiles(); if (!$("dlg").open) pop($("dlg")); $("dlg").querySelector("pre").scrollTop = 0; }, copyfile: () => flash(b, clip(X.files[S.file](), S.file)), closedlg: () => $("dlg").close(),
+      try: () => { startTrial(x); drawTrial(); pop($("try")); $("tryBox").scrollTop = 0; }, "try-reset": () => again(), "try-close": () => $("try").close(), theme: flipTheme, fam: () => { if (slim.matches) tree(false, V); openFam(x); },
       "try-state": () => again({ start: one.states[x] }), "try-variant": () => again({ variant: one.variants[x][0] }), "try-size": () => again({ size: one.sizes[x][0] }),
-      play: () => begin({ ...X.prototype.from(x)(), sc: "" }), dev: () => { P.dev = x; drawPlay(); }, sc: () => startScene(x), help: () => X.prototype.help[x](), drop: () => { P.drop = !P.drop; drawSide(); },
+      play: () => { begin({ ...X.prototype.from(x)(), sc: "" }); enter(); }, dev: () => { const tab = b.closest(".k-tabs"); P.dev = x; drawPlay(); if (!tab) enter(); }, sc: () => startScene(x), rescene: () => startScene(P.sc), help: () => X.prototype.help[x](), drop: () => { P.drop = !P.drop; drawSide(); },
     }[a] || (X.prototype?.commands?.[a] && (() => X.prototype.commands[a](x)));
     run?.();
   }
@@ -701,7 +750,7 @@ const Studio = (() => {
   const startScene = (k) => begin({ ...X.prototype.scenes[k].make(), sc: k });
   function bindStage() {
     stage.addEventListener("click", (e) => { const n = e.target.closest("[data-act]"), dv = e.target.closest(".k-dev"); if (!n || !dv || n.disabled) return; const m = n.dataset.act.match(/^([a-z]+):?(.*)$/s); X.prototype.act(dv.dataset.dev, m[1], m[2]); });
-    stage.addEventListener("input", (e) => { const k = e.target.dataset.in, dv = e.target.closest(".k-dev"); if (k && dv) X.prototype.input?.(dv.dataset.dev, k, e.target.value); });
+    stage.addEventListener("input", (e) => { const k = e.target.dataset.in, dv = e.target.closest(".k-dev"); if (k && dv) { X.prototype.input?.(dv.dataset.dev, k, e.target.value); tell(stage); } });
     stage.addEventListener("keydown", (e) => { const dv = e.target.closest(".k-dev"); if (e.key === "Escape" && dv) X.prototype.escape?.(dv.dataset.dev); });
     $("side").addEventListener("toggle", (e) => { const n = +e.target.dataset?.n; if (n) e.target.open ? openLog.add(n) : openLog.delete(n); }, true);
   }
@@ -710,19 +759,20 @@ const Studio = (() => {
   function drawPlay() {
     if (S.mode !== "play") return;
     const D = X.prototype.devices;
-    if (!stage.firstChild) stage.innerHTML = devs().map((d) => `<div class="k-cap" data-cap="${d}"></div><div class="k-dev ${d}${D[d].phone ? " pho" : ""}" data-dev="${d}"><div class="k-sh"></div><button type="button" class="k-sw" data-k="dev:${d}"></button></div>`).join("");
+    if (!stage.firstChild) stage.innerHTML = devs().map((d) => `<div class="k-cap" data-cap="${d}"></div><div class="k-dev ${d}${D[d].phone ? " pho" : ""}" data-dev="${d}"><div class="k-sh" role="group" tabindex="-1" aria-label="${esc(D[d].name)}"></div><button type="button" class="k-sw" data-k="dev:${d}"></button></div>`).join("");
     for (const d of devs()) {
       const el = stage.querySelector(`.k-dev[data-dev="${d}"]`);
-      put(el.firstChild, D[d].html(P));
+      put(el.firstChild, D[d].html(P), "h1, h2", true);
       el.classList.toggle("on", P.dev === d); el.firstChild.inert = P.dev !== d; el.lastChild.setAttribute("aria-label", D[d].use || D[d].name);
     }
     placeDevs(); drawSide();
   }
   function placeDevs() {
-    const D = X.prototype.devices, all = devs(), tabs = document.querySelector(".k-tabs"), box = $("play"), w = box.clientWidth, h = box.clientHeight, thin = w < 760, on = P.dev, set = {};
-    const [a, b] = all, mixed = all.length === 2 && D[a].phone && !D[b].phone, W = (d) => D[d].width, Hh = (d) => D[d].height;
+    // Devices share the stage while there is room. A wide screen beside a phone needs more, or it would be too small to use.
+    const D = X.prototype.devices, all = devs(), tabs = document.querySelector(".k-tabs"), box = $("play"), w = box.clientWidth, h = box.clientHeight, on = P.dev, set = {};
+    const [a, b] = all, mixed = all.length === 2 && D[a].phone && !D[b].phone, thin = w < (mixed ? 1000 : 760), W = (d) => D[d].width, Hh = (d) => D[d].height;
     if (thin) {
-      const H = h - 156, r = Math.min(1, (w - 44) / W(on), H / Hh(on)), c = Math.max(0.6, Math.min(1, (w - 24) / W(on)));
+      const H = h - 156, r = Math.min(1, (w - 44) / W(on), H / Hh(on)), c = Math.max(0.8, Math.min(1, (w - 24) / W(on))); // smaller than this, its controls are hard to hit
       set[on] = D[on].phone ? [(w - W(on) * r) / 2, 24, Math.max(r, 0.72)] : [12, 20, c];
       if (D[on].phone && r < 0.72) set[on][0] = (w - W(on) * 0.72) / 2;
     } else if (mixed) {
@@ -745,15 +795,17 @@ const Studio = (() => {
     }
     stage.style.width = right > w ? right + "px" : ""; stage.style.height = low > h ? low + "px" : "";
     tabs.hidden = !thin || all.length < 2;
-    tabs.innerHTML = `<div class="k-seg" role="group" aria-label="${T.device}">${all.map((d) => `<button type="button" class="k-b${P.dev === d ? " on" : ""}" data-k="dev:${d}" aria-pressed="${P.dev === d}">${D[d].tab || D[d].name}</button>`).join("")}</div>`;
+    put(tabs, `<div class="k-seg" role="group" aria-label="${T.device}">${all.map((d) => `<button type="button" class="k-b${P.dev === d ? " on" : ""}" data-k="dev:${d}" aria-pressed="${P.dev === d}">${D[d].tab || D[d].name}</button>`).join("")}</div>`);
   }
+  /* Go into a device, for a control that disappears once the device is on. */
+  const enter = () => stage.querySelector(".k-dev.on > .k-sh")?.focus({ preventScroll: true });
   function drawSide() {
     const { devices: D, scenes, controls, api } = X.prototype, s = scenes[P.sc]; let going = true;
     const list = s ? s.steps.map(({ on, text, done, help, label }) => { const ok = going && !!done(P), now = going && !ok; if (!ok) going = false; return `<li class="${ok ? "done" : now ? "now" : ""}"${now ? ' aria-current="step"' : ""}><div>${text}${now && help ? `<br>${kb(label, "", "help:" + help, "k-pri")}` : now && P.dev !== on ? `<br>${kb(D[on].open || D[on].name, D[on].phone ? "smartphone" : "monitor", "dev:" + on, "ln")}` : ""}</div></li>`; }).join("") : "";
     const menu = Object.entries(scenes).map(([k, x]) => (k === P.sc ? `<div><b>${esc(x.title)}</b><p>${x.text}</p><ol>${list}</ol></div>` : `<button type="button" data-k="sc:${k}">${esc(x.title)}${ic("play")}</button>`)).join("");
     const log = P.log.map((l) => `<details data-n="${l.n}"${openLog.has(l.n) ? " open" : ""}><summary data-t="log:${l.n}"><span class="k-res${l.status >= 400 || !l.status ? " bad" : ""}">${l.status || T.lost}</span><b>${esc(l.op)}</b><small>${D[l.dev].log?.(l) || D[l.dev].name.toLowerCase()}</small></summary><div><p>${l.method} ${esc(l.path)}</p>${l.req && Object.keys(l.req).length ? code(l.req) : ""}<p>${l.status ? T.answer : `${T.lostTo} ${D[l.dev].name.toLowerCase()}`}</p>${code(l.res)}</div></details>`).join("");
     const lose = api ? `<label><div class="k-line"><span>${T.drop}</span><span class="k-tg"><input type="checkbox" data-k="drop"${P.drop ? " checked" : ""}></span></div></label>` : "";
-    put($("side"), `<button type="button" id="grab" data-k="sheet" aria-expanded="${document.body.classList.contains("sheet")}"><span>${s ? esc(s.title) : T.free}</span>${ic("chevron-up")}</button><section class="k-sc"><h2>${T.scenes}</h2>${menu}</section><section class="k-sim"><h2>${T.simulation}</h2>${controls?.(P) || ""}${lose}${P.sc ? kb(T.again, "rotate-ccw", "sc:" + P.sc, "ln") : ""}</section>${api ? `<section class="k-log"><h2>${T.log}</h2>${log || `<p>${T.noLog}</p>`}</section>` : ""}`);
+    put($("side"), `<button type="button" id="grab" data-k="sheet" aria-expanded="${document.body.classList.contains("sheet")}"><span>${s ? esc(s.title) : T.free}</span>${ic("chevron-up")}</button><section class="k-sc"><h2>${T.scenes}</h2>${menu}</section><section class="k-sim"><h2>${T.simulation}</h2>${controls?.(P) || ""}${lose}${P.sc ? kb(T.again, "rotate-ccw", "rescene", "ln") : ""}</section>${api ? `<section class="k-log"><h2>${T.log}</h2>${log || `<p>${T.noLog}</p>`}</section>` : ""}`, '[aria-current="step"], h2');
   }
 
   /* ---------- Start ---------- */
@@ -782,11 +834,11 @@ const Studio = (() => {
     if (old?.S) { Object.assign(S, old.S); P = old.P || null; if (P) X.prototype?.begin(P); }
     document.head.insertAdjacentHTML("beforeend", '<style id="tok"></style>');
     document.body.insertAdjacentHTML("afterbegin", shell());
-    V = $("cv"); Wd = $("world"); I = $("insp"); stage = $("stage"); calm = matchMedia("(prefers-reduced-motion: reduce)"); slim = matchMedia("(max-width: 1040px)");
+    voice = $("say"); V = $("cv"); Wd = $("world"); I = $("insp"); stage = $("stage"); calm = matchMedia("(prefers-reduced-motion: reduce)"); slim = matchMedia("(max-width: 1040px)");
     INDEX = buildIndex();
     bindCanvas(); bindTree(); bindInsp(); bindStage(); bindTrial();
     document.addEventListener("click", onClick);
-    $("dlg").addEventListener("click", (e) => { if (e.target === $("dlg")) $("dlg").close(); });
+    bindDialog($("dlg"));
     $("theme").onclick = flipTheme;
     $("mCanvas").onclick = () => setMode("canvas"); $("mPlay").onclick = () => setMode("play");
     paintTokens(); drawTheme(); drawDock(); buildWorld();

@@ -177,3 +177,28 @@ UI UX Pro Max 2.15.0, equal to npm latest on 2026-12-25 at 11:38 UTC, was asked 
 **Consequences.** Karsa has to follow OpenAPI features that projects need. What the generator does not know stops with a message.
 
 **Reconsider** when a contract needs more than JSON over HTTP, when a project already uses another generator, or when the studio's prototype can wait for an answer. Then Lereng and Rantang can use a client too.
+
+## ADR-019 · The studio decides where focus goes, a project only marks its panels
+
+[#7](https://github.com/href0/karsa/issues/7) asks that every panel, dialog and refusal works with the keyboard alone, on small screens and by touch. The studio writes a device again after each action, so the focused control is often a new element, disabled or gone.
+
+| Choice | Reason | Alternative left out |
+|---|---|---|
+| One function redraws everything and places focus by a fixed order: opened panel, opener of a closed panel, same control, new refusal, control that was refused, beside a busy control, heading of the same region | A project gets it without focus code of its own, and a new case has one place to go | Focus calls in every project |
+| Three marks in the project's HTML: `data-panel`, `role="alert"` and `data-error` | The studio cannot guess what is a panel. Two of the marks are ordinary accessible HTML | A list of selectors in `views.js` |
+| Focus waits beside a disabled button, not on a neighbor | A second Enter must not press something else | The next control, as before |
+| Enter on the canvas steps through the components of one screen | Boards stay pictures (ADR-017), so hundreds of drawn controls stay out of the Tab order | Every component as a Tab stop |
+| A plain page, `scripts/studio_regression.html`, runs the interactions in frames of a fixed size | It needs no package and any browser can open it. Layout and focus cannot be measured in Node | A browser driver, which every clone would have to install. #21 can add one and open this page |
+
+`scripts/check_studio.mjs` runs the states of the same flow without a browser. It also compares each screen on the canvas with the prototype, and the table of roles with the answers of the mock.
+
+UI UX Pro Max 2.15.0, equal to npm latest on 2026-12-25 at 12:18 UTC, was asked for "prototype studio keyboard focus management dialog side panel refusal error" and "responsive touch target narrow screen toolbar zoom reflow". Its advice on visible focus, on focus that sticky bars must not cover and on a web target of at least 24 px is followed.
+
+**Known gaps against WCAG 2.2.** This is no certification.
+
+- 2.5.8, target size: the stage scales a device to fit, so the smallest controls of Lereng's counter measure 18 px there at 1440 px. They are 30 px or more at the product's own size.
+- 1.4.10, reflow: Lereng's counter is a 1280 px screen. In a narrow window its picture scrolls in two directions.
+- 4.1.3, status messages: a refusal that stays on screen is written again with each redraw, and some screen readers may repeat it.
+- Not tested: screen readers, a real touch screen, browser zoom itself, Safari, Firefox and forced colors.
+
+**Reconsider** when the studio stops redrawing whole devices.
