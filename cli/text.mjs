@@ -50,7 +50,8 @@ Exit codes
   written: (n) => (n ? `${files(n)} had been written before that. Run the same command again to continue.` : "Nothing was written."),
 
   heading: (root, dry) => `${root}${dry ? "\nDry run, nothing is written" : ""}`,
-  dirty: `The ${TOOL.name} checkout holds changes that are in no commit. They are copied too, and the manifest marks its revision with -dirty.`,
+  uncommitted: (paths) => `The ${TOOL.name} checkout differs from its commit. The setup uses these files as they are now, and the manifest marks its revision with -dirty:\n${paths.map((p) => `  uncommitted  ${p}`).join("\n")}\n`,
+  noHistory: `This copy of ${TOOL.name} has no Git history. Every file in its folders is copied, and the manifest names no revision.\n`,
   step: (action, path, why) => `  ${action.padEnd(8)}  ${path}${why ? `  · ${why}` : ""}`,
   same: (n) => `  ${files(n)} already up to date`,
   leftover: `Files marked leftover come from an earlier version and are no longer used. Delete them when you no longer need them.`,

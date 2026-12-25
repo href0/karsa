@@ -42,7 +42,7 @@ To solve a conflict, move or rename what is in the way. If you changed a file of
 | 2 | Could not run or finish: wrong arguments, no such folder, unreadable manifest, no permission | Same |
 | 3 | – | The setup is in order. The specification has open points, or a check could not run |
 
-A new project gives code 3 until its starter prompts are filled in. `check` lists the prompts that are left, by the exact words of the starter files. Then it runs three commands from the project's own copy, and you can run each by itself: the canvas build with `--check`, the trace check and the contract check. The last two need `npm ci --prefix karsa/tools/contract --ignore-scripts` once per clone. The canvas build runs the scripts of `blueprint/`, so use `check` on projects you trust. It writes nothing.
+A new project gives code 3 until its starter prompts are filled in. `check` lists the prompts that are left, by the exact words of the starter files. Text in code spans and code blocks does not count, so write an address such as `/orders/<name>` as code. Then it runs three commands from the project's own copy, and you can run each by itself: the canvas build with `--check`, the trace check and the contract check. The last two need `npm ci --prefix karsa/tools/contract --ignore-scripts` once per clone. The canvas build runs the scripts of `blueprint/`, so use `check` on projects you trust. It writes nothing.
 
 ## The manifest
 
@@ -51,10 +51,15 @@ A new project gives code 3 until its starter prompts are filled in. `check` list
 | Field | Meaning |
 |---|---|
 | `format` | Version of this file, now 1. A higher one is refused |
-| `tool`, `version`, `revision` | Name, version and commit of the checkout. `-dirty` marks a checkout with changed or new files among those that are copied, null one without Git history. Such changes are copied, because that is how a new skill is tried out and a copy without Git has no list of tracked files. `init` says so before anything else, and `--dry-run` lists every file |
+| `tool`, `version`, `revision` | Name, version and commit of the checkout. `-dirty` marks a checkout that [differs from its commit](#which-files-of-the-checkout-are-used), null one without Git history |
 | `skills` | Version of each skill: the first 12 digits of a hash over its files, so it changes exactly when the skill does |
 | `studio` | The same for the studio |
 | `files` | SHA-256 of each file as it was written, and its `kind`: `toolkit`, `project` or `leftover`. Line endings do not count |
+
+## Which files of the checkout are used
+
+- **In a Git checkout:** the files of the commit and new ones that nobody has committed yet, so that a new skill can be tried out. `init` names each file that differs from the commit before it writes anything, also with `--dry-run`. What Git ignores, by any ignore file or setting, is left out without a word.
+- **In a copy without Git history,** such as a downloaded archive, or when Git is missing or refuses to read the folder: every file in the copied folders, since nothing tells which ones belong there. `init` says so, and `revision` is null.
 
 ## Update
 
@@ -62,6 +67,7 @@ Pull or check out the version you want in the checkout, then run `init --dry-run
 
 ## Limits
 
+- After an update that rewords a starter file, `check` no longer recognizes the old prompt in a specification that was started before.
 - Tested on Linux with Node 20.20 and 22.24. macOS and Windows are untested.
 - Claude Code 2.1.358 and Codex CLI 0.180.0 list all 16 skills of a new project. That was checked on Linux without a sign-in. Whether an agent follows them well is untested.
 - `spec/`, `blueprint/` and `karsa/` have fixed names. If `spec/` already holds something else, such as Ruby tests, use a subfolder as the project. Agents then have to start there.

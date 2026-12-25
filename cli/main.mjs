@@ -14,7 +14,8 @@ function init(path, dry) {
   const root = target(path), source = collect(), steps = plan(root, source), of = (action) => steps.filter((s) => s.action === action);
   const conflicts = of("conflict"), changes = [...of("create"), ...of("update")];
   say(words.heading(root, dry));
-  if (source.revision?.endsWith("-dirty")) say(words.dirty);
+  if (!source.changes) say(words.noHistory);
+  else if (source.changes.length) say(words.uncommitted(source.changes.map((f) => (/\p{Cc}/u.test(f) ? JSON.stringify(f) : f))));
   for (const { action, path, why } of steps) if (action !== "same" && action !== "conflict") say(words.step(action, path, words.why[why]));
   if (of("same").length) say(words.same(of("same").length));
   if (of("leftover").length) say(words.leftover);

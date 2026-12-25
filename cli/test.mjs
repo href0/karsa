@@ -134,13 +134,44 @@ const tests = {
     assert.deepEqual(walk(root).filter((p) => p !== "blueprint/data.js"), Object.keys(whole).filter((p) => p !== "blueprint/data.js"));
   },
 
-  "the revision names a checkout that differs from its commit"() {
+  "uncommitted files are named, ignored ones stay out and a copy without Git says so"() {
     const copy = join(base, "git checkout"), git = (...args) => assert.equal(spawnSync("git", ["-C", copy, "-c", "user.name=t", "-c", "user.email=t@example.invalid", ...args]).status, 0, args.join(" "));
     for (const path of ["LICENSE", "cli", "docs", "licenses", "rules", "scripts", "skills", "studio", "templates", "tools", ".gitignore"]) cpSync(join(ROOT, path), join(copy, path), { recursive: true, filter: (f) => !/node_modules|trials|ui-ux-pro-max$/.test(f) });
+    const setup = () => {
+      const root = fresh(), dry = run(copy, "init", root, "--dry-run"); assert.equal(existsSync(root), false);
+      const real = run(copy, "init", root); assert.deepEqual([dry.code, real.code], [0, 0], real.all);
+      const named = (r) => [...r.out.matchAll(/^ {2}uncommitted {2}(.+)$/gm)].map((m) => m[1]); assert.deepEqual(named(dry), named(real));
+      return { root, out: real.out, named: named(real), revision: JSON.parse(get(root, MANIFEST)).revision };
+    };
+    let r = setup(); assert.equal(r.revision, null); assert.ok(r.out.includes(plain.noHistory));
     git("init", "-q"); git("add", "-A"); git("commit", "-qm", "x");
-    const revision = () => { const root = fresh(), r = run(copy, "init", root), now = JSON.parse(get(root, MANIFEST)).revision; assert.equal(r.code, 0); assert.equal(r.out.includes(plain.dirty), now.endsWith("-dirty")); return now; };
-    assert.match(revision(), /^[0-9a-f]{40}$/); put(copy, "notes.txt", "not copied"); assert.match(revision(), /^[0-9a-f]{40}$/);
-    put(copy, "rules/draft.md", "copied, but in no commit\n"); assert.match(revision(), /^[0-9a-f]{40}-dirty$/);
+    put(copy, "notes.txt", "outside the copied folders"); r = setup(); assert.match(r.revision, /^[0-9a-f]{40}$/); assert.deepEqual(r.named, []); assert.ok(!r.out.includes(plain.noHistory));
+
+    // Ignored by a file of the repository, by a personal list and by a list of this clone.
+    put(copy, "rules/.gitignore", "own.log\n"); git("add", "-A"); git("commit", "-qm", "y");
+    put(copy, "rules/own.log", "private"); put(copy, "personal ignore", "*.secret\n"); git("config", "core.excludesFile", join(copy, "personal ignore")); put(copy, "skills/karsa-mock/key.secret", "private"); put(copy, ".git/info/exclude", "*.pem\n"); put(copy, "studio/key.pem", "private");
+    r = setup(); assert.match(r.revision, /^[0-9a-f]{40}$/); assert.deepEqual(walk(r.root).filter((p) => /own\.log|\.secret|\.pem/.test(p)), []);
+
+    // New and changed files are used and named, even when a setting hides new ones.
+    git("config", "status.showUntrackedFiles", "no"); put(copy, "rules/draft.md", "new\n"); put(copy, "skills/karsa-new/SKILL.md", get(copy, "skills/karsa-mock/SKILL.md").replace("karsa-mock", "karsa-new")); put(copy, "LICENSE", `${get(copy, "LICENSE")}\n`);
+    r = setup(); assert.match(r.revision, /^[0-9a-f]{40}-dirty$/); assert.deepEqual(r.named, ["LICENSE", "rules/draft.md", "skills/karsa-new/SKILL.md"]); assert.ok(existsSync(join(r.root, ".claude/skills/karsa-new/SKILL.md")));
+    assert.ok(r.out.indexOf("uncommitted") < r.out.indexOf("  create  "));
+
+    // The history of a surrounding project says nothing about an archive that was unpacked in it.
+    rmSync(join(copy, "studio/key.pem")); const outer = fresh(); mkdirSync(outer); spawnSync("git", ["init", "-q", outer]); renameSync(join(copy, ".git"), join(base, "old history")); renameSync(copy, join(outer, "archive"));
+    const inner = run(join(outer, "archive"), "init", fresh()); assert.equal(inner.code, 0); assert.ok(inner.out.includes(plain.noHistory));
+  },
+
+  "text that only looks like a starter prompt does not count"() {
+    const root = ready(), prompt = /<[^<>\n]+>/g, spec = readdirSync(join(root, "spec")).filter((f) => f.endsWith(".md"));
+    for (const f of spec) for (const code of get(ROOT, `templates/${f}`).match(/^```[\s\S]*?^```|`[^`\n]+`/gm) || []) assert.doesNotMatch(code, prompt, `templates/${f} has a prompt in code, which check cannot see`);
+    for (const f of spec) for (const [tag] of get(ROOT, `templates/${f}`).matchAll(prompt)) assert.doesNotMatch(tag, /^<(a|abbr|b|br|code|dd|del|details|div|dl|dt|em|hr|i|img|ins|kbd|li|mark|ol|p|pre|q|s|samp|small|span|strong|sub|summary|sup|table|td|th|tr|u|ul|var)>$/i, `templates/${f} has a prompt that is also an HTML tag`);
+    for (const f of spec) put(root, `spec/${f}`, get(root, `spec/${f}`).replace(prompt, "a real answer"));
+    assert.match(cli("check", root).out, /Starter prompts: in order/);
+    put(root, "spec/DOMAIN.md", `${get(root, "spec/DOMAIN.md")}\n<code>BOOKED</code>, \`/orders/<name>\` and \`\`a \` <role>\`\`\n\n\`\`\`text\n/orders/<name>\n\`\`\`\n\n~~~\n<role>\n~~~\n`);
+    assert.match(cli("check", root).out, /Starter prompts: in order/);
+    const lines = get(root, "spec/DOMAIN.md").split("\n").length; put(root, "spec/DOMAIN.md", `${get(root, "spec/DOMAIN.md")}\\\`<role>\n`);
+    assert.ok(cli("check", root).out.includes(`spec/DOMAIN.md has 1 left, the first is <role> in line ${lines}\n`));
   },
 
   "another checkout updates untouched files, adds new skills and reports old ones"() {

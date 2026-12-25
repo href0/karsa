@@ -161,12 +161,15 @@ export function inspect(root) {
   return { manifest, problems, count };
 }
 
+/** Code in Markdown, blanked out so that every line keeps its number. No starter prompt stands in code. */
+const withoutCode = (text) => text.replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[`~]*[ \t]*$|(`+)(?!`)[^\n]*?[^`\n]\2(?!`)/gm, (code) => code.replace(/[^\n]/g, " "));
+
 /** Starter prompts such as <role> that are still in the specification, by file. Only the exact words of the starter files count. */
 export function prompts(root) {
   const found = [];
   for (const name of readdirSync(join(root, "spec")).filter((f) => f.endsWith(".md")).sort()) {
     const all = (text) => [...text.matchAll(/<[^<>\n]+>/g)], starter = new Set(all(textOf(root, `${HOME}/templates/${name}`)).map((m) => m[0]));
-    const text = textOf(root, `spec/${name}`), left = all(text).filter((m) => starter.has(m[0]));
+    const text = withoutCode(textOf(root, `spec/${name}`)), left = all(text).filter((m) => starter.has(m[0]));
     if (left.length) found.push({ path: `spec/${name}`, count: left.length, first: left[0][0], line: text.slice(0, left[0].index).split("\n").length });
   }
   return found;
