@@ -80,7 +80,7 @@ function vReturn(c) {
 function errMsg(e) {
   if (e.code === "OFFLINE") return msg("net", "Jawaban server tidak sampai", "Aman dicoba lagi. Permintaan dengan kunci yang sama tidak akan dobel.", btn("Coba lagi", { act: "retry", i: "rotate-ccw" }));
   if (e.code === "OWNER_APPROVAL_REQUIRED") return msg("danger", "Perlu persetujuan pemilik", `Petugas bisa memotong sampai ${rp(e.limit)}. Jaminan belum berubah.`, btn("Masuk sebagai pemilik", { act: "role:pemilik", i: "user-round" }) + btn(`Turunkan ke ${rp(e.limit)}`, { act: "dmg:" + e.limit }));
-  if (e.code === "UNIT_UNAVAILABLE") return msg("danger", "Alat keburu dipesan", e.short.map((s) => `${G[s.gear].n}: diminta ${s.requested}, tersisa ${s.available}.`).join(" ") + " Belum ada yang tersimpan.");
+  if (e.code === "UNIT_UNAVAILABLE") return msg("danger", "Alat keburu dipesan", e.short.map((s) => `${G[s.gear].n}: diminta ${s.requested}, tersisa ${s.available}.`).join(" ") + " Belum ada yang tersimpan. Kurangi jumlahnya atau ganti tanggal, lalu simpan lagi.");
   return msg("danger", ERR[e.code] || "Permintaan ditolak", "Muat ulang data, lalu periksa lagi. Tidak ada yang berubah.", btn("Muat ulang", { act: "reload", i: "rotate-ccw" }));
 }
 

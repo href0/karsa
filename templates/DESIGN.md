@@ -18,9 +18,9 @@ Put colors and sizes with their light and dark values in [tokens.json](tokens.js
 
 For an existing interface, use the IDs in the [component matrix](COMPONENTS.md) and remove this section.
 
-| ID | Component | States | Rule of use |
-|---|---|---|---|
-| CMP-01 | <component> | <states a person can meet> | <when to use it and what it must never do> |
+| ID | Component | Family | Variants | Sizes | States | Rule of use |
+|---|---|---|---|---|---|---|
+| CMP-01 | <component> | <family, such as Actions> | <named variants, or –> | <named sizes, or –> | <states a person can meet, including disabled, busy and invalid> | <when to use it and what it must never do> |
 
 ## Review
 <Keyboard order, focus return, narrow layout, localization, prototype URL and reset>

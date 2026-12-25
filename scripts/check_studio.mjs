@@ -86,6 +86,55 @@ for (const close of [(p) => p.key("Escape"), (p) => p.press("untrace")]) {
   assert.equal(p.view(), chosen, "a screen that is chosen during a filter does not keep its place");
 }
 
+// Every component of a drawn project can be tried in every state, variant and size. Trying changes neither the running scenario nor a board, and starting over brings the example back.
+let tried = 0;
+for (const [name, index] of [["lereng", at("examples/lereng/studio/index.html")], ["rantang", at("examples/rantang/blueprint/index.html")]]) {
+  const p = openPage(index), x = p.Studio.project(), begin = x.prototype.begin, boards = () => JSON.stringify(Object.values(x.boards).map((b) => b.html()));
+  let state; x.prototype.begin = (s) => begin((state = s));
+  p.press(`sc:${x.prototype.first}`);
+  const data = () => JSON.stringify(state), before = data(), drawn = boards(), box = () => p.markup("tryBox");
+  assert.ok(before.length > 200, `${name}: the scenario did not start`);
+  for (const [id, c] of Object.entries(x.components)) {
+    p.press(`open:${id}`); assert.ok(p.markup("insp").includes(`data-k="try:${id}"`), `${name}: ${id} has no button to try it`);
+    p.press(`try:${id}`);
+    for (const [i, s] of c.states.entries()) for (const v of (c.variants || [0]).keys()) for (const z of (c.sizes || [0]).keys()) {
+      p.press(`try-state:${i}`); if (c.variants) p.press(`try-variant:${v}`); if (c.sizes) p.press(`try-size:${z}`);
+      const start = box(), where = `${name}: ${id} in state ${s}`;
+      assert.ok(start.includes(c.demo(s, c.variants?.[v][0], c.sizes?.[z][0])), `${where} differs from its board`);
+      const acts = [...start.matchAll(/<(?:button|input)\b[^>]*>/g)].map(([tag]) => tag).filter((tag) => !/ disabled/.test(tag)).map((tag) => ({ act: tag.match(/data-act="([^"]*)"/)?.[1] }));
+      for (const { act } of acts) { p.use("tryBox", act === undefined ? {} : { act }); p.settle(); assert.ok(!/undefined|NaN/.test(box()), `${where} breaks after ${act || "a press"}`); p.press("try-reset"); assert.equal(box(), start, `${where} does not start over`); }
+      for (const [, field] of start.matchAll(/data-in="([^"]*)"/g)) for (const value of ["", "1", "<b>", "9999999"]) { p.use("tryBox", { in: field, value }, "input"); assert.ok(!/undefined|NaN|<b>/.test(box()), `${where} breaks after typing ${value}`); p.press("try-reset"); assert.equal(box(), start); }
+      tried++;
+    }
+  }
+  assert.equal(data(), before, `${name}: trying a component changed the running scenario`);
+  assert.equal(boards(), drawn, `${name}: trying a component changed a board`);
+}
+{
+  // What the examples show: a pending control, an invalid amount and its correction, and a message that only names the action.
+  const p = openPage(at("examples/lereng/studio/index.html")), box = () => p.markup("tryBox");
+  p.press("try:CMP-01"); p.use("tryBox", {}); assert.match(box(), /disabled aria-busy="true"/); p.settle(); assert.doesNotMatch(box(), /aria-busy/);
+  p.use("tryBox", {}); p.press("try-reset"); const start = box(); p.settle(); assert.equal(box(), start, "a late answer reaches an example that started over");
+  p.press("try:CMP-02"); p.use("tryBox", { in: "pay", value: "300000" }, "input"); assert.match(box(), /value="300\.000"[^]*aria-invalid="true"[^]*Kurang Rp75\.000/);
+  p.use("tryBox", { in: "pay", value: "400000" }, "input"); assert.match(box(), /Kembalian Rp25\.000/); assert.doesNotMatch(box(), /aria-invalid/);
+  p.press("try:CMP-10"); p.use("tryBox", { act: "retry" }); assert.match(p.markup("tryAct"), /<code>retry<\/code>/);
+}
+
+// Families, variants and sizes come from the component table. A project without them keeps one plain list, and a table that promises more than is drawn is an open point.
+{
+  const scripts = Object.fromEntries(["icons", "text", "studio", "spec"].map((f) => [`../studio/${f}.js`, text("studio", `${f}.js`)]));
+  const load = (table, components = "") => openPage(template, { ...scripts, "data.js": dataFile({ "DESIGN.md": `# Look\n\n${table}`, "COMPONENTS.md": "# Inventory\n\nText\n" }), "views.js": `Studio.define(Studio.fromSpec({ components: { ${components} } }));` });
+  const mixed = load("| ID | Name | Kelompok | Sizes | States |\n|---|---|---|---|---|\n| CMP-01 | Button | Actions | Small, large | Default, busy |\n| CMP-02 | Badge | – | – | – |\n| CMP-03 | Field | Actions | – | Default |\n", '"CMP-01": { states: ["Default", "Pressed"], sizes: [["s", "Small"]], demo: (s, v, z) => `<button>${s} ${z}</button>` }'), x = mixed.Studio.project();
+  assert.deepEqual(plain(x.sections.parts.groups.map((g) => [g.title, g.rows.flat()])), [["Actions", ["cmp-01", "cmp-03"]], ["Not grouped", ["cmp-02"]], ["", ["components"]]]);
+  assert.deepEqual(plain(x.problems), ["CMP-01 lists the state busy in DESIGN.md, which views.js does not draw", "CMP-01 draws the state Pressed, which DESIGN.md does not list", "CMP-01 lists the size large in DESIGN.md, which views.js does not draw"]);
+  mixed.press("open:cmp-01"); assert.match(mixed.markup("list"), /data-k="fam:parts:0">Actions<[^]*CMP-01[^]*CMP-03[^]*data-k="fam:parts:1">Not grouped<[^]*CMP-02/); assert.match(mixed.markup("insp"), /data-k="try:CMP-01"[^]*Sizes<\/h3><p>Small<[^]*Family<\/h3><p>Actions</);
+  mixed.press("fam:parts:0"); assert.ok(!/NaN|Infinity/.test(mixed.view()), "a family loses the canvas");
+  mixed.press("open:cmp-03"); assert.ok(!mixed.markup("insp").includes("try:"), "a component that is not drawn offers to be tried"); assert.match(mixed.markup("insp"), /States<\/h3><p>Default</);
+  mixed.find("actions"); assert.match(mixed.markup("list"), /CMP-01[^]*CMP-03/);
+  const bare = load("| ID | Name |\n|---|---|\n| CMP-01 | Button |\n| CMP-02 | Badge |\n").Studio.project();
+  assert.deepEqual(plain([bare.sections.parts.groups ?? null, bare.sections.parts.rows.flat(), bare.problems]), [null, ["cmp-01", "cmp-02", "components"], []]);
+}
+
 // Every reason for a missing link is told where the reader meets it.
 {
   const files = { "PRD.md": "# Gaps\n\n| ID | Text |\n|---|---|\n| REQ-01 | a |\n| REQ-02 | b |\n| BR-01 | c |\n| BR-02 | d |\n| OQ-01 | Does BR-01 apply to BR-77? |\n", "DESIGN.md": "| Screen | Job |\n|---|---|\n| SCR-01 One | a |\n| SCR-02 Two | b |\n", "TESTS.md": "## TC-01 · x\n- A: b\n", "openapi.yaml": api, "TRACEABILITY.md": `${head.replace("| Owner |\n", "| Screen |\n")}| REQ-01 | BR-01 | getA, getB | TC-01 | SCR-01 |\n| REQ-02 | – | – | – | SCR-01 |\n\n| ID | Reason |\n|---|---|\n| SCR-02 | Shown <b>later</b>, see BR-01 |\n` };
@@ -149,4 +198,4 @@ try {
   assert.ok(Object.values(next.Studio.project().boards).some((b) => b.html().includes('to <span class="k-id" data-id="BR-01">BR-01</span> and')), "an ID in backticks is not linked");
   assert.ok(!build(fresh, { check: true }).open.some((x) => /out of date/.test(x)));
 } finally { rmSync(fresh, { recursive: true, force: true }); }
-console.log(`Studio: ${compared} IDs of ${Object.keys(pages).length} examples linked as in trace.mjs, ${code.length} files, ${shape(words.en).length} words in two languages and a new project verified`);
+console.log(`Studio: ${compared} IDs of ${Object.keys(pages).length} examples linked as in trace.mjs, ${code.length} files, ${shape(words.en).length} words in two languages and a new project verified, ${tried} examples tried without changing a scenario`);

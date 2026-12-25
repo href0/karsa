@@ -34,3 +34,4 @@
 .k-x { font-style: normal; color: var(--k-mut); }
 .k-lanes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding-top: 14px; } .k-lanes > div { background: var(--k-sec); border-radius: 16px; padding: 24px; } .k-lanes h3 { font-size: 23px; } .k-lanes dl { margin: 0; } .k-lanes dt { color: var(--k-mut); font-size: 15px; padding-top: 12px; } .k-lanes dd { margin: 0; line-height: 1.4; }
 .k-cell > :not(button.b, .bd, .sp) { width: 100%; }
+.k-free { width: auto; height: auto; overflow: visible; background: none; }

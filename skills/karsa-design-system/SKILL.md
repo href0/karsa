@@ -17,7 +17,7 @@ Primary user tasks, device constraints and brand assets.
 
 1. Compare two plausible directions against density, readability and task speed.
 2. Choose a direction with the reviewer or label the choice provisional. Map semantic roles to color, type, spacing and shape.
-3. List the components of a new interface in DESIGN.md. Inventory an existing interface by screen in COMPONENTS.md. Specify enabled, focus, busy, empty, invalid and disabled states where applicable.
+3. List the components of a new interface in DESIGN.md. Inventory an existing interface by screen in COMPONENTS.md. Give each one a family, its named variants and sizes, and its states. Specify enabled, focus, busy, empty, invalid and disabled states where applicable.
 4. Test long labels, zoom and keyboard order. Record unresolved accessibility gaps.
 
 ## Deliverables

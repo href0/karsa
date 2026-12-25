@@ -11,7 +11,7 @@ For visual work, first follow [karsa-upstream](../karsa-upstream/SKILL.md) once 
 
 ## Inputs
 
-Screen inventory, fixtures, role matrix and design rules.
+Screens and rules in DESIGN.md, the role matrix in DOMAIN.md and synthetic fixtures.
 
 ## Procedure
 
