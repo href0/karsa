@@ -71,6 +71,13 @@ The [upstream adapter](UPSTREAM.md) and [decision log](DECISIONS.md) record the 
 - **Still open** — Eleven owner decisions in [the Raka PRD](../examples/raka-pos/PRD.md#open-decisions). OQ-01, OQ-02, OQ-03 and OQ-09 affect the contract in #10. Provider behavior is untested.
 - **Next** — #9 can use the starter pack. #10 can start with the error mapping and those four decisions.
 
+## Clinic booking · #9 · 2026-12-25
+
+- **Done** — [Clinic booking](../examples/clinic-booking/README.md) is a second worked specification, with a study that reproduces a race for the last seat and a safe alternative.
+- **Template findings** — Eight places where the starter pack did not fit a schedule are in [its README](../examples/clinic-booking/README.md#where-the-starter-pack-did-not-fit). The templates are unchanged.
+- **Still open** — A race against a real service, HTTP, screen readers, touch, Safari and Firefox.
+- **Next** — Decide which findings change the templates. #14 and #20 can use this example.
+
 ## Cold start
 
 Use the GitHub connector to read main, the selected issue, its newest comments and linked PRs. With a local checkout and authenticated GitHub CLI, the equivalent checks include

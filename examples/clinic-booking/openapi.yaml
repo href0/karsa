@@ -1,0 +1,414 @@
+openapi: 3.0.3
+info:
+  title: Clinic booking
+  version: 0.1.0
+  description: >-
+    Example contract with invented records. It books a seat at a time. It has no
+    field for symptoms, diagnoses or any other health information, and extra
+    fields are refused. All timestamps carry the clinic's UTC offset. A date is a
+    calendar day in the clinic's time zone. When several refusals apply, the
+    order in DOMAIN.md decides which one is returned. A refused request stores
+    nothing.
+servers:
+- url: https://clinic.example/v1
+  description: Placeholder. No service exists.
+security:
+- session: []
+paths:
+  /slots:
+    get:
+      operationId: listSlots
+      summary: List the times of one clinic day
+      description: >-
+        Allowed for every signed-in role. Sorted by start. Shows free seats and
+        never who booked. A day without times returns an empty list.
+      parameters:
+      - $ref: '#/components/parameters/date'
+      responses:
+        '200':
+          description: Times of that day
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SlotList'
+              example: {"date":"2026-12-28","time_zone":"Asia/Makassar","slots":[{"id":"A-0700","room":"Room A","starts_at":"2026-12-28T07:00:00+08:00","ends_at":"2026-12-28T07:30:00+08:00","capacity":1,"free":1,"state":"OPEN"},{"id":"A-0900","room":"Room A","starts_at":"2026-12-28T09:00:00+08:00","ends_at":"2026-12-28T09:30:00+08:00","capacity":2,"free":0,"state":"FULL"},{"id":"A-0930","room":"Room A","starts_at":"2026-12-28T09:30:00+08:00","ends_at":"2026-12-28T10:00:00+08:00","capacity":2,"free":1,"state":"OPEN"},{"id":"B-0945","room":"Room B","starts_at":"2026-12-28T09:45:00+08:00","ends_at":"2026-12-28T10:15:00+08:00","capacity":1,"free":1,"state":"OPEN"},{"id":"A-1000","room":"Room A","starts_at":"2026-12-28T10:00:00+08:00","ends_at":"2026-12-28T10:30:00+08:00","capacity":2,"free":2,"state":"OPEN"},{"id":"A-1030","room":"Room A","starts_at":"2026-12-28T10:30:00+08:00","ends_at":"2026-12-28T11:00:00+08:00","capacity":0,"free":0,"state":"CLOSED"}]}
+        '400':
+          description: Missing, extra or malformed input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: {"code": "INVALID_REQUEST"}
+        '401':
+          description: No signed-in person
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: {"code": "UNAUTHENTICATED"}
+  /slots/{slot_id}/capacity:
+    put:
+      operationId: changeCapacity
+      summary: Set the number of seats of one time
+      description: >-
+        Allowed for the manager. The number replaces the old one, so sending it
+        again changes nothing. Zero closes the time for booking.
+      parameters:
+      - $ref: '#/components/parameters/slot_id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Capacity'
+            example: {"capacity": 3}
+      responses:
+        '200':
+          description: The time with its new number of seats
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Slot'
+              example: {"id":"A-0900","room":"Room A","starts_at":"2026-12-28T09:00:00+08:00","ends_at":"2026-12-28T09:30:00+08:00","capacity":3,"free":1,"state":"OPEN"}
+        '400':
+          description: Missing, extra or malformed input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: {"code": "INVALID_REQUEST"}
+        '401':
+          description: No signed-in person
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: {"code": "UNAUTHENTICATED"}
+        '403':
+          description: The role may not run this operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: {"code": "FORBIDDEN"}
+        '404':
+          description: Unknown time
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: {"code": "NOT_FOUND"}
+        '409':
+          description: The time has started, or more visitors hold a seat than the new number
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                SLOT_CLOSED:
+                  value: {"code": "SLOT_CLOSED"}
+                CAPACITY_BELOW_BOOKED:
+                  value: {"code": "CAPACITY_BELOW_BOOKED"}
+  /bookings:
+    get:
+      operationId: listBookings
+      summary: List active bookings of one clinic day
+      description: >-
+        A visitor receives only their own. Receptionist and manager receive all.
+        Sorted by start. Cancelled bookings are left out, so a missing booking
+        means that no seat is held.
+      parameters:
+      - $ref: '#/components/parameters/date'
+      responses:
+        '200':
+          description: Active bookings of that day
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingList'
+              examples:
+                visitor:
+                  value: {"date":"2026-12-28","bookings":[{"id":"bk-101","slot_id":"A-0900","room":"Room A","starts_at":"2026-12-28T09:00:00+08:00","ends_at":"2026-12-28T09:30:00+08:00","visitor_id":"v-citra","visitor_name":"Citra Contoh","status":"BOOKED","cancelled_at":null}]}
+                staff:
+                  value: {"date":"2026-12-28","bookings":[{"id":"bk-101","slot_id":"A-0900","room":"Room A","starts_at":"2026-12-28T09:00:00+08:00","ends_at":"2026-12-28T09:30:00+08:00","visitor_id":"v-citra","visitor_name":"Citra Contoh","status":"BOOKED","cancelled_at":null},{"id":"bk-102","slot_id":"A-0900","room":"Room A","starts_at":"2026-12-28T09:00:00+08:00","ends_at":"2026-12-28T09:30:00+08:00","visitor_id":"v-damar","visitor_name":"Damar Contoh","status":"BOOKED","cancelled_at":null},{"id":"bk-103","slot_id":"A-0930","room":"Room A","starts_at":"2026-12-28T09:30:00+08:00","ends_at":"2026-12-28T10:00:00+08:00","visitor_id":"v-eka","visitor_name":"Eka Contoh","status":"BOOKED","cancelled_at":null}]}
+        '400':
+          description: Missing, extra or malformed input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: {"code": "INVALID_REQUEST"}
+        '401':
+          description: No signed-in person
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: {"code": "UNAUTHENTICATED"}
+    post:
+      operationId: createBooking
+      summary: Take one seat at one time
+      description: >-
+        A visitor books for the signed-in person and sends only slot_id.
+        Receptionist and manager must name a registered visitor. The first request
+        that the server commits gets the last seat. After no response, send the same
+        request again or read listBookings. A booking that was stored answers
+        ALREADY_BOOKED and never takes a second seat.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+              - $ref: '#/components/schemas/OwnBooking'
+              - $ref: '#/components/schemas/StaffBooking'
+            examples:
+              visitor:
+                value: {"slot_id": "A-0930"}
+              staff:
+                value: {"slot_id": "A-1000", "visitor_id": "v-bima"}
+      responses:
+        '201':
+          description: The stored booking
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+              example: {"id":"bk-104","slot_id":"A-0930","room":"Room A","starts_at":"2026-12-28T09:30:00+08:00","ends_at":"2026-12-28T10:00:00+08:00","visitor_id":"v-ayu","visitor_name":"Ayu Contoh","status":"BOOKED","cancelled_at":null}
+        '400':
+          description: Missing, extra or malformed input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: {"code": "INVALID_REQUEST"}
+        '401':
+          description: No signed-in person
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: {"code": "UNAUTHENTICATED"}
+        '404':
+          description: Unknown time or visitor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: {"code": "NOT_FOUND"}
+        '409':
+          description: The visitor has an overlapping booking, the time is closed, or no seat is left
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                ALREADY_BOOKED:
+                  value: {"code": "ALREADY_BOOKED"}
+                SLOT_CLOSED:
+                  value: {"code": "SLOT_CLOSED"}
+                SLOT_FULL:
+                  value: {"code": "SLOT_FULL"}
+  /bookings/{booking_id}/cancel:
+    post:
+      operationId: cancelBooking
+      summary: Cancel a booking and free its seat
+      description: >-
+        A visitor may cancel their own booking until two hours before the start.
+        Receptionist and manager may cancel any booking until the start. Sending it
+        again returns the same cancelled booking, even after the limit.
+      parameters:
+      - $ref: '#/components/parameters/booking_id'
+      responses:
+        '200':
+          description: The cancelled booking
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+              example: {"id":"bk-103","slot_id":"A-0930","room":"Room A","starts_at":"2026-12-28T09:30:00+08:00","ends_at":"2026-12-28T10:00:00+08:00","visitor_id":"v-eka","visitor_name":"Eka Contoh","status":"CANCELLED","cancelled_at":"2026-12-28T07:30:00+08:00"}
+        '400':
+          description: Missing, extra or malformed input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: {"code": "INVALID_REQUEST"}
+        '401':
+          description: No signed-in person
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: {"code": "UNAUTHENTICATED"}
+        '404':
+          description: Unknown booking, or a visitor asks for someone else's booking
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: {"code": "NOT_FOUND"}
+        '409':
+          description: The limit for this role has passed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: {"code": "CANCEL_TOO_LATE"}
+components:
+  securitySchemes:
+    session:
+      type: http
+      scheme: bearer
+      description: The server reads the person and the role from the session, never from the request.
+  parameters:
+    date:
+      name: date
+      in: query
+      required: true
+      description: Calendar day in the clinic's time zone
+      schema:
+        type: string
+        format: date
+      example: '2026-12-28'
+    slot_id:
+      name: slot_id
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Id'
+      example: A-0900
+    booking_id:
+      name: booking_id
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Id'
+      example: bk-103
+  schemas:
+    Id:
+      type: string
+      minLength: 1
+      maxLength: 40
+      description: Opaque. Clients must not read a time or room from it.
+    SeatCount:
+      type: integer
+      minimum: 0
+      maximum: 10
+    Slot:
+      type: object
+      additionalProperties: false
+      required: [id, room, starts_at, ends_at, capacity, free, state]
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        room:
+          type: string
+          maxLength: 40
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        capacity:
+          $ref: '#/components/schemas/SeatCount'
+        free:
+          $ref: '#/components/schemas/SeatCount'
+        state:
+          type: string
+          enum: [OPEN, FULL, CLOSED]
+          description: >-
+            Derived when read, never stored. CLOSED means started or without
+            seats. FULL means that every seat is taken.
+    SlotList:
+      type: object
+      additionalProperties: false
+      required: [date, time_zone, slots]
+      properties:
+        date:
+          type: string
+          format: date
+        time_zone:
+          type: string
+          description: IANA name of the clinic's time zone
+        slots:
+          type: array
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/Slot'
+    Booking:
+      type: object
+      additionalProperties: false
+      required: [id, slot_id, room, starts_at, ends_at, visitor_id, visitor_name, status, cancelled_at]
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        slot_id:
+          $ref: '#/components/schemas/Id'
+        room:
+          type: string
+          maxLength: 40
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        visitor_id:
+          $ref: '#/components/schemas/Id'
+        visitor_name:
+          type: string
+          maxLength: 80
+        status:
+          type: string
+          enum: [BOOKED, CANCELLED]
+        cancelled_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Null while the booking is active
+    BookingList:
+      type: object
+      additionalProperties: false
+      required: [date, bookings]
+      properties:
+        date:
+          type: string
+          format: date
+        bookings:
+          type: array
+          maxItems: 500
+          items:
+            $ref: '#/components/schemas/Booking'
+    OwnBooking:
+      type: object
+      additionalProperties: false
+      required: [slot_id]
+      properties:
+        slot_id:
+          $ref: '#/components/schemas/Id'
+    StaffBooking:
+      type: object
+      additionalProperties: false
+      required: [slot_id, visitor_id]
+      properties:
+        slot_id:
+          $ref: '#/components/schemas/Id'
+        visitor_id:
+          $ref: '#/components/schemas/Id'
+    Capacity:
+      type: object
+      additionalProperties: false
+      required: [capacity]
+      properties:
+        capacity:
+          $ref: '#/components/schemas/SeatCount'
+    Error:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code:
+          type: string
+          enum: [INVALID_REQUEST, UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, ALREADY_BOOKED, SLOT_CLOSED, SLOT_FULL, CANCEL_TOO_LATE, CAPACITY_BELOW_BOOKED]
