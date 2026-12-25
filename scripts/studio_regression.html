@@ -9,7 +9,7 @@
 <h1>Studio interaction regression</h1>
 <p>Serve the repository (<code>python3 -m http.server</code>) and open <code>/scripts/studio_regression.html</code>. Add <code>?size=360</code> or <code>?project=rantang</code> to run a part. The page works through Lereng and Rantang in frames of a fixed size. It moves focus and sends the same events as a keyboard or a finger, but the browser marks them as scripted: the Tab key itself, a real finger and a screen reader need a person.</p>
 <button type="button" id="go">Start</button>
-<pre id="out" role="status">Press Start and keep this window in front. All sizes take about two minutes.</pre>
+<pre id="out" role="status">Press Start and keep this window in front. All sizes take about 90 seconds.</pre>
 <div id="room"></div>
 <script>
 const SIZES = { 360: [360, 740], 390: [390, 844], 768: [768, 1024], 1440: [1440, 900], "1440 at 200%": [720, 450] }; // zoom halves the page's own pixels, so half a window gives the same layout
@@ -180,7 +180,7 @@ document.getElementById("go").onclick = async () => {
   }
   const bad = results.filter((r) => !r.good);
   out.textContent = `${bad.length || !results.length ? "FAILED" : "PASSED"}: ${results.length - bad.length} of ${results.length} checks\n${bad.map((r) => `- ${r.where}: ${r.what} (${r.more})`).join("\n")}\n${[...notes].join("\n")}`;
-  document.getElementById("room").replaceChildren(); document.getElementById("go").disabled = false;
+  document.getElementById("room").replaceChildren(); document.title = `${out.textContent.split(":")[0]} · Studio interaction regression`; document.getElementById("go").disabled = false;
 };
 </script>
 </html>
