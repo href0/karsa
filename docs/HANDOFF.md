@@ -4,7 +4,7 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 
 ## Brand discussion · waiting for the owner to pick
 
-The owner decided on 25 December 2026 to rename early and to follow the Dota philosophy in [the brand exploration](BRANDING.md). Start from the names that passed the availability check there. Do not restart the search outside that direction. Karsa remains the working name and no rename is authorized until the owner picks one.
+The owner decided on 25 December 2026 to rename early and to follow the Dota philosophy in [the brand exploration](BRANDING.md). Oracle leads, with Arc Warden second. Start from the current finalists there, Prefata and Adirupa. Do not restart the search outside that direction. Karsa remains the working name and no rename is authorized until the owner picks one.
 
 ## Target blueprint checkpoint · 2026-12-25
 

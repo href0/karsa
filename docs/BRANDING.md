@@ -2,21 +2,28 @@
 
 **Reopened on 25 December 2026.** The owner wants to rename now, before deeper investment, and confirmed that the Dota philosophy below leads the search. Karsa remains the working name until the owner picks a replacement. No domain, tagline, logo or migration has been approved.
 
-## Names that passed the availability check
+## Current finalists · Oracle and Arc Warden
 
-Checked on 25 December 2026 between 03:01 and 03:05 UTC. Domains were looked up in the registries through RDAP for .com, .id and .dev. karsa.com, karsa.id and karsa.dev returned as registered, and random strings returned as unregistered. An unregistered domain can still be reserved or sold at a premium. Trademarks were not checked.
+The owner reviewed Invokarsa, Maguspec, Fatespec, Zetflux and Spekarsa on 25 December 2026. None clicked. The owner then asked for a deeper search across the six philosophical heroes, with Oracle as the most promising story and Arc Warden close behind. These names start from the idea in the lore and use a word that already means it.
 
-| Name | Story from this document | .com | .id | .dev | npm |
-|---|---|---|---|---|---|
-| Invokarsa | Invoker and Karsa. Invoke an intention and give it a form | free | free | free | free |
-| Maguspec | Rubick. Learn from others, compose, keep the credit | free | free | free | free |
-| Fatespec | Oracle. Describe the future so it can come to pass | free | free | free | free |
-| Zetflux | Zet. Keep separate efforts aligned | free | free | free | free |
-| Spekarsa | Spectre. One identity in many manifestations | free | free | free | free |
+| Name | Hero and idea | What the word means | Tagline sketch |
+|---|---|---|---|
+| Prefata | Oracle. Nerif's prophecies shape the future instead of only predicting it | Latin prae, before, and fata, a prophetic pronouncement or oracle. Shares its root with preface and fate | Say it before you build it. |
+| Adirupa | Arc Warden. A mind existed before the universe and its fragments | Sanskrit ādi, first, and rūpa, form. Monier-Williams glosses it as first appearance. Indonesian adi- also means superior | The first form, before the first line of code. |
 
-Maguspec is the only entry of the last shortlist with all three domains free. ThirdWill, Zetform, Nerif, Trivoke, ThirdShard, Wexort and Foreform lose .com and keep .id and .dev. Among earlier favorites, MagusKit, Rekalar and RekaSpec are free, Prekoda and BeforeCode lose .com, and Rekarupa loses .com and .id. Other archive entries with every domain free are RearmKit, Cymurri, Magusflow, Magusry, Magivoke, Magivra, Rubiforge, Rubitect and Spekarya.
+Both had .com, .id and .dev unregistered and no npm package on 25 December 2026 at 03:13 UTC. Two cautions apply. Ayurvedic texts use ādirūpa for the first symptom of a disease, and Adirupa is a given name in India. Romanian readers may see Prefata as their word for preface.
 
-A web search found no product called Invokarsa, Maguspec or Spekarsa. InvokeAI is an established image tool with a related word. Fatespec and Zetflux still need that search.
+**Lore correction.** Zet did not create the world. [Valve's text](https://www.dota2.com/workshop/requirements/arc_warden) describes a primordial mind that was scattered while the universe came into being. Zet is the third fragment and seeks unity.
+
+**A local parallel.** In the legend of Aji Saka, two loyal messengers receive conflicting orders and both die. He then creates the Javanese script in their memory. The story fits two agents working from different instructions. Caraka, messenger, is registered everywhere. Dwicaraka, two messengers, is free but heavy to say.
+
+## Earlier names and their availability
+
+Checked on 25 December 2026 between 03:01 and 03:15 UTC. Domains were looked up in the registries through RDAP for .com, .id and .dev. karsa.com, karsa.id and karsa.dev returned as registered, and random strings returned as unregistered. An unregistered domain can still be reserved or sold at a premium. Trademarks were not checked.
+
+- **All three free, npm free, not chosen:** Invokarsa, Maguspec, Fatespec, Zetflux, Spekarsa, MagusKit, Rekalar, RekaSpec, RearmKit, Cymurri.
+- **.com taken, .id and .dev free:** ThirdWill, Zetform, Nerif, Trivoke, ThirdShard, Wexort, Foreform, Prekoda, BeforeCode, Urbild, Edikta, Nalarupa, Namarupa.
+- **.com and .id taken:** Rekarupa, Prakata, Suratan, Jangka, Arketipe, Kelir, Pranala.
 
 **Migration size.** On this date the name appears in 38 tracked files, including 14 skill folders and 45 repository URLs. The repository has no stars, forks, releases or tags, and nothing is published on npm. Requirement IDs such as KA-01 can stay as they are.
 
