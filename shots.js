@@ -13,7 +13,7 @@ const BOOK = '.k-dev.r [data-act="book"]', C = (a) => `.k-dev.c [data-act="${a}"
 const RACE = ['[data-k="help:konter"]', '[data-k="dev:r"]', BOOK, '.k-dev.r [data-act="alt"]', BOOK];
 const TUTUP = ['[data-k="help:tolak"]', '.k-dev.wati [data-act="reject"]', '.k-dev.sari [data-act="list"]', '.k-dev.sari [data-act^="open"]', '.k-dev.sari [data-act="closing"]', '[data-k="help:tutup"]', '.k-dev.sari [data-act="decline"]', '.k-dev.rani [data-act="list"]', '.k-dev.rani [data-act^="open"]'];
 const SETS = {
-  lereng: [sec("00-canvas", "konter"), full("01-prototype", "rebutan"), b("02-choose", "scr-06", 950), b("03-check", "scr-07"), b("04-refused", "scr-08"), b("05-ticket", "scr-09"), b("06-board", "scr-01"), b("07-new", "scr-02", 950), b("08-handover", "scr-03"), b("09-return", "scr-04"), b("10-denied", "scr-05"), b("11-choose-dark", "scr-06d", 950), b("12-ticket-dark", "scr-09d"), b("13-board-dark", "scr-01d"),
+  lereng: [sec("00-canvas", "konter"), full("01-prototype", "rebutan"), b("02-choose", "scr-06", 962), b("03-check", "scr-07"), b("04-refused", "scr-08"), b("05-ticket", "scr-09"), b("06-board", "scr-01"), b("07-new", "scr-02", 962), b("08-handover", "scr-03"), b("09-return", "scr-04"), b("10-denied", "scr-05"), b("11-choose-dark", "scr-06d", 962), b("12-ticket-dark", "scr-09d"), b("13-board-dark", "scr-01d"),
     dev("14-lost", "putus", "r", [BOOK])],
   race: [full("f0", "rebutan", [], '[data-k="help:konter"]'), full("f1", "rebutan", RACE.slice(0, 2), BOOK), full("f2", "rebutan", RACE.slice(0, 3), '.k-dev.r [data-act="alt"]'), full("f3", "rebutan", RACE.slice(0, 4), BOOK), full("f4", "rebutan", RACE)],
   rantang: [sec("00-canvas", "screens"), full("01-prototype", "late"), b("02-choose", "scr-01"), b("03-closed", "scr-02"), b("04-kitchen", "scr-03"), b("05-choose-dark", "scr-01d"), dev("06-refused", "late", "phone", ['[data-act="pick:pecel"]', '[data-k="help:close"]', '[data-act="save"]']), dev("07-lost", "change", "phone", ['[data-k="drop"]', '[data-act="pick:gudeg"]', '[data-act="save"]'])],
@@ -34,7 +34,7 @@ const NAMED = { CLINIC: byText(".controls", "Send both"), LOSE: byText(".control
 const css = (d, t) => { const s = d.createElement("style"); s.textContent = t; d.head.append(s); };
 const NOW = "*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}";
 async function shot(key, x, box, theme) {
-  const PAD = x.tall ? 19 : 30;
+  const PAD = x.tall ? 14 : 30;
   const f = document.createElement("iframe"), W = box.style;
   const iw = x.board ? 1440 : x.w, ih = x.board ? 1200 : x.h;
   f.style.cssText = `width:${iw}px;height:${ih}px`; W.width = iw + "px"; W.height = ih + "px";
@@ -61,6 +61,7 @@ async function shot(key, x, box, theme) {
   if (x.ptr) { const e = d.querySelector(x.ptr); if (!e) throw Error("no pointer " + x.ptr); const r = e.getBoundingClientRect(), p = document.createElement("div"); p.style.cssText = `position:absolute;left:${r.left + r.width / 2 - 24}px;top:${r.top + r.height / 2 - 24}px;width:48px;height:48px;border-radius:50%;background:rgb(255 196 0/.55);border:3px solid #17181a;box-sizing:border-box`; box.append(p); }
 }
 (async () => {
+  await wait(3000);
   const q = new URLSearchParams(location.search), key = q.get("set"), only = q.get("only")?.split(","), list = SETS[key].filter((x) => !only || only.some((o) => x.n.startsWith(o))), out = [];
   const jobs = list.map((x) => { const box = document.createElement("div"); box.className = "w"; box.setAttribute("role", "img"); box.setAttribute("aria-label", key + "-" + x.n); document.getElementById("all").append(box); return shot(key === "race" ? "lereng" : key, x, box).then(() => out.push(`${x.n} ${box.style.width}x${box.style.height}`), (e) => out.push(`FAIL ${x.n} ${e.message}`)); });
   await Promise.all(jobs); document.getElementById("s").textContent = "READY " + out.sort().join(" | ");
