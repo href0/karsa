@@ -13,6 +13,7 @@ ROLES = {
     "ship": ("warehouse", "owner"),
     "settle": ("cashier", "owner"),
 }
+FROM = {"confirm": "DRAFT", "ship": "PROCESSING"}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -37,8 +38,12 @@ class Handler(BaseHTTPRequestHandler):
         self.dispatch(match[1])
 
     def dispatch(self, action):
+        # The order of these checks is part of the contract. The first failure wins.
         order = self.server.order
-        if self.headers.get("X-Demo-Role") not in ROLES[action]:
+        role = self.headers.get("X-Demo-Role")
+        if role not in ROLES[""]:
+            return self.reject(401, "UNAUTHENTICATED")
+        if role not in ROLES[action]:
             return self.reject(403, "FORBIDDEN")
         path = f"/orders/{order['id']}" + ("/" + action if action else "")
         if self.path != path:
@@ -50,41 +55,40 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 <= size <= 4096:
                 raise ValueError()
             body = json.loads(self.rfile.read(size)) if size else {}
-            if not isinstance(body, dict):
-                raise ValueError()
         except (ValueError, RecursionError):
             return self.reject(400, "INVALID_REQUEST")
+        if not well_formed(action, body):
+            return self.reject(400, "INVALID_REQUEST")
+        if not (order["payment"] == "CREDIT" if action == "settle" else order["status"] == FROM[action]):
+            return self.reject(409, "INVALID_STATE")
 
         if action == "ship":
-            if body:
-                return self.reject(400, "INVALID_REQUEST")
-            if order["status"] != "PROCESSING":
-                return self.reject(409, "INVALID_STATE")
             order["status"] = "SHIPPED"
+        elif body["method"] == "CREDIT":
+            if body["due_date"] <= FIXTURE["business_date"] or not order["customer_id"]:
+                return self.reject(422, "INVALID_PAYMENT")
+            order.update(status="PROCESSING", payment="CREDIT", due_date=body["due_date"])
         else:
-            if action == "confirm" and order["status"] != "DRAFT":
-                return self.reject(409, "INVALID_STATE")
-            if action == "settle" and order["payment"] != "CREDIT":
-                return self.reject(409, "INVALID_STATE")
-            if action == "confirm" and body.get("method") == "CREDIT":
-                try:
-                    due = body["due_date"]
-                    if set(body) != {"method", "due_date"} or date.fromisoformat(due).isoformat() != due:
-                        raise ValueError()
-                    if due <= FIXTURE["business_date"] or not order["customer_id"]:
-                        raise ValueError()
-                except (KeyError, ValueError, TypeError):
-                    return self.reject(422, "INVALID_PAYMENT")
-                order.update(payment="CREDIT", due_date=due)
-            else:
-                amount = body.get("received")
-                if (set(body) != {"method", "received"} or body.get("method") != "CASH"
-                        or type(amount) is not int or not order["total"] <= amount <= 1000000000):
-                    return self.reject(422, "INVALID_PAYMENT")
-                order.update(payment="PAID", change=amount - order["total"], due_date=None)
+            if body["received"] < order["total"]:
+                return self.reject(422, "INVALID_PAYMENT")
+            order.update(payment="PAID", change=body["received"] - order["total"], due_date=None,
+                         paid_by="demo-" + role, paid_at=FIXTURE["now"])
             if action == "confirm":
                 order["status"] = "PROCESSING"
         self.respond(200, order)
+
+
+def well_formed(action, body):
+    """True when the body matches the request schema of the action."""
+    if action == "ship" or not isinstance(body, dict):
+        return body == {}
+    if action == "confirm" and body.get("method") == "CREDIT":
+        try:
+            return set(body) == {"method", "due_date"} and date.fromisoformat(body["due_date"]).isoformat() == body["due_date"]
+        except (KeyError, ValueError, TypeError):
+            return False
+    return (set(body) == {"method", "received"} and body["method"] == "CASH"
+            and type(body["received"]) is int and 0 <= body["received"] <= 1000000000)
 
 
 def server(port=4010):

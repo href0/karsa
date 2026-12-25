@@ -51,15 +51,16 @@ A client may send only `method`, `received` and `due_date`. The server ignores n
 
 | ID | Invariant | Rule | Enforced at | Second guard | Evidence |
 |---|---|---|---|---|---|
-| INV-01 | A payment never changes the total | BR-01 | No command writes total | Range check on total | TC-04 for settlement. Extra `total` field refused by the mock, no test yet |
+| INV-01 | A payment never changes the total | BR-01 | No command writes total | Range check on total | TC-04 for settlement. TC-08 refuses an extra `total` field |
 | INV-02 | An order has at most one payment | BR-02, BR-04 | State check under the row lock | Primary key on payments.order_id | TC-04 one after another. At the same time: storage trial below, provider test pending |
 | INV-03 | change = received − total, and received ≥ total | BR-02, BR-04 | Command calculates it in the transaction | None. It spans two tables | TC-04, TC-05 |
 | INV-04 | A due date exists exactly while payment is CREDIT | BR-02, BR-04 | Command writes both together | Check constraint | TC-02, TC-04 |
 | INV-05 | UNPAID exists exactly while status is DRAFT | BR-02, BR-03 | State check | Check constraint | TC-01 refuses shipping a draft |
-| INV-06 | Credit has a registered customer | BR-02 | Command looks up the customer | Foreign key | Pending. The mock only checks for an empty ID |
+| INV-06 | Credit has a registered customer. Cash may have none | BR-02 | Command looks up the customer | Foreign key and check constraint | TC-06 for a missing customer. An unknown ID is pending, because the mock has no register |
 | INV-07 | The due date was later than the business day when credit was confirmed | BR-02 | Command uses the server clock | None. A constraint against today would block later shipment of an overdue order | TC-02 with a fixed date |
 | INV-08 | Shipping changes no payment field, and paying changes no shipment field | BR-03, BR-04 | Command writes only its own columns | None | TC-03, TC-04 |
 | INV-09 | Only the listed roles can run a command | REQ-03, REQ-04, contract | Service, before the order is read | None | TC-03, TC-04 with synthetic roles |
+| INV-10 | paid_by and paid_at exist exactly while payment is PAID, and come from the server | BR-04, OQ-03 | Command inserts the payment record with the state change | Required columns in payments | TC-04, TC-06. The request schema refuses extra fields, TC-08 |
 
 ## Proposed storage
 
@@ -70,7 +71,7 @@ create table customers (
 );
 create table orders (
   id          bigint  primary key,
-  customer_id text    not null references customers (id),
+  customer_id text    references customers (id),
   status      text    not null check (status in ('DRAFT', 'PROCESSING', 'SHIPPED')),
   payment     text    not null check (payment in ('UNPAID', 'CREDIT', 'PAID')),
   total       integer not null check (total between 0 and 1000000000),
@@ -78,7 +79,8 @@ create table orders (
   due_date    date,
   check ((status = 'DRAFT') = (payment = 'UNPAID')),
   check ((payment = 'CREDIT') = (due_date is not null)),
-  check (payment = 'PAID' or change = 0)
+  check (payment = 'PAID' or change = 0),
+  check (payment <> 'CREDIT' or customer_id is not null)
 );
 create table payments (
   order_id    bigint  primary key references orders (id),
@@ -87,6 +89,8 @@ create table payments (
   recorded_at timestamptz not null default now()
 );
 ```
+
+`paid_by` and `paid_at` in the contract are read from the payment record, so they exist exactly when the order is PAID.
 
 Settlement of order 1049 with 200,000, after identity, role and body are accepted:
 
@@ -99,7 +103,7 @@ insert into payments (order_id, received, recorded_by) values (1049, 200000, 'st
 commit;
 ```
 
-**Storage trial · 2026-12-25** — Run by hand on PostgreSQL 16.16 with two connections. Two settlements at once left one payment and one change of 35,500. The second connection waited, then saw PAID. A shipment and a settlement at once ended as SHIPPED and PAID. A second payment row, PAID with a due date, CREDIT without one, change on an unpaid order and an unknown customer were all refused by the database. This tests the storage design, not a service.
+**Storage trial · 2026-12-25** — Run by hand on PostgreSQL 16.16 with two connections. Two settlements at once left one payment and one change of 35,500. The second connection waited, then saw PAID. A shipment and a settlement at once ended as SHIPPED and PAID. A second payment row, PAID with a due date, CREDIT without one, change on an unpaid order and an unknown customer were all refused by the database. After customer_id became nullable, a second run accepted cash without a customer and refused credit without one. This tests the storage design, not a service.
 
 ## Critical path trace
 
@@ -112,9 +116,9 @@ The owner settles 1049 and the request arrives a second time.
 | Storage constraint | The second request waits for the row lock, then finds PAID. If a faulty service skipped the check, the primary key on payments would refuse a second row | INV-02 | Storage trial. Provider test pending [#11](https://github.com/href0/karsa/issues/11) |
 | Response | First 200 with PAID, change 35,500 and no due date. Then 409 INVALID_STATE without a change | settleOrder | TC-04 |
 | Recovery, 409 | Run getOrder and show PAID. Do not collect again | [Error mapping](DOMAIN.md#error-mapping) | getOrder on the mock after a repeat returned the same order |
-| Recovery, no response | Run getOrder. CREDIT means nothing was stored, so send again. PAID means someone collected it | OQ-03 | **Gap.** The response cannot show whether it was this cashier or another one |
+| Recovery, no response | Run getOrder. CREDIT means nothing was stored, so send again. PAID means someone collected it | OQ-03 | `paid_by` and `paid_at` show who took it. TC-04 on the mock |
 
-The gap has a cost. If two people each took 200,000 in cash, the order holds one payment and one of them holds money without a record. The proposed payment record stores who collected it. The contract does not return it yet.
+If two people each took 200,000 in cash, the order holds one payment and names one of them. The other sees that name, knows the own payment was not stored and reports it. The shop owner resolves the doubt.
 
 ## Data and operations
 
@@ -134,7 +138,7 @@ The gap has a cost. If two people each took 200,000 in cash, the order holds one
 | Concurrency | Row lock and unique payment | Handles one request at a time, so a race cannot occur | [#11](https://github.com/href0/karsa/issues/11) |
 | Business day | Server clock in Asia/Jakarta | Fixed at 2026-12-25 | OQ-04, then the real service |
 | Customer | Looked up in a register | Checks that the ID is not empty | [#11](https://github.com/href0/karsa/issues/11) |
-| Payment evidence | Who, when and how much | Keeps only the change | OQ-03, then [#10](https://github.com/href0/karsa/issues/10) |
+| Payment evidence | Who, when and how much | Keeps who by role, a fixed time and the change | [#11](https://github.com/href0/karsa/issues/11) |
 | Transport | HTTPS and an agreed browser origin | Plain HTTP on loopback, no CORS | [#12](https://github.com/href0/karsa/issues/12) for the local origin |
 | Monitoring and logs | Counts by code without personal data | None | Not planned |
 
@@ -156,15 +160,15 @@ The studio enforces nothing. It hides buttons by role and stores its data in the
 
 ## ADR-02 · Keep one payment record beside the order
 
-- **Status:** proposed on 2026-12-25. #10 decides whether the contract returns it.
+- **Status:** proposed on 2026-12-25. Contract 0.2.0 returns who and when as paid_by and paid_at. #11 accepts or rejects the storage.
 - **Context:** BR-04 answers a repeated settlement with a conflict. The order alone cannot say who took the cash.
 - **Choice:** insert a payment row in the same transaction as the state change. Keep 409 for repeats as BR-04 and the contract require.
 
 | Option | Cost to build and run | When it fails | Meets |
 |---|---|---|---|
-| Order row and payment row | One more table and insert | Both are stored or neither. The key refuses a second payment | INV-02 with two guards, and evidence for OQ-03 |
+| Order row and payment row | One more table and insert | Both are stored or neither. The key refuses a second payment | INV-02 with two guards, and the evidence OQ-03 requires |
 | Order row only | Nothing extra | The state check still allows one settlement. Nobody can tell whose cash was recorded | INV-02 with one guard |
 | Request key that repeats the first answer | Client keys and stored responses | A lost response is repaired by sending again | Changes BR-04 and the contract, so it needs the owner |
 
 - **Consequences:** a payment must never be edited in place. A correction needs its own rule (OQ-07).
-- **Revisit when:** partial payments or refunds enter the scope, or OQ-03 chooses a request key.
+- **Revisit when:** partial payments or refunds enter the scope, or the owner wants a repeated request to return the first answer.

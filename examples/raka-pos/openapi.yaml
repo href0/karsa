@@ -1,10 +1,12 @@
 openapi: 3.0.3
 info:
   title: Raka POS order lifecycle
-  version: 0.1.0
+  version: 0.2.0
   description: Local demonstration. All amounts are whole IDR. Every command returns
     the updated order. A repeated successful command returns 409. Read the order before
-    retrying.
+    retrying. Checks run in this order and the first failure wins. 401 no known identity,
+    403 role not allowed, 404 unknown order, 400 body does not match the schema, 409 wrong
+    state, 422 body matches the schema but a business rule refuses the payment.
 servers:
 - url: http://127.0.0.1:4010
 paths:
@@ -44,6 +46,16 @@ paths:
                 total: 164500
                 change: 0
                 due_date: null
+                paid_by: null
+                paid_at: null
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
         '403':
           description: FORBIDDEN
           content:
@@ -95,6 +107,16 @@ paths:
                 total: 164500
                 change: 0
                 due_date: '2027-01-08'
+                paid_by: null
+                paid_at: null
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
         '403':
           description: FORBIDDEN
           content:
@@ -137,8 +159,8 @@ paths:
                 code: INVALID_PAYMENT
       requestBody:
         required: true
-        description: Cash must cover the total. Credit requires a registered buyer
-          and a date after the business date.
+        description: Cash must cover the total. Credit requires a registered buyer,
+          so customer_id is not null, and a date after the business date.
         content:
           application/json:
             schema:
@@ -183,6 +205,16 @@ paths:
                 total: 164500
                 change: 0
                 due_date: '2027-01-08'
+                paid_by: null
+                paid_at: null
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
         '403':
           description: FORBIDDEN
           content:
@@ -218,7 +250,7 @@ paths:
   /orders/{id}/settle:
     post:
       operationId: settleOrder
-      summary: Pay an outstanding credit sale in cash
+      summary: Pay an outstanding credit sale in cash, before or after shipment
       parameters:
       - name: id
         required: true
@@ -250,6 +282,16 @@ paths:
                 total: 164500
                 change: 35500
                 due_date: null
+                paid_by: demo-owner
+                paid_at: '2026-12-25T15:30:00+07:00'
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
         '403':
           description: FORBIDDEN
           content:
@@ -292,8 +334,7 @@ paths:
                 code: INVALID_PAYMENT
       requestBody:
         required: true
-        description: Cash must cover the total. Credit requires a registered buyer
-          and a date after the business date.
+        description: Cash only. It must cover the total.
         content:
           application/json:
             schema:
@@ -314,11 +355,15 @@ components:
       - total
       - change
       - due_date
+      - paid_by
+      - paid_at
       properties:
         id:
           type: integer
         customer_id:
           type: string
+          nullable: true
+          description: Null for a cash sale to an unnamed buyer. Never null on credit.
         status:
           type: string
           enum:
@@ -333,16 +378,29 @@ components:
           - PAID
         total:
           type: integer
+          x-unit: IDR
           minimum: 0
           maximum: 1000000000
         change:
           type: integer
+          x-unit: IDR
           minimum: 0
           maximum: 1000000000
         due_date:
           type: string
           format: date
           nullable: true
+        paid_by:
+          type: string
+          nullable: true
+          description: Staff ID of the person who took the cash. The server reads it from
+            the signed-in identity. Null unless payment is PAID.
+        paid_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Server time when the payment was stored, with a UTC offset. Null
+            unless payment is PAID.
     Cash:
       type: object
       additionalProperties: false
@@ -356,6 +414,7 @@ components:
           - CASH
         received:
           type: integer
+          x-unit: IDR
           minimum: 0
           maximum: 1000000000
     Credit:
@@ -382,6 +441,7 @@ components:
           type: string
           enum:
           - INVALID_REQUEST
+          - UNAUTHENTICATED
           - FORBIDDEN
           - NOT_FOUND
           - INVALID_STATE

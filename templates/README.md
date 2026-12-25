@@ -19,6 +19,7 @@ Work from top to bottom. Each fact has one home. Other files refer to its ID.
 | Interface specification | [DESIGN.md](DESIGN.md) | [karsa-design-system](../skills/karsa-design-system/SKILL.md) | showcase, prototype |
 | Component inventory and state matrix | [COMPONENTS.md](COMPONENTS.md) | [karsa-design-system](../skills/karsa-design-system/SKILL.md) | showcase, prototype |
 | Operations, schemas, examples | [openapi.yaml](openapi.yaml) | [karsa-contract](../skills/karsa-contract/SKILL.md) | mock, planning, testing |
+| Data that must match or be refused | [contract-cases.json](contract-cases.json), explained in [the contract rules](../docs/CONTRACTS.md) | [karsa-contract](../skills/karsa-contract/SKILL.md) | mock, testing |
 | Acceptance tests | [TESTS.md](TESTS.md) | [karsa-testing](../skills/karsa-testing/SKILL.md) | planning, audit |
 | Trace table | [TRACEABILITY.md](TRACEABILITY.md) | Started by [karsa-product](../skills/karsa-product/SKILL.md). Each later skill fills its column | audit |
 | Work lanes and next action | [HANDOFF.md](HANDOFF.md) | [karsa-planning](../skills/karsa-planning/SKILL.md) and [karsa-handoff](../skills/karsa-handoff/SKILL.md) | whoever resumes |
