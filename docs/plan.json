@@ -1,0 +1,214 @@
+[
+  {
+    "number": 2,
+    "version": "0.2",
+    "priority": "P0",
+    "title": "Define the studio component inventory and state matrix",
+    "depends_on": []
+  },
+  {
+    "number": 3,
+    "version": "0.2",
+    "priority": "P0",
+    "title": "Make semantic tokens the source for studio themes",
+    "depends_on": [
+      2
+    ]
+  },
+  {
+    "number": 4,
+    "version": "0.2",
+    "priority": "P0",
+    "title": "Render the interactive component and state showcase",
+    "depends_on": [
+      2,
+      3
+    ]
+  },
+  {
+    "number": 5,
+    "version": "0.2",
+    "priority": "P0",
+    "title": "Show multiple artboards on a navigable canvas",
+    "depends_on": [
+      2
+    ]
+  },
+  {
+    "number": 6,
+    "version": "0.2",
+    "priority": "P1",
+    "title": "Inspect component properties and preview token edits",
+    "depends_on": [
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "number": 7,
+    "version": "0.2",
+    "priority": "P0",
+    "title": "Fix keyboard, dialog and responsive behavior across the POS flow",
+    "depends_on": [
+      4,
+      5
+    ]
+  },
+  {
+    "number": 8,
+    "version": "0.3",
+    "priority": "P0",
+    "title": "Complete the product, domain and architecture starter pack",
+    "depends_on": [
+      2
+    ]
+  },
+  {
+    "number": 9,
+    "version": "0.3",
+    "priority": "P1",
+    "title": "Promote clinic booking into a second worked specification",
+    "depends_on": [
+      8
+    ]
+  },
+  {
+    "number": 10,
+    "version": "0.4",
+    "priority": "P0",
+    "title": "Version and validate API contracts and fixtures",
+    "depends_on": [
+      8
+    ]
+  },
+  {
+    "number": 11,
+    "version": "0.4",
+    "priority": "P0",
+    "title": "Create a reference service and shared provider tests",
+    "depends_on": [
+      10
+    ]
+  },
+  {
+    "number": 12,
+    "version": "0.4",
+    "priority": "P0",
+    "title": "Generate a typed client and connect a frontend adapter to the mock",
+    "depends_on": [
+      10
+    ]
+  },
+  {
+    "number": 13,
+    "version": "0.4",
+    "priority": "P0",
+    "title": "Run the same checkout journey against mock and provider",
+    "depends_on": [
+      11,
+      12
+    ]
+  },
+  {
+    "number": 14,
+    "version": "0.5",
+    "priority": "P0",
+    "title": "Validate traceability and report change impact",
+    "depends_on": [
+      9,
+      10
+    ]
+  },
+  {
+    "number": 15,
+    "version": "0.5",
+    "priority": "P1",
+    "title": "Rehearse a breaking requirement change from brief to review",
+    "depends_on": [
+      13,
+      14
+    ]
+  },
+  {
+    "number": 16,
+    "version": "0.6",
+    "priority": "P0",
+    "title": "Package independent frontend, backend and QA assignments",
+    "depends_on": [
+      13,
+      14
+    ]
+  },
+  {
+    "number": 17,
+    "version": "0.6",
+    "priority": "P0",
+    "title": "Test session recovery with stale and interrupted work",
+    "depends_on": [
+      16
+    ]
+  },
+  {
+    "number": 18,
+    "version": "0.7",
+    "priority": "P0",
+    "title": "Scaffold a project safely with a minimal CLI",
+    "depends_on": [
+      8,
+      10,
+      17
+    ]
+  },
+  {
+    "number": 19,
+    "version": "0.7",
+    "priority": "P1",
+    "title": "Document and test portable coding-agent integrations",
+    "depends_on": [
+      18
+    ]
+  },
+  {
+    "number": 20,
+    "version": "0.8",
+    "priority": "P1",
+    "title": "Build a searchable gallery and complete the expense example",
+    "depends_on": [
+      7,
+      9,
+      14
+    ]
+  },
+  {
+    "number": 21,
+    "version": "0.9",
+    "priority": "P0",
+    "title": "Automate regression checks and rehearse upgrades",
+    "depends_on": [
+      6,
+      7,
+      15,
+      19,
+      20
+    ]
+  },
+  {
+    "number": 22,
+    "version": "1.0",
+    "priority": "P0",
+    "title": "Decide licensing and document contribution boundaries",
+    "depends_on": [],
+    "decision": "Owner selects the project license"
+  },
+  {
+    "number": 23,
+    "version": "1.0",
+    "priority": "P0",
+    "title": "Review the stable release candidate and migration guide",
+    "depends_on": [
+      21,
+      22
+    ]
+  }
+]

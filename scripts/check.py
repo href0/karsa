@@ -97,5 +97,7 @@ def check_orders():
 
 
 if __name__ == "__main__":
+    import sys
+    subprocess.run([sys.executable, str(ROOT / "scripts/next.py")], check=True)
     check_docs()
     check_orders()

@@ -1,5 +1,7 @@
 # Roadmap
 
+[Implementation issues and dependencies](PLAN.md) · [Live tracker](https://github.com/href0/karsa/issues/1) · [Resume a session](HANDOFF.md)
+
 | Milestone | Scope | Exit evidence |
 |---|---|---|
 | 0.1 Foundation | Instructions, templates, gallery, POS lifecycle | Local review and smoke tests |
