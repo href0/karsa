@@ -86,6 +86,58 @@ for (const close of [(p) => p.key("Escape"), (p) => p.press("untrace")]) {
   assert.equal(p.view(), chosen, "a screen that is chosen during a filter does not keep its place");
 }
 
+// The canvas and the prototype agree. A screen looks the same on its board and on its device, the walk that a person makes ends in the drawn screens, and the mock allows exactly what the canvas says that a role may do.
+let walked = 0;
+for (const [name, index] of [["lereng", at("examples/lereng/studio/index.html")], ["rantang", at("examples/rantang/blueprint/index.html")]]) {
+  const x = openPage(index).Studio.project(), { from, devices } = x.prototype, inner = (html) => html.replace(/^<div class="(?:dk)?">([\s\S]*)<\/div>$/, "$1");
+  for (const [key, b] of Object.entries(x.boards)) {
+    const make = b.kind === "scr" && from(b.id); if (!make) continue;
+    const state = make(), dev = state.dev || Object.keys(devices)[0], html = b.html();
+    // The first drawing of Rantang shows a meal that was picked but not sent, which no start of the prototype has.
+    if (name === "rantang" && b.id === "SCR-01") { state.phone.pick = "pecel"; assert.ok(html.includes("Change my choice")); }
+    assert.ok([html, inner(html)].includes(devices[dev].html(state)), `${name}: the board ${key} differs from the prototype`); walked++;
+  }
+}
+{
+  const p = openPage(at("examples/lereng/studio/index.html")), x = p.Studio.project(), begin = x.prototype.begin, { from, devices, api } = x.prototype;
+  let state; x.prototype.begin = (s) => begin((state = s));
+  const act = (name) => p.use("stage", { act: name, dev: "c" }), type = (field, value) => p.use("stage", { in: field, value, dev: "c" }, "input"), show = () => devices.c.html(state), drawn = (id) => { const s = from(id)(); return devices.c.html(s); };
+  const both = (code) => { const { goods, deposit } = state.db.bookings.find((b) => b.code === code); return `${goods} ${deposit}`; }, sent = (op) => state.log.filter((l) => l.op === op).length;
+  const gone = (html) => html.replace(/<[^>]+>/g, " ");
+
+  // Hand-over: a short amount is refused in the field, corrected, and only then the gear may leave.
+  p.press("sc:penuh"); p.use("stage", { act: "next", dev: "r" }); p.use("stage", { act: "book", dev: "r" }); p.settle();
+  const mine = state.mine, due = state.db.bookings.find((b) => b.code === mine); assert.ok(mine);
+  p.press("help:ambil"); assert.equal(both(mine), "BOOKED NONE");
+  type("pay", "1000"); assert.match(show(), /data-error/); assert.match(show(), /aria-invalid="true"/); assert.match(show(), /data-act="paid" disabled/);
+  type("pay", String(due.rent + due.deposit_amount)); assert.doesNotMatch(show(), /data-error/); assert.doesNotMatch(show(), /data-act="paid" disabled/);
+  act("paid"); act("paid"); assert.match(show(), /aria-busy="true"/); p.settle(); assert.equal(sent("recordPayment"), 1, "a second press sends the payment again");
+  assert.equal(both(mine), "BOOKED HELD"); assert.match(show(), /data-act="hand" disabled/);
+  due.units.forEach((u) => act(`tick:${u}`)); act("hand"); act("hand"); p.settle(); assert.equal(sent("handOver"), 1); assert.equal(both(mine), "OUT HELD");
+  // Return: the gear is back while the money stays held, also after a refused deduction. Only the owner may go above the limit.
+  p.press("help:kembali"); act("back"); act("back"); p.settle(); assert.equal(sent("returnGear"), 1); assert.equal(both(mine), "RETURNED HELD");
+  type("dmg", "150000"); act("settle"); act("settle"); p.settle(); assert.equal(sent("settleDeposit"), 1); assert.equal(both(mine), "RETURNED HELD");
+  assert.match(gone(show()), /Perlu persetujuan pemilik/); assert.match(show(), /data-act="settle" disabled/);
+  p.press("role:pemilik"); act("settle"); p.settle(); assert.equal(both(mine), "RETURNED SETTLED");
+
+  // The same steps on the bookings that the canvas shows end in the drawn screens.
+  p.press("sc:potongan"); act("back"); p.settle(); act("dmg:50000"); assert.equal(show(), drawn("SCR-04"), "SCR-04 differs from the prototype after its steps");
+  act("dmg:150000"); act("settle"); p.settle(); assert.equal(show(), drawn("SCR-05"), "SCR-05 differs from the prototype after its steps");
+  act("tab:serah"); act("pick:L-0402"); for (const u of ["T4-1", "CR-1", "CR-2"]) act(`tick:${u}`);
+  assert.match(show(), /3 dari 3/); assert.match(drawn("SCR-03"), /3 dari 3/);
+
+  // The table of roles on the canvas, one operation at a time.
+  const rows = [...x.boards.rules.html().matchAll(/<tr data-id="(\w+)">(.*?)<\/tr>/g)].map(([, op, cells]) => [op, [...cells.matchAll(/<td>(.*?)<\/td>/g)].slice(1).map(([, c]) => gone(c).trim())]);
+  assert.equal(rows.length, Object.values(x.boards).filter((b) => b.kind === "op").length, "an operation has no row in the table of roles");
+  for (const [op, cells] of rows) for (const [i, role] of ["penyewa", "petugas", "pemilik"].entries()) {
+    const [, method, path] = x.boards[`op-${op.toLowerCase()}`].html().match(/class="k-path"><b class="(\w+)">\w+<\/b>([^<]+)</), ask = (body, db = from("SCR-04")().db) => api(db, { role, method, path: path.replace("{code}", "L-0398"), key: "k", body });
+    assert.equal(ask({}).body.code === "FORBIDDEN", cells[i] === "Tidak", `${op}: the canvas says ${cells[i]} to ${role}, the mock disagrees`);
+    const limit = cells[i].match(/^≤ Rp([\d.]+)$/); if (!limit) { if (op === "settleDeposit" && cells[i] === "Boleh") assert.equal(ask({ damage_fee: 150000 }).status, 200); continue; }
+    const most = +limit[1].replace(/\./g, "");
+    assert.equal(ask({ damage_fee: most }).status, 200); assert.equal(ask({ damage_fee: most + 1 }).body.code, "OWNER_APPROVAL_REQUIRED");
+  }
+}
+
 // Every component of a drawn project can be tried in every state, variant and size. Trying changes neither the running scenario nor a board, and starting over brings the example back.
 let tried = 0;
 for (const [name, index] of [["lereng", at("examples/lereng/studio/index.html")], ["rantang", at("examples/rantang/blueprint/index.html")]]) {
@@ -234,4 +286,4 @@ try {
   assert.ok(Object.values(next.Studio.project().boards).some((b) => b.html().includes('to <span class="k-id" data-id="BR-01">BR-01</span> and')), "an ID in backticks is not linked");
   assert.ok(!build(fresh, { check: true }).open.some((x) => /out of date/.test(x)));
 } finally { rmSync(fresh, { recursive: true, force: true }); }
-console.log(`Studio: ${compared} IDs of ${Object.keys(pages).length} examples linked as in trace.mjs, ${code.length} files, ${shape(words.en).length} words in two languages and a new project verified, token edits of 2 examples copied and applied, ${tried} examples tried without changing a scenario`);
+console.log(`Studio: ${compared} IDs of ${Object.keys(pages).length} examples linked as in trace.mjs, ${code.length} files, ${shape(words.en).length} words in two languages and a new project verified, token edits of 2 examples copied and applied, ${walked} boards equal to the prototype, ${tried} examples tried without changing a scenario`);

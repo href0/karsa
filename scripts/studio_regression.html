@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Studio interaction regression</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 20px; max-width: 900px; } pre { white-space: pre-wrap; } iframe { border: 1px solid #888; display: block; margin-top: 20px; }
+</style>
+<h1>Studio interaction regression</h1>
+<p>Serve the repository (<code>python3 -m http.server</code>) and open <code>/scripts/studio_regression.html</code>. Add <code>?size=360</code> or <code>?project=rantang</code> to run a part. The page works through Lereng and Rantang in frames of a fixed size. It moves focus and sends the same events as a keyboard or a finger, but the browser marks them as scripted: the Tab key itself, a real finger and a screen reader need a person.</p>
+<pre id="out" role="status">Running</pre>
+<div id="room"></div>
+<script>
+const SIZES = { 360: [360, 740], 390: [390, 844], 768: [768, 1024], 1440: [1440, 900], "1440 at 200%": [720, 450] }; // zoom halves the page's own pixels, so half a window gives the same layout
+const PROJECTS = { lereng: "../examples/lereng/studio/index.html", rantang: "../examples/rantang/blueprint/index.html" };
+const ask = new URLSearchParams(location.search), results = [], notes = new Set();
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+const CONTROL = "button, input, select, textarea, summary, a[href], [tabindex]";
+
+async function openFrame(project, [width, height]) {
+  const frame = document.createElement("iframe"); frame.width = width; frame.height = height; frame.title = `${project} at ${width} px`;
+  document.getElementById("room").replaceChildren(frame);
+  await new Promise((done) => { frame.onload = done; frame.src = PROJECTS[project]; });
+  const win = frame.contentWindow, doc = frame.contentDocument;
+  for (let n = 0; n < 100 && !doc.querySelector("#insp *"); n++) await wait(50);
+  await doc.fonts.ready; await wait(100);
+  win.Element.prototype.setPointerCapture = () => {}; // refuses the pointer of a scripted event
+  return { win, doc };
+}
+
+/* One run of one project at one size. */
+async function run(project, size, label) {
+  const { win, doc } = await openFrame(project, size), $ = (s) => doc.querySelector(s), all = (s) => [...doc.querySelectorAll(s)], slim = size[0] <= 1040;
+  const on = () => doc.activeElement, said = () => $("#say").textContent, name = (n) => (!n ? "nothing" : n === doc.body ? "the page" : `${n.tagName.toLowerCase()} ${n.id ? `#${n.id}` : n.getAttribute("aria-label") || n.dataset.k || n.dataset.act || n.textContent.trim().slice(0, 40)}`);
+  const ok = (good, what, more = "") => results.push({ where: `${project} at ${label}`, what, good: !!good, more });
+  const at = (what, want) => { const n = on(), good = typeof want === "string" ? n?.matches(want) : want(n); ok(good, what, `focus is on ${name(n)}`); };
+  const step = () => wait(30), answer = () => wait(520);
+  const seen = (n) => n.checkVisibility({ visibilityProperty: true }) && !n.closest("[inert]") && n.getClientRects().length > 0;
+  const stops = (box = doc) => [...box.querySelectorAll(CONTROL)].filter((n) => n.tabIndex >= 0 && !n.disabled && seen(n));
+  /* A control counts as usable when Tab can reach it, scrolling brings it into the window and nothing lies on top of it. */
+  function usable(n) {
+    if (!n) return "is missing"; if (n.disabled) return "is disabled"; if (!seen(n)) return "is hidden"; if (n.tabIndex < 0) return "is no Tab stop";
+    n.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const r = n.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, hit = doc.elementFromPoint(x, y);
+    return !hit ? `is outside the window at ${Math.round(x)}, ${Math.round(y)}` : n === hit || n.contains(hit) || hit.closest("label")?.contains(n) ? "" : `lies under ${name(hit)}`;
+  }
+  /* Press like Enter on the focused control: the key first, and the click only if nothing stopped the key. */
+  async function press(target, key = "Enter") {
+    const n = typeof target === "string" ? $(target) : target, bad = usable(n);
+    if (bad) { ok(false, `press ${typeof target === "string" ? target : name(n)}`, bad); if (!n) return; }
+    n.focus(); if (on() !== n) ok(false, `focus ${name(n)}`, `focus is on ${name(on())}`);
+    if (n.dispatchEvent(new win.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }))) n.click();
+    await step();
+  }
+  async function key(k, more = {}) { on().dispatchEvent(new win.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...more })); await step(); }
+  async function type(target, value, end = false) {
+    const n = $(target), bad = usable(n); if (bad) return ok(false, `type into ${target}`, bad);
+    n.focus(); n.value = value; n.dispatchEvent(new win.Event("input", { bubbles: true })); if (end) n.dispatchEvent(new win.Event("change", { bubbles: true })); await wait(60);
+  }
+  /* No sideways scrolling, and nothing smaller than 24 px to hit. */
+  function fits(view) {
+    const wide = doc.documentElement.scrollWidth; ok(wide <= win.innerWidth, `${view}: no sideways scrolling`, `${wide} px wide`);
+    const small = stops().filter((n) => !n.closest("#stage, #tryBox") && n.id !== "cv").map((n) => [n, (n.closest("label") || n).getBoundingClientRect()]).filter(([, r]) => r.width < 23.9 || r.height < 23.9);
+    ok(!small.length, `${view}: targets of the studio are at least 24 px`, small.map(([n, r]) => `${name(n)} ${Math.round(r.width)}x${Math.round(r.height)}`).join(", "));
+    const lost = stops().filter((n) => !n.closest("#stage")).map((n) => [n, usable(n)]).filter(([, bad]) => bad);
+    ok(!lost.length, `${view}: every control can be reached`, lost.map(([n, bad]) => `${name(n)} ${bad}`).slice(0, 6).join(", "));
+  }
+  const modal = (d, view) => {
+    ok(d.matches(":modal") && d.contains(on()), `${view}: focus moves into the dialog`, `focus is on ${name(on())}`);
+    ok(d.contains($("#say")), `${view}: messages are read out inside the dialog`);
+    const r = d.getBoundingClientRect(), tops = new Set([...d.querySelectorAll("header .k-b")].map((n) => Math.round(n.getBoundingClientRect().top)));
+    ok(r.left >= 0 && r.right <= win.innerWidth && r.top >= 0 && r.bottom <= win.innerHeight, `${view}: the dialog fits the window`, `${Math.round(r.width)}x${Math.round(r.height)}`); ok(tops.size === 1, `${view}: the buttons stay on one row`);
+    const lost = stops(d).map((n) => [n, usable(n)]).filter(([, bad]) => bad); ok(!lost.length, `${view}: every control can be reached`, lost.map(([n, bad]) => `${name(n)} ${bad}`).join(", "));
+    ok(stops(d).every((n) => n.getAttribute("aria-label") || n.textContent.trim() || n.labels?.length || n.id === "tryBox"), `${view}: every control has a name`);
+  };
+
+  /* ----- Canvas ----- */
+  fits("canvas");
+  await press("#files"); modal($("#dlg"), "files"); await press('#dlg [data-k="closedlg"]'); at("files: closing returns to its button", "#files");
+
+  const find = async (words) => { if (slim) { if (!doc.body.classList.contains("tree")) await press("#tbtn"); at("contents: opening moves to the search field", "#find"); } await type("#find", words); };
+  await find("SCR-01");
+  if (slim) { fits("contents"); $("#cv").focus(); await step(); ok(!doc.body.classList.contains("tree"), "contents: moving on closes the panel"); await press("#tbtn"); await key("Escape"); at("contents: Escape returns to its button", "#tbtn"); await find("SCR-01"); }
+  $("#find").focus(); await key("Enter"); await wait(80);
+  at("search: Enter opens the first result and stays on the canvas", slim ? "#cv" : "#find"); ok(/SCR-01/.test($("#insp").textContent), "search: the inspector shows the screen");
+  $("#cv").focus(); await key("Enter"); const first = said(); ok(/^CMP-\d+ .*, 1 (dari|of) \d+$/.test(first), "canvas: Enter selects the first component", first);
+  await key("Enter"); const second = said(); ok(/, 2 (dari|of) /.test(second), "canvas: Enter goes to the next one", second);
+  await key("Enter", { shiftKey: true }); ok(said() === first, "canvas: Shift and Enter go back", said());
+  const cmp = first.split(" ")[0]; ok($("#insp").textContent.includes(cmp), "canvas: the inspector shows the component");
+  if (slim) {
+    await press("#insp #grab"); ok($("#insp #grab").getAttribute("aria-expanded") === "true", "inspector: the sheet opens"); fits("inspector");
+    stops($("#insp"))[1].focus(); await key("Escape"); at("inspector: Escape closes the sheet and returns to its button", "#insp #grab"); ok(!doc.body.classList.contains("sheet"), "inspector: the sheet is closed");
+    await press("#insp #grab");
+  }
+  await press(`#insp [data-k="try:${cmp}"]`); modal($("#try"), "try"); await press('#try [data-k="try-close"]'); at("try: closing returns to its button", `[data-k="try:${cmp}"]`);
+  if (slim) await press("#insp #grab");
+  $("#cv").focus(); await key("Escape"); ok(/SCR-01/.test($("#insp h2")?.parentElement.textContent), "canvas: Escape goes back to the screen");
+
+  /* Token edits: a refused value, a correction, and a copy that the browser refuses. */
+  const color = project === "lereng" ? "accent.now" : "action.primary", hex = `#insp [data-t="hex:${color}"]`;
+  await find(color); $("#find").focus(); await key("Enter"); await wait(80);
+  const was = $(hex).value; await type(hex, "#12"); ok($(hex).getAttribute("aria-invalid") === "true" && /#1D5C4A/.test($(`[id="con-${color}"]`).textContent), "token: a wrong code says so in its row");
+  $(hex).dispatchEvent(new win.Event("change", { bubbles: true })); await wait(80); ok(said().startsWith("#12 "), "token: the refusal is read out", said()); ok($(hex).value === was, "token: the earlier value stays"); at("token: focus stays in the field", hex);
+  await type(hex, "#0A7A3C", true); at("token: a correct code keeps focus", hex);
+  win.navigator.clipboard && Object.defineProperty(win.navigator, "clipboard", { configurable: true, value: { writeText: () => Promise.reject(new Error("no")) } });
+  await press('#insp [data-k="copytok"]'); await step(); modal($("#dlg"), "refused copy"); ok(win.getSelection().toString().includes(color), "refused copy: the text is selected"); await press('#dlg [data-k="closedlg"]'); at("refused copy: closing returns to its button", '[data-k="copytok"]');
+  await press('#insp [data-k="reset"]'); ok($("#insp").contains(on()), "token: focus stays in the inspector after a reset", name(on()));
+  if (slim) { await key("Escape"); at("token: Escape closes the sheet", "#insp #grab"); }
+
+  /* Touch: tap, drag with one finger, pinch with two. */
+  const cv = $("#cv"), finger = (kind, id, x, y) => (doc.elementFromPoint(x, y) || cv).dispatchEvent(new win.PointerEvent(kind, { pointerId: id, pointerType: "touch", isPrimary: id === 1, clientX: x, clientY: y, bubbles: true, cancelable: true }));
+  await find("SCR-01"); $("#find").focus(); await key("Enter"); await wait(700);
+  const box = cv.getBoundingClientRect(), place = () => $("#world").style.transform, scale = () => +place().match(/scale\(([\d.]+)\)/)?.[1];
+  const target = all('.k-bw[data-b="scr-01"] [data-c]').map((n) => n.getBoundingClientRect()).find((r) => { const x = r.left + r.width / 2, y = r.top + r.height / 2; return x > box.left && x < box.right && y > box.top && y < box.bottom && doc.elementFromPoint(x, y)?.closest("#world"); });
+  if (target) { const x = target.left + target.width / 2, y = target.top + target.height / 2; finger("pointerdown", 1, x, y); finger("pointerup", 1, x, y); await step(); ok(/CMP-\d+/.test($("#insp h2").parentElement.textContent), "touch: a tap selects a component", $("#insp h2").textContent); } else ok(false, "touch: a component is in view");
+  await wait(400);
+  const x = box.left + box.width / 2, y = box.top + 90, from = place(); finger("pointerdown", 1, x, y); finger("pointermove", 1, x + 30, y + 20); finger("pointerup", 1, x + 30, y + 20); await step(); ok(place() !== from, "touch: one finger moves the canvas");
+  const small = scale(); finger("pointerdown", 1, x - 20, y); finger("pointerdown", 2, x + 20, y); finger("pointermove", 2, x + 60, y); finger("pointerup", 1, x - 20, y); finger("pointerup", 2, x + 60, y); await step(); ok(scale() > small * 1.5, "touch: two fingers zoom", `${small} to ${scale()}`);
+
+  /* ----- Prototype ----- */
+  const act = (name) => `.k-dev.on [data-act="${name}"]`, side = (k) => `#side [data-k="${k}"]`, inDevice = (n) => !!n?.closest(".k-dev.on") && n !== doc.body;
+  const pressSide = async (k) => { if (slim && !doc.body.classList.contains("sheet")) await press("#side #grab"); await press(side(k)); }, shut = async () => { if (slim && doc.body.classList.contains("sheet")) await press("#side #grab"); };
+  const log = () => all("#side .k-log details").length;
+  const twice = async (name, what) => { const before = log(); await press(act(name)); const n = $(act(name)); ok(n?.disabled && n.getAttribute("aria-busy") === "true", `${what}: the button waits for the answer`); at(`${what}: focus waits beside the button`, inDevice); n?.click(); await key("Enter"); await answer(); ok(log() === before + 1, `${what}: a second press sends nothing`, `${log() - before} requests`); };
+  await press("#mPlay"); fits("prototype");
+  if (slim) { await press("#side #grab"); fits("scenarios"); await press("#side #grab"); }
+
+  if (project === "rantang") {
+    await press(act("pick:pecel")); at("lunch: focus stays on the meal", act("pick:pecel"));
+    await twice("save", "lunch"); at("lunch: focus stays on the phone after the answer", inDevice);
+    await press(act("pick:gudeg")); await pressSide("close"); at("lunch: the clock keeps focus in the panel", (n) => !!n?.closest("#side")); await shut();
+    await twice("save", "late lunch"); at("late lunch: focus moves to the refusal", '[role="alert"]'); ok($(act("pick:soto")).disabled, "late lunch: the list is closed");
+    return;
+  }
+
+  await pressSide("sc:penuh"); await shut();
+  if ($(".k-tabs").checkVisibility()) { await press('.k-tabs [data-k="dev:c"]'); at("device: focus stays on its tab", '.k-tabs [data-k="dev:c"]'); await press('.k-tabs [data-k="dev:r"]'); }
+  else { await press('.k-sw[data-k="dev:c"]'); at("device: focus moves into the device", '.k-dev.c > .k-sh'); await press('.k-sw[data-k="dev:r"]'); }
+  await press(act("next")); at("booking: focus moves to the next step", (n) => inDevice(n) && n.matches("h1, h2"));
+  await twice("book", "booking"); at("booking: focus moves to the ticket", (n) => inDevice(n) && n.matches("h1, h2"));
+
+  await pressSide("help:ambil"); at("side: focus goes on to the current step", (n) => !!n?.closest("#side")); await shut();
+  const field = '.k-dev.on [data-in="pay"]'; await type(field, "1000"); at("amount: focus stays in the field", field); ok($(field).getAttribute("aria-invalid") === "true" && /^Kurang Rp/.test(said()), "amount: a short amount is read out", said()); ok($(act("paid")).disabled, "amount: a short amount cannot be sent");
+  await type(field, "9000000"); ok(!$(field).hasAttribute("aria-invalid") && said() === "" && !$(act("paid")).disabled, "amount: the correction clears the message", said());
+  await twice("paid", "payment"); at("payment: focus stays with the money", inDevice);
+  for (const n of all('.k-dev.on [data-act^="tick:"]').map((b) => b.dataset.act)) { await press(act(n)); at("hand-over: focus stays on the unit", act(n)); }
+  await twice("hand", "hand-over"); at("hand-over: focus stays on the counter", inDevice); ok(/Alat sudah dibawa|Pilih satu pesanan|Rincian/.test($(".k-dev.c").textContent), "hand-over: the gear is out");
+  await pressSide("help:kembali"); await shut();
+  await twice("back", "return"); at("return: focus stays on the counter", inDevice);
+  await press(act("dmg:150000")); at("deduction: focus stays on the amount", act("dmg:150000"));
+  await twice("settle", "refused deduction"); at("refused deduction: focus moves to the refusal", '.k-dev.on [role="alert"]'); ok(/Perlu persetujuan pemilik/.test(on().textContent), "refused deduction: the refusal says why");
+  ok(!usable(on().querySelector("button")), "refused deduction: the way out can be reached", usable(on().querySelector("button")));
+  await press('.k-dev.on [role="alert"] [data-act="role:pemilik"]'); at("refused deduction: focus returns to the button that was refused", act("settle"));
+  await twice("settle", "settlement"); at("settlement: focus stays on the counter", inDevice);
+
+  await press(act("tab:papan")); await press(act("new")); at("new rental: focus moves into the panel", '[data-panel="baru"] h2');
+  await press(act("close")); at("new rental: closing returns to its button", act("new"));
+  await press(act("new")); await key("Escape"); at("new rental: Escape returns to its button", act("new"));
+  const bar = all('.k-dev.on .bar[data-act^="open:"]').find((n) => !usable(n)), code = bar?.dataset.act; if (bar) { await press(bar); at("details: focus moves into the panel", "[data-panel] h2"); await key("Escape"); at("details: Escape returns to the booking", act(code)); } else ok(false, "details: a booking can be reached");
+  const tight = Math.min(...all(".k-dev.on button:enabled").filter(seen).map((n) => { const r = n.getBoundingClientRect(); return Math.min(r.width, r.height); }));
+  if (tight < 24) notes.add(`Lereng at ${label}: the counter is drawn smaller than its real size, its smallest button measures ${Math.round(tight)} px.`);
+}
+
+(async () => {
+  const out = document.getElementById("out");
+  for (const project of Object.keys(PROJECTS)) for (const [label, size] of Object.entries(SIZES)) {
+    if ((ask.get("project") || project) !== project || (ask.get("size") || label) !== label) continue;
+    out.textContent = `Running ${project} at ${label}`;
+    try { await run(project, size, label); } catch (e) { results.push({ where: `${project} at ${label}`, what: "the run stopped", good: false, more: e.stack }); }
+  }
+  const bad = results.filter((r) => !r.good);
+  out.textContent = `${bad.length || !results.length ? "FAILED" : "PASSED"}: ${results.length - bad.length} of ${results.length} checks\n${bad.map((r) => `- ${r.where}: ${r.what} (${r.more})`).join("\n")}\n${[...notes].join("\n")}`;
+  document.title = `${bad.length ? "FAILED" : "PASSED"} ${document.title}`;
+})();
+</script>
+</html>

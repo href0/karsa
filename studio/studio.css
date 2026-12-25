@@ -16,6 +16,7 @@ body { font: 450 14px/1.45 Geist, system-ui, sans-serif; background: var(--k-bg)
 .k-b.ln { box-shadow: inset 0 0 0 1px var(--k-line); }
 .k-b:disabled { opacity: .45; cursor: default; background: none; }
 :is(#bar, #tree, #insp, #side, #dock, #imp, #dlg, #try header, #tryUi, #cv, .k-sw) :focus-visible, #cv:focus-visible { outline: 2px solid var(--k-acc); outline-offset: 2px; }
+.k-dev > .k-sh:focus-visible { outline: 3px solid var(--k-acc); outline-offset: 3px; } .k-dev.pho > .k-sh:focus-visible { outline-offset: 14px; }
 #cv:focus-visible { outline: 0; } .kbd #cv:focus-visible { outline: 2px solid var(--k-acc); outline-offset: -3px; }
 
 #bar { display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--k-panel); border-bottom: 1px solid var(--k-line); position: relative; z-index: 30; }
@@ -34,7 +35,7 @@ body.play :is(#tree, #cv, #insp, #tbtn), body:not(.play) :is(#play, #side) { dis
 
 /* Left panel */
 #tree, #insp, #side { background: var(--k-panel); overflow: auto; scrollbar-width: thin; min-width: 0; }
-#tree { border-right: 1px solid var(--k-line); display: flex; flex-direction: column; }
+#tree { border-right: 1px solid var(--k-line); display: flex; flex-direction: column; scroll-padding: 60px 0 84px; } /* what gets focus stays clear of the two sticky ends */
 #insp, #side { border-left: 1px solid var(--k-line); }
 .k-find { position: sticky; top: 0; background: var(--k-panel); padding: 10px 10px 8px; z-index: 2; }
 .k-find input, .k-hex { font: inherit; font-size: 16px; color: inherit; width: 100%; height: 38px; border: 0; border-radius: 8px; padding: 0 11px; background: var(--k-hov); }
@@ -158,7 +159,7 @@ body.play :is(#tree, #cv, #insp, #tbtn), body:not(.play) :is(#play, #side) { dis
 .k-in h2 { font-size: 19px; line-height: 1.2; letter-spacing: -.4px; font-weight: 650; margin: 0; }
 .k-in h3 { font-size: 13.5px; font-weight: 600; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; min-height: 20px; }
 .k-in p { margin: 0; } .k-in .m { color: var(--k-mut); }
-.k-in button.k-id { border: 0; font-size: 13px; }
+.k-in button.k-id { border: 0; font-size: 13px; min-height: 24px; }
 .k-in button.k-id:hover { background: var(--k-acc); color: var(--k-on); }
 .k-ids { display: flex; flex-wrap: wrap; gap: 5px; }
 .k-pre { border-radius: 12px; box-shadow: inset 0 0 0 1px var(--k-line); padding: 18px 14px; display: grid; justify-items: center; gap: 12px; overflow: hidden; }
@@ -223,16 +224,16 @@ body.play :is(#tree, #cv, #insp, #tbtn), body:not(.play) :is(#play, #side) { dis
 #dlg pre { margin: 0; padding: 18px 20px; overflow: auto; font: 500 13px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
 
 /* Try a component */
-#try { border: 0; padding: 0; border-radius: 16px; background: var(--k-panel); color: inherit; width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); box-shadow: 0 30px 100px rgb(0 0 0 / .4); overflow: auto; } #try::backdrop { background: rgb(0 0 0 / .45); }
+#try { border: 0; padding: 0; border-radius: 16px; background: var(--k-panel); color: inherit; width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); box-shadow: 0 30px 100px rgb(0 0 0 / .4); overflow: auto; scroll-padding-top: 68px; } #try::backdrop { background: rgb(0 0 0 / .45); }
 #try header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 12px 12px 20px; position: sticky; top: 0; z-index: 2; background: var(--k-panel); } #try h2 { flex: 1 1 200px; min-width: 0; margin: 0; font-size: 17px; font-weight: 650; }
 #tryBox { display: grid; justify-items: center; align-content: center; min-height: 240px; padding: 32px 20px; overflow: auto; background: var(--k-p0); color: var(--k-i0); border-block: 1px solid var(--k-line); outline: 0; user-select: text; } .dk #tryBox { background: var(--k-p1); color: var(--k-i1); } #tryBox:focus-visible { outline: 2px solid var(--k-acc); outline-offset: -4px; }
 #tryUi { display: grid; gap: 16px; padding: 16px 20px 0; } #tryUi h3 { font-size: 13.5px; font-weight: 600; margin: 0 0 8px; } #try p { margin: 0; } #tryUi .m { color: var(--k-mut); } #tryAct { padding: 8px 20px 18px; min-height: 48px; font-weight: 550; } #tryAct code { font: 500 13px var(--mono); }
-#say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#say { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 
 @media (max-width: 1040px) {
   main, body.play main { grid-template-columns: minmax(0, 1fr); }
-  #tree { position: absolute; inset: 0 auto 0 0; width: min(300px, 84vw); z-index: 20; box-shadow: 0 0 40px rgb(0 0 0 / .3); transform: translateX(-105%); visibility: hidden; transition: transform .22s, visibility .22s; } body.tree #tree { transform: none; visibility: visible; }
-  #insp, #side { position: absolute; inset: auto 0 0 0; max-height: 62%; z-index: 15; border: 0; border-radius: 18px 18px 0 0; box-shadow: 0 -6px 34px rgb(0 0 0 / .22); }
+  #tree { position: absolute; inset: 0 auto 0 0; width: min(300px, 84vw); z-index: 20; box-shadow: 0 0 40px rgb(0 0 0 / .3); transform: translateX(-105%); visibility: hidden; transition: transform .22s, visibility .22s; } body.tree #tree { transform: none; visibility: visible; transition: transform .22s; } /* visible at once, so that it can take focus */
+  #insp, #side { position: absolute; inset: auto 0 0 0; max-height: 62%; z-index: 15; border: 0; border-radius: 18px 18px 0 0; box-shadow: 0 -6px 34px rgb(0 0 0 / .22); scroll-padding-top: 60px; }
   #grab, .k-tabs { display: flex; }
   #side > * { flex: none; } .k-tabs[hidden] { display: none; }
   #grab { flex: none; position: sticky; top: 0; z-index: 3; width: 100%; background: var(--k-panel); border: 0; color: inherit; font: inherit; font-weight: 600; align-items: center; justify-content: space-between; gap: 10px; padding: 0 18px; height: 52px; cursor: pointer; text-align: left; } #grab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #grab .i { transition: transform .2s; }
@@ -243,10 +244,14 @@ body.play :is(#tree, #cv, #insp, #tbtn), body:not(.play) :is(#play, #side) { dis
   .k-tabs { position: sticky; top: 0; left: 0; z-index: 4; justify-content: center; padding: 10px 12px 0; } .k-tabs .k-seg { box-shadow: 0 2px 12px rgb(0 0 0 / .16); }
 }
 @media (max-width: 720px) {
-  #bar { padding: 0 8px; gap: 4px; } #bar h1 span, #bar .k-b:not(.k-seg *) > span { display: none; } #bar .k-b:not(.k-seg *) { width: 40px; padding: 0; height: 40px; } .k-seg .k-b { padding: 0 12px; height: 36px; }
+  #bar { padding: 0 8px; gap: 4px; } #bar h1 span { display: none; } :is(#bar .k-b:not(.k-seg *), :is(#try, #dlg) header .k-b) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* out of sight, still the name of the button */
+  :is(#try, #dlg) header { padding-left: 14px; gap: 4px; } :is(#try, #dlg) header .k-b { flex: none; width: 44px; height: 44px; padding: 0; } #try header { flex-wrap: nowrap; } #try h2 { flex-basis: 0; } #bar .k-b:not(.k-seg *) { width: 40px; padding: 0; height: 40px; } .k-seg .k-b { padding: 0 12px; height: 36px; }
+  #imp { padding-left: 14px; gap: 2px; } #dock .opt { display: none; }
+  #dlg > div { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); } #dlg nav { display: flex; border: 0; border-bottom: 1px solid var(--k-line); padding: 6px 8px; } #dlg nav .k-b { flex: none; }
+}
+@media (max-width: 720px), (pointer: coarse) {
   .k-st button { min-height: 40px; padding-inline: 13px; } .k-in button.k-id { padding: 11px 10px; }
-  #dock .k-b { height: 44px; min-width: 42px; } #imp { padding-left: 14px; gap: 2px; } #imp .k-b { width: 44px; height: 44px; } #dock .opt { display: none; }
-  #dlg > div { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); } #dlg nav { display: flex; border: 0; border-bottom: 1px solid var(--k-line); padding: 6px 8px; } #dlg nav .k-b { flex: none; } #dlg header .k-b span { display: none; }
+  #dock .k-b { height: 44px; min-width: 42px; } #imp .k-b { width: 44px; height: 44px; } .k-sim .k-seg .k-b, .k-act .k-b, .k-sc li .k-b { height: 40px; } #list :is(summary, .k-row) { min-height: 40px; align-items: center; }
 }
 @media (max-width: 420px) { #bar .mk { display: none; } }
 @media (max-width: 385px) { #bar h1 { font-size: 14px; } .k-seg .k-b { padding: 0 9px; } #bar .k-b:not(.k-seg *) { width: 36px; } }
