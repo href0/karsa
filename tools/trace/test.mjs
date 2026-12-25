@@ -151,6 +151,15 @@ await all(cases, ([name, edit, status, expected]) => within(async (dir) => {
   assert.equal(JSON.stringify(readdirSync(dir).map((f) => readFileSync(join(dir, f), "utf8"))), before, `${name}: the check changed a file`);
 }));
 
+// A project on the studio keeps its mock in blueprint/, beside spec/. Its records count as a fixture. The generated copy, other folders and a specification with another name do not.
+await within(async (dir) => {
+  const name = (path) => { const files = spec(); change("TRACEABILITY.md", "data.json#/loan", path)(files); return files; };
+  for (const [folder, path, status] of [["spec", "../blueprint/mock.js#three", 0], ["spec", "../blueprint/mock.js#four", 1], ["spec", "../blueprint/data.js", 1], ["spec", "../blueprint/../other/mock.js", 1], ["docs", "../blueprint/mock.js", 1]]) {
+    write(join(dir, folder), name(path)); write(dir, { "blueprint/mock.js": "three loans", "blueprint/data.js": "three", "other/mock.js": "three" });
+    assert.equal((await run("check", join(dir, folder))).status, status, `${path} from ${folder}/`);
+  }
+});
+
 // Impact of one ID, output for scripts and exit codes.
 await within(async (dir) => {
   write(dir, { ...spec(), "blueprint/data.js": dataFile(spec()) }); // the canvas page holds a copy of every file and is not listed

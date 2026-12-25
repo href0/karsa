@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Gallery regression</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 20px; max-width: 900px; } pre { white-space: pre-wrap; } iframe { border: 1px solid #888; display: block; margin-top: 20px; }
+</style>
+<h1>Gallery regression</h1>
+<p>Serve the repository (<code>python3 -m http.server</code>) and open <code>/scripts/gallery_regression.html</code>. The page works through the example gallery in frames of a fixed size and in both themes, and opens every example from its card. The browser marks its events as scripted: the Tab key itself, a real finger and a screen reader need a person.</p>
+<button type="button" id="go">Start</button>
+<pre id="out" role="status">Press Start and keep this window in front.</pre>
+<div id="room"></div>
+<script>
+const SIZES = [[360, 740], [768, 1024], [1440, 900]], results = [], wait = (ms) => new Promise((done) => setTimeout(done, ms));
+const check = (where, what, good, more = "") => results.push({ where, what, good: !!good, more });
+async function openFrame(src, [width, height]) {
+  const frame = document.createElement("iframe"); frame.width = width; frame.height = height; frame.title = `${src} at ${width} px`;
+  document.getElementById("room").replaceChildren(frame);
+  await new Promise((done) => { frame.onload = done; frame.src = src; });
+  await frame.contentDocument.fonts.ready; await wait(150); frame.contentWindow.focus();
+  return { win: frame.contentWindow, doc: frame.contentDocument };
+}
+const wide = (where, { win, doc }) => check(where, "no sideways scrolling", doc.documentElement.scrollWidth <= win.innerWidth, `${doc.documentElement.scrollWidth} px wide`);
+
+async function gallery(size, theme) {
+  const where = `gallery at ${size[0]} px, ${theme}`, frame = await openFrame("../examples/index.html", size), { win, doc } = frame, $ = (id) => doc.getElementById(id);
+  if (win.getComputedStyle(doc.documentElement).colorScheme !== theme) $("theme").click();
+  check(where, "the theme button works and says so", win.getComputedStyle(doc.documentElement).colorScheme === theme && $("theme").getAttribute("aria-pressed") === String(theme === "dark"));
+  const shown = () => [...doc.querySelectorAll("article")].filter((n) => n.checkVisibility()).map((n) => n.id), total = shown().length;
+  const set = async (id, value) => { $(id).focus(); $(id).value = value; $(id).dispatchEvent(new win.Event("input", { bubbles: true })); await wait(30); };
+  const usable = () => {
+    const stops = [...doc.querySelectorAll("button, input, select, a[href]")].filter((n) => !n.disabled && n.checkVisibility());
+    const bad = stops.filter((n) => { n.scrollIntoView({ block: "center" }); const r = n.getBoundingClientRect(), hit = doc.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.height < 24 || r.width < 24 || r.left < 0 || r.right > win.innerWidth || !(hit && (n === hit || n.contains(hit))); });
+    check(where, `${stops.length} controls are at least 24 px and nothing covers them`, !bad.length, bad.map((n) => n.textContent.trim() || n.id).join(", "));
+  };
+  wide(where, frame); usable();
+  await set("q", "lost answer"); check(where, "a word narrows the list and keeps focus", shown().length < total && shown().length && doc.activeElement === $("q"), shown().join(", "));
+  check(where, "the number is announced", $("count").getAttribute("role") === "status" && $("count").textContent.startsWith(`${shown().length} of ${total}`), $("count").textContent);
+  await set("role", "Cashier"); check(where, "an empty result says why", !shown().length && $("none").checkVisibility() && /lost answer.*Cashier/.test($("why").textContent), $("why").textContent); wide(`${where}, empty`, frame); usable();
+  check(where, "the address keeps the search", win.location.hash === "#q=lost+answer&role=Cashier", win.location.hash);
+  const way = $("ways").firstChild; way.focus(); way.click(); await wait(30); check(where, "a way out brings examples back and moves focus to their number", shown().length && doc.activeElement === $("count"), shown().join(", "));
+  await set("q", "zzz"); check(where, "one wrong word offers all examples", $("ways").children.length >= 1); $("clear").focus(); $("clear").click(); await wait(60);
+  check(where, "Clear shows everything and leaves no focus on a disabled button", shown().length === total && !win.location.hash && doc.activeElement === $("count"));
+  return [...doc.querySelectorAll("article a")].map((a) => a.href);
+}
+async function example(href, size) {
+  const where = `${href.split("/examples/")[1]} at ${size[0]} px`;
+  if (/\.md$/.test(href)) { const answer = await fetch(href); return check(where, "the page exists", answer.ok, String(answer.status)); }
+  const frame = await openFrame(href, size), { doc } = frame; await wait(300);
+  check(where, "it opens with a heading", !!doc.querySelector("h1")?.textContent.trim(), doc.title); wide(where, frame);
+  if (href.endsWith("#prototype")) check(where, "it starts at the scenario", doc.body.classList.contains("play") && !!doc.querySelector('#side [aria-current="step"]'));
+}
+document.getElementById("go").onclick = async () => {
+  results.length = 0; document.getElementById("go").disabled = true; const out = document.getElementById("out"); let links = [];
+  try {
+    for (const size of SIZES) { for (const theme of ["light", "dark"]) { out.textContent = `Running ${size[0]} px, ${theme}`; links = await gallery(size, theme); } for (const href of links) if (size === SIZES[0] || !/\.md$/.test(href)) { out.textContent = `Opening ${href}`; await example(href, size); } }
+  } catch (e) { check("gallery", "the run stopped", false, e.stack); }
+  const bad = results.filter((r) => !r.good);
+  out.textContent = `${bad.length || !results.length ? "FAILED" : "PASSED"}: ${results.length - bad.length} of ${results.length} checks\n${bad.map((r) => `- ${r.where}: ${r.what} (${r.more})`).join("\n")}`;
+  document.getElementById("room").replaceChildren(); document.title = `${out.textContent.split(":")[0]} · Gallery regression`; document.getElementById("go").disabled = false;
+};
+</script>
+</html>

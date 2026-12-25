@@ -13,6 +13,13 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 - **Plan** — The CLI came first, then the studio follow-ups with Lereng as the reference. See [the reasons](PLAN.md#why-the-cli-comes-before-later-stages).
 - **Next** — The command line below copies the studio into a project.
 
+## Example gallery and expenses · #20 · 2026-12-25
+
+- **Done** — [The gallery](../examples/README.md) can be searched and filtered by domain, role and level, and an empty result offers a way out. Its descriptions are in [gallery.js](../examples/gallery.js) and `scripts/check_gallery.mjs` compares them with the files. [Team expenses](../examples/expenses/README.md) is a complete project with a denied self-approval, a decision by another manager and a safe repeat. See ADR-021 in the [decision log](DECISIONS.md).
+- **Checked in hosted Chromium** — [scripts/gallery_regression.html](../scripts/gallery_regression.html) at 360, 768 and 1440 px in both themes, with every example opened from its card. [scripts/studio_regression.html](../scripts/studio_regression.html) now includes the expense prototype.
+- **Still open** — Real touch, screen readers, Safari and Firefox. The expense tests run on the in-page mock only.
+- **Next** — #21 can open both regression pages with a browser driver. It also needs #15.
+
 ## Command line · #18 · 2026-12-25
 
 - **Done** — [`cli/`](../cli/main.mjs) sets up a project from a checkout, updates it and checks it. See [the usage page](CLI.md) and ADR-013 in the [decision log](DECISIONS.md). `python3 scripts/check.py` runs its tests.
@@ -111,7 +118,7 @@ The [upstream adapter](UPSTREAM.md) and [decision log](DECISIONS.md) record the 
 - **Done** — [Clinic booking](../examples/clinic-booking/README.md) is a second worked specification, with a study that reproduces a race for the last seat and a safe alternative.
 - **Template findings** — The starter pack did not fit a schedule in eight places. All eight are now handled in the templates. [The clinic README](../examples/clinic-booking/README.md#where-the-starter-pack-did-not-fit) lists each change.
 - **Still open** — A race against a real service, HTTP, screen readers, touch, Safari and Firefox.
-- **Next** — #14 and #20 can use this example. #18 can copy the revised templates.
+- **Next** — Done since: #14, #18 and #20 used this example and the revised templates.
 
 ## Trace check and impact report · #14 · 2026-12-25
 

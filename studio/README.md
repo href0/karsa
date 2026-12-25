@@ -2,7 +2,7 @@
 
 One canvas for a project's brief, rules, tokens, components, screens, API contract, tests and work packages. It opens from disk, without a build server, packages or network access. The folder holds no product content, so every project uses the same copy.
 
-Three examples in the source repository run on it: [Rantang](https://github.com/href0/karsa/tree/main/examples/rantang), a small one filled from specification files, [Lereng](https://github.com/href0/karsa/tree/main/examples/lereng), a large one written by hand, and [Raka](https://github.com/href0/karsa/tree/main/examples/raka-pos), which shows its specification without a single drawn screen.
+Four examples in the source repository run on it: [Rantang](https://github.com/href0/karsa/tree/main/examples/rantang), a small one filled from specification files, [Team expenses](https://github.com/href0/karsa/tree/main/examples/expenses), one with two phones that was started with the command line, [Lereng](https://github.com/href0/karsa/tree/main/examples/lereng), a large one written by hand, and [Raka](https://github.com/href0/karsa/tree/main/examples/raka-pos), which shows its specification without a single drawn screen.
 
 ## Fill it for a new project
 
@@ -160,7 +160,7 @@ The studio draws a device again after every action. It keeps focus on the same c
 
 | Mark | Effect |
 |---|---|
-| `data-panel="name"` on a panel | Opening it moves focus to its heading. Closing it returns focus to the control that opened it |
+| `data-panel="name"` on a panel | Opening it moves focus to its heading. Closing it returns focus to the control that opened it. Its own buttons, such as Cancel, belong inside it |
 | `role="alert"` on a refusal | Focus moves to a new one. When it goes away, focus returns to the control that was refused |
 | `aria-invalid="true"` on a field, and `data-error` on the message in the same `<label>` | The message is read out while someone types. Another wrapper needs `data-field` |
 
