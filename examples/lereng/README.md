@@ -53,7 +53,7 @@ Roles are chosen in the side panel and carry no security. The mock keeps state i
 | 17 example responses against the schemas with Ajv | All matched |
 | Four scenarios, canvas, inspector and keyboard-only checkout in Chromium 159 | Passed |
 | Widths of 360, 400, 700, 1024, 1280 and 1920 px | No horizontal overflow |
-| [Interaction regression](../../scripts/studio_regression.html) in hosted Chromium, frames of 360, 390, 768, 1440 and 720 × 450 px | Passed, with Rantang 900 of 900 checks |
+| [Interaction regression](../../scripts/studio_regression.html) in hosted Chromium, frames of 360, 390, 768, 1440 and 720 × 450 px | Passed, with Rantang 905 of 905 checks |
 
 Still open: screen readers, a real touch screen, Safari and Firefox, two truly concurrent bookings and real authentication. Three product questions wait for an owner in the [requirements](spec/PRD.md).
 
