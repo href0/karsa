@@ -3,7 +3,7 @@
 import { HOME, MANIFEST, TOOL, VERSION } from "./source.mjs";
 
 const files = (n) => `${n} file${n === 1 ? "" : "s"}`;
-const packages = `npm ci --prefix ${HOME}/tools/contract --ignore-scripts`;
+const packages = `npm ci --prefix ${HOME}/tools/contract --ignore-scripts --no-bin-links`;
 
 export const plain = {
   usage: `${TOOL.name} ${VERSION}

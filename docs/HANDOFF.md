@@ -8,6 +8,12 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 - **Cold trial** — [One run](trials/new-project/README.md) went from a brief to three packages, and fresh frontend, backend and QA agents worked from them without questions. Their branches merged without a conflict or a repair. Its findings on work packages, on `check` and on flows changed the [handoff starter](../templates/HANDOFF.md), [parallel delivery](WORKFLOW.md) and [the command line](CLI.md).
 - **Next** — Judge [#16](https://github.com/href0/karsa/issues/16) with this record. #15 and #17 follow on the same trial project and are the first use of the new starter files by a fresh agent. Sections below record finished work. Where their status differs from GitHub, GitHub counts.
 
+## A new project without detours · 2026-12-25
+
+- **Done** — What stopped a fresh agent in the first cold trial. The mock of the prototype also answers over HTTP, so its rules are written once. The client leaves out an operation that it cannot do, and [the contract rules](CONTRACTS.md#photos-and-other-files) say how to handle files. Provider cases can create a record. Tokens reach the product as a style sheet. The [toolkit guide](../cli/toolkit/README.md) has a short path. See ADR-022 in the [decision log](DECISIONS.md).
+- **Checked** — `scripts/check_mock.mjs` sets up a new project and plays its starter. On a copy of the trial project one mock of 66 lines replaced a second one of 204 and passed the same 14 cases.
+- **Still open** — The new starter prototype has not been seen in a real browser.
+
 ## Shared studio · #27, #25 · 2026-12-25
 
 - **Done** — [`studio/`](../studio/README.md) shows any project's specification, screens, contract, tests and work packages on one canvas. Lereng runs on it. [Rantang](../examples/rantang/README.md) is a second project in another domain, and [Raka](../examples/raka-pos/README.md) has a page from its specification. Opening an ID leaves only what depends on it lit. Closing the filter restores the earlier view. A board lists missing links with their reason. See ADR-011 and ADR-015 in the [decision log](DECISIONS.md).

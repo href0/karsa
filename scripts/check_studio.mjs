@@ -108,6 +108,7 @@ for (const [name, index] of drawn) {
 
   // Hand-over: a short amount is refused in the field, corrected, and only then the gear may leave.
   p.press("sc:penuh"); p.use("stage", { act: "next", dev: "r" }); p.use("stage", { act: "book", dev: "r" }); p.settle();
+  for (const [d, { width }] of Object.entries(devices)) assert.ok(p.html.some((h) => h.includes(`data-dev="${d}" style="width:${width}px"`)), `device ${d} may grow beyond its width`);
   const mine = state.mine, due = state.db.bookings.find((b) => b.code === mine); assert.ok(mine);
   p.press("help:ambil"); assert.equal(both(mine), "BOOKED NONE");
   type("pay", "1000"); assert.match(show(), /data-error/); assert.match(show(), /aria-invalid="true"/); assert.match(show(), /data-act="paid" disabled/);
@@ -270,7 +271,7 @@ try {
   const views = join(fresh, "blueprint/views.js"), art = readFileSync(views, "utf8"), breaks = (text) => { writeFileSync(views, text); try { return build(fresh).open.join("\n"); } catch (e) { return e.message; } finally { writeFileSync(views, art); } };
   assert.match(breaks(`${art}\nmissing();`), /^views\.js line \d+: missing is not defined/);
   assert.match(breaks(`${art}\nconst = 1;`), /^views\.js line \d+: /);
-  assert.match(breaks(art.replace("html: () => `", "html: () => absent + `")), /board scr-01 cannot be drawn, views\.js line \d+: absent is not defined/);
+  assert.match(breaks(art.replace("html: () => first(", "html: () => absent + first(")), /board scr-01 cannot be drawn, views\.js line \d+: absent is not defined/);
   const flow = art.replace("  screens: {", '  flow: [{ from: "scr-01", on: "button", to: "scr-99", label: "x" }],\n  screens: {');
   assert.match(breaks(flow), /the flow points to unknown board scr-99/);
   writeFileSync(views, flow); build(fresh);

@@ -42,7 +42,7 @@ To solve a conflict, move or rename what is in the way. If you changed a file of
 | 2 | Could not run or finish: wrong arguments, no such folder, unreadable manifest, no permission | Same |
 | 3 | – | The setup is in order. The specification has open points, or a check could not run |
 
-A new project gives code 3 until its starter prompts are filled in. `check` lists the prompts that are left, by the exact words of the starter files. Text in code spans and code blocks does not count, so write an address such as `/orders/<name>` as code. Then it runs three commands from the project's own copy, and you can run each by itself: the canvas build with `--check`, the trace check and the contract check. The last two need `npm ci --prefix karsa/tools/contract --ignore-scripts` once per clone. Two more things are read directly:
+A new project gives code 3 until its starter prompts are filled in. `check` lists the prompts that are left, by the exact words of the starter files. Text in code spans and code blocks does not count, so write an address such as `/orders/<name>` as code. Then it runs three commands from the project's own copy, and you can run each by itself: the canvas build with `--check`, the trace check and the contract check. The last two need `npm ci --prefix karsa/tools/contract --ignore-scripts --no-bin-links` once per clone. Two more things are read directly:
 
 - **Fixtures.** The contract check compares a record of `fixtures.json` only when an entry under `valid` in `contract-cases.json` names it with `file` and `at`. Without any such entry this is an open point. Otherwise `check` lists the records that no entry names. A record that is no API data, such as a list of test people, can stay in that list.
 - **Handoff.** `HANDOFF.md` needs an answer behind each label at the top of the starter file. In the table that starts with "Lane" each cell is filled, and each lane has a heading with a list of tasks. A handoff without lanes passes, and `check` says that there are none.
@@ -71,7 +71,7 @@ The canvas build runs the scripts of `blueprint/`, so use `check` on projects yo
 
 ## Update
 
-Pull or check out the version you want in the checkout, then run `init --dry-run` and `init` on the project again. The starter files of the project are not updated. Compare them with `karsa/templates/` when a new version matters to you. An older checkout also replaces files, without a warning.
+Pull or check out the version you want in the checkout, then run `init --dry-run` and `init` on the project again. The starter files of the project are not updated. Compare them with `karsa/templates/` when a new version matters to you. A starter file that the project never had is added, but nothing uses it yet. For example, `blueprint/mock.js` counts only once your `blueprint/index.html` loads it before `views.js`. An older checkout also replaces files, without a warning.
 
 ## Remove
 

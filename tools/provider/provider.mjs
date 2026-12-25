@@ -10,7 +10,7 @@ import { errors, reader } from "../contract/read.mjs";
 
 const USAGE = "Usage: provider.mjs <specification directory> [--url <base address>] [--only <case>] [--show] [--json]";
 const CASES = "provider-cases.json";
-const REQUEST = ["call", "as", "path", "query", "body", "raw", "pad"], ANSWER = ["status", "code", "match"];
+const REQUEST = ["call", "as", "path", "query", "body", "raw", "pad"], ANSWER = ["status", "code", "match"], STATE = ["stored", "returns"];
 const FILE = { reset: "string", identities: "object", path: "object", read: "object", returns: "string", seeds: "object", cases: "array" };
 const CASE = { id: "string", name: "string", seed: "string", repeat: "number", steps: "array" };
 
@@ -88,16 +88,18 @@ export function readCases(dir, api) {
     const steps = c.steps.map((s, n) => {
       const here = `${at} step ${n + 1}`, stored = s.stored && fill(s.stored, here);
       for (const name of Object.keys(stored || {})) if (!read[name]) wrong(here, `"stored" names ${name}, which is no entry of "read"`);
-      if (!s.together) { only(s, [...REQUEST, ...ANSWER, "stored"], here); const r = request(s, here); return { requests: [r], outcomes: [answer(s, r.op, here)], stored }; }
-      only(s, ["together", "outcomes", "stored"], here);
+      const returns = s.returns === undefined ? file.returns : s.returns;
+      if (returns && !Object.hasOwn(read, returns)) wrong(here, `"returns" names ${text(returns)}, which is no entry of "read"`);
+      if (!s.together) { only(s, [...REQUEST, ...ANSWER, ...STATE], here); const r = request(s, here); return { requests: [r], outcomes: [answer(s, r.op, here)], stored, returns }; }
+      only(s, ["together", "outcomes", ...STATE], here);
       if (!(s.together.length > 1 && s.together.length <= 6 && s.outcomes?.length === s.together.length)) wrong(here, `"together" needs 2 to 6 requests and as many "outcomes"`);
       const requests = s.together.map((r) => { only(r, REQUEST, here); return request(r, here); });
       for (const o of s.outcomes) only(o, ANSWER, here);
-      return { requests, outcomes: s.outcomes.map((o) => answer(o, requests.find((r) => responseOf(r.op, o.status))?.op || requests[0].op, here)), stored };
+      return { requests, outcomes: s.outcomes.map((o) => answer(o, requests.find((r) => responseOf(r.op, o.status))?.op || requests[0].op, here)), stored, returns };
     });
     return { ...c, steps };
   });
-  return { reset: file.reset, read, returns: file.returns, seeds, cases };
+  return { reset: file.reset, read, seeds, cases };
 }
 
 export const responseOf = (op, status) => op.responses[status] || op.responses[`${String(status)[0]}XX`] || op.responses.default;
@@ -149,12 +151,14 @@ function mismatch(wanted, answer) {
 /** True when every outcome belongs to one answer, in any order. */
 const pairs = (outcomes, answers) => !outcomes.length || answers.some((a, i) => !mismatch(outcomes[0], a) && pairs(outcomes.slice(1), answers.filter((_, n) => n !== i)));
 
-async function snapshot(base, read, step) {
+/** What is stored, by the names in `read`. A record that does not exist is null. */
+async function snapshot(base, read, step, found) {
   const state = {};
   for (const [name, request] of Object.entries(read)) {
     const answer = await send(base, request);
-    if (answer.problem || answer.status >= 400) throw new Miss(step, `reading ${name}: ${answer.problem || `status ${answer.status}`}`);
-    state[name] = answer.body;
+    if (answer.problem || (answer.status >= 400 && answer.status !== 404)) throw new Miss(step, `reading ${name}: ${answer.problem || `status ${answer.status}`}`);
+    state[name] = answer.status === 404 ? null : answer.body;
+    if (answer.status < 400) found.add(name);
   }
   return state;
 }
@@ -168,21 +172,21 @@ export async function reset(base, path, seed) {
 }
 
 /** One case from a fresh seed. Throws a Miss at the first difference. */
-async function play(base, spec, c, log) {
+async function play(base, spec, c, log, found) {
   await reset(base, spec.reset, spec.seeds[c.seed]);
-  let before = await snapshot(base, spec.read, 0);
-  for (const [i, { requests, outcomes, stored }] of c.steps.entries()) {
+  let before = await snapshot(base, spec.read, 0, found);
+  for (const [i, { requests, outcomes, stored, returns }] of c.steps.entries()) {
     const step = i + 1, answers = await Promise.all(requests.map((r) => send(base, r)));
     for (const a of answers) log.push(`${a.as} ${a.op.id} → ${a.status ?? "nothing"} ${text(a.body) ?? ""}`.trim());
     if (answers.length === 1) { const why = mismatch(outcomes[0], answers[0]); if (why) throw new Miss(step, `${answers[0].as} ${answers[0].op.id}: ${why}`); }
     else if (!pairs(outcomes, answers)) throw new Miss(step, `together: got ${answers.map((a) => `${a.op.id} ${a.status ?? "nothing"} ${text(a.body)}${a.problem ? ` (${a.problem})` : ""}`).join(" and ")}, expected ${outcomes.map((o) => [o.status, o.code, o.match && text(o.match)].filter(Boolean).join(" ")).join(" and ")}`);
-    const after = await snapshot(base, spec.read, step), changed = answers.filter((a) => a.status < 400 && a.op.method !== "GET");
+    const after = await snapshot(base, spec.read, step, found), changed = answers.filter((a) => a.status < 400 && a.op.method !== "GET");
     log.push(`stored ${text(after)}`);
     const moved = differences(before, after);
     if (!changed.length && !same(before, after)) throw new Miss(step, `nothing may change, but ${moved.join(", ") || "a field was added"}`);
     // Of several commands that succeed together, the last one to commit returns what is stored.
     const told = changed.filter((a) => a.body !== undefined);
-    if (told.length && spec.returns && !told.some((a) => same(a.body, after[spec.returns]))) throw new Miss(step, `the command returned ${told.map((a) => text(a.body)).join(" and ")}, but stored is ${text(after[spec.returns])}`);
+    if (told.length && returns && !told.some((a) => same(a.body, after[returns]))) throw new Miss(step, `the command returned ${told.map((a) => text(a.body)).join(" and ")}, but stored is ${text(after[returns])}`);
     const wrong = stored ? differences(stored, after) : [];
     if (wrong.length) throw new Miss(step, `stored ${wrong.join(", ")}`);
     before = after;
@@ -191,16 +195,19 @@ async function play(base, spec, c, log) {
 
 /** Run the cases one after another, because each reset replaces all records of the server. */
 async function run(base, spec, only) {
-  const results = [];
+  const results = [], found = new Set();
   for (const c of spec.cases.filter((c) => !only || c.id === only)) {
     const result = { id: c.id, name: c.name, ok: true, round: 0, log: [] };
     results.push(result);
-    try { while (result.round < (c.repeat || 1)) { result.round++; result.log = []; await play(base, spec, c, result.log); } }
+    try { while (result.round < (c.repeat || 1)) { result.round++; result.log = []; await play(base, spec, c, result.log, found); } }
     catch (e) {
       if (!(e instanceof Miss)) throw e;
       Object.assign(result, { ok: false, step: e.step, message: e.message });
     }
   }
+  // A read that never finds its record compares nothing with nothing.
+  const blind = Object.keys(spec.read).find((name) => !found.has(name));
+  if (!only && blind && results.every((r) => r.ok)) throw new Error(`${CASES}, read ${blind}: no case ever finds this record. Check its path and its identity`);
   return results;
 }
 
