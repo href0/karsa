@@ -7,6 +7,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { dataFile } from "../../studio/build.mjs";
 import { find } from "../contract/read.mjs";
+import { PROMPT } from "./spec.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url)), TOOL = fileURLToPath(new URL("trace.mjs", import.meta.url));
 const run = (...args) => new Promise((done) => execFile(process.execPath, [TOOL, ...args], (error, out, err) => done({ status: error ? error.code : 0, text: out + err, out })));
@@ -111,8 +112,16 @@ const cases = [
   ["two requirements in a row", change("TRACEABILITY.md", "| REQ-02 |", "| REQ-02, REQ-01 |"), 1, [/names 2 requirements/]],
   ["words in an ID column", change("TRACEABILITY.md", "| TC-03 |", "| TC-03 later |"), 1, [/unreadable · "later" does not belong in the column Test/]],
   ["wrong kind in a column", change("TRACEABILITY.md", "TC-01, TC-02", "TC-01, TC-02, BR-01"), 1, [/unreadable · BR-01 · "BR-01" does not belong in the column Test/]],
-  ["starter prompt left as a fixture", change("TRACEABILITY.md", "| – | TC-03 |", "| <file#/pointer> | TC-03 |"), 1, [/still a starter prompt/]],
-  ["starter prompt left", change("TRACEABILITY.md", "| returnBook |", "| <operationId> |"), 1, [/still a starter prompt/, /orphan · returnBook/]],
+  ["starter prompt left as a fixture", change("TRACEABILITY.md", "| – | TC-03 |", "| <file#/pointer> | TC-03 |"), 3, [/is not filled in yet, 1 open point\n- unfilled · .* is still a starter prompt/]],
+  ["starter prompt left", change("TRACEABILITY.md", "| returnBook |", "| <operationId> |"), 3, [/still a starter prompt/, /unfilled · returnBook · is in no row/]],
+  ["new requirement while the table is unfinished", both(change("TRACEABILITY.md", "| returnBook |", "| <operationId> |"), change("PRD.md", "| REQ-02 | Return", "| REQ-03 | Renew a book | – |\n| REQ-02 | Return")), 3, [/still a starter prompt/, /unfilled · returnBook/, /unfilled · REQ-03/]],
+  ["starter prompt next to a real problem", both(change("TRACEABILITY.md", "| returnBook |", "| <operationId> |"), change("TRACEABILITY.md", "TC-01, TC-02", "TC-01, TC-02, TC-09")), 1, [/failed, 3 problems/, /missing · TC-09/, /unfilled · returnBook/]],
+  ["entry that is a starter prompt itself", change("DESIGN.md", "| SCR-02 Shelf", "| SCR-03 <screen name> | <action> | CMP-01 | – |\n| SCR-02 Shelf"), 3, [/unfilled · SCR-03/]],
+  ["written entry that no row links", change("DESIGN.md", "| SCR-02 Shelf", "| SCR-03 Report | <b>Read</b> at `/reports/<name>` | CMP-01 | – |\n| SCR-02 Shelf"), 1, [/orphan · SCR-03/]],
+  ...["Stock < 5 or > 10", "Stock <5 or >10", "x <5, y>3", "a<b, c>d", "List<Item>", "<https://example.org/a>", "<me@example.org>", '<span class="x">Stock</span>', "<u>Stock</u>", "Press <kbd>Enter</kbd>"].map((text) => [`written entry with ${text}`, change("DESIGN.md", "| SCR-02 Shelf", `| SCR-03 Report | ${text} | CMP-01 | – |\n| SCR-02 Shelf`), 1, [/orphan · SCR-03/]]),
+  ["comparison in an ID column", change("TRACEABILITY.md", "| TC-03 |", "| < 5 and > 3 |"), 1, [/unreadable · "< 5 > 3" does not belong/, /orphan · TC-03/]],
+  ["operation of the sample contract", (f) => { f["openapi.yaml"] = f["openapi.yaml"].replace("title: Library", "title: <Product> API"); change("TRACEABILITY.md", "| returnBook |", "| – |")(f); }, 3, [/unfilled · returnBook/]],
+  ["left out with a starter prompt as reason", both(change("DESIGN.md", "| SCR-02 Shelf", "| SCR-03 Report | Read | CMP-01 | – |\n| SCR-02 Shelf"), (f) => { f["TRACEABILITY.md"] += REASONS + "| SCR-03 | <why> |\n"; }), 3, [/unfilled · SCR-03 · gives no reason/]],
   ["a range of tests", change("TRACEABILITY.md", "TC-01, TC-02", "TC-01 to TC-02"), 0, [/3 tests/]],
   ["columns recognized without their names", change("TRACEABILITY.md", "| Requirement | Rule | Screen | Operation | Fixture | Test |", "| Kebutuhan | Aturan | Layar | Perintah | Fixture | Tes |"), 0, [/2 operations/]],
   ["fixture file missing", change("TRACEABILITY.md", "data.json#", "old.json#"), 1, [/missing · old.json#\/loan · old.json is not a file/]],
@@ -173,10 +182,30 @@ await within(async (dir) => {
   assert.equal(JSON.parse((await run("check", join(dir, "nowhere"), "--json")).out).ok, false);
 });
 
+// Every prompt of the starter pack is recognized where it stands.
+{
+  const all = new RegExp(PROMPT.source, "gi");
+  let count = 0;
+  for (const file of readdirSync(join(ROOT, "templates")).filter((f) => /\.(md|yaml)$/.test(f))) {
+    const text = readFileSync(join(ROOT, "templates", file), "utf8");
+    const written = text.match(/<[^<>]+>/g) || [];
+    assert.deepEqual(text.match(all) || [], written, `${file}: a starter prompt is not recognized`);
+    count += written.length;
+  }
+  assert.ok(count > 100);
+}
+
 // The starter pack, filled in, must pass. A new interface keeps its components in DESIGN.md.
 await within(async (dir) => {
   cpSync(join(ROOT, "templates"), dir, { recursive: true });
   rmSync(join(dir, "COMPONENTS.md"));
+  // Discovery: first the untouched files, then a brief with rules while every other file waits.
+  const early = await run("check", dir, "--json"), brief = join(dir, "PRD.md"), untouched = readFileSync(brief, "utf8");
+  assert.deepEqual([early.status, JSON.parse(early.out).ok, [...new Set(JSON.parse(early.out).specs[0].problems.map((p) => p.kind))]], [3, false, ["unfilled"]]);
+  writeFileSync(brief, untouched.replace(/^\| REQ-01 .*$/m, "| REQ-01 | Book a room | BR-01 | Free room, booked | Taken |\n| REQ-02 | Cancel | BR-02 | Own booking | Refused |").replace(/^\| BR-01 .*$/m, "| BR-01 | One booking per slot | 1 | 2 | server | owner |\n| BR-02 | Only the owner cancels | own | other | server | owner |"));
+  const brisk = await run("check", dir); assert.equal(brisk.status, 3, brisk.text); assert.match(brisk.text, /unfilled · REQ-02/);
+  assert.equal((await run("impact", "REQ-01", dir)).status, 3); assert.equal((await run("impact", "REQ-09", dir)).status, 1);
+  writeFileSync(brief, untouched);
   const file = join(dir, "TRACEABILITY.md");
   writeFileSync(file, readFileSync(file, "utf8").replace("<operationId>", "getHealth").replace("<file#/pointer>", "contract-cases.json#/valid/0/value"));
   const { status, text } = await run("check", dir);
