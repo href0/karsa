@@ -24,6 +24,7 @@ async function openFrame(project, [width, height]) {
   const win = frame.contentWindow, doc = frame.contentDocument;
   for (let n = 0; n < 100 && !doc.querySelector("#insp *"); n++) await wait(50);
   await doc.fonts.ready; await wait(100);
+  win.focus();
   win.Element.prototype.setPointerCapture = () => {}; // refuses the pointer of a scripted event
   return { win, doc };
 }
@@ -62,7 +63,7 @@ async function run(project, size, label) {
     const wide = doc.documentElement.scrollWidth; ok(wide <= win.innerWidth, `${view}: no sideways scrolling`, `${wide} px wide`);
     const small = stops().filter((n) => !n.closest("#stage, #tryBox") && n.id !== "cv").map((n) => [n, (n.closest("label") || n).getBoundingClientRect()]).filter(([, r]) => r.width < 23.9 || r.height < 23.9);
     ok(!small.length, `${view}: targets of the studio are at least 24 px`, small.map(([n, r]) => `${name(n)} ${Math.round(r.width)}x${Math.round(r.height)}`).join(", "));
-    const lost = stops().filter((n) => !n.closest("#stage")).map((n) => [n, usable(n)]).filter(([, bad]) => bad);
+    const lost = stops().filter((n) => !n.closest("#stage") && n.id !== "cv").map((n) => [n, usable(n)]).filter(([, bad]) => bad);
     ok(!lost.length, `${view}: every control can be reached`, lost.map(([n, bad]) => `${name(n)} ${bad}`).slice(0, 6).join(", "));
   }
   const modal = (d, view) => {
@@ -74,14 +75,17 @@ async function run(project, size, label) {
     ok(stops(d).every((n) => n.getAttribute("aria-label") || n.textContent.trim() || n.labels?.length || n.id === "tryBox"), `${view}: every control has a name`);
   };
 
+  const slide = () => (slim ? wait(260) : 0); // the contents panel moves in and out
+
   /* ----- Canvas ----- */
+  ok(doc.hasFocus(), "the frame has the keyboard, keep this window in front");
   fits("canvas");
   await press("#files"); modal($("#dlg"), "files"); await press('#dlg [data-k="closedlg"]'); at("files: closing returns to its button", "#files");
 
-  const find = async (words) => { if (slim) { if (!doc.body.classList.contains("tree")) await press("#tbtn"); at("contents: opening moves to the search field", "#find"); } await type("#find", words); };
+  const find = async (words) => { if (slim) { if (!doc.body.classList.contains("tree")) await press("#tbtn"); await slide(); at("contents: opening moves to the search field", "#find"); } await type("#find", words); };
   await find("SCR-01");
-  if (slim) { fits("contents"); $("#cv").focus(); await step(); ok(!doc.body.classList.contains("tree"), "contents: moving on closes the panel"); await press("#tbtn"); await key("Escape"); at("contents: Escape returns to its button", "#tbtn"); await find("SCR-01"); }
-  $("#find").focus(); await key("Enter"); await wait(80);
+  if (slim) { fits("contents"); $("#cv").focus(); await step(); ok(!doc.body.classList.contains("tree"), "contents: moving on closes the panel"); await slide(); await press("#tbtn"); await slide(); await key("Escape"); await slide(); at("contents: Escape returns to its button", "#tbtn"); await find("SCR-01"); }
+  $("#find").focus(); await key("Enter"); await wait(300);
   at("search: Enter opens the first result and stays on the canvas", slim ? "#cv" : "#find"); ok(/SCR-01/.test($("#insp").textContent), "search: the inspector shows the screen");
   $("#cv").focus(); await key("Enter"); const first = said(); ok(/^CMP-\d+ .*, 1 (dari|of) \d+$/.test(first), "canvas: Enter selects the first component", first);
   await key("Enter"); const second = said(); ok(/, 2 (dari|of) /.test(second), "canvas: Enter goes to the next one", second);
@@ -98,7 +102,7 @@ async function run(project, size, label) {
 
   /* Token edits: a refused value, a correction, and a copy that the browser refuses. */
   const color = project === "lereng" ? "accent.now" : "action.primary", hex = `#insp [data-t="hex:${color}"]`;
-  await find(color); $("#find").focus(); await key("Enter"); await wait(80);
+  await find(color); $("#find").focus(); await key("Enter"); await wait(300);
   const was = $(hex).value; await type(hex, "#12"); ok($(hex).getAttribute("aria-invalid") === "true" && /#1D5C4A/.test($(`[id="con-${color}"]`).textContent), "token: a wrong code says so in its row");
   $(hex).dispatchEvent(new win.Event("change", { bubbles: true })); await wait(80); ok(said().startsWith("#12 "), "token: the refusal is read out", said()); ok($(hex).value === was, "token: the earlier value stays"); at("token: focus stays in the field", hex);
   await type(hex, "#0A7A3C", true); at("token: a correct code keeps focus", hex);

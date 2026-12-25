@@ -239,7 +239,7 @@ body.play :is(#tree, #cv, #insp, #tbtn), body:not(.play) :is(#play, #side) { dis
   #grab { flex: none; position: sticky; top: 0; z-index: 3; width: 100%; background: var(--k-panel); border: 0; color: inherit; font: inherit; font-weight: 600; align-items: center; justify-content: space-between; gap: 10px; padding: 0 18px; height: 52px; cursor: pointer; text-align: left; } #grab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #grab .i { transition: transform .2s; }
   body:not(.sheet) :is(#insp, #side) > :not(#grab) { display: none; } body.sheet #grab .i { transform: rotate(180deg); }
   #insp #grab ~ * , #side #grab ~ * { padding-top: 4px; }
-  #dock { bottom: 66px; }
+  #dock { bottom: 66px; } body.sheet #dock { visibility: hidden; } /* the open sheet lies on top of it */
   #play { padding-bottom: 60px; }
   .k-tabs { position: sticky; top: 0; left: 0; z-index: 4; justify-content: center; padding: 10px 12px 0; } .k-tabs .k-seg { box-shadow: 0 2px 12px rgb(0 0 0 / .16); }
 }
