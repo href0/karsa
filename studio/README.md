@@ -41,7 +41,7 @@ Without a `spec/` folder the build reads the same files from the project folder 
 | `DESIGN.md`, `COMPONENTS.md` | Foundation, screens and components |
 | `openapi.yaml` | One board per operation, with its own examples |
 | `TESTS.md` | Tests |
-| `TRACEABILITY.md` | Links between IDs, used by the impact view and the related lists |
+| `TRACEABILITY.md` | Links between IDs, used by the impact view and the related lists. `TC-01 to TC-03` names three tests, and a table of IDs with a reason lists what is left out on purpose |
 | `HANDOFF.md` | Work packages |
 | Any other Markdown file except `README.md` | One more board under foundation |
 

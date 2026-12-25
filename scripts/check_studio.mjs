@@ -40,6 +40,10 @@ for (const [name, least] of [["raka-pos", { req: 4, br: 4, scr: 5, op: 4, tc: 5 
   for (const [kind, n] of Object.entries(least)) assert.ok(count[kind] >= n, `${name}: expected at least ${n} ${kind}, read ${count[kind] || 0}`);
 }
 
+// The impact view follows docs/TRACEABILITY.md: ranges are spelled out and IDs left out on purpose are neither linked nor open.
+const traced = Studio.read({ "PRD.md": "| ID | Text |\n|---|---|\n| REQ-01 | a |\n| BR-01 | b |\n| BR-02 | c |\n", "TESTS.md": "## TC-01 · x\n- A: b\n\n## TC-02 · y\n- A: b\n\n## TC-03 · z\n- A: b\n", "TRACEABILITY.md": "| Requirement | Rule | Test | Owner |\n|---|---|---|---|\n| REQ-01 | BR-01 | TC-01 to TC-03 | x |\n\n## Left out\n\n| ID | Reason |\n|---|---|\n| BR-02 | Covered by BR-01 |\n" });
+assert.deepEqual(plain([traced.trace, traced.problems]), [[["REQ-01", "BR-01", "TC-01", "TC-02", "TC-03"]], []]);
+
 // A new project made from the templates builds, goes stale after an edit and names a broken link.
 const fresh = mkdtempSync(join(tmpdir(), "studio "));
 try {

@@ -34,4 +34,4 @@ Apply the sections relevant to the change. Record evidence and explain any excep
 
 - Start each automated scenario from deterministic data. Check both the response and resulting state.
 - Include a negative test for any change to authorization or state transitions.
-- Link requirement, screen, operation and test identifiers. Record the actual tools and results. An untested claim stays open.
+- Link requirement, screen, operation and test identifiers by [the trace rules](../docs/TRACEABILITY.md). Record the actual tools and results. An untested claim stays open.

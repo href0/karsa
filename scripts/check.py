@@ -2,6 +2,7 @@
 import json
 import re
 import subprocess
+from pathlib import Path
 from threading import Thread
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
@@ -34,13 +35,6 @@ def check_docs():
         for body in re.findall(r"<script>(.*?)</script>", text, re.S):
             subprocess.run(["node", "--check"], input=body, text=True, check=True)
     subprocess.run(["node", "--check", str(POS / "studio/icons.js")], check=True)
-    trace = (POS / "TRACEABILITY.md").read_text()
-    for op in re.findall(r"operationId: (\w+)", (POS / "openapi.yaml").read_text()):
-        assert "| " + op + " |" in trace, op
-    for tag, doc in [("REQ", "PRD"), ("BR", "PRD"), ("SCR", "DESIGN")]:
-        contents = (POS / (doc + ".md")).read_text()
-        for key in re.findall(tag + r"-\d+", trace):
-            assert key in contents, key
     print(len(skills), "skills and local references checked")
 
 
@@ -56,6 +50,17 @@ def check_contracts():
     if subprocess.run(["node", str(tool / "contract.mjs"), "check", "examples", "templates"], cwd=ROOT).returncode:
         raise SystemExit("Contract check failed, see the message above")
     subprocess.run(["node", str(tool / "test.mjs")], check=True)
+
+
+def check_traces():
+    tool = ROOT / "tools/trace"
+    if subprocess.run(["node", str(tool / "trace.mjs"), "check", "examples"], cwd=ROOT).returncode:
+        raise SystemExit("Trace check failed, see the message above")
+    subprocess.run(["node", str(tool / "test.mjs")], check=True)
+    # Every Raka test in TESTS.md is a step in check_orders below, and the reverse.
+    written = set(re.findall(r"^\| (TC-\d+) \|", (POS / "TESTS.md").read_text(), re.M))
+    run = set(re.findall(r"^ +# (TC-\d+)", Path(__file__).read_text(), re.M))
+    assert written == run, ("Raka tests differ between TESTS.md and check.py", sorted(written ^ run))
 
 
 def check_orders():
@@ -142,4 +147,5 @@ if __name__ == "__main__":
     check_docs()
     check_examples()
     check_contracts()
+    check_traces()
     check_orders()

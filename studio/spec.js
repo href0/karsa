@@ -151,17 +151,25 @@ Object.assign(Studio, (() => {
     for (const id of Object.keys(ops)) for (const p of docs["DOMAIN.md"]?.parts || []) for (const b of p.blocks) if (b.t === "table" && !items[id].fields.length) { const r = b.rows.find((x) => bare(x[0]) === id); if (r) items[id].fields = b.head.map((k, i) => [bare(k), r[i]]).slice(1); }
 
     const idsIn = (s) => [...new Set([...(s.match(ID) || []).filter((x) => KIND[x.split("-")[0]]), ...bare(s).split(/[\s,;()]+/).filter((w) => ops[w])])];
-    for (const p of docs["TRACEABILITY.md"]?.parts || []) for (const b of p.blocks) if (b.t === "table") for (const r of b.rows) {
-      const row = [...new Set(r.flatMap(idsIn))];
-      if (row.length < 2) continue;
-      trace.push(row);
-      // A test without its own entry in TESTS.md is described by the trace row.
-      for (const id of row) if (id.startsWith("TC-") && !items[id]) { const rest = b.head.map((k, i) => [bare(k), r[i] || ""]).filter(([, v]) => v && !idsIn(v).length); items[id] = { kind: "tc", title: bare(rest[0]?.[1] || id), fields: rest.slice(1), file: "TRACEABILITY.md" }; }
+    /* "TC-01 to TC-03" names three tests. */
+    const spread = (s) => s.replace(/\b([A-Z]{2,4})-(\d{2,3})\s*(?:to|through|until|sampai|hingga|–|—|\.{2,3})\s*\1-(\d{2,3})\b/g, (all, k, a, z) => (+z > +a ? Array.from({ length: z - a + 1 }, (_, i) => `${k}-${String(+a + i).padStart(a.length, "0")}`).join(", ") : all));
+    const leads = (s) => STARTS.test(bare(s)) || ops[bare(s).split(/[\s,;]/)[0]], leftOut = new Set();
+    for (const p of docs["TRACEABILITY.md"]?.parts || []) for (const b of p.blocks) if (b.t === "table") {
+      // One column of IDs and a reason is the list of IDs that are left out on purpose.
+      const linking = b.head.filter((_, c) => { const filled = b.rows.map((r) => r[c] || "").filter((s) => /\w/.test(s)); return filled.length && filled.filter(leads).length * 2 >= filled.length; }).length > 1;
+      if (!linking) { for (const r of b.rows) for (const id of idsIn(spread(r[0]))) leftOut.add(id); continue; }
+      for (const r of b.rows) {
+        const row = [...new Set(r.flatMap((s) => idsIn(spread(s))))];
+        if (row.length < 2) continue;
+        trace.push(row);
+        // A test without its own entry in TESTS.md is described by the trace row.
+        for (const id of row) if (id.startsWith("TC-") && !items[id]) { const rest = b.head.map((k, i) => [bare(k), r[i] || ""]).filter(([, v]) => v && !idsIn(v).length); items[id] = { kind: "tc", title: bare(rest[0]?.[1] || id), fields: rest.slice(1), file: "TRACEABILITY.md" }; }
+      }
     }
     const said = (id) => { const x = items[id]; return idsIn([x.title, ...x.fields.map(([, v]) => v)].join(" ")).filter((o) => o !== id); };
     for (const id of Object.keys(items)) for (const o of said(id)) if (!items[o]) problems.push(`${id} names ${o}, which no file defines`);
     for (const o of new Set(trace.flat())) if (!items[o]) problems.push(`the trace names ${o}, which no file defines`);
-    if (trace.length) for (const [id, x] of Object.entries(items)) if (["req", "br", "scr", "op", "tc"].includes(x.kind) && !trace.some((r) => r.includes(id))) problems.push(`${id} is not linked in TRACEABILITY.md`);
+    if (trace.length) for (const [id, x] of Object.entries(items)) if (["req", "br", "scr", "op", "tc"].includes(x.kind) && !leftOut.has(id) && !trace.some((r) => r.includes(id))) problems.push(`${id} is not linked in TRACEABILITY.md`);
     return { docs, items, trace, ops, tokens, problems, said };
   }
   /* tokens.json holds color.{name}.{light,dark,role} in any group, dimension.{name}.{value,min,max,role}, contrast [[text, [backgrounds], minimum]] */
