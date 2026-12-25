@@ -2,15 +2,15 @@
 
 One canvas for a project's brief, rules, tokens, components, screens, API contract, tests and work packages. It opens from disk, without a build server, packages or network access. The folder holds no product content, so every project uses the same copy.
 
-Two examples in the source repository run on it: [Rantang](https://github.com/href0/karsa/tree/main/examples/rantang), a small one filled from specification files, and [Lereng](https://github.com/href0/karsa/tree/main/examples/lereng), a large one written by hand.
+Three examples in the source repository run on it: [Rantang](https://github.com/href0/karsa/tree/main/examples/rantang), a small one filled from specification files, [Lereng](https://github.com/href0/karsa/tree/main/examples/lereng), a large one written by hand, and [Raka](https://github.com/href0/karsa/tree/main/examples/raka-pos), which shows its specification without a single drawn screen.
 
 ## Fill it for a new project
 
-1. Let [the command line](https://github.com/href0/karsa/blob/main/docs/CLI.md) set up the project, or copy the files of `karsa/templates/` that the project needs into `spec/`, `karsa/templates/blueprint/` into `blueprint/`, and this folder into `karsa/studio/`.
+1. Let [the command line](https://github.com/href0/karsa/blob/main/docs/CLI.md) set up the project, or copy the files of `templates/` that the project needs into `spec/`, `templates/blueprint/` into `blueprint/`, and this folder into `studio/`.
 
    ```text
    my-project/
-     karsa/studio/      this folder, never edited
+     studio/      this folder, never edited
      spec/        PRD.md, DOMAIN.md, DESIGN.md, openapi.yaml, tokens.json and the others
      blueprint/   index.html, views.js, product.css and the generated data.js
    ```
@@ -19,13 +19,13 @@ Two examples in the source repository run on it: [Rantang](https://github.com/hr
 3. Run the build. It needs Node 20 or later and lists every open point by ID or file.
 
    ```sh
-   node karsa/studio/build.mjs .
+   node studio/build.mjs .
    ```
 
 4. Open `blueprint/index.html` in a browser. Every screen and component already has a board that shows what the specification says about it.
 5. Draw screens and components one at a time in `blueprint/views.js` and `blueprint/product.css`. Add a mock and a scenario when the flow is ready for a prototype. Reload the page after each change. Only a change in `spec/` needs a new build.
 
-Use `node karsa/studio/build.mjs . --check` in the project's own checks. It writes nothing and fails on stale data or an open point.
+Use `node studio/build.mjs . --check` in the project's own checks. It writes nothing and fails on stale data or an open point.
 
 `blueprint/index.html` loads this folder by relative paths. If it lives elsewhere, change the paths there. The command line does so.
 
@@ -58,6 +58,22 @@ An entry is a table row whose first cell is an ID, a heading such as `## TC-01 Â
 `action.primary` becomes the CSS variable `--action-primary`. The numbers in `contrast` are the target of each pair: 4.5 for text, 3 for outlines and focus rings. The palette lists every pair with its target and result. A name with other characters than letters, digits, dots, dashes and underscores is left out, and so is a color that is not `#RRGGBB` or `#RRGGBBAA` or a size that is not a number. The build names each of them.
 
 The YAML reader covers what OpenAPI files use: maps, lists, quotes, block text and `#` comments. It refuses anchors, tags and tabs with a line number instead of guessing. It reads the contract for display. It does not validate it against OpenAPI.
+
+## Follow one ID
+
+Open a rule, requirement or test by its ID, from the search or from any ID on the canvas. Everything that depends on it stays lit and the rest fades. A screen, an operation and a component have **Show impact** in the inspector for the same.
+
+The bar on top counts what is linked, and says why when a kind has nothing. Escape, the button on the bar and a click on an empty spot all close the filter. They bring back the place, the zoom, the selection and the keyboard focus from before it. Choosing another board while the filter is open closes it too, and stays at that board. The view moves only when nothing that is lit was in sight. A reload starts from the full canvas.
+
+The links are the rows of `TRACEABILITY.md`, read by the same rules as [the trace check](https://github.com/href0/karsa/blob/main/docs/TRACEABILITY.md). Components are not in that table. Their rules come from `DESIGN.md` or `COMPONENTS.md`, and their screens from the drawings.
+
+With a trace table, the tests section gets a board **Missing links**. The same words mark the ID on its own board and in the inspector.
+
+| Mark | Meaning |
+|---|---|
+| not defined | A row or a sentence names the ID, and no file defines it |
+| not linked | A file defines the ID, and no row holds it. The board also lists each requirement and rule that shares no row with a test |
+| left out on purpose | The second table of `TRACEABILITY.md` gives the reason |
 
 ## views.js
 
@@ -95,7 +111,7 @@ Requests run one at a time inside the page. Roles and denials are simulated and 
 
 ## Without specification files
 
-A page can pass a full project to `Studio.define()` and leave out `spec.js` and `data.js`. Lereng does so because its files are generated from its own data. The fields are the ones that `fromSpec` returns at the end of `spec.js`. A new project should start from specification files.
+A page can pass a full project to `Studio.define()` and leave out `spec.js` and `data.js`. Lereng does so because its files are generated from its own data. The fields are the ones that `fromSpec` returns at the end of `spec.js`. `trace` holds the rows as lists of IDs. `leftOut` maps an ID to the reason, as HTML, and `unknown` maps an undefined ID to the IDs that name it. Both may be missing. A new project should start from specification files.
 
 ## Files
 

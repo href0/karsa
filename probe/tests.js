@@ -45,4 +45,7 @@ T.canvas=async()=>{for(const [name,scr,id] of [["lereng","rules","BR-03"],["rant
  tapAt(...spot);await wait(30);const cleared=$("imp").hidden;await still(world);
  log(name,w,"canvas chip | bar:",opened,"stayed",stayed,"| empty spot",spot,"cleared",cleared,"back",near(world.style.transform,before),"focus",d.activeElement.id||d.activeElement.tagName)}
  };
+T.labels=async()=>{for(const name of ["raka","lereng","rantang","new"])for(const [w,h] of [[1280,800],[1920,960],[390,800]]){const i=await open(name,w,h),d=i.contentDocument;d.querySelector('#dock [data-k="all"]').click();await still(d.getElementById("world"));
+ const secs=[...d.querySelectorAll(".k-sec")],bad=[];for(const s of secs){const l=s.querySelector(".k-lab"),r=l.getBoundingClientRect();if(!r.width)continue;for(const o of secs)if(o!==s){const b=o.getBoundingClientRect();if(b.left<r.right&&b.right>r.left&&b.top<r.bottom-1&&b.bottom>r.top+1)bad.push(s.dataset.s+" on "+o.dataset.s)}}
+ log(name,w,h,d.getElementById("zval").textContent,"names",secs.length,"overlaps",bad)}};
 (async()=>{await wait(2500);try{await T[q.get("t")||"widths"]()}catch(e){log("ERR",e.stack)}if(q.has("keep"))return;f.replaceChildren();log("DONE")})();

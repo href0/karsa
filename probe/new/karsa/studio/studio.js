@@ -198,7 +198,7 @@ const Studio = (() => {
   };
   const bw = (k) => Wd.querySelector(`.k-bw[data-b="${k}"]`);
   function refreshBoards(keys) { keys.forEach((k) => { const n = bw(k).querySelector(".k-brd"); n.innerHTML = X.boards[k].html(); mute(n); }); if (S.trace) markTrace(); }
-  function arrange() {
+  function arrange(gap = 380) {
     let y = 0;
     labs.length = 0;
     for (const band of X.bands) {
@@ -227,9 +227,12 @@ const Studio = (() => {
         labs.push({ el: el.querySelector(".k-lab"), w: wide, s: 1 });
         x += wide + 200; tall = Math.max(tall, h);
       }
-      y += tall + 380;
+      y += tall + gap;
     }
     rect.all = union(Object.keys(X.sections));
+    // Section names keep their size on screen. When the whole canvas only fits at a small zoom, they need more room above them.
+    const room = Math.ceil(32 / goal(rect.all).z);
+    if (gap === 380 && room > gap) return arrange(room);
     drawWires();
   }
   function union(keys) {
