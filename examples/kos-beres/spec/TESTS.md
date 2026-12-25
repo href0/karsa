@@ -2,7 +2,7 @@
 
 Semua tes mulai dari benih di `provider-cases.json` dan orang buatan: Rani (kamar 12, Kos Melati), Joko (kamar 3, Kos Kenanga), pengelola Sari, pemilik Wati (Kos Melati) dan Hadi (Kos Kenanga), teknisi Anton dan Budi. Laporan 101 milik Rani. "Tiruan" berarti `spec/provider-cases.json` dijalankan pada `spec/mock.py`. "Perjalanan" berarti `web/client/journeys.mjs`.
 
-`node tests/check.mjs` menjalankan semuanya: kasus, batas ukuran, perjalanan, dan tiga salinan tiruan yang dirusak. Kasus, batas dan perjalanan yang sama dijalankan juga pada service, dan semuanya lulus pada 2026-12-25. Tes milik service: `python3 api/test_server.py`. Skenario gabungan lewat kode layar, tanpa browser: `node web/check/scenario.mjs --api <alamat service dengan --test>`.
+`node tests/check.mjs` menjalankan semuanya: kasus, batas ukuran, perjalanan, dan empat salinan tiruan yang dirusak. Kasus, batas dan perjalanan yang sama dijalankan juga pada service, dan semuanya lulus pada 2026-12-25. Tes milik service: `python3 api/test_server.py`. Skenario gabungan lewat kode layar, tanpa browser: `node web/check/scenario.mjs --api <alamat service dengan --test>`.
 
 | ID | Requirement | Scenario | Expected response and stored state | Evidence |
 |---|---|---|---|---|

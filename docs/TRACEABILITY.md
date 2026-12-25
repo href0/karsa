@@ -66,6 +66,7 @@ A requirement or rule without a test is a note and not a failure. The person who
 ## What the impact report shows
 
 - Requirements, screens, operations, tests and fixtures from every row with that ID, and other rules in those rows.
+- For an ID that is in no row, such as an open decision, the IDs that its own entry names. Run `impact` for each of them.
 - Entries of contract-cases.json whose schema is used by those operations.
 - Every other line in the specification directory that names the ID, code included. The copy of the files that the [studio](../studio/README.md) builds is skipped.
 
@@ -82,12 +83,13 @@ Add `--json` to either command for one JSON object on standard output.
 | 2 | The command could not run: wrong arguments, no such directory, no specification in it, or packages missing |
 | 3 | Nothing is wrong, but starter prompts are left. Treat it as a failure for work that should be finished |
 
-`check` returns `ok` and `specs`, each with `spec`, `ok`, `count`, `problems` (`kind`, `ids`, `at`, `message`) and `notes`. `impact` returns `ok`, `exists`, `id`, `title`, `at`, `leftOut`, `rows`, `affected` with one list per kind, `fixtures`, `contractData`, `mentions` and `problems`. With exit code 2 the object holds `ok` and `error`. The words in the table above are stable. Sentences in `message` may change.
+`check` returns `ok` and `specs`, each with `spec`, `ok`, `count`, `problems` (`kind`, `ids`, `at`, `message`) and `notes`. `impact` returns `ok`, `exists`, `id`, `title`, `at`, `leftOut`, `rows`, `affected` with one list per kind, `named`, `fixtures`, `contractData`, `mentions` and `problems`. With exit code 2 the object holds `ok` and `error`. The words in the table above are stable. Sentences in `message` may change.
 
 ## Limits
 
 - The tool compares IDs. It cannot see that a rule was reworded while its screens stayed the same. Run `impact` for every rule you change.
 - A test counts as present when TESTS.md defines it. Whether it runs and passes is for the project's own test command.
+- A state or a field has no ID. A new value of one can reach more screens than the rule behind it. [The contract comparison](CONTRACTS.md#accept-a-version) names every operation that returns it, so run `impact` for those too.
 - Links are direct. A rule that shares an operation with your rule is not listed, unless they share a row.
 - A stale operation name inside a sentence is not found. Tables with an Operation column are checked.
 - Only .md files are read for definitions and missing IDs, and tables need a `|` at the start of each line. Text in code blocks and comments is skipped.

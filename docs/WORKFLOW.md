@@ -52,7 +52,7 @@ New required fields, removed values and changed unit semantics need a migration 
 ## Merge order
 
 1. A change of a frozen file goes first and alone. Every lane then takes it over.
-2. Frontend and backend follow in any order, because each was checked against the mock and the contract.
+2. Frontend and backend follow in any order, because each was checked against the mock and the contract. This is about merging. A breaking version also needs [an order of delivery](CONTRACTS.md#deliver-a-breaking-version).
 3. QA goes last. Its own tests can be written against the mock before that. It repeats its cases and journeys on the service that was merged.
 
 Whoever merges second runs its first check and its exit condition again on the merged result. Then whoever made the split brings HANDOFF.md and the evidence up to date, because both still describe the time before there was code.

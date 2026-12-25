@@ -49,6 +49,7 @@ async function impact(id, path) {
   if (found.leftOut) console.log(`  left out of the trace table: ${found.leftOut}`);
   for (const [name, items] of Object.entries(found.affected)) if (items.length || !["requirements", "rules"].includes(name))
     list(name === "rules" && spec.defined.get(id)?.kind === "BR" ? "Rules in the same rows" : name[0].toUpperCase() + name.slice(1), items.map((i) => `${i.id}${i.title ? ` · ${i.title}` : ""}${i.at ? ` (${i.at})` : ""}`));
+  if (found.named.length) list(`Named in its own entry. ${id} is in no row, so run impact for each of these`, found.named.map((i) => `${i.id}${i.title ? ` · ${i.title}` : ""}`));
   list("Fixtures", found.fixtures.map((f) => join(spec.dir, f)));
   if (found.contractData.length) list("Contract data of these operations", found.contractData.map((c) => `${c.section} · ${c.name} · ${c.schema} · ${c.data}`));
   list("Also named in", found.mentions);

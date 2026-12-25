@@ -8,7 +8,7 @@ Tenants of several boarding houses report damage with a photo. A manager picks a
 
 ## How it was made
 
-This is the result of [the first trial of Karsa on a new project](../../docs/trials/new-project/README.md) on 25 December 2026, not a hand-made showcase. It is kept as it came out, with its faults.
+This is the result of [the first trial of Karsa on a new project](../../docs/trials/new-project/README.md) on 25 December 2026, not a hand-made showcase. It is kept as it came out, with its faults. Since then one rule was changed on purpose, as [a rehearsal of a breaking change](changes/2-close-without-repair/README.md).
 
 1. An agent received a brief of five sentences and Karsa. It wrote the specification, the mock, the prototype and three work packages.
 2. A backend, a frontend and a QA agent worked from those packages alone. Each saw only the project folder.
@@ -16,12 +16,12 @@ This is the result of [the first trial of Karsa on a new project](../../docs/tri
 
 What to know before you judge it:
 
-- **Nobody owns this product.** People, houses and amounts are invented. No manager or owner answered a question, so all ten open decisions in [PRD.md](spec/PRD.md#open-decisions) stand on assumptions of the agent.
+- **Nobody owns this product.** People, houses and amounts are invented. No manager or owner answered a question, so the decisions in [PRD.md](spec/PRD.md#open-decisions) stand on assumptions of the agent, and the one behind revision 2 is simulated.
 - **The first agent opened two files of other examples**, Raka's mock and Rantang's `views.js`, to learn their layout. It was not a clean trial.
-- **Known fault:** the service returns a photo with the location that a phone wrote into it, although [ARCHITECTURE.md](spec/ARCHITECTURE.md) says that it is removed.
+- **Known fault:** the service returns a photo with the location that a phone wrote into it. The architecture asked to remove it and the contract promised the photo as sent. It is now an open decision, OQ-11.
 - **Browser:** canvas and prototype were opened later in hosted Chromium. The web app in `web/` was **never seen in a browser**. Its screens only ran in a script, without layout, focus or a real photo.
 
-For this folder the links to the toolkit were changed, the setup files of the agents were left out, and the prototype starts with the changed estimate. This page and `check.mjs` are new. Nothing else was edited.
+For this folder the links to the toolkit were changed, the setup files of the agents were left out, and the prototype starts with the changed estimate. This page and `check.mjs` are new. Everything else that differs from the trial belongs to revision 2.
 
 ## Try it
 
@@ -29,7 +29,8 @@ Open `blueprint/index.html` from disk and switch to **Prototipe**. No installati
 
 1. **Perkiraan berubah saat pemilik memutuskan.** Wati is about to approve Rp750.000 while Sari raises it to Rp900.000. The old approval is refused with `STALE_VERSION`, and Wati decides again on the new amount.
 2. **Perbaikan mahal sampai beres.** The whole way through all four phones.
-3. **Laporan dengan jawaban hilang.** Lose the answer, send again, and find one report.
+3. **Ditutup tanpa perbaikan.** Wati refuses the cost, Sari closes the report with a reason, and Rani reads it. This is revision 2.
+4. **Laporan dengan jawaban hilang.** Lose the answer, send again, and find one report.
 
 ## Run it over HTTP
 
@@ -51,7 +52,7 @@ Once per clone, from the repository root: `npm ci --prefix tools/contract --igno
 node examples/kos-beres/check.mjs
 ```
 
-It checks the canvas and the client against the specification, runs 21 cases, six journeys and the size limits on mock and service, looks for three damaged mocks, runs the service's own tests, and plays four scenarios through the screens of the web app. `python3 scripts/check.py` runs it as well.
+It checks the canvas and the client against the specification, runs 24 cases, seven journeys and the size limits on mock and service, looks for four damaged mocks, repeats what the contract change breaks, runs the service's own tests, and plays five scenarios through the screens of the web app. `python3 scripts/check.py` runs it as well.
 
 ## Files
 
@@ -62,3 +63,4 @@ It checks the canvas and the client against the specification, runs 21 cases, si
 | `api/` | Service in Python with SQLite, and its tests | Backend agent |
 | `web/` | Web app without a build step. `client/api.js` is generated | Frontend agent |
 | `tests/` | One command for cases, limits, journeys and damaged mocks | QA agent |
+| `changes/` | The impact report of revision 2, and the contract before it | The rehearsal, which also changed the other folders |

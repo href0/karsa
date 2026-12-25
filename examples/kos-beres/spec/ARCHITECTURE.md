@@ -67,7 +67,7 @@ Perintah termahal: decideCost, karena mengizinkan uang keluar.
 
 ## Data and operations
 
-Indeks: report(reporter_id), report(technician_id), report(house_id), masing-masing dengan id. Migrasi pertama membuat tabel report dan photo dalam satu langkah dan bisa dibatalkan dengan menghapus keduanya selama belum ada data sungguhan. Migrasi kedua menambah DECLINED dan decline_reason. Cara maju dan mundurnya ada di [catatan perubahan](../changes/2-tutup-tanpa-perbaikan/README.md). Penyimpanan foto dan cadangan menunggu OQ-08.
+Indeks: report(reporter_id), report(technician_id), report(house_id), masing-masing dengan id. Migrasi pertama membuat tabel report dan photo dalam satu langkah dan bisa dibatalkan dengan menghapus keduanya selama belum ada data sungguhan. Migrasi kedua menambah DECLINED dan decline_reason. Cara maju dan mundurnya ada di [catatan perubahan](../changes/2-close-without-repair/README.md). Penyimpanan foto dan cadangan menunggu OQ-08.
 
 ## Production controls and mock behavior
 

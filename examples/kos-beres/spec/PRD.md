@@ -55,7 +55,7 @@ Asumsi: akun, kamar, rumah kos dan pemiliknya sudah ada di sistem. Satu pengelol
 | OQ-04 | Apa yang terjadi kalau penghuni tidak pernah memastikan? | Laporan tetap DONE sampai penghuni menjawab | Pengelola | BR-07, REQ-06 | Dipakai sungguhan |
 | OQ-05 | Cukupkah satu foto, dan sebesar apa? | Satu foto, 1.000.000 byte | Pengelola | BR-01, REQ-01 | Uji dengan HP penghuni |
 | OQ-06 | Bolehkah penghuni dan teknisi melihat perkiraan biaya? | Data laporan sama untuk semua yang boleh membukanya. Layar penghuni tidak menampilkan biaya | Pemilik kos | BR-08, REQ-02 | Dipakai sungguhan |
-| OQ-07 | Bolehkah laporan ditutup tanpa diperbaiki, misalnya karena pemilik menolak? | **Diputuskan 2026-12-25, simulasi:** ya, oleh pengelola, hanya setelah pemilik menolak biayanya. Lihat BR-10 dan [catatan perubahan](../changes/2-tutup-tanpa-perbaikan/README.md) | Pengelola | BR-07, BR-10, REQ-07 | – |
+| OQ-07 | Bolehkah laporan ditutup tanpa diperbaiki, misalnya karena pemilik menolak? | **Diputuskan 2026-12-25, simulasi:** ya, oleh pengelola, hanya setelah pemilik menolak biayanya. Lihat BR-10 dan [catatan perubahan](../changes/2-close-without-repair/README.md) | Pengelola | BR-07, BR-10, REQ-07 | – |
 | OQ-08 | Berapa lama foto dan laporan disimpan, dan siapa yang boleh menghapus? | Tidak ada penghapusan | Pemilik kos | BR-01, BR-08 | Dipakai sungguhan |
 | OQ-09 | Apakah setiap orang perlu diberi tahu saat gilirannya tiba? | Belum dibuat. Daftar laporan menandai yang butuh tindakan | Pengelola | REQ-02 | Dipakai sungguhan |
 | OQ-10 | Sistem akun apa yang dipakai, dan bagaimana orang masuk? | Belum dibuat. Tanpa mode uji, service menjawab 401 untuk semua orang | Pengelola | BR-08, semua REQ | Dipakai sungguhan |

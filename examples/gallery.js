@@ -20,7 +20,7 @@ const GALLERY = [
     folder: "kos-beres", name: "Kos Beres", domain: "Housing", maturity: "service", language: "Indonesian",
     text: "Tenants of boarding houses report damage with a photo, and only they say that it is fixed. Agents made it from a short brief with Karsa, and it is kept as it came out.",
     roles: [["Tenant", "Penghuni"], ["Manager", "Pengelola"], ["Owner", "Pemilik"], ["Technician", "Teknisi"]],
-    shows: ["Approval above a limit", "Two people decide at once", "Lost answer", "Permissions"],
+    shows: ["Approval above a limit", "Two people decide at once", "Lost answer", "Permissions", "A breaking change"],
     refused: { tries: "Wati approves a cost that Sari has just raised", code: "STALE_VERSION", next: "Wati sees the new amount and decides again" },
     files: ["Requirements", "Rules", "Architecture", "Design", "Contract", "Tests", "Trace table", "Handoff", "Canvas", "Prototype", "HTTP mock", "Reference service", "Typed client"],
     entry: "blueprint/index.html",
