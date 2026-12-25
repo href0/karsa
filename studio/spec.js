@@ -1,0 +1,258 @@
+/* Reads the specification files of a project and turns them into boards.
+   Studio.files is the raw text of each file, written to data.js by build.mjs.
+   Studio.fromSpec(views) adds what the files cannot hold: drawn screens, components and a prototype. */
+Object.assign(Studio, (() => {
+  const { esc, chip, code } = Studio;
+  const KIND = { REQ: "req", BR: "br", SCR: "scr", CMP: "cmp", TC: "tc", OQ: "oq" };
+  const ID = /\b[A-Z]{2,4}-\d{2,3}\b/g, STARTS = /^([A-Z]{2,4}-\d{2,3})\b[\s·.:|-]*(.*)$/s;
+  const bare = (s) => s.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[`*]/g, "").trim();
+
+  /* ---------- Markdown: headings, paragraphs, lists, tables and code ---------- */
+  const cells = (line) => line.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|"));
+  function markdown(text) {
+    const lines = text.replace(/\r/g, "").split("\n"), doc = { title: "", parts: [{ title: "", blocks: [] }] };
+    const add = (b) => doc.parts.at(-1).blocks.push(b);
+    for (let i = 0; i < lines.length; i++) {
+      const l = lines[i], h = l.match(/^(#{1,6})\s+(.*)$/);
+      if (h) { if (h[1].length === 1) doc.title ||= bare(h[2]); else if (h[1].length === 2) doc.parts.push({ title: h[2].trim(), blocks: [] }); else add({ t: "h", text: h[2] }); }
+      else if (l.startsWith("```")) { const from = ++i; while (i < lines.length && !lines[i].startsWith("```")) i++; add({ t: "code", lang: l.slice(3).trim(), text: lines.slice(from, i).join("\n") }); }
+      else if (/^\s*\|/.test(l) && /^\s*\|[\s:|-]+\|?\s*$/.test(lines[i + 1] || "")) { const head = cells(l), rows = []; for (i += 2; /^\s*\|/.test(lines[i] || ""); i++) rows.push(cells(lines[i])); i--; add({ t: "table", head, rows }); }
+      else if (/^\s*([-*]|\d+\.)\s/.test(l)) { const items = [], ordered = /^\s*\d/.test(l); for (; /\S/.test(lines[i] || "") && !/^(#|```|\s*\|)/.test(lines[i]); i++) { const m = lines[i].match(/^\s*(?:[-*]|\d+\.)\s+(.*)$/); if (m) items.push(m[1]); else items[items.length - 1] += " " + lines[i].trim(); } i--; add({ t: "list", ordered, items }); }
+      else if (/\S/.test(l)) { const from = i; while (/\S/.test(lines[i + 1] || "") && !/^(#|```|\s*\||\s*([-*]|\d+\.)\s)/.test(lines[i + 1])) i++; add({ t: "p", text: lines.slice(from, i + 1).join(" ") }); }
+    }
+    return doc;
+  }
+
+  /* ---------- YAML: the block and flow forms that OpenAPI files use. Anchors, tags and several documents are refused. ---------- */
+  function yaml(text) {
+    const lines = [];
+    text.replace(/\r/g, "").split("\n").forEach((raw, n) => lines.push({ n: n + 1, raw, pad: raw.search(/\S/), s: raw.trim() }));
+    let at = 0;
+    const fail = (l, why) => { throw new Error(`line ${l?.n ?? lines.length}: ${why}`); };
+    const skip = () => { while (at < lines.length && (lines[at].pad < 0 || lines[at].s[0] === "#" || (lines[at].s === "---" && !at))) at++; return lines[at]; };
+    const noNote = (s) => { let q = ""; for (let i = 0; i < s.length; i++) { const c = s[i]; if (q) { if ((c === "\\" && q === '"') || (c === "'" && q === c && s[i + 1] === c)) i++; else if (c === q) q = ""; } else if ((c === '"' || c === "'") && (!i || /[\s[{,:]/.test(s[i - 1]))) q = c; else if (c === "#" && (!i || /\s/.test(s[i - 1]))) return s.slice(0, i).trimEnd(); } return s; };
+    const plain = (s) => (/^(~|null|Null|NULL|)$/.test(s) ? null : /^(true|True|TRUE)$/.test(s) ? true : /^(false|False|FALSE)$/.test(s) ? false : /^[-+]?(0|[1-9]\d*)(\.\d*)?(e[-+]?\d+)?$/i.test(s) || /^[-+]?\.\d+(e[-+]?\d+)?$/i.test(s) ? Number(s) : s);
+    function flow(s, l) {
+      let i = 0;
+      const ws = () => { while (/\s/.test(s[i] || "")) i++; };
+      const quoted = () => { const q = s[i], from = i++; for (; i < s.length; i++) { if (q === '"' && s[i] === "\\") i++; else if (s[i] === q) { if (q === "'" && s[i + 1] === "'") i++; else break; } } if (s[i] !== q) fail(l, "a quote is not closed"); const t = s.slice(from, ++i); try { return q === '"' ? JSON.parse(t) : t.slice(1, -1).replace(/''/g, "'"); } catch { return fail(l, "unsupported escape in a quoted text"); } };
+      const value = (inside) => {
+        ws();
+        if (s[i] === '"' || s[i] === "'") return quoted();
+        if (s[i] === "[") { const out = []; i++; for (ws(); s[i] !== "]"; ws()) { if (i >= s.length) fail(l, "a list is not closed"); out.push(value(true)); ws(); if (s[i] === ",") i++; else if (s[i] !== "]") fail(l, "expected , or ] in a list"); } i++; return out; }
+        if (s[i] === "{") { const out = {}; i++; for (ws(); s[i] !== "}"; ws()) { if (i >= s.length) fail(l, "a map is not closed"); let k; if (/["']/.test(s[i])) k = quoted(); else { const from = i; while (i < s.length && !/[:,}]/.test(s[i])) i++; k = s.slice(from, i).trim(); } ws(); if (s[i] !== ":") fail(l, "expected : in a map"); i++; out[k] = value(true); ws(); if (s[i] === ",") i++; else if (s[i] !== "}") fail(l, "expected , or } in a map"); } i++; return out; }
+        const from = i; while (i < s.length && !(inside && /[,\]}]/.test(s[i]))) i++;
+        return plain(s.slice(from, i).trim());
+      };
+      const v = value(false); ws();
+      if (i < s.length) fail(l, `unexpected text "${s.slice(i, i + 20)}"`);
+      return v;
+    }
+    /* A value that starts on this line and may continue on deeper ones. */
+    function scalar(first, pad, l) {
+      const block = first.match(/^([|>])([-+]?)\d?\s*(#.*)?$/);
+      if (block) {
+        const body = []; let base = -1;
+        for (; at < lines.length && (lines[at].pad < 0 || lines[at].pad > pad); at++) { if (base < 0 && lines[at].pad >= 0) base = lines[at].pad; body.push(lines[at].pad < 0 ? "" : lines[at].raw.slice(base)); }
+        while (body.length && !body.at(-1)) body.pop();
+        const t = block[1] === "|" ? body.join("\n") : body.join("\n").replace(/([^\n])\n(?=[^\n\s])/g, "$1 ").replace(/\n\n/g, "\n");
+        return block[2] === "-" ? t : t + "\n";
+      }
+      if (/^[&*!%@]/.test(first)) fail(l, `"${first.slice(0, 12)}" is not supported`);
+      let s = noNote(first);
+      const open = (t) => { let q = "", d = 0; for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if ((c === "\\" && q === '"') || (c === "'" && q === c && t[i + 1] === c)) i++; else if (c === q) q = ""; } else if (/["']/.test(c) && (!i || /[\s[{,:]/.test(t[i - 1]))) q = c; else if (/[[{]/.test(c)) d++; else if (/[\]}]/.test(c)) d--; } return q || d > 0; };
+      const special = /^["'[{]/.test(s);
+      while (at < lines.length && (special ? open(s) : true)) { const next = lines[at]; if (next.pad < 0) { if (special) { at++; continue; } break; } if (next.pad <= pad && !(special && /^[\]}]/.test(next.s))) break; if (next.s[0] === "#") { at++; continue; } s += " " + noNote(next.s); at++; }
+      if (!special && /:(\s|$)/.test(s)) fail(l, "put quotes around a text that contains a colon, and check the indentation");
+      return special ? flow(s, l) : plain(s);
+    }
+    const KEY = /^("(?:[^"\\]|\\.)*"|'(?:[^']|'')*'|[^\s#[\]{},"'&*!|>%@`-][^#]*?|-[^\s#][^#]*?):(?:\s+(.*))?$/;
+    function node(pad) {
+      const l = skip();
+      if (!l || l.pad < pad) return null;
+      if (/^ *\t/.test(l.raw)) fail(l, "indent with spaces, not tabs");
+      if (/^-(\s|$)/.test(l.s)) {
+        const out = [], own = l.pad;
+        for (let x = skip(); x && x.pad === own && /^-(\s|$)/.test(x.s); x = skip()) {
+          const rest = x.s.slice(1), inner = own + 1 + rest.search(/\S/);
+          if (!rest.trim() || rest.trim()[0] === "#") { at++; out.push(node(own + 1)); }
+          else if (KEY.test(rest.trim()) || /^-\s/.test(rest.trim())) { x.pad = inner; x.s = rest.trim(); out.push(node(inner)); }
+          else { at++; out.push(scalar(rest.trim(), own, x)); }
+        }
+        return out;
+      }
+      if (!KEY.test(l.s)) { at++; return scalar(l.s, l.pad - 1, l); }
+      const out = {}, own = l.pad;
+      for (let x = skip(); x && x.pad >= own; x = skip()) {
+        const m = x.pad === own && x.s.match(KEY);
+        if (!m) fail(x, "expected a key at this indentation");
+        const k = /^["']/.test(m[1]) ? flow(m[1], x) : m[1], v = m[2] === undefined || m[2][0] === "#" ? "" : m[2];
+        if (k in out) fail(x, `"${k}" appears twice`);
+        at++;
+        if (v) out[k] = scalar(v, own, x);
+        else { const next = skip(); out[k] = next && (next.pad > own || (next.pad === own && /^-(\s|$)/.test(next.s))) ? node(next.pad) : null; }
+      }
+      return out;
+    }
+    const v = node(0);
+    if (skip()) fail(lines[at], "this line does not belong to the document above");
+    return v;
+  }
+
+  /* ---------- Contract ---------- */
+  function operations(api) {
+    const at = (v) => { for (let n = 0; v?.$ref && n < 9; n++) v = v.$ref.split("/").slice(1).reduce((o, k) => o?.[k.replace(/~1/g, "/").replace(/~0/g, "~")], api); return v; };
+    const samples = (o) => { const c = Object.values(at(o)?.content || {})[0]; if (!c) return []; if (c.example !== undefined) return [["", c.example]]; const l = Object.entries(c.examples || {}).map(([k, x]) => [at(x).summary || k, at(x).value]); return l.length ? l : at(c.schema)?.example !== undefined ? [["", at(c.schema).example]] : []; };
+    const out = {};
+    for (const [path, item] of Object.entries(api?.paths || {})) for (const m of ["get", "put", "post", "patch", "delete", "head", "options"]) {
+      const o = item[m]; if (!o) continue;
+      const params = [...(item.parameters || []), ...(o.parameters || [])].map(at), sent = samples(o.requestBody);
+      const show = (p) => p.example ?? at(p.schema)?.example ?? Object.values(p.examples || {})[0]?.value;
+      const url = path.replace(/\{([^}]+)\}/g, (all, n) => { const v = show(params.find((p) => p.in === "path" && p.name === n) || {}); return v === undefined ? all : v; });
+      const query = params.filter((p) => p.in === "query" && show(p) !== undefined).map((p) => `${p.name}=${show(p)}`).join("&");
+      const answers = Object.entries(o.responses || {}).flatMap(([status, r]) => { const l = samples(r), d = at(r)?.description || ""; return (l.length ? l : [["", undefined]]).map(([name, body]) => ({ status: +status || status, title: `${status} ${name || d}`.trim(), why: d, body })); });
+      out[o.operationId || `${m} ${path}`] = { method: m.toUpperCase(), path, summary: o.summary || o.description || "", line: `${m.toUpperCase()} ${url}${query ? "?" + query : ""}`, sent, answers };
+    }
+    return out;
+  }
+
+  /* ---------- Facts: one entry per ID, taken from the first table, heading or list that defines it ---------- */
+  const ORDER = ["PRD.md", "DOMAIN.md", "DESIGN.md", "COMPONENTS.md", "ARCHITECTURE.md", "TESTS.md"];
+  function read(files) {
+    const docs = {}, items = {}, trace = [], problems = [], twice = {};
+    const names = [...ORDER.filter((f) => files[f]), ...Object.keys(files).filter((f) => /\.md$/.test(f) && !ORDER.includes(f))];
+    for (const f of names) docs[f] = markdown(files[f]);
+    let ops = {}, tokens = { color: {}, dimension: {} };
+    if (files["openapi.yaml"]) try { ops = operations(yaml(files["openapi.yaml"])); } catch (e) { problems.push(`openapi.yaml, ${e.message}`); }
+    if (files["tokens.json"]) try { tokens = colors(JSON.parse(files["tokens.json"]), problems); } catch (e) { problems.push(`tokens.json, ${e.message}`); }
+
+    const define = (id, title, fields, file, where) => {
+      const kind = KIND[id.split("-")[0]];
+      if (!kind) return;
+      if (items[id]) { if (items[id].file === file && where !== items[id].where && kind !== "cmp") twice[id] = file; return; }
+      items[id] = { kind, title: bare(title) || id, fields: fields.filter(([, v]) => v && v !== "–" && v !== "—"), file, where };
+    };
+    for (const f of ORDER) docs[f]?.parts.forEach((p) => {
+      const h = p.title.match(STARTS);
+      if (h) define(h[1], h[2], p.blocks.flatMap((b) => (b.t === "list" ? b.items.map((x) => { const m = x.match(/^([^:]{2,40}):\s+(.*)$/s); return m ? [bare(m[1]), m[2]] : ["", x]; }) : b.t === "p" ? [["", b.text]] : [])), f, p);
+      for (const b of p.blocks) {
+        if (b.t === "table") for (const r of b.rows) { const m = bare(r[0]).match(STARTS); if (m) define(m[1], m[2] || r[1] || "", b.head.map((k, i) => [bare(k), r[i]]).slice(m[2] ? 1 : 2), f, b); }
+        if (b.t === "list") for (const x of b.items) { const m = bare(x).match(STARTS); if (m) define(m[1], x.replace(/^[^A-Z]*[A-Z]+-\d+[\s·.:*-]*/, ""), [], f, b); }
+      }
+    });
+    for (const [id, f] of Object.entries(twice)) problems.push(`${id} is defined twice in ${f}`);
+    for (const [id, o] of Object.entries(ops)) items[id] = { kind: "op", title: id, op: o, fields: [], file: "openapi.yaml" };
+    // The first table row that names an operation says who may call it.
+    for (const id of Object.keys(ops)) for (const p of docs["DOMAIN.md"]?.parts || []) for (const b of p.blocks) if (b.t === "table" && !items[id].fields.length) { const r = b.rows.find((x) => bare(x[0]) === id); if (r) items[id].fields = b.head.map((k, i) => [bare(k), r[i]]).slice(1); }
+
+    const idsIn = (s) => [...new Set([...(s.match(ID) || []).filter((x) => KIND[x.split("-")[0]]), ...bare(s).split(/[\s,;()]+/).filter((w) => ops[w])])];
+    for (const p of docs["TRACEABILITY.md"]?.parts || []) for (const b of p.blocks) if (b.t === "table") for (const r of b.rows) {
+      const row = [...new Set(r.flatMap(idsIn))];
+      if (row.length < 2) continue;
+      trace.push(row);
+      // A test without its own entry in TESTS.md is described by the trace row.
+      for (const id of row) if (id.startsWith("TC-") && !items[id]) { const rest = b.head.map((k, i) => [bare(k), r[i] || ""]).filter(([, v]) => v && !idsIn(v).length); items[id] = { kind: "tc", title: bare(rest[0]?.[1] || id), fields: rest.slice(1), file: "TRACEABILITY.md" }; }
+    }
+    const said = (id) => { const x = items[id]; return idsIn([x.title, ...x.fields.map(([, v]) => v)].join(" ")).filter((o) => o !== id); };
+    for (const id of Object.keys(items)) for (const o of said(id)) if (!items[o]) problems.push(`${id} names ${o}, which no file defines`);
+    for (const o of new Set(trace.flat())) if (!items[o]) problems.push(`the trace names ${o}, which no file defines`);
+    if (trace.length) for (const [id, x] of Object.entries(items)) if (["req", "br", "scr", "op", "tc"].includes(x.kind) && !trace.some((r) => r.includes(id))) problems.push(`${id} is not linked in TRACEABILITY.md`);
+    return { docs, items, trace, ops, tokens, problems, said };
+  }
+  /* tokens.json: color.{name}.{light,dark,role} in any group, dimension.{name}.{value,min,max,role}, contrast [[text, [backgrounds], minimum]] */
+  function colors(t, problems) {
+    const color = {}, dimension = {};
+    for (const [k, v] of Object.values(t).flatMap((group) => Object.entries(group || {})).filter(([, x]) => x?.light)) { color[k] = { light: v.light, dark: v.dark || v.light, role: v.role || v.use || "" }; for (const d of ["light", "dark"]) if (!/^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(color[k][d])) problems.push(`tokens.json, ${k} needs a ${d} color such as #1A2B3C`); }
+    for (const [k, v] of Object.entries(t.dimension || {})) dimension[k] = { value: v.value, min: v.min ?? 0, max: v.max ?? Math.max(32, v.value * 2), role: v.role || v.use || "" };
+    for (const [fg, on, min = 4.5] of t.contrast || []) for (const bg of [].concat(on)) {
+      if (!color[fg] || !color[bg]) { problems.push(`tokens.json, contrast names ${color[fg] ? bg : fg}, which is not a color`); continue; }
+      color[fg].on ||= bg; color[fg].min ||= min;
+      for (const d of ["light", "dark"]) { const r = Studio.contrast(color[fg][d], color[bg][d]); if (r < min) problems.push(`tokens.json, ${fg} on ${bg} is ${r.toFixed(2)}:1 in ${d}, below ${min}:1`); }
+    }
+    return { color, dimension };
+  }
+
+  /* ---------- Boards ---------- */
+  function fromSpec(views = {}) {
+    const files = Studio.files || {}, spec = read(files), { items, docs, trace, tokens, problems } = spec;
+    const T = STUDIO_TEXT[views.lang] || STUDIO_TEXT.en, skill = (...n) => n.map((x) => `${Studio.tool.prefix}-${x}`).join(", ");
+    const known = (id) => items[id];
+    const link = (s) => esc(s).replace(/`([^`]+)`/g, (all, x) => (known(x) ? chip(x) : `<code>${x}</code>`)).replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\*([^*\s][^*]*)\*/g, "<em>$1</em>").replace(ID, (x) => (known(x) ? chip(x) : x));
+    const cell = (s) => (known(bare(s)) ? chip(bare(s)) : link(s));
+    const show = {
+      p: (b) => `<p>${link(b.text)}</p>`, h: (b) => `<h3 class="k-h">${link(b.text)}</h3>`,
+      list: (b) => `<${b.ordered ? "ol" : "ul"}>${b.items.map((x) => `<li${rowId(x)}>${link(x)}</li>`).join("")}</${b.ordered ? "ol" : "ul"}>`,
+      table: (b) => `<table class="k-tab"><thead><tr>${b.head.map((x) => `<th>${link(x)}</th>`).join("")}</tr></thead><tbody>${b.rows.map((r) => `<tr${rowId(r[0])}>${b.head.map((_, i) => `<td>${cell(r[i] || "")}</td>`).join("")}</tr>`).join("")}</tbody></table>`,
+      code: (b) => (/^stateDiagram/.test(b.text.trim()) ? steps(b.text) : code(b.text)),
+    };
+    const rowId = (s) => { const m = bare(s).match(STARTS); return m && known(m[1]) ? ` data-id="${m[1]}"` : ""; };
+    const steps = (t) => `<ul class="k-steps">${t.split("\n").map((l) => l.match(/^\s*(\S+)\s*-->\s*(\S+)(?:\s*:\s*(.*))?$/)).filter(Boolean).map(([, a, b, by]) => `<li><b>${a === "[*]" ? "●" : esc(a)}</b><i>→</i><b>${b === "[*]" ? "■" : esc(b)}</b>${by ? `<span>${link(by)}</span>` : ""}</li>`).join("")}</ul>`;
+    const boards = {}, rows = { brief: [], rules: [], base: [], parts: [], screens: [], contract: [], tests: [], work: [] };
+    const slug = (s) => bare(s).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+    const put = (section, key, board) => { let k = key; for (let n = 2; boards[k] || rows[k]; n++) k = `${key}-${n}`; boards[k] = board; rows[section].push(k); return k; };
+    const page = (section, file) => docs[file]?.parts.forEach((p, i) => {
+      if (!p.blocks.length || (i && STARTS.test(p.title) && file === "TESTS.md")) return;
+      const cols = Math.max(0, ...p.blocks.map((b) => (b.t === "table" ? b.head.length : 0))), title = i ? bare(p.title) : docs[file].title || T.overview;
+      put(section, `${file.replace(/\.md$/, "").toLowerCase()}${i ? "-" + slug(p.title) : ""}`, { title, width: cols > 5 ? 1180 : cols > 3 ? 980 : 640, trace: file === "TRACEABILITY.md" && cols > 0, html: () => `<div class="k-doc k-page"><h2>${link(title)}</h2>${p.blocks.map((b) => show[b.t](b)).join("")}</div>` });
+    });
+
+    page("brief", "PRD.md"); page("rules", "DOMAIN.md"); page("rules", "ARCHITECTURE.md");
+    if (Object.keys(tokens.color).length) put("base", "tokens", { title: T.palette, width: 1180, tokens: true, html: () => `<div class="k-doc"><h2>${T.palette}</h2>${Studio.palette()}${Studio.sizes()}</div>` });
+    page("base", "DESIGN.md");
+
+    /* Components: the files name them, views.js draws them */
+    const drawn = views.components || {}, components = {};
+    for (const [id, x] of Object.entries(items)) if (x.kind === "cmp") {
+      const v = drawn[id] || {}, about = x.fields.map(([k, t]) => [k, link(t)]);
+      components[id] = { ...v, title: v.title || x.title, lead: v.lead || "", width: v.width || 320, fields: about, rules: v.rules || spec.said(id).filter((o) => items[o]?.kind === "br") };
+      if (!v.demo) components[id].demo = () => `<p class="k-todo">${T.notDrawn}</p>`;
+      const n = components[id].states?.length || 1;
+      put("parts", id.toLowerCase(), { id, title: components[id].title, width: Math.max(440, Math.min(1180, 68 + n * components[id].width + (n - 1) * 30)), kind: "cmp", html: () => Studio.kit(id) });
+    }
+    page("parts", "COMPONENTS.md");
+
+    /* Screens */
+    const art = views.screens || {};
+    for (const [id, x] of Object.entries(items)) if (x.kind === "scr") {
+      const v = art[id], w = v?.width || 390, title = x.title, add = (more) => put("screens", id.toLowerCase() + (more ? "d" : ""), { ...(more ? { ref: id } : { id }), title: more ? T.darkOf(title) : title, width: w, kind: "scr", html: () => `<div class="${more ? "dk" : ""}">${v ? v.html() : `<div class="k-doc k-todo"><h2>${esc(title)}</h2>${x.fields.map(([k, t]) => `<h3>${esc(k)}</h3><p>${link(t)}</p>`).join("")}<p class="k-note">${T.notDrawn}</p></div>`}</div>` });
+      add(false); if (v?.dark) add(true);
+    }
+
+    /* Contract */
+    for (const [id, o] of Object.entries(spec.ops)) {
+      const bad = o.answers.filter((a) => +a.status >= 400), ok = o.answers.find((a) => +a.status < 400);
+      put("contract", "op-" + slug(id), { id, title: id, width: 640, kind: "op", html: () => `<div class="k-doc k-op" data-id="${id}"><header><p class="k-path"><b class="${o.method}">${o.method}</b>${esc(o.path)}</p><h2>${esc(id)}</h2><p>${link(o.summary)}</p></header>${items[id].fields.length ? `<dl>${items[id].fields.map(([k, t]) => `<dt>${esc(k)}</dt><dd>${cell(t)}</dd>`).join("")}</dl>` : ""}${o.sent.length ? `<h3>${T.request}</h3>${code(o.sent[0][1])}` : ""}${ok ? `<h3>${T.answer} ${ok.status}</h3>${ok.body === undefined ? "" : code(ok.body)}` : ""}${bad.length ? `<h3>${T.rejected}</h3><ul>${bad.map((a) => `<li><b>${a.status}</b><span>${esc(a.why)}</span></li>`).join("")}</ul>` : ""}</div>` });
+    }
+
+    /* Tests and trace */
+    page("tests", "TRACEABILITY.md");
+    const tcs = Object.entries(items).filter(([, x]) => x.kind === "tc"), results = () => views.tests?.results() || [];
+    if (tcs.length) put("tests", "tests-run", { title: T.testList, width: 1060, tests: true, html: () => { const r = Object.fromEntries(results().map((x) => [x.id, x.pass])), n = results().length; return `<div class="k-doc"><h2>${n ? T.testCount(results().filter((x) => x.pass).length, n) : T.testList}</h2><p class="k-lead">${n ? T.testsLive : T.testsStill}</p><div class="k-tests">${tcs.map(([id, x]) => `<div data-id="${id}">${chip(id)}<p>${esc(x.title)}</p>${id in r ? `<b class="${r[id] ? "ok" : "no"}">${r[id] ? T.pass : T.fail}</b>` : ""}</div>`).join("")}</div></div>`; } });
+    page("tests", "TESTS.md"); page("work", "HANDOFF.md");
+    for (const f of Object.keys(docs)) if (![...ORDER, "TRACEABILITY.md", "HANDOFF.md", "README.md"].includes(f)) page("base", f);
+
+    /* Sections with boards packed into rows */
+    const from = { brief: ["PRD.md", skill("discovery", "product")], rules: ["DOMAIN.md", skill("domain", "architecture")], base: ["DESIGN.md", skill("design-system")], parts: ["DESIGN.md", skill("showcase")], screens: ["DESIGN.md", skill("prototype")], contract: ["openapi.yaml", skill("contract", "mock")], tests: ["TRACEABILITY.md", skill("testing", "audit")], work: ["HANDOFF.md", skill("planning", "handoff")] };
+    const pack = (keys, max) => keys.reduce((out, k) => { const row = out.at(-1), w = row?.reduce((s, x) => s + boards[x].width + 70, 0); if (row && w + boards[k].width <= max) row.push(k); else out.push([k]); return out; }, []);
+    const sections = {};
+    for (const [k, keys] of Object.entries(rows)) if (keys.length) sections[k] = { title: T.sections[k], skill: from[k][1], file: files[from[k][0]] ? from[k][0] : "", rows: pack(keys, k === "screens" ? 2400 : 2700) };
+    const bands = [["brief", "rules", "base", "parts"], ["screens"], ["contract", "tests", "work"]].map((b) => b.filter((k) => sections[k])).filter((b) => b.length);
+
+    const listed = Object.fromEntries(Object.entries(items).filter(([, x]) => x.kind !== "cmp").map(([id, x]) => {
+      if (x.kind === "op") return [id, { kind: "op", title: id, lead: link(x.op.summary), fields: x.fields.map(([k, t]) => [esc(k), cell(t)]), examples: x.op.answers.map((a) => ({ title: a.title, run: () => ({ line: x.op.line, body: x.op.sent[0]?.[1], status: a.status, reply: a.body, why: esc(a.why) }) })) }];
+      const near = new Set(trace.filter((r) => r.includes(id)).flat()), repeats = (t) => bare(t).split(/[\s,;]+/).every((w) => near.has(w)); // the related lists already show these
+      const long = x.title.length > 90 ? { label: x.title, title: T.kinds[x.kind], lead: link(x.title) } : { title: x.title };
+      return [id, { kind: x.kind, ...long, fields: x.fields.filter(([, t]) => !repeats(t)).map(([k, t]) => [esc(k), link(t)]), search: x.fields.map(([, t]) => t).join(" "), links: x.kind === "oq" ? [] : Object.keys(items).filter((o) => items[o].kind === "oq" && spec.said(o).includes(id)) }];
+    }));
+    for (const id of Object.keys(drawn)) if (items[id]?.kind !== "cmp") problems.push(`views.js draws ${id}, which no file defines`);
+    for (const id of Object.keys(art)) if (items[id]?.kind !== "scr") problems.push(`views.js draws ${id}, which no file defines`);
+    for (const w of views.flow || []) for (const k of [w.from, w.to]) if (!boards[k]) problems.push(`the flow points to unknown board ${k}`);
+    for (const [id, c] of Object.entries(drawn)) for (const t of c.tokens || []) if (!tokens.color[t] && !tokens.dimension[t]) problems.push(`${id} uses ${t}, which tokens.json does not hold`);
+    const firstScreen = rows.screens[0];
+    return {
+      opened: ["brief", "screens"], first: firstScreen || rows.brief[0], name: (docs["PRD.md"]?.title || Studio.tool.name).split(" · ")[0], tagline: docs["PRD.md"]?.title.split(" · ").slice(1).join(" · "), ...views,
+      tokens, items: listed, trace, components, boards, sections, bands, problems, files: Object.fromEntries(Object.entries(files).map(([f, t]) => [f, () => t])),
+    };
+  }
+  return { files: null, load(files) { Studio.files = files; }, markdown, yaml, read, fromSpec };
+})());

@@ -1,19 +1,5 @@
 /* Canvas content. One board per decision or screen, read from the same data as the mock. */
-const chip = (id, t = id) => `<span class="k-id" data-id="${id}">${t}</span>`;
-const chips = (ids) => ids.map((i) => chip(i)).join(" ");
-const flat = (v) => v === null || typeof v !== "object";
-function pretty(v, ind = "") {
-  if (flat(v)) return JSON.stringify(v);
-  const arr = Array.isArray(v), ent = arr ? v.map((x) => ["", x]) : Object.entries(v), key = (k) => (arr ? "" : JSON.stringify(k) + ": ");
-  if (!ent.length) return arr ? "[]" : "{}";
-  if (ent.every(([, x]) => flat(x)) && (arr || ent.length <= 4)) {
-    const one = (arr ? "[" : "{ ") + ent.map(([k, x]) => key(k) + JSON.stringify(x)).join(", ") + (arr ? "]" : " }");
-    if (one.length < 50) return one;
-  }
-  const n = ind + "  ";
-  return (arr ? "[" : "{") + "\n" + ent.map(([k, x]) => n + key(k) + pretty(x, n)).join(",\n") + "\n" + ind + (arr ? "]" : "}");
-}
-const code = (v) => `<pre class="k-code">${esc(typeof v === "string" ? v : pretty(v))}</pre>`;
+const { chip, chips, code, contrast, impact, kit, palette, sizes, tokVal } = Studio;
 
 /* Example requests per operation. Responses always come from running the mock. */
 const BACK = post("petugas", "/bookings/L-0398/return", {});
@@ -29,51 +15,50 @@ const EX = {
 const runEx = (e) => { const db = seed(); (e.pre || []).forEach((r) => api(db, r)); return api(db, e.req); };
 const ROLE = { penyewa: "Penyewa", petugas: "Petugas", pemilik: "Pemilik" };
 
-/* Impact of one ID: the union of every trace row that contains it. */
-function impact(id) {
-  const rows = TRACE.filter((r) => r.flat().includes(id)), at = (k) => [...new Set(rows.flatMap((r) => r[k]))].sort();
-  return { req: at(0), br: at(1), scr: at(2), op: at(3), tc: at(4) };
-}
-const kindOf = (id) => (id.startsWith("REQ") ? "Kebutuhan" : id.startsWith("BR") ? "Aturan" : id.startsWith("SCR") ? "Layar" : id.startsWith("TC") ? "Tes" : id.startsWith("CMP") ? "Komponen" : "Operasi");
-
 /* Components and their states. `demo` feeds the component boards and the inspector preview. */
 const demoDb = seed(), pick = (c, more) => ({ ...demoDb.bookings.find((b) => b.code === c), ...more });
 const oneBar = (b, today = TODAY) => `<div class="k-track">${bar(b, { start: day(b.from), today, n: Math.max(2, day(today) > day(b.to) && b.goods === "OUT" ? day(today) - day(b.from) + 1 : day(b.to) - day(b.from) + 1), act: false })}</div>`;
 const ST = { "": "Normal", "is-hover": "Diarahkan", "is-focus": "Fokus", "is-press": "Ditekan" };
 const CMP = {
-  "CMP-01": { n: "Tombol", w: 210, use: "Satu tombol utama per layar. Teksnya menyebut hasil, bukan sekadar “OK”.", tok: ["action.primary", "action.on", "border.default", "radius.control", "space.control", "focus.ring"], br: [], states: ["Normal", "Diarahkan", "Fokus", "Ditekan", "Nonaktif", "Memproses"],
+  "CMP-01": { title: "Tombol", width: 210, lead: "Satu tombol utama per layar. Teksnya menyebut hasil, bukan sekadar “OK”.", tokens: ["action.primary", "action.on", "border.default", "radius.control", "space.control", "focus.ring"], rules: [], states: ["Normal", "Diarahkan", "Fokus", "Ditekan", "Nonaktif", "Memproses"], variants: [["pri", "Utama"], ["sec", "Kedua"], ["txt", "Teks"]],
     demo: (s, v = "pri") => btn(s === "Memproses" ? "Menyimpan" : { pri: "Serahkan alat", sec: "Uang pas", txt: "Muat ulang" }[v], { v, st: { Diarahkan: "is-hover", Fokus: "is-focus", Ditekan: "is-press" }[s] || "", off: s === "Nonaktif", busy: s === "Memproses" }) },
-  "CMP-02": { n: "Kolom isian", w: 290, use: "Label selalu terlihat. Kesalahan ditulis di bawah kolomnya beserta selisihnya.", tok: ["surface.page", "border.default", "text.muted", "status.danger.fg", "radius.control", "focus.ring"], br: ["BR-04"], states: ["Normal", "Diarahkan", "Fokus", "Salah", "Nonaktif"],
+  "CMP-02": { title: "Kolom isian", width: 290, lead: "Label selalu terlihat. Kesalahan ditulis di bawah kolomnya beserta selisihnya.", tokens: ["surface.page", "border.default", "text.muted", "status.danger.fg", "radius.control", "focus.ring"], rules: ["BR-04"], states: ["Normal", "Diarahkan", "Fokus", "Salah", "Nonaktif"],
     demo: (s) => field("Uang diterima", { pre: "Rp", val: s === "Salah" ? "300.000" : "375.000", num: true, st: { Diarahkan: "is-hover", Fokus: "is-focus" }[s] || "", err: s === "Salah" ? "Kurang Rp75.000" : "", off: s === "Nonaktif" }) },
-  "CMP-03": { n: "Penambah jumlah", w: 130, use: "Berhenti di sisa unit untuk tanggal terpilih, jadi permintaan mustahil tidak bisa disusun.", tok: ["border.default", "surface.sunken", "radius.control"], br: ["BR-02"], states: ["Normal", "Di batas bawah", "Di batas atas"],
+  "CMP-03": { title: "Penambah jumlah", width: 130, lead: "Berhenti di sisa unit untuk tanggal terpilih, jadi permintaan mustahil tidak bisa disusun.", tokens: ["border.default", "surface.sunken", "radius.control"], rules: ["BR-02"], states: ["Normal", "Di batas bawah", "Di batas atas"],
     demo: (s) => stepper("SB", s === "Di batas bawah" ? 0 : s === "Di batas atas" ? 2 : 1, 2) },
-  "CMP-04": { n: "Kalender dua minggu", w: 350, use: "Ketuk hari ambil, lalu hari kembali. Hari yang lewat dicoret dan tidak bisa dipilih.", tok: ["accent.now", "accent.on", "surface.page", "radius.control"], br: ["BR-02"], states: ["Rentang terpilih", "Menunggu hari kembali", "Kosong"],
+  "CMP-04": { title: "Kalender dua minggu", width: 350, lead: "Ketuk hari ambil, lalu hari kembali. Hari yang lewat dicoret dan tidak bisa dipilih.", tokens: ["accent.now", "accent.on", "surface.page", "radius.control"], rules: ["BR-02"], states: ["Rentang terpilih", "Menunggu hari kembali", "Kosong"],
     demo: (s) => cal({ today: TODAY, from: s === "Kosong" ? "" : LARAS.from, to: s === "Rentang terpilih" ? LARAS.to : "" }) },
-  "CMP-05": { n: "Baris alat", w: 350, use: "Sisa unit ditulis dengan kata, bukan hanya warna. Alat yang habis tetap terlihat.", tok: ["status.late.bg", "status.late.fg", "status.booked.bg", "text.muted", "border.default"], br: ["BR-01", "BR-02"], states: ["Tersedia", "Sisa 1", "Habis"],
+  "CMP-05": { title: "Baris alat", width: 350, lead: "Sisa unit ditulis dengan kata, bukan hanya warna. Alat yang habis tetap terlihat.", tokens: ["status.late.bg", "status.late.fg", "status.booked.bg", "text.muted", "border.default"], rules: ["BR-01", "BR-02"], states: ["Tersedia", "Sisa 1", "Habis"],
     demo: (s) => (s === "Tersedia" ? gearRow("SB", 3, 2) : s === "Sisa 1" ? gearRow("T4", 1, 1) : gearRow("CR", 0, 0)) },
-  "CMP-06": { n: "Batang sewa", w: 300, use: "Satu batang per unit. Bentuk, garis, dan nama membedakan status, tidak hanya warnanya.", tok: ["action.primary", "action.on", "accent.now", "status.booked.bg", "status.booked.fg", "status.back.bg", "size.row"], br: ["BR-02", "BR-05"], states: ["Belum bayar", "Dipesan", "Dibawa", "Terlambat", "Kembali", "Menunggu cek jaminan"],
+  "CMP-06": { title: "Batang sewa", width: 300, lead: "Satu batang per unit. Bentuk, garis, dan nama membedakan status, tidak hanya warnanya.", tokens: ["action.primary", "action.on", "accent.now", "status.booked.bg", "status.booked.fg", "status.back.bg", "size.row"], rules: ["BR-02", "BR-05"], states: ["Belum bayar", "Dipesan", "Dibawa", "Terlambat", "Kembali", "Menunggu cek jaminan"],
     demo: (s) => oneBar({ "Belum bayar": pick("L-0403"), Dipesan: pick("L-0402"), Dibawa: pick("L-0401"), Terlambat: pick("L-0398"), Kembali: pick("L-0395"), "Menunggu cek jaminan": pick("L-0400") }[s]) },
-  "CMP-07": { n: "Lencana status", w: 190, use: "Alat memakai ikon paket, uang memakai ikon perisai. Keduanya selalu tampil terpisah.", tok: ["status.booked.bg", "status.booked.fg", "status.late.bg", "status.late.fg", "status.back.bg", "action.primary"], br: ["BR-06"], states: ["Dipesan", "Dibawa", "Terlambat", "Kembali", "Belum bayar", "Jaminan ditahan", "Jaminan selesai"],
+  "CMP-07": { title: "Lencana status", width: 190, lead: "Alat memakai ikon paket, uang memakai ikon perisai. Keduanya selalu tampil terpisah.", tokens: ["status.booked.bg", "status.booked.fg", "status.late.bg", "status.late.fg", "status.back.bg", "action.primary"], rules: ["BR-06"], states: ["Dipesan", "Dibawa", "Terlambat", "Kembali", "Belum bayar", "Jaminan ditahan", "Jaminan selesai"],
     demo: (s) => badge(Object.keys(STAT).find((k) => STAT[k][0] === s), s === "Terlambat" ? "Terlambat 1 hari" : "") },
-  "CMP-08": { n: "Rincian biaya", w: 300, use: "Setiap potongan punya barisnya sendiri. Angka terakhir adalah yang berpindah tangan.", tok: ["text.muted", "status.late.fg", "border.default", "text.default"], br: ["BR-01", "BR-05", "BR-06"], states: ["Sebelum dibayar", "Setelah potongan"],
+  "CMP-08": { title: "Rincian biaya", width: 300, lead: "Setiap potongan punya barisnya sendiri. Angka terakhir adalah yang berpindah tangan.", tokens: ["text.muted", "status.late.fg", "border.default", "text.default"], rules: ["BR-01", "BR-05", "BR-06"], states: ["Sebelum dibayar", "Setelah potongan"],
     demo: (s) => (s === "Sebelum dibayar" ? cost([["Sewa 2 malam", rp(220000)], ["Jaminan", rp(DEPOSIT)]], "Harus dibayar", rp(520000), { big: true }) : cost([["Jaminan ditahan", rp(DEPOSIT)], ["Terlambat 1 hari", "−" + rp(95000), "cut"], ["Kerusakan", "−" + rp(50000), "cut"]], "Dikembalikan", rp(155000), { big: true })) },
-  "CMP-09": { n: "Daftar periksa unit", w: 430, use: "Dicentang per unit fisik. Kelengkapan yang harus dilihat ditulis di barisnya.", tok: ["action.primary", "action.on", "surface.sunken", "text.muted", "radius.card"], br: ["BR-04"], states: ["Belum dicek", "Diarahkan", "Sudah dicek", "Terkunci"],
+  "CMP-09": { title: "Daftar periksa unit", width: 430, lead: "Dicentang per unit fisik. Kelengkapan yang harus dilihat ditulis di barisnya.", tokens: ["action.primary", "action.on", "surface.sunken", "text.muted", "radius.card"], rules: ["BR-04"], states: ["Belum dicek", "Diarahkan", "Sudah dicek", "Terkunci"],
     demo: (s) => check("T4-1", s === "Sudah dicek" || s === "Terkunci", { st: s === "Diarahkan" ? "is-hover" : "", off: s === "Terkunci" }) },
-  "CMP-10": { n: "Pesan pemulihan", w: 330, use: "Menyebut apa yang terjadi, apa yang tidak berubah, dan langkah berikutnya.", tok: ["status.danger.bg", "status.danger.fg", "status.late.bg", "status.late.fg", "radius.card"], br: ["BR-03", "BR-06"], states: ["Ditolak", "Koneksi putus", "Bentrok", "Kosong"],
+  "CMP-10": { title: "Pesan pemulihan", width: 330, lead: "Menyebut apa yang terjadi, apa yang tidak berubah, dan langkah berikutnya.", tokens: ["status.danger.bg", "status.danger.fg", "status.late.bg", "status.late.fg", "radius.card"], rules: ["BR-03", "BR-06"], states: ["Ditolak", "Koneksi putus", "Bentrok", "Kosong"],
     demo: (s) => (s === "Ditolak" ? errMsg({ code: "OWNER_APPROVAL_REQUIRED", limit: LIMIT }) : s === "Koneksi putus" ? errMsg({ code: "OFFLINE" }) : s === "Bentrok" ? errMsg({ code: "UNIT_UNAVAILABLE", short: [{ gear: "T4", requested: 1, available: 0 }] }) : msg("empty", "Tidak ada yang perlu diserahkan", "Pesanan berikutnya akan muncul di sini.")) },
-  "CMP-11": { n: "Tiket ambil", w: 350, use: "Kode, tanggal, dan jumlah uang terbaca dari seberang meja konter.", tok: ["accent.now", "accent.on", "radius.card"], br: ["BR-03", "BR-04"], states: ["Normal"],
+  "CMP-11": { title: "Tiket ambil", width: 350, lead: "Kode, tanggal, dan jumlah uang terbaca dari seberang meja konter.", tokens: ["accent.now", "accent.on", "radius.card"], rules: ["BR-03", "BR-04"], states: ["Normal"],
     demo: () => ticket(runEx(EX.createBooking[0]).body) },
-  "CMP-12": { n: "Baris pekerjaan", w: 268, use: "Diurutkan menurut hari. Yang terlambat selalu paling atas.", tok: ["surface.page", "surface.sunken", "action.primary", "radius.card"], br: ["BR-05"], states: ["Normal", "Diarahkan", "Terpilih"],
+  "CMP-12": { title: "Baris pekerjaan", width: 268, lead: "Diurutkan menurut hari. Yang terlambat selalu paling atas.", tokens: ["surface.page", "surface.sunken", "action.primary", "radius.card"], rules: ["BR-05"], states: ["Normal", "Diarahkan", "Terpilih"],
     demo: (s) => work(pick("L-0398"), { today: TODAY, st: s === "Diarahkan" ? "is-hover" : "", on: s === "Terpilih" }) },
 };
-const kit = (id) => {
-  const c = CMP[id];
-  const cell = (s, h) => `<figure><div class="lr k-cell${id === "CMP-12" ? " sunk" : ""}">${h}</div><figcaption>${s}</figcaption></figure>`;
-  const body = id === "CMP-01"
-    ? `<div class="k-mx"><span></span>${c.states.map((s) => `<b>${s}</b>`).join("")}${[["pri", "Utama"], ["sec", "Kedua"], ["txt", "Teks"]].map(([v, n]) => `<b>${n}</b>${c.states.map((s) => `<div class="lr k-cell">${c.demo(s, v)}</div>`).join("")}`).join("")}</div>`
-    : `<div class="k-cells" style="--cw:${c.w}px">${c.states.map((s) => cell(s, c.demo(s))).join("")}</div>`;
-  return `<div class="k-doc k-kit"><header>${chip(id)}<h2>${c.n}</h2><p>${c.use}</p></header>${body}</div>`;
+/* Which example state matches a component that is clicked on a screen. */
+const has = (n, c) => n.classList.contains(c), SHOWN = {
+  "CMP-01": (n) => (n.disabled ? "Nonaktif" : ""),
+  "CMP-02": (n) => (has(n, "bad") ? "Salah" : n.querySelector(":disabled") ? "Nonaktif" : ""),
+  "CMP-04": (n, l) => (n.querySelector(".z:not(.a)") ? l[0] : n.querySelector(".a") ? l[1] : l[2]),
+  "CMP-05": (n) => (has(n, "out") ? "Habis" : n.querySelector(".one") ? "Sisa 1" : ""),
+  "CMP-06": (n, l) => l[Object.entries({ unpaid: 0, booked: 1, out: 2, late: 3, wait: 5, back: 4 }).find(([c]) => has(n, c))?.[1] ?? 0],
+  "CMP-07": (n, l) => l.find((x) => n.textContent.startsWith(x)),
+  "CMP-08": (n, l) => (n.querySelector(".cut") ? l[1] : l[0]),
+  "CMP-09": (n, l) => (n.querySelector(":disabled") ? l[3] : has(n, "on") ? l[2] : l[0]),
+  "CMP-10": (n, l) => (has(n, "net") ? l[1] : has(n, "empty") ? l[3] : n.textContent.includes("keburu") ? l[2] : l[0]),
+  "CMP-12": (n, l) => (has(n, "on") ? l[2] : l[0]),
 };
+for (const [id, shown] of Object.entries(SHOWN)) CMP[id].stateOf = (n) => shown(n, CMP[id].states);
 
 /* Document boards */
 const bBrief = () => `<div class="k-doc"><h2>Satu tenda untuk satu rombongan</h2><p class="k-lead">Lereng membantu konter sewa alat gunung menjanjikan alat hanya jika unitnya benar-benar ada pada tanggal itu.</p>
@@ -93,10 +78,8 @@ const bRules = () => `<div class="k-doc"><h2>Tujuh aturan yang dijaga server</h2
 
 const wire = (a) => a.map(([l, t, w, h, c]) => `<i class="${c || ""}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%"></i>`).join("");
 const bArah = () => `<div class="k-doc"><h2>Papan jadwal dipilih, untuk sementara</h2><div class="k-two k-ways"><div class="k-way on"><div class="k-wf">${wire([[0, 0, 100, 11, "h"], [3, 17, 18, 5], [24, 17, 73, 5], ...[0, 1, 2, 3, 4, 5].map((i) => [3, 28 + i * 11.5, 14, 6]), [24, 27, 22, 8, "f"], [58, 27, 30, 8, "f"], [31, 38.5, 28, 8, "f"], [24, 50, 15, 8, "f"], [66, 50, 26, 8, "f"], [45, 61.5, 30, 8, "f"], [24, 73, 36, 8, "f"], [52, 84.5, 32, 8, "f"]])}</div><h3>Papan jadwal</h3><p>Semua unit dan dua minggu ke depan dalam satu layar. Bentrok terlihat sebelum dijanjikan.</p><small>Lebih padat, dan perlu layar lebar.</small></div><div class="k-way"><div class="k-wf">${wire([[0, 0, 100, 11, "h"], ...[0, 1, 2, 3, 4].flatMap((i) => [[4, 18 + i * 16, 92, 13, "c"], [7, 21.5 + i * 16, 24, 5], [44, 21.5 + i * 16, 18, 5], [80, 21 + i * 16, 12, 6, "f"]])])}</div><h3>Daftar pesanan</h3><p>Mudah dibaca dan cukup di layar kecil. Petugas harus membandingkan tanggal di kepala.</p><small>Dipakai untuk serah terima dan pengembalian, yang memang satu per satu.</small></div></div></div>`;
-const tokRow = (k, d) => { const v = tokVal(k, d), p = TOK[k][3]; return `<div><i style="background:${v}"></i><b>${k}</b><span>${v.toUpperCase()}</span><span>${p ? contrast(v, tokVal(p, d)).toFixed(1).replace(".", ",") + " : 1" : ""}</span></div>`; };
-const weakText = () => { const n = Object.keys(TOK).filter((k) => TOK[k][3] && [0, 1].some((d) => contrast(tokVal(k, d), tokVal(TOK[k][3], d)) < 4.5)); return "Rasio diukur terhadap pasangan pemakaiannya. " + (n.length ? `Di bawah 4,5 : 1: ${n.join(", ")}.` : "Semua pasangan memenuhi minimal 4,5 : 1."); };
-const bWarna = () => `<div class="k-doc"><h2>Terpal biru di luar, oranye di dalam</h2><p class="k-lead">Warnanya diambil dari terpal dua sisi yang biasa dipakai di basecamp. Biru untuk aksi, oranye hanya untuk waktu: hari ini, tanggal terpilih, dan terlambat.</p><div class="k-tarp"><div class="a"><b>surface.brand</b><span>Kepala layar, aksi utama</span></div><div class="z"><b>accent.now</b><span>Waktu dan tiket</span></div></div><div class="k-two k-pal"><div class="k-tl"><h3>Terang</h3>${Object.keys(TOK).map((k) => tokRow(k, 0)).join("")}</div><div class="k-td"><h3>Gelap</h3>${Object.keys(TOK).map((k) => tokRow(k, 1)).join("")}</div></div><p class="k-note">${weakText()}</p></div>`;
-const bHuruf = () => `<div class="k-doc k-ty"><h2>Barlow, dari huruf rambu jalan</h2><div class="lr k-type"><span style="font-size:92px;font-weight:700;letter-spacing:-3px;line-height:1">26–28 Des</span>${[[38, 700, "Naik kapan?"], [27, 700, "21 Des – 3 Jan"], [21, 700, "Tersedia 26–28 Des"], [17, 600, "Tenda 4 orang"], [16, 500, "Alat diserahkan mulai hari ambil."], [14, 500, "Rp60.000 semalam"]].map(([s, w, t]) => `<div><small>${s} px</small><span style="font-size:${s}px;font-weight:${w};letter-spacing:${s > 20 ? "-.02em" : 0}">${t}</span></div>`).join("")}<div><small>Semi Condensed</small><span style="font:600 16px 'Barlow Semi Condensed'">T4-2 Dimas Prayogo, untuk papan yang padat</span></div></div><div class="k-dims">${Object.keys(DIM).map((k) => `<div><b>${k}</b><span>${tokVal(k)} px</span><small>${DIM[k][3]}</small></div>`).join("")}</div></div>`;
+const bWarna = () => `<div class="k-doc"><h2>Terpal biru di luar, oranye di dalam</h2><p class="k-lead">Warnanya diambil dari terpal dua sisi yang biasa dipakai di basecamp. Biru untuk aksi, oranye hanya untuk waktu: hari ini, tanggal terpilih, dan terlambat.</p><div class="k-tarp k-tok"><div class="a"><b>surface.brand</b><span>Kepala layar, aksi utama</span></div><div class="z"><b>accent.now</b><span>Waktu dan tiket</span></div></div>${palette()}</div>`;
+const bHuruf = () => `<div class="k-doc k-ty"><h2>Barlow, dari huruf rambu jalan</h2><div class="lr k-type"><span style="font-size:92px;font-weight:700;letter-spacing:-3px;line-height:1">26–28 Des</span>${[[38, 700, "Naik kapan?"], [27, 700, "21 Des – 3 Jan"], [21, 700, "Tersedia 26–28 Des"], [17, 600, "Tenda 4 orang"], [16, 500, "Alat diserahkan mulai hari ambil."], [14, 500, "Rp60.000 semalam"]].map(([s, w, t]) => `<div><small>${s} px</small><span style="font-size:${s}px;font-weight:${w};letter-spacing:${s > 20 ? "-.02em" : 0}">${t}</span></div>`).join("")}<div><small>Semi Condensed</small><span style="font:600 16px 'Barlow Semi Condensed'">T4-2 Dimas Prayogo, untuk papan yang padat</span></div></div>${sizes()}</div>`;
 const bBentuk = () => `<div class="k-doc"><h2>Enam alat, digambar datar</h2><div class="lr k-arts">${GEAR.map((g) => `<div><span class="${TINT[g.id]}">${art(g.id)}</span><b>${g.n}</b></div>`).join("")}</div></div>`;
 
 const reqLine = (r) => `${r.method} ${r.path}`;
@@ -115,42 +98,41 @@ const bTrace = () => `<div class="k-doc"><h2>Ubah satu aturan, lihat yang terdam
 const bLanes = () => `<div class="k-doc"><h2>Tiga jalur, satu revisi yang sama</h2><div class="k-lanes">${LANES.map((l) => `<div><h3>${l.n}</h3><dl><dt>Memegang</dt><dd><code>${l.own}</code></dd><dt>Bahan</dt><dd>${l.use.join(", ")}</dd><dt>Tugas pertama</dt><dd>${l.first}</dd><dt>Selesai jika</dt><dd>${l.done}</dd></dl></div>`).join("")}</div><h3 class="k-h">Titik temu</h3><p>Satu skenario yang sama dijalankan ke server tiruan dan server asli: rebutan tenda terakhir, lalu geser tanggal. Hanya Backend yang mengubah <code>openapi.yaml</code>. Setiap perubahan diumumkan ke Frontend dan QA sebelum digabung.</p></div>`;
 
 const screen = (id, dark) => () => { const s = FX[id](); return `<div class="${dark ? "dk" : ""}">${s.dev === "c" ? vCounter(s.c) : vPhone(s.r)}</div>`; };
-const scr = (id) => ({ id, n: SCREENS[id].n, w: +id.slice(4) < 6 ? 1280 : 390, h: +id.slice(4) < 6 ? 800 : 844, kind: "scr", html: screen(id) });
-const cmpB = (id, w) => ({ id, n: CMP[id].n, w, kind: "cmp", html: () => kit(id) });
+const scr = (id) => ({ id, title: SCREENS[id].n, width: +id.slice(4) < 6 ? 1280 : 390, kind: "scr", html: screen(id) });
+const cmpB = (id, w) => ({ id, title: CMP[id].title, width: w, kind: "cmp", html: () => kit(id) });
 const BOARDS = {
-  prd: { n: "Kebutuhan", w: 980, html: bBrief }, status: { n: "Dua status", w: 1180, html: bStatus }, rules: { n: "Aturan dan izin", w: 1180, html: bRules },
-  arah: { n: "Arah tampilan", w: 1180, html: bArah }, warna: { n: "Warna", w: 1180, html: bWarna }, huruf: { n: "Huruf dan ukuran", w: 560, html: bHuruf }, bentuk: { n: "Ilustrasi", w: 560, html: bBentuk },
+  prd: { title: "Kebutuhan", width: 980, html: bBrief }, status: { title: "Dua status", width: 1180, html: bStatus }, rules: { title: "Aturan dan izin", width: 1180, html: bRules },
+  arah: { title: "Arah tampilan", width: 1180, html: bArah }, warna: { title: "Warna", width: 1180, tokens: true, html: bWarna }, huruf: { title: "Huruf dan ukuran", width: 560, tokens: true, html: bHuruf }, bentuk: { title: "Ilustrasi", width: 560, look: true, html: bBentuk },
   "cmp-01": cmpB("CMP-01", 1180), "cmp-02": cmpB("CMP-02", 1060),
   "cmp-04": cmpB("CMP-04", 830), "cmp-05": cmpB("CMP-05", 440), "cmp-11": cmpB("CMP-11", 440), "cmp-08": cmpB("CMP-08", 390),
   "cmp-10": cmpB("CMP-10", 790), "cmp-06": cmpB("CMP-06", 700), "cmp-07": cmpB("CMP-07", 680),
   "cmp-09": cmpB("CMP-09", 990), "cmp-12": cmpB("CMP-12", 640), "cmp-03": cmpB("CMP-03", 540),
   ...Object.fromEntries(Object.keys(SCREENS).map((id) => [id.toLowerCase(), scr(id)])),
-  ...Object.fromEntries([["SCR-01", 1280], ["SCR-06", 390], ["SCR-09", 390]].map(([id, w]) => [id.toLowerCase() + "d", { n: SCREENS[id].n + ", tema gelap", w, kind: "scr", ref: id, html: screen(id, true) }])),
-  ...Object.fromEntries(Object.keys(OPS).map((o) => ["op-" + o.toLowerCase(), { id: o, n: o, w: 640, kind: "op", html: () => bOp(o) }])),
-  "op-umum": { n: "Aturan bersama", w: 640, html: bNotes },
-  jejak: { n: "Tabel jejak", w: 1060, html: bTrace }, tes: { n: "Hasil tes", w: 1060, html: bTests }, jalur: { n: "Pembagian kerja", w: 1180, html: bLanes },
+  ...Object.fromEntries([["SCR-01", 1280], ["SCR-06", 390], ["SCR-09", 390]].map(([id, w]) => [id.toLowerCase() + "d", { title: SCREENS[id].n + ", tema gelap", width: w, kind: "scr", ref: id, html: screen(id, true) }])),
+  ...Object.fromEntries(Object.keys(OPS).map((o) => ["op-" + o.toLowerCase(), { id: o, title: o, width: 640, kind: "op", html: () => bOp(o) }])),
+  "op-umum": { title: "Aturan bersama", width: 640, html: bNotes },
+  jejak: { title: "Tabel jejak", width: 1060, trace: true, html: bTrace }, tes: { title: "Hasil tes", width: 1060, tests: true, html: bTests }, jalur: { title: "Pembagian kerja", width: 1180, html: bLanes },
 };
-const skills = (...names) => names.map((n) => `${TOOL.prefix}-${n}`).join(", ");
+const skills = (...names) => names.map((n) => `${Studio.tool.prefix}-${n}`).join(", ");
 const SECS = {
-  brief: { n: "Brief", skill: skills("discovery", "product"), file: "PRD.md", rows: [["prd"]] },
-  aturan: { n: "Aturan dan status", skill: skills("domain"), file: "DOMAIN.md", rows: [["status"], ["rules"]] },
-  fondasi: { n: "Fondasi", skill: skills("design-system"), file: "DESIGN.md", rows: [["arah", "bentuk"], ["warna", "huruf"]] },
-  komponen: { n: "Komponen", skill: skills("showcase"), file: "DESIGN.md", rows: [["cmp-01", "cmp-02"], ["cmp-04", "cmp-05", "cmp-11", "cmp-08"], ["cmp-10", "cmp-06", "cmp-07"], ["cmp-09", "cmp-12", "cmp-03"]] },
-  penyewa: { n: "Layar penyewa", skill: skills("prototype"), file: "DESIGN.md", rows: [["scr-06", "scr-07", "scr-09"], ["scr-06d", "scr-08", "scr-09d"]] },
-  konter: { n: "Layar konter", skill: skills("prototype"), file: "DESIGN.md", rows: [["scr-01", "scr-02", "scr-03"], ["scr-04", "scr-05", "scr-01d"]] },
-  kontrak: { n: "Kontrak API", skill: skills("contract", "mock"), file: "openapi.yaml", rows: [["op-getavailability", "op-createbooking", "op-recordpayment", "op-handover"], ["op-returngear", "op-settledeposit", "op-listbookings", "op-umum"]] },
-  uji: { n: "Uji dan jejak", skill: skills("testing", "audit"), file: "TRACEABILITY.md", rows: [["jejak", "tes"]] },
-  paket: { n: "Paket kerja", skill: skills("planning", "handoff"), file: "HANDOFF.md", rows: [["jalur"]] },
+  brief: { title: "Brief", skill: skills("discovery", "product"), file: "PRD.md", rows: [["prd"]] },
+  aturan: { title: "Aturan dan status", skill: skills("domain"), file: "DOMAIN.md", rows: [["status"], ["rules"]] },
+  fondasi: { title: "Fondasi", skill: skills("design-system"), file: "DESIGN.md", rows: [["arah", "bentuk"], ["warna", "huruf"]] },
+  komponen: { title: "Komponen", skill: skills("showcase"), file: "DESIGN.md", rows: [["cmp-01", "cmp-02"], ["cmp-04", "cmp-05", "cmp-11", "cmp-08"], ["cmp-10", "cmp-06", "cmp-07"], ["cmp-09", "cmp-12", "cmp-03"]] },
+  penyewa: { title: "Layar penyewa", skill: skills("prototype"), file: "DESIGN.md", rows: [["scr-06", "scr-07", "scr-09"], ["scr-06d", "scr-08", "scr-09d"]] },
+  konter: { title: "Layar konter", skill: skills("prototype"), file: "DESIGN.md", rows: [["scr-01", "scr-02", "scr-03"], ["scr-04", "scr-05", "scr-01d"]] },
+  kontrak: { title: "Kontrak API", skill: skills("contract", "mock"), file: "openapi.yaml", rows: [["op-getavailability", "op-createbooking", "op-recordpayment", "op-handover"], ["op-returngear", "op-settledeposit", "op-listbookings", "op-umum"]] },
+  uji: { title: "Uji dan jejak", skill: skills("testing", "audit"), file: "TRACEABILITY.md", rows: [["jejak", "tes"]] },
+  paket: { title: "Paket kerja", skill: skills("planning", "handoff"), file: "HANDOFF.md", rows: [["jalur"]] },
 };
 const BANDS = [["brief", "aturan", "fondasi", "komponen"], ["penyewa", "konter"], ["kontrak", "uji", "paket"]];
-/* Screen flow: [source screen, source element, target screen, exit side, entry side, label] */
-const WIRES = [
-  ["scr-06", '[data-act="next"]', "scr-07", "r", "l", "Lanjut"],
-  ["scr-07", '[data-act="book"]', "scr-09", "r", "l", "201 tersimpan"],
-  ["scr-07", '[data-act="book"]', "scr-08", "b", "t", "409 keduluan"],
-  ["scr-08", '[data-act="alt"]', "scr-07", "l", "l", "Geser tanggal"],
-  ["scr-01", '[data-act="new"]', "scr-02", "r", "l", "Sewa baru"],
-  ["scr-01", '[data-act="tab:serah"]', "scr-03", "t", "t", "Serah terima"],
-  ["scr-01", '[data-act="open:L-0398"]', "scr-04", "b", "t", "Pengembalian"],
-  ["scr-04", '[data-act="settle"]', "scr-05", "r", "l", "403 ditolak"],
+const FLOW = [
+  { from: "scr-06", on: '[data-act="next"]', to: "scr-07", exit: "r", enter: "l", label: "Lanjut" },
+  { from: "scr-07", on: '[data-act="book"]', to: "scr-09", exit: "r", enter: "l", label: "201 tersimpan" },
+  { from: "scr-07", on: '[data-act="book"]', to: "scr-08", exit: "b", enter: "t", label: "409 keduluan" },
+  { from: "scr-08", on: '[data-act="alt"]', to: "scr-07", exit: "l", enter: "l", label: "Geser tanggal" },
+  { from: "scr-01", on: '[data-act="new"]', to: "scr-02", exit: "r", enter: "l", label: "Sewa baru" },
+  { from: "scr-01", on: '[data-act="tab:serah"]', to: "scr-03", exit: "t", enter: "t", label: "Serah terima" },
+  { from: "scr-01", on: '[data-act="open:L-0398"]', to: "scr-04", exit: "b", enter: "t", label: "Pengembalian" },
+  { from: "scr-04", on: '[data-act="settle"]', to: "scr-05", exit: "r", enter: "l", label: "403 ditolak" },
 ];

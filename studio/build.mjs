@@ -1,0 +1,64 @@
+// Fill the studio of one project from its specification files.
+//   node studio/build.mjs <project>          write blueprint/data.js and list what is still open
+//   node studio/build.mjs <project> --check  write nothing, fail on stale data or an open point
+// Exit code 0 means done, 1 means a failed check or an unreadable project. Needs Node 20 and no packages.
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import vm from "node:vm";
+
+const READS = /\.md$|^openapi\.yaml$|^tokens\.json$/;
+
+/** Text of every specification file, from spec/ or from the project folder itself. */
+export function readFiles(project) {
+  const dir = existsSync(join(project, "spec")) ? join(project, "spec") : project;
+  const names = readdirSync(dir).filter((f) => READS.test(f) && f !== "README.md").sort();
+  if (!names.length) throw new Error(`no specification files in ${dir}, start with a copy of templates/`);
+  return Object.fromEntries(names.map((f) => [f, readFileSync(join(dir, f), "utf8").replace(/\r\n/g, "\n")]));
+}
+
+export const dataFile = (files) =>
+  "// Generated from the specification files by studio/build.mjs. Edit those files, then build again.\n" +
+  `Studio.load({\n${Object.entries(files).map(([f, text]) => `  ${JSON.stringify(f)}: ${JSON.stringify(text)},`).join("\n")}\n});\n`;
+
+/** Run the scripts of a page in order, without a browser. Studio.start() is the only call that needs one. */
+export function loadPage(index, swap = {}) {
+  const page = readFileSync(index, "utf8"), box = vm.createContext({ URLSearchParams, structuredClone });
+  for (const [, src] of page.matchAll(/<script src="([^"]+)"/g)) {
+    const file = join(dirname(index), src);
+    vm.runInContext(swap[src] ?? readFileSync(file, "utf8"), box, { filename: file });
+  }
+  return vm.runInContext("Studio", box);
+}
+
+/** Open points of a filled studio, in words that name the ID or file to fix. */
+export function review(Studio) {
+  const x = Studio.project(), open = [...(x.problems || [])];
+  for (const [key, board] of Object.entries(x.boards)) if (/undefined|NaN|\[object /.test(board.html())) open.push(`board ${key} shows a missing value`);
+  for (const [id, c] of Object.entries(x.components)) for (const s of c.states || []) if (/undefined|NaN|\[object /.test(c.demo(s))) open.push(`${id} shows a missing value in ${s}`);
+  for (const { id, pass } of x.tests?.results() || []) if (!pass) open.push(`${id} fails against the mock`);
+  for (const [key, scene] of Object.entries(x.prototype?.scenes || {})) if (!scene.make()) open.push(`scenario ${key} has no starting state`);
+  return open;
+}
+
+export function build(project, { check = false } = {}) {
+  const index = join(project, "blueprint/index.html"), target = join(project, "blueprint/data.js");
+  if (!existsSync(index)) throw new Error(`${index} is missing, copy templates/blueprint/ into the project first`);
+  const text = dataFile(readFiles(project)), saved = existsSync(target) ? readFileSync(target, "utf8") : "", stale = check && saved !== text;
+  if (!check && saved !== text) writeFileSync(target, text);
+  const Studio = loadPage(index, { "data.js": text }), open = review(Studio);
+  if (stale) open.unshift("blueprint/data.js is out of date, build again without --check");
+  return { Studio, open };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const args = process.argv.slice(2), check = args.includes("--check"), project = args.find((a) => !a.startsWith("--"));
+  if (!project) { console.error("Usage: node studio/build.mjs <project> [--check]"); process.exit(1); }
+  try {
+    const { Studio, open } = build(resolve(project), { check }), x = Studio.project();
+    console.log(`${x.name}: ${Object.keys(x.boards).length} boards from ${Object.keys(Studio.files).length} files, ${open.length} open points`);
+    for (const line of open) console[check ? "error" : "log"]("- " + line);
+    if (check && open.length) process.exit(1);
+    if (!check) console.log(`Open ${join(project, "blueprint/index.html")} in a browser`);
+  } catch (e) { console.error(`Could not build ${project}: ${e.message}`); process.exit(1); }
+}
