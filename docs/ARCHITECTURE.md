@@ -25,6 +25,7 @@ flowchart TD
 | templates | Copyable starter files | Stable section names and identifiers |
 | examples | Product-specific decisions and runnable demonstrations | Explicitly versioned contracts |
 | scripts | Local example validation and simulation | Python standard library and Node syntax checks |
+| tools/contract | Generic validation and comparison of API contracts | Pinned npm packages, see [the contract rules](CONTRACTS.md) |
 
 Product rules own intent. The API owns serialized types and operation names. Design owns presentation and interaction. The trace table connects these sources. If they disagree, document the conflict and update all affected artifacts together.
 

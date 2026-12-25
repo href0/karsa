@@ -1,0 +1,21 @@
+{
+  "valid": [
+    {"name": "Stored draft", "file": "fixtures.json", "at": "/order", "schema": "Order"},
+    {"name": "Credit payment", "file": "fixtures.json", "at": "/credit", "schema": "Credit"},
+    {"name": "Cash payment", "file": "fixtures.json", "at": "/cash", "schema": "Cash"},
+    {"name": "Business day", "file": "fixtures.json", "at": "/business_date", "schema": {"type": "string", "format": "date"}},
+    {"name": "Server time", "file": "fixtures.json", "at": "/now", "schema": {"type": "string", "format": "date-time"}},
+    {"name": "Paid cash sale to an unnamed buyer", "schema": "Order", "value": {"id": 1050, "customer_id": null, "status": "PROCESSING", "payment": "PAID", "total": 74000, "change": 0, "due_date": null, "paid_by": "demo-cashier", "paid_at": "2026-12-25T15:30:00+07:00"}}
+  ],
+  "invalid": [
+    {"name": "Invalid enum, an order status that does not exist", "schema": "Order", "error": "/status enum", "value": {"id": 1049, "customer_id": "sinar-jaya", "status": "CANCELLED", "payment": "UNPAID", "total": 164500, "change": 0, "due_date": null, "paid_by": null, "paid_at": null}},
+    {"name": "Missing required field, credit without a due date", "schema": "Credit", "error": "/due_date required", "value": {"method": "CREDIT"}},
+    {"name": "Fraction of a rupiah", "schema": "Cash", "error": "/received type", "value": {"method": "CASH", "received": 164500.5}},
+    {"name": "Client sends its own total", "schema": "Cash", "error": "/total additionalProperties", "value": {"method": "CASH", "received": 200000, "total": 1}},
+    {"name": "Due date written as a timestamp", "schema": "Credit", "error": "/due_date format", "value": {"method": "CREDIT", "due_date": "2027-01-08T00:00:00+07:00"}}
+  ],
+  "breaking": [
+    {"name": "Backwards-incompatible change, total is no longer guaranteed", "rule": "required", "set": {"/components/schemas/Order/required": ["id", "customer_id", "status", "payment", "change", "due_date", "paid_by", "paid_at"]}},
+    {"name": "Amounts move from rupiah to cents", "rule": "money", "set": {"/components/schemas/Cash/properties/received/x-unit": "IDR_CENT"}}
+  ]
+}

@@ -23,3 +23,9 @@ The owner approved the [Lereng blueprint](../examples/lereng/README.md) on 25 De
 ## ADR-008 · A prototype may run the contract mock in the page
 
 ADR-002 separates the Raka studio from its HTTP mock, so both can drift. In Lereng the screens, prototype, contract examples and tests share one in-page mock. A rule change becomes visible everywhere and the page still works offline. HTTP behavior, concurrent requests and real authorization stay untested. Reconsider when [#12](https://github.com/href0/karsa/issues/12) offers an adapter that can point the same screens at an HTTP mock or a provider. ADR-002 continues to apply to Raka.
+
+## ADR-010 · Contracts are checked with pinned npm packages
+
+The owner chose on 25 December 2026 that the contract check uses existing validators and is a required part of `scripts/check.py`. An optional check could be skipped unnoticed. A parser and validator written here would need no installation, but Karsa would have to maintain them and prove them right. The cost is one `npm ci` per clone, nine packages of about 5 MB in an ignored folder. The packages and their purpose are Ajv with its draft-04 and format add-ons for JSON Schema, yaml for reading the files, and @apidevtools/openapi-schemas for the official OpenAPI 3.0 schema. The lock pins every version and hash.
+
+The comparison of two versions is Karsa code, because its rules are a project policy. See [the contract rules](CONTRACTS.md). The number skips ADR-009, which [#35](https://github.com/href0/karsa/pull/35) uses. Reconsider when a project needs OpenAPI 3.1.

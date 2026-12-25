@@ -68,8 +68,15 @@ The [upstream adapter](UPSTREAM.md) and [decision log](DECISIONS.md) record the 
 ## Specification starter pack · #8 · 2026-12-25
 
 - **Done** — The [starter pack](../templates/README.md) covers rules, roles, states, data, errors, architecture and what a small scope may omit. Raka has a [domain](../examples/raka-pos/DOMAIN.md) and a proposed [architecture](../examples/raka-pos/ARCHITECTURE.md).
-- **Still open** — Eleven owner decisions in [the Raka PRD](../examples/raka-pos/PRD.md#open-decisions). OQ-01, OQ-02, OQ-03 and OQ-09 affect the contract in #10. Provider behavior is untested.
-- **Next** — #9 can use the starter pack. #10 can start with the error mapping and those four decisions.
+- **Still open** — Seven owner decisions in [the Raka PRD](../examples/raka-pos/PRD.md#open-decisions). None blocks the contract. Provider behavior is untested.
+- **Next** — #9 can use the starter pack. See the contract entry below for #10.
+
+## Contract rules and validation · #10 · 2026-12-25
+
+- **Done** — [Compatibility and version rules](CONTRACTS.md) and a generic check in `tools/contract/`, required by `scripts/check.py`. Run `npm ci --prefix tools/contract --ignore-scripts` once per clone.
+- **Baseline** — Raka contract 0.2.0 in [openapi.accepted.yaml](../examples/raka-pos/openapi.accepted.yaml), with the decisions on OQ-01, OQ-02, OQ-03 and OQ-09.
+- **Still open** — OpenAPI 3.1, recursive schemas and split files are refused. Changed meaning behind the same schema needs a reviewer. No provider was tested. The Raka studio shows neither the collector nor the new error codes.
+- **Next** — #11 and #12 build on 0.2.0.
 
 ## Cold start
 

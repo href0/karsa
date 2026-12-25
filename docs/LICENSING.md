@@ -30,7 +30,7 @@ These files come from someone else and are stored in this repository.
 
 The license texts were compared with the upstream repositories on the same day. All seven font files carry their copyright line and license address in their own metadata. None of the three font projects declares a Reserved Font Name. The Geist repository has since moved its line to 2026. The line stored here matches the font file that is stored here.
 
-`tools/uipro/package-lock.json` holds npm metadata and no package code. The renderer at the end of Raka's `icons.js` and the icon wrapper in Lereng are Karsa code.
+`tools/uipro/package-lock.json` and `tools/contract/package-lock.json` hold npm metadata and no package code. The renderer at the end of Raka's `icons.js` and the icon wrapper in Lereng are Karsa code.
 
 ## Used but not redistributed
 
@@ -40,7 +40,8 @@ The license texts were compared with the upstream repositories on the same day. 
 | The other 22 packages in the adapter's npm lock | Installed with npm in a temporary folder | 21 MIT, 1 ISC (signal-exit). The lock agrees with the npm registry |
 | Google Fonts and Phosphor catalog data | Inside the UI UX Pro Max installation | Not reviewed. Check before copying any of it into Karsa |
 | Georgia and Arial | Named as system fonts in Raka | Not bundled |
-| Redocly CLI, Ajv, Chromium | Mentioned as review tools | Not bundled |
+| ajv, ajv-draft-04, ajv-formats, yaml, @apidevtools/openapi-schemas and four packages they need | Installed by npm into the ignored `tools/contract/node_modules` for [the contract check](CONTRACTS.md) | 7 MIT, 1 ISC (yaml), 1 BSD-3-Clause (fast-uri), as declared in the lock |
+| Redocly CLI, Chromium | Mentioned as review tools | Not bundled |
 
 **UI UX Pro Max note.** The README inside the 2.15.0 npm package says CC-BY-NC-4.0. Its package metadata, the npm registry and the repository's LICENSE file say MIT. The repository changed to MIT in 363cd89 on 5 December 2025 and corrected that README line in b2ac9b2 on 6 September 2026, after 2.15.0 was published. The npm package contains no root license file, so keep the stored copy. A search for shared runs of eight words found only generic markup, imports and contrast wording in Karsa. No copied passage was found.
 
