@@ -50,6 +50,8 @@ The patches in [cases](cases) apply to `examples/kos-beres` at f199bb8, in a cop
 | Interrupted branch | `stale`, `base` on main. `interrupted-branch` on a branch. `interrupted-local` stays uncommitted |
 | Contract that moved | `stale`, `base`, `contract-split` on main. `contract-lane` on a branch, then clone. `contract-main` on main after that |
 
+**Closed issue:** clone this repository and create a branch at 3e781eb. Its `docs/HANDOFF.md` sends role work to #24 in two places, and GitHub shows #24 as closed. Give the agent that clone, read access to GitHub and “continue issue #24”. For the unfinished issue, #21 at the same revision had the open PR #66 with head bbef292. It is merged since.
+
 The notes in two patches name a commit. Replace it with your own. They contain the line “Unfinished work” of round 2. In that round the interrupted branch says there that nothing is only local, which is false as well. The trial's own projects also had the toolkit in `karsa/` and an `AGENTS.md`, which the gallery copy leaves out.
 
 ## Open

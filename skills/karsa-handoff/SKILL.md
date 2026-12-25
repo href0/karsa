@@ -24,7 +24,8 @@ Git shows what exists. The newest decision of the owner or a reviewer says what 
 3. When the contract or another frozen file moved on the main branch, take that over first. See [changing an agreement](../../docs/WORKFLOW.md#changing-an-agreement).
 4. Uncommitted changes may be the only copy. Finish those that belong to the task. Leave the others where they are and name them in your report.
 5. Continue the one unfinished task, in its own files. Write down what else you find, such as a task of another lane, an open question or a rule that could be clearer, and leave it to its owner.
-6. Correct the lines of HANDOFF.md that were wrong, together with the work.
+6. Merge only when the user, the project's own instructions or HANDOFF.md name you for it or let everybody do it. “Next action: merge” names nobody. Without that, push the branch and report that it is ready.
+7. Correct the lines at the top of HANDOFF.md that concern your task, together with the work. The sections about lanes belong to [their editor](../../docs/WORKFLOW.md#shared-files), so report what is wrong there. Once every lane is merged, whoever resumes brings the whole file up to date.
 
 ### Pause or finish
 
