@@ -32,11 +32,11 @@ Put one code in every cell. Never write a source-only claim as if it was seen.
 
 ## Component inventory
 
-An ID names one kind of component. Keep the IDs that DESIGN.md already assigned. Keep each one stable, never reuse a retired ID and assign every visible control to exactly one ID. Repeat the ID on a new row for each screen so a reviewer can tick off every instance.
+An ID names one kind of component. Keep the IDs that DESIGN.md already assigned. Keep each one stable, never reuse a retired ID and assign every visible control to exactly one ID. Repeat the ID on a new row for each screen so a reviewer can tick off every instance. The studio groups the components by the family in the first row of each ID.
 
-| ID | Component | Instances and visible labels | Screen | Accessible name | Roles that see it |
-|---|---|---|---|---|---|
-| CMP-01 | <component> | <label, label> | SCR-01 | <name or missing> | <roles> |
+| ID | Component | Family | Instances and visible labels | Screen | Accessible name | Roles that see it |
+|---|---|---|---|---|---|---|
+| CMP-01 | <component> | <family, such as Actions> | <label, label> | SCR-01 | <name or missing> | <roles> |
 
 ## State matrix
 
@@ -76,7 +76,7 @@ Observed and desired behavior stay in separate columns. The desired column is a 
 
 | ID | Component and screen | Observed | Evidence | Desired | Severity | Follow-up |
 |---|---|---|---|---|---|---|
-| CF-01 | CMP-01, SCR-01 | <what happens> | <code> | <what should happen> | <high, medium, low> | <issue> |
+| CF-01 | CMP-01, SCR-01 | <what happens> | <evidence code> | <what should happen> | <high, medium, low> | <issue> |
 
 Severity: high blocks the task or risks wrong data, medium makes the task unreliable for some users, low is a polish or consistency gap.
 

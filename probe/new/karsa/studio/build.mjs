@@ -1,6 +1,6 @@
 // Fill the studio of one project from its specification files.
-//   node studio/build.mjs <project>          write blueprint/data.js and list what is still open
-//   node studio/build.mjs <project> --check  write nothing, fail on stale data or an open point
+//   node karsa/studio/build.mjs <project>          write blueprint/data.js and list what is still open
+//   node karsa/studio/build.mjs <project> --check  write nothing, fail on stale data or an open point
 // Exit code 0 means done, 1 means a failed check or an unreadable project. Needs Node 20 and no packages.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
@@ -16,12 +16,12 @@ const folder = (project) => (existsSync(join(project, "spec")) ? join(project, "
 export function readFiles(project) {
   const dir = folder(project);
   const names = readdirSync(dir).filter((f) => READS.test(f) && f !== "README.md").sort();
-  if (!names.length) throw new Error(`no specification files in ${dir}, start with a copy of templates/`);
+  if (!names.length) throw new Error(`no specification files in ${dir}, start with a copy of karsa/templates/`);
   return Object.fromEntries(names.map((f) => [f, readFileSync(join(dir, f), "utf8").replace(/\r\n/g, "\n")]));
 }
 
 export const dataFile = (files) =>
-  "// Generated from the specification files by studio/build.mjs. Edit those files, then build again.\n" +
+  "// Generated from the specification files by karsa/studio/build.mjs. Edit those files, then build again.\n" +
   `Studio.load({\n${Object.entries(files).map(([f, text]) => `  ${JSON.stringify(f)}: ${JSON.stringify(text)},`).join("\n")}\n});\n`;
 
 /** Where a script of the page failed, such as "views.js line 12". */
@@ -42,7 +42,10 @@ export function review(Studio) {
   const x = Studio.project(), open = [...(x.problems || [])];
   const drawn = (what, draw) => { try { if (/undefined|NaN|\[object /.test(draw())) open.push(`${what} shows a missing value`); } catch (e) { open.push(`${what} cannot be drawn, ${place(e)}: ${e.message}`); } };
   for (const [key, board] of Object.entries(x.boards)) drawn(`board ${key}`, board.html);
-  for (const [id, c] of Object.entries(x.components)) for (const s of c.states || []) drawn(`${id} in state ${s}`, () => c.demo(s));
+  for (const [id, c] of Object.entries(x.components)) for (const s of c.states || []) {
+    for (const [v] of c.variants || [[]]) for (const [z] of c.sizes || [[]]) drawn(`${id} in state ${[s, v, z].filter(Boolean).join(", ")}`, () => c.demo(s, v, z));
+    if (c.try) drawn(`the example to try of ${id} in state ${s}`, () => { const data = { state: s, ...c.try.make?.(s) }; return c.try.html ? c.try.html(data, c.variants?.[0][0], c.sizes?.[0][0]) : c.demo(s); });
+  }
   for (const { id, pass } of x.tests?.results() || []) if (!pass) open.push(`${id} fails against the mock`);
   for (const [key, scene] of Object.entries(x.prototype?.scenes || {})) if (!scene.make()) open.push(`scenario ${key} has no starting state`);
   return open;
@@ -50,7 +53,7 @@ export function review(Studio) {
 
 export function build(project, { check = false } = {}) {
   const index = join(project, "blueprint/index.html"), target = join(project, "blueprint/data.js");
-  if (!existsSync(index)) throw new Error(`${index} is missing, copy templates/blueprint/ into the project first`);
+  if (!existsSync(index)) throw new Error(`${index} is missing, copy karsa/templates/blueprint/ into the project first`);
   const text = dataFile(readFiles(project)), saved = existsSync(target) ? readFileSync(target, "utf8") : "", stale = check && saved !== text;
   if (!check && saved !== text) writeFileSync(target, text);
   const Studio = loadPage(index, { "data.js": text }), open = review(Studio);
@@ -61,7 +64,7 @@ export function build(project, { check = false } = {}) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const args = process.argv.slice(2), check = args.includes("--check"), project = args.find((a) => !a.startsWith("--"));
-  if (!project) { console.error("Usage: node studio/build.mjs <project> [--check]"); process.exit(1); }
+  if (!project) { console.error("Usage: node karsa/studio/build.mjs <project> [--check]"); process.exit(1); }
   try {
     const { Studio, open } = build(resolve(project), { check }), x = Studio.project();
     console.log(`${x.name}: ${Object.keys(x.boards).length} boards from ${Object.keys(Studio.files).length} files, ${open.length} open points`);

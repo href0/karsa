@@ -2,13 +2,13 @@
   "format": 1,
   "tool": "Karsa",
   "version": "0.1.0",
-  "revision": "c3e4f1cbf2f28db82bd25108a2ef538c2101b326",
-  "studio": "11f357d44adf",
+  "revision": "793f23972ddddb323cfdc16ab1a77d2fa9b73c63",
+  "studio": "6f644d1df5bc",
   "skills": {
     "karsa-architecture": "26bce98cdcbd",
     "karsa-audit": "4dfe1d1eb7e1",
     "karsa-contract": "300496e9440c",
-    "karsa-design-system": "b7428874cc68",
+    "karsa-design-system": "1a9a10313af6",
     "karsa-discovery": "26777a915324",
     "karsa-domain": "e6dee2b11b59",
     "karsa-handoff": "4d98d9faac9a",
@@ -18,7 +18,7 @@
     "karsa-planning": "08467e08b863",
     "karsa-product": "4818532ea39b",
     "karsa-prototype": "148552bbfd3c",
-    "karsa-showcase": "663900e24df7",
+    "karsa-showcase": "dcd49aef78f6",
     "karsa-testing": "d192e04c3aef",
     "karsa-upstream": "0ce1553934c2"
   },
@@ -161,7 +161,7 @@
     },
     "blueprint/data.js": {
       "kind": "project",
-      "sha256": "f50edf96ce4b6492c1a21cdff31797256b232e4ef5122a3890538ccd84d179dd"
+      "sha256": "218257effeec0bf223a8f5fcc6d3e5db077fcef2154c63ffc148df38f25d16d8"
     },
     "blueprint/index.html": {
       "kind": "project",
@@ -237,7 +237,7 @@
     },
     "karsa/skills/karsa-design-system/SKILL.md": {
       "kind": "toolkit",
-      "sha256": "bf724d0e6fac9c6177c175de1350fb96657821daeceb05fc6cb564f0ca0ec2d9"
+      "sha256": "2c2662e6be46e1e899cca9332b8c8185125d79a485727a5e52972e4c25986837"
     },
     "karsa/skills/karsa-discovery/SKILL.md": {
       "kind": "toolkit",
@@ -277,7 +277,7 @@
     },
     "karsa/skills/karsa-showcase/SKILL.md": {
       "kind": "toolkit",
-      "sha256": "fcf71ad2652cd73af9dd8956d600faf73a47eff01944fe44b15f35be67a9f11f"
+      "sha256": "8598d51e8ad9e4ef0aba88fce9fe44bd55bb2c04cbe95c7cf682c626d73f0cdd"
     },
     "karsa/skills/karsa-testing/SKILL.md": {
       "kind": "toolkit",
@@ -293,11 +293,11 @@
     },
     "karsa/studio/README.md": {
       "kind": "toolkit",
-      "sha256": "566aac514bda912eb4b8cfee23f505d0c0d84681aec6ffc493299078f380e313"
+      "sha256": "dbcd4e9b1ab54a8010bfdae28107f8d43cfa0b267ba346314814e097e0e248f7"
     },
     "karsa/studio/build.mjs": {
       "kind": "toolkit",
-      "sha256": "898e53107fcba151ed817c7980ed03427b7ca7acbb1bdc08bba933e14f1e1090"
+      "sha256": "fd3e351b28a8877e44ec302035255f46b28fdb0d041086451038b540e3f3c2ad"
     },
     "karsa/studio/fonts/geist-latin-wght-normal.woff2": {
       "kind": "toolkit",
@@ -317,19 +317,19 @@
     },
     "karsa/studio/spec.js": {
       "kind": "toolkit",
-      "sha256": "d15fd8c607bb81a2bff51e7bdbc9d11398a78f554df608e51f0ba4a1892466a4"
+      "sha256": "0124d777264b35afcc7b2dc9ce1cc8daf8cddada86a37ca4f4758f82eec67a0d"
     },
     "karsa/studio/studio.css": {
       "kind": "toolkit",
-      "sha256": "340d3739e134a8b2af5993bf9e36e21d0872739f4a52235713484b4a2ca7e907"
+      "sha256": "7eb33e60c82f281881adb0c5b003d139cc9aff326e67348456245d353d7d293c"
     },
     "karsa/studio/studio.js": {
       "kind": "toolkit",
-      "sha256": "c2f62fe7c933cdf49db56260e225ccb64d019a639c2171b6ad63f654d019da2a"
+      "sha256": "0ed852f0c31a923ee8e68ebfcfb7c0c2dee19462a4cf600712ac249dcabe4962"
     },
     "karsa/studio/text.js": {
       "kind": "toolkit",
-      "sha256": "aa5bcd6a5abd80cd2f10e0371bb091bc8e5e69ca4e2bac2189d2b98a8b33eea0"
+      "sha256": "6ff4a05b97e68e70dfdcdeb5a58d54b862d503882f207560ae2763b0810a50c9"
     },
     "karsa/templates/ARCHITECTURE.md": {
       "kind": "toolkit",
@@ -337,15 +337,15 @@
     },
     "karsa/templates/COMPONENTS.md": {
       "kind": "toolkit",
-      "sha256": "897fcb044bb9ecbd6667146c85a20d6ac9b297df441b3bdd6d8e85d6e0bf1fca"
+      "sha256": "b91d1b970c290aec7d3ba23a09784e082e32b9c82a0c90092e08022b8dcfa9e2"
     },
     "karsa/templates/DESIGN.md": {
       "kind": "toolkit",
-      "sha256": "1c2f08a2bf39c6927cf01ba54edb47739995f99ea7300a1bed634351e266f120"
+      "sha256": "1ef4f478283d513c8a19e639ca27436d0c36a4b02be5fa66172f95d3da5327c1"
     },
     "karsa/templates/DOMAIN.md": {
       "kind": "toolkit",
-      "sha256": "690f0ad4a092d57bcb760bed7348fdd88cf08cc09ba4599b9d984b7008f59092"
+      "sha256": "b74cd204cfaddf6492f12541f46eba3d2cbfc1f5e30ef809ef5354fe56b430a1"
     },
     "karsa/templates/HANDOFF.md": {
       "kind": "toolkit",
@@ -445,11 +445,11 @@
     },
     "spec/DESIGN.md": {
       "kind": "project",
-      "sha256": "1c5584c30e3d31db4bc3ca8679f26a043fe1165da79599f0fd6deefa5b117e25"
+      "sha256": "557101e072b9578c420f2e1eb82f37198a2cf2e854d5165c8a3037fa58dd2d7c"
     },
     "spec/DOMAIN.md": {
       "kind": "project",
-      "sha256": "690f0ad4a092d57bcb760bed7348fdd88cf08cc09ba4599b9d984b7008f59092"
+      "sha256": "b74cd204cfaddf6492f12541f46eba3d2cbfc1f5e30ef809ef5354fe56b430a1"
     },
     "spec/HANDOFF.md": {
       "kind": "project",

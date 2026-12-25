@@ -1,0 +1,483 @@
+{
+  "format": 1,
+  "tool": "Karsa",
+  "version": "0.1.0",
+  "revision": "793f23972ddddb323cfdc16ab1a77d2fa9b73c63",
+  "studio": "6f644d1df5bc",
+  "skills": {
+    "karsa-architecture": "26bce98cdcbd",
+    "karsa-audit": "4dfe1d1eb7e1",
+    "karsa-contract": "300496e9440c",
+    "karsa-design-system": "1a9a10313af6",
+    "karsa-discovery": "26777a915324",
+    "karsa-domain": "e6dee2b11b59",
+    "karsa-handoff": "4d98d9faac9a",
+    "karsa-invoker": "eff7540759c1",
+    "karsa-mock": "3bffdb592c3e",
+    "karsa-oracle": "4d34223d31fc",
+    "karsa-planning": "08467e08b863",
+    "karsa-product": "4818532ea39b",
+    "karsa-prototype": "148552bbfd3c",
+    "karsa-showcase": "dcd49aef78f6",
+    "karsa-testing": "d192e04c3aef",
+    "karsa-upstream": "0ce1553934c2"
+  },
+  "files": {
+    ".agents/skills/karsa-architecture/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "fbb8a4002d9bd2cff620caf2ae4c57a096058f5727e12995f7b2152673309b7c"
+    },
+    ".agents/skills/karsa-audit/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "e34c2b5f6c066e45bedbe61cbfaad47647d08dc09538900cee9551ba8eb793e6"
+    },
+    ".agents/skills/karsa-contract/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "c1783302572a010672cf32da6f2c21b5aa34058b7c946f683671325088632758"
+    },
+    ".agents/skills/karsa-design-system/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "a82430a4107ccf133ae48cf18d1747412e9dbb1e6ec60778d5cc1c1c1c680b9f"
+    },
+    ".agents/skills/karsa-discovery/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "55d624c1a04e5b8f709d3625ecffc7898f19dfb9b970501b21f26930de44bb3c"
+    },
+    ".agents/skills/karsa-domain/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "4d46858c592d9ecc626584dce7163224bdf9035ea89381596a0a853fbebc8f8f"
+    },
+    ".agents/skills/karsa-handoff/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "c0a1c719327605b034cb296ef935f8a8bfadc6f8492c9cac28cc67afc9eaf2bc"
+    },
+    ".agents/skills/karsa-invoker/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "30fd6244bbaa5c65e72af7bdf5563a70cde54249a09825c7225cae3fd3e8ba2a"
+    },
+    ".agents/skills/karsa-mock/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "d8781a74d8d2461e186803ab78fca125ba6e24e6315adc12d0751d01e1c89683"
+    },
+    ".agents/skills/karsa-oracle/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "16cd74f1a366e58057975f734c7dd41e965ee76d2c5dab72d0136dab5a79ee1a"
+    },
+    ".agents/skills/karsa-planning/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "66a3f54b38999a4c3e5b6efdc834e7c3e06995bdc62bfb05a7753ae39cbf7e3a"
+    },
+    ".agents/skills/karsa-product/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "aae5e2e8f67c997657b12015676325e9d3fa860a2ba2c13fe6a976370b62202f"
+    },
+    ".agents/skills/karsa-prototype/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "d929e715dd58333fb93d5b85c2b651b108c7880551b548ab8e569ebb8272537b"
+    },
+    ".agents/skills/karsa-showcase/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "06bfc833202d800eaee2df36855ae4c2f3b56980c43f046a8e99024fd9d3e416"
+    },
+    ".agents/skills/karsa-testing/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "4b2762080ae5f2884fb4ddd4a38e56ab20917fdab7ab56b69372934ac00ffb97"
+    },
+    ".agents/skills/karsa-upstream/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "3118eb14c068b41515a61aea2b0619b59b8f5934c87449575ad08f0cfca76a38"
+    },
+    ".claude/skills/karsa-architecture/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "fbb8a4002d9bd2cff620caf2ae4c57a096058f5727e12995f7b2152673309b7c"
+    },
+    ".claude/skills/karsa-audit/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "e34c2b5f6c066e45bedbe61cbfaad47647d08dc09538900cee9551ba8eb793e6"
+    },
+    ".claude/skills/karsa-contract/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "c1783302572a010672cf32da6f2c21b5aa34058b7c946f683671325088632758"
+    },
+    ".claude/skills/karsa-design-system/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "a82430a4107ccf133ae48cf18d1747412e9dbb1e6ec60778d5cc1c1c1c680b9f"
+    },
+    ".claude/skills/karsa-discovery/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "55d624c1a04e5b8f709d3625ecffc7898f19dfb9b970501b21f26930de44bb3c"
+    },
+    ".claude/skills/karsa-domain/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "4d46858c592d9ecc626584dce7163224bdf9035ea89381596a0a853fbebc8f8f"
+    },
+    ".claude/skills/karsa-handoff/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "c0a1c719327605b034cb296ef935f8a8bfadc6f8492c9cac28cc67afc9eaf2bc"
+    },
+    ".claude/skills/karsa-invoker/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "30fd6244bbaa5c65e72af7bdf5563a70cde54249a09825c7225cae3fd3e8ba2a"
+    },
+    ".claude/skills/karsa-mock/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "d8781a74d8d2461e186803ab78fca125ba6e24e6315adc12d0751d01e1c89683"
+    },
+    ".claude/skills/karsa-oracle/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "16cd74f1a366e58057975f734c7dd41e965ee76d2c5dab72d0136dab5a79ee1a"
+    },
+    ".claude/skills/karsa-planning/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "66a3f54b38999a4c3e5b6efdc834e7c3e06995bdc62bfb05a7753ae39cbf7e3a"
+    },
+    ".claude/skills/karsa-product/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "aae5e2e8f67c997657b12015676325e9d3fa860a2ba2c13fe6a976370b62202f"
+    },
+    ".claude/skills/karsa-prototype/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "d929e715dd58333fb93d5b85c2b651b108c7880551b548ab8e569ebb8272537b"
+    },
+    ".claude/skills/karsa-showcase/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "06bfc833202d800eaee2df36855ae4c2f3b56980c43f046a8e99024fd9d3e416"
+    },
+    ".claude/skills/karsa-testing/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "4b2762080ae5f2884fb4ddd4a38e56ab20917fdab7ab56b69372934ac00ffb97"
+    },
+    ".claude/skills/karsa-upstream/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "3118eb14c068b41515a61aea2b0619b59b8f5934c87449575ad08f0cfca76a38"
+    },
+    "AGENTS.md": {
+      "kind": "project",
+      "sha256": "146c417d62825fa46ac009cd3b07844aa91472ed7e655a5c5aae121496f0caa3"
+    },
+    "CLAUDE.md": {
+      "kind": "project",
+      "sha256": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49"
+    },
+    "blueprint/data.js": {
+      "kind": "project",
+      "sha256": "ef36b940c8832046448171468986f0c19de5cdfde487046b3bac3eb2f55dc407"
+    },
+    "blueprint/index.html": {
+      "kind": "project",
+      "sha256": "c10d50dca7c2792e9c719ccd4d018df599c5c95c45b656bf26b18e702bb4bbf8"
+    },
+    "blueprint/product.css": {
+      "kind": "project",
+      "sha256": "29c8c8ca642326eb5bf04aac9d6a850e1d9864490c0b6db81cf19dbb56eaad6b"
+    },
+    "blueprint/views.js": {
+      "kind": "project",
+      "sha256": "b7e9f2a53b16bc0016c8604dfc470fa4c172f951ca8aac9ea531c269be866c84"
+    },
+    "karsa/.gitignore": {
+      "kind": "toolkit",
+      "sha256": "2475ede1f389fcf759be99ff55a42d7e5510fb70521e0887b16609cffe71cb1a"
+    },
+    "karsa/LICENSE": {
+      "kind": "toolkit",
+      "sha256": "4ec8e667a45e5263628ee3135233ce7d2eab34a5de088ab69db2acfdcc02a627"
+    },
+    "karsa/README.md": {
+      "kind": "toolkit",
+      "sha256": "54ac7cb569553b9d03b573c926edcbc6b5c088c1d2dffd4e02333099a8cc76a1"
+    },
+    "karsa/docs/CONTRACTS.md": {
+      "kind": "toolkit",
+      "sha256": "eb0c761a86a76f7690655ae2bbaa46e749afd2f1dacfabc1737c66657c34f8e4"
+    },
+    "karsa/docs/DESIGN_INTELLIGENCE.md": {
+      "kind": "toolkit",
+      "sha256": "9907335f72a04430fafa024d23466141b7859313cc54e21559a12cbb601504e5"
+    },
+    "karsa/docs/TRACEABILITY.md": {
+      "kind": "toolkit",
+      "sha256": "0720a4f32e70cac2b300f7f404876cb2377bbf51961f30d371edbc3052936679"
+    },
+    "karsa/docs/UPSTREAM.md": {
+      "kind": "toolkit",
+      "sha256": "679c5b19bff0487063dd955a33feaf34d7df280e0fae31ad0e12c46c0cc343c5"
+    },
+    "karsa/licenses/ui-ux-pro-max-MIT.txt": {
+      "kind": "toolkit",
+      "sha256": "738f69dfa83db5c347c678fb9d90e560877059f0de93a327c39001bff92dc014"
+    },
+    "karsa/rules/README.md": {
+      "kind": "toolkit",
+      "sha256": "e40b907b1b50a6c591ae3610f72683ca4143b3e105fc15de6fc4cccf842752ba"
+    },
+    "karsa/scripts/check_agent_links.py": {
+      "kind": "toolkit",
+      "sha256": "4afc1ed2b9dd2d831d485f16fc2cd33116bb1b09953410d7b9342119827544a6"
+    },
+    "karsa/scripts/uipro.py": {
+      "kind": "toolkit",
+      "sha256": "5ba799756470834cd9f910122b64be8f7734a6a005370f25ebf0d2d4999c3876"
+    },
+    "karsa/skills/README.md": {
+      "kind": "toolkit",
+      "sha256": "63da0081e65ca37f6680fdd43c2429722a64615e435bb6d84f7d454839ec26cd"
+    },
+    "karsa/skills/karsa-architecture/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "54becc5ddc47637b4d67fcfec18d51c4ca676b9f752ff8a1fc501e1f4cd8c00a"
+    },
+    "karsa/skills/karsa-audit/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "7eb5bf94341f4a16bbe33a0639265ca0910ccd4d390c2c00c9bf77836efac9a6"
+    },
+    "karsa/skills/karsa-contract/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "1f3f7e7e62bc9be61934e603e3bd5c33efeb086f5d25c95cf0d25d449516285a"
+    },
+    "karsa/skills/karsa-design-system/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "2c2662e6be46e1e899cca9332b8c8185125d79a485727a5e52972e4c25986837"
+    },
+    "karsa/skills/karsa-discovery/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "53c10f2f644fa16e3cedc87b5e4b844c5716d4e6dcd00ce6cfce6fd856272aa2"
+    },
+    "karsa/skills/karsa-domain/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "7cb16c48d0351f47b76dc874f7369e34d18d844c7fcfa2f3011fe00992311cd3"
+    },
+    "karsa/skills/karsa-handoff/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "fc2d4b804ced7671749b67cdabf7236e01e40121add2314b2a6f301995310724"
+    },
+    "karsa/skills/karsa-invoker/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "873517bc9792843e81d2699421b9b437364e49b4a9f6e30fb3319f1c93819bce"
+    },
+    "karsa/skills/karsa-mock/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "0393cd707336ad553dcea96792fe76062e316abf80d00f48fe2f7e176bb1a8f8"
+    },
+    "karsa/skills/karsa-oracle/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "33c84c2e079e1fc1ac4b37518b0154cbe38929cdb5da8e7dff33777c69fca862"
+    },
+    "karsa/skills/karsa-planning/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "4c3f5f79bf9a9dd2dcde34cd4f1d8ddaa5e5c004b5fe91d8df9e59aa495a8f9b"
+    },
+    "karsa/skills/karsa-product/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "d1b72e26c48a55b85b00c776c66b90ce393cdfeb3c90ba30196d02894401310c"
+    },
+    "karsa/skills/karsa-prototype/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "ff62f880e4e3f80079fcfaa333a0b51096710e76b0e5d0f2d894107e68f50c2f"
+    },
+    "karsa/skills/karsa-showcase/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "8598d51e8ad9e4ef0aba88fce9fe44bd55bb2c04cbe95c7cf682c626d73f0cdd"
+    },
+    "karsa/skills/karsa-testing/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "2f706be9f07bb2a84434e89c6287ab52654fc9e7134f916e2c9ad4a205f39d3d"
+    },
+    "karsa/skills/karsa-upstream/SKILL.md": {
+      "kind": "toolkit",
+      "sha256": "ea3bba991d0c95e9a42ebd3a412e3a47fd50027986e6973c24a5eed878baaea7"
+    },
+    "karsa/studio/LICENSE": {
+      "kind": "toolkit",
+      "sha256": "4ec8e667a45e5263628ee3135233ce7d2eab34a5de088ab69db2acfdcc02a627"
+    },
+    "karsa/studio/README.md": {
+      "kind": "toolkit",
+      "sha256": "dbcd4e9b1ab54a8010bfdae28107f8d43cfa0b267ba346314814e097e0e248f7"
+    },
+    "karsa/studio/build.mjs": {
+      "kind": "toolkit",
+      "sha256": "fd3e351b28a8877e44ec302035255f46b28fdb0d041086451038b540e3f3c2ad"
+    },
+    "karsa/studio/fonts/geist-latin-wght-normal.woff2": {
+      "kind": "toolkit",
+      "sha256": "19f9c92546aa300c312235e3125af1b81394d8db9a4bc4a425cd5b641d2d54e1"
+    },
+    "karsa/studio/fonts/geist-license.txt": {
+      "kind": "toolkit",
+      "sha256": "71609cbb5c78b5870d712eab73a31d76622635c6ed034ab5cee3b9ecbda8685f"
+    },
+    "karsa/studio/icons-license.txt": {
+      "kind": "toolkit",
+      "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"
+    },
+    "karsa/studio/icons.js": {
+      "kind": "toolkit",
+      "sha256": "b0cb4e54f65e0fd954c6ec12f2279ac208c5311656f9dbf7e19c1a41e7e273c0"
+    },
+    "karsa/studio/spec.js": {
+      "kind": "toolkit",
+      "sha256": "0124d777264b35afcc7b2dc9ce1cc8daf8cddada86a37ca4f4758f82eec67a0d"
+    },
+    "karsa/studio/studio.css": {
+      "kind": "toolkit",
+      "sha256": "7eb33e60c82f281881adb0c5b003d139cc9aff326e67348456245d353d7d293c"
+    },
+    "karsa/studio/studio.js": {
+      "kind": "toolkit",
+      "sha256": "0ed852f0c31a923ee8e68ebfcfb7c0c2dee19462a4cf600712ac249dcabe4962"
+    },
+    "karsa/studio/text.js": {
+      "kind": "toolkit",
+      "sha256": "6ff4a05b97e68e70dfdcdeb5a58d54b862d503882f207560ae2763b0810a50c9"
+    },
+    "karsa/templates/ARCHITECTURE.md": {
+      "kind": "toolkit",
+      "sha256": "da7c73db4699b07a91b0196c95942569b9fbc561c07c1c90bce90f38637a8ac1"
+    },
+    "karsa/templates/COMPONENTS.md": {
+      "kind": "toolkit",
+      "sha256": "b91d1b970c290aec7d3ba23a09784e082e32b9c82a0c90092e08022b8dcfa9e2"
+    },
+    "karsa/templates/DESIGN.md": {
+      "kind": "toolkit",
+      "sha256": "1ef4f478283d513c8a19e639ca27436d0c36a4b02be5fa66172f95d3da5327c1"
+    },
+    "karsa/templates/DOMAIN.md": {
+      "kind": "toolkit",
+      "sha256": "b74cd204cfaddf6492f12541f46eba3d2cbfc1f5e30ef809ef5354fe56b430a1"
+    },
+    "karsa/templates/HANDOFF.md": {
+      "kind": "toolkit",
+      "sha256": "d3dbd0cb05c9c193fba9679ebc2063d40dc82240d886542d885333f38ba55a56"
+    },
+    "karsa/templates/LICENSE": {
+      "kind": "toolkit",
+      "sha256": "13fc1884363db68a8f35e1e8816d6487bbc2c17d63bfd143d27c046b08d63214"
+    },
+    "karsa/templates/PRD.md": {
+      "kind": "toolkit",
+      "sha256": "2b18eb1ede86543d688165e95485f9d6baa1d47dfb8e025cfae0e1b03a9d15ae"
+    },
+    "karsa/templates/README.md": {
+      "kind": "toolkit",
+      "sha256": "7f7d0eda4f09d5c267316c753f04c81551751889baec1857b2e44bca2bef04de"
+    },
+    "karsa/templates/TESTS.md": {
+      "kind": "toolkit",
+      "sha256": "11b5849ea6905ab7af7eb87cd196db258a600b6c52d0e9ec301c5f55214e981f"
+    },
+    "karsa/templates/TRACEABILITY.md": {
+      "kind": "toolkit",
+      "sha256": "b9595734e64d6e20c10f41467438cf9b942d59e695ec78d3ac618ddf27de2ec2"
+    },
+    "karsa/templates/blueprint/index.html": {
+      "kind": "toolkit",
+      "sha256": "c10d50dca7c2792e9c719ccd4d018df599c5c95c45b656bf26b18e702bb4bbf8"
+    },
+    "karsa/templates/blueprint/product.css": {
+      "kind": "toolkit",
+      "sha256": "29c8c8ca642326eb5bf04aac9d6a850e1d9864490c0b6db81cf19dbb56eaad6b"
+    },
+    "karsa/templates/blueprint/views.js": {
+      "kind": "toolkit",
+      "sha256": "b7e9f2a53b16bc0016c8604dfc470fa4c172f951ca8aac9ea531c269be866c84"
+    },
+    "karsa/templates/contract-cases.json": {
+      "kind": "toolkit",
+      "sha256": "94fec0955b6eba49568ceeda119b37881b91f437f097bd32641bf6c87f25136d"
+    },
+    "karsa/templates/openapi.yaml": {
+      "kind": "toolkit",
+      "sha256": "2b8c61e73e5c478d03a87e8ce33a960d21d39c541827142c1d2cb5edf977b4ca"
+    },
+    "karsa/templates/project/AGENTS.md": {
+      "kind": "toolkit",
+      "sha256": "4e5723283e1c8ce696814874fb21daa4b4b5b81bf3fc8bf3cdc047bca7e32320"
+    },
+    "karsa/templates/project/CLAUDE.md": {
+      "kind": "toolkit",
+      "sha256": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49"
+    },
+    "karsa/templates/tokens.json": {
+      "kind": "toolkit",
+      "sha256": "7eb3672f44948dd8b9f36dceedd279a1036777ed8b39fd93967d324215fce205"
+    },
+    "karsa/tools/contract/compare.mjs": {
+      "kind": "toolkit",
+      "sha256": "f508be0121e7b2bf3cbf314bf4b9592af3dfe6999bbb87b28ec99b1e6d728044"
+    },
+    "karsa/tools/contract/contract.mjs": {
+      "kind": "toolkit",
+      "sha256": "b262a5fdda6a8bbca3ea1da4b866ce200a7b3dab9cbeab68e4743fca8124b24d"
+    },
+    "karsa/tools/contract/package-lock.json": {
+      "kind": "toolkit",
+      "sha256": "dfecce66f439a9a44d5a3feea3d7e34c89af42294b6e7816e77acb65078bc436"
+    },
+    "karsa/tools/contract/package.json": {
+      "kind": "toolkit",
+      "sha256": "e75ad436642fb334adcd34911a354f01b48b3f4eaf5b74d1db246ae95961bf81"
+    },
+    "karsa/tools/contract/read.mjs": {
+      "kind": "toolkit",
+      "sha256": "ff765cf422593e3f6d1bd7efb0e0f42a94ef6c88cec3f85b478aeffd65ccb252"
+    },
+    "karsa/tools/trace/spec.mjs": {
+      "kind": "toolkit",
+      "sha256": "8ed151db54483420b7f7cc3791e938d395c2e9c6e19f448fa437f819a5b02183"
+    },
+    "karsa/tools/trace/trace.mjs": {
+      "kind": "toolkit",
+      "sha256": "75d9fd5c990d386118862ab6421fd9ff4ae0ec959137fbd21bca4784ca43d279"
+    },
+    "karsa/tools/uipro/package-lock.json": {
+      "kind": "project",
+      "sha256": "1c960d7bc18955f0c8e67c5f1b1d214b4cf315bed88cfdb333fa6f65bf3c971b"
+    },
+    "karsa/tools/uipro/package.json": {
+      "kind": "project",
+      "sha256": "1d94b3214a397afc10afe60d90658f4dc8e7d4f98a06a0171594bf45f367c363"
+    },
+    "spec/ARCHITECTURE.md": {
+      "kind": "project",
+      "sha256": "da7c73db4699b07a91b0196c95942569b9fbc561c07c1c90bce90f38637a8ac1"
+    },
+    "spec/DESIGN.md": {
+      "kind": "project",
+      "sha256": "1c5584c30e3d31db4bc3ca8679f26a043fe1165da79599f0fd6deefa5b117e25"
+    },
+    "spec/DOMAIN.md": {
+      "kind": "project",
+      "sha256": "b74cd204cfaddf6492f12541f46eba3d2cbfc1f5e30ef809ef5354fe56b430a1"
+    },
+    "spec/HANDOFF.md": {
+      "kind": "project",
+      "sha256": "d3dbd0cb05c9c193fba9679ebc2063d40dc82240d886542d885333f38ba55a56"
+    },
+    "spec/PRD.md": {
+      "kind": "project",
+      "sha256": "2b18eb1ede86543d688165e95485f9d6baa1d47dfb8e025cfae0e1b03a9d15ae"
+    },
+    "spec/TESTS.md": {
+      "kind": "project",
+      "sha256": "11b5849ea6905ab7af7eb87cd196db258a600b6c52d0e9ec301c5f55214e981f"
+    },
+    "spec/TRACEABILITY.md": {
+      "kind": "project",
+      "sha256": "b9595734e64d6e20c10f41467438cf9b942d59e695ec78d3ac618ddf27de2ec2"
+    },
+    "spec/contract-cases.json": {
+      "kind": "project",
+      "sha256": "94fec0955b6eba49568ceeda119b37881b91f437f097bd32641bf6c87f25136d"
+    },
+    "spec/openapi.yaml": {
+      "kind": "project",
+      "sha256": "2b8c61e73e5c478d03a87e8ce33a960d21d39c541827142c1d2cb5edf977b4ca"
+    },
+    "spec/tokens.json": {
+      "kind": "project",
+      "sha256": "7eb3672f44948dd8b9f36dceedd279a1036777ed8b39fd93967d324215fce205"
+    }
+  }
+}

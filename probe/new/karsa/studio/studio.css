@@ -6,16 +6,16 @@
 html, body { height: 100%; margin: 0; }
 body { font: 450 14px/1.45 Geist, system-ui, sans-serif; background: var(--k-bg); color: var(--k-ink); display: grid; grid-template: 52px minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; -webkit-font-smoothing: antialiased; }
 .k-b svg.i { width: 18px; height: 18px; }
-#bar .i, #tree .i, #insp .i, #side .i, #dock .i, #imp .i, #dlg .i, .k-lab .i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; display: block; }
+#bar .i, #tree .i, #insp .i, #side .i, #dock .i, #imp .i, #dlg .i, #try .k-b .i, .k-lab .i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; display: block; }
 .k-b { font: inherit; font-weight: 550; color: inherit; background: none; border: 0; border-radius: 8px; height: 36px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; white-space: nowrap; }
 .k-b:hover { background: var(--k-hov); }
 .k-b.ico { width: 36px; padding: 0; }
 .k-b.on { background: var(--k-weak); color: var(--k-acc); }
-.k-b.go { background: var(--k-acc); color: var(--k-on); }
-.k-b.go:hover { background: color-mix(in srgb, var(--k-acc) 86%, var(--k-ink)); }
+.k-b.k-pri { background: var(--k-acc); color: var(--k-on); }
+.k-b.k-pri:hover { background: color-mix(in srgb, var(--k-acc) 86%, var(--k-ink)); }
 .k-b.ln { box-shadow: inset 0 0 0 1px var(--k-line); }
 .k-b:disabled { opacity: .45; cursor: default; background: none; }
-:is(#bar, #tree, #insp, #side, #dock, #imp, #dlg, #cv, .k-sw) :focus-visible, #cv:focus-visible { outline: 2px solid var(--k-acc); outline-offset: 2px; }
+:is(#bar, #tree, #insp, #side, #dock, #imp, #dlg, #try header, #tryUi, #cv, .k-sw) :focus-visible, #cv:focus-visible { outline: 2px solid var(--k-acc); outline-offset: 2px; }
 #cv:focus-visible { outline: 0; } .kbd #cv:focus-visible { outline: 2px solid var(--k-acc); outline-offset: -3px; }
 
 #bar { display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--k-panel); border-bottom: 1px solid var(--k-line); position: relative; z-index: 30; }
@@ -39,7 +39,7 @@ body.play :is(#tree, #cv, #insp, #tbtn), body:not(.play) :is(#play, #side) { dis
 .k-find { position: sticky; top: 0; background: var(--k-panel); padding: 10px 10px 8px; z-index: 2; }
 .k-find input, .k-hex { font: inherit; font-size: 16px; color: inherit; width: 100%; height: 38px; border: 0; border-radius: 8px; padding: 0 11px; background: var(--k-hov); }
 .k-find input::placeholder { color: var(--k-mut); opacity: 1; }
-#list { padding: 0 8px 12px; flex: 1; }
+#list { padding: 4px 8px 12px; flex: 1; }
 #list details { margin-bottom: 2px; }
 #list summary { list-style: none; display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 8px; cursor: pointer; font-weight: 600; }
 #list summary::-webkit-details-marker { display: none; }
@@ -50,6 +50,7 @@ body.play :is(#tree, #cv, #insp, #tbtn), body:not(.play) :is(#play, #side) { dis
 #list .k-row.on { background: var(--k-weak); color: var(--k-acc); }
 #list .k-row small { font: 500 12.5px/1.4 var(--mono); color: var(--k-mut); flex: none; letter-spacing: -.3px; }
 #list .k-row.on small { color: inherit; }
+#list .k-fm { font-weight: 600; color: var(--k-mut); padding-top: 9px; }
 #list p { padding: 8px; color: var(--k-mut); margin: 0; }
 .k-foot { padding: 11px 16px 13px; border-top: 1px solid var(--k-line); color: var(--k-mut); font-size: 13px; line-height: 1.4; position: sticky; bottom: 0; background: var(--k-panel); }
 
@@ -64,6 +65,7 @@ body.play :is(#tree, #cv, #insp, #tbtn), body:not(.play) :is(#play, #side) { dis
 .k-bw.t-pho .k-brd { border-radius: 44px; }
 .k-lab { position: absolute; left: 0; bottom: 100%; transform-origin: 0 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; line-height: 1.3; padding-bottom: 6px; color: var(--k-mut); pointer-events: auto; cursor: pointer; }
 .k-lab b { font-weight: 600; color: var(--k-ink); }
+.k-fam { position: absolute; z-index: 2; font-size: 44px; line-height: 58px; font-weight: 650; letter-spacing: -1.2px; white-space: nowrap; cursor: pointer; }
 .k-lab.s { font-size: 14px; padding-bottom: 8px; }
 .k-lab.s b { font-size: 16px; }
 .k-lab em { font-style: normal; font-weight: 600; color: var(--k-acc); } .k-lab em.left { font-weight: 450; color: inherit; } .k-lab em::before { content: "· "; }
@@ -95,14 +97,14 @@ body.play :is(#tree, #cv, #insp, #tbtn), body:not(.play) :is(#play, #side) { dis
 #imp .k-b { flex: none; } #imp .k-b:hover { background: rgb(0 0 0 / .16); }
 #imp :focus-visible { outline-color: currentColor; }
 
-/* Document boards */
+/* Document boards. :where() lets the product's own rules win inside a component example. */
 .k-doc { padding: 46px 48px 48px; font-size: 17px; line-height: 1.5; }
-.k-doc h2 { font-size: 36px; line-height: 1.12; letter-spacing: -1.1px; font-weight: 650; margin: 0 0 14px; text-wrap: balance; }
-.k-doc h3 { font-size: 18px; font-weight: 650; margin: 0 0 6px; letter-spacing: -.2px; }
-.k-doc p { margin: 0; }
-.k-doc ul, .k-doc ol { margin: 0; padding-left: 20px; }
-.k-doc small { font-size: 15px; color: var(--k-mut); }
-.k-doc em { font-style: normal; color: var(--k-mut); }
+:where(.k-doc) h2 { font-size: 36px; line-height: 1.12; letter-spacing: -1.1px; font-weight: 650; margin: 0 0 14px; text-wrap: balance; }
+:where(.k-doc) h3 { font-size: 18px; font-weight: 650; margin: 0 0 6px; letter-spacing: -.2px; }
+:where(.k-doc) p { margin: 0; }
+:where(.k-doc) :is(ul, ol) { margin: 0; padding-left: 20px; }
+:where(.k-doc) small { font-size: 15px; color: var(--k-mut); }
+:where(.k-doc) em { font-style: normal; color: var(--k-mut); }
 .k-lead { font-size: 21px; line-height: 1.42; max-width: 42em; letter-spacing: -.2px; }
 .k-h { padding-top: 34px; }
 .k-note { color: var(--k-mut); padding-top: 18px; font-size: 16px; }
@@ -135,7 +137,8 @@ body.play :is(#tree, #cv, #insp, #tbtn), body:not(.play) :is(#play, #side) { dis
 .k-cells { display: grid; grid-template-columns: repeat(auto-fit, var(--cw)); gap: 24px 30px; justify-content: start; align-items: start; }
 .k-cells figure { margin: 0; display: grid; gap: 9px; align-content: start; } .k-cells figcaption { font-size: 14.5px; color: var(--k-mut); }
 .k-cell { overflow: visible !important; background: none !important; align-items: start; }
-.dk .k-kit { background: var(--k-p1); color: var(--k-i1); } .k-kit { background: var(--k-p0); color: var(--k-i0); --k-mut: #5B5F65; } .dk .k-kit { --k-mut: #A9ADB3; }
+:is(.k-kit, .k-pre) { background: var(--k-p0); color: var(--k-i0); --k-mut: #5B5F65; } .dk :is(.k-kit, .k-pre) { background: var(--k-p1); color: var(--k-i1); --k-mut: #A9ADB3; }
+.k-kit > h3 { padding: 30px 0 16px; }
 .k-mx { display: grid; grid-template-columns: 74px repeat(var(--n), auto); gap: 20px 18px; align-items: center; justify-content: space-between; } .k-mx > b { font-size: 14.5px; font-weight: 500; color: var(--k-mut); }
 
 .k-op { padding: 32px 34px 34px; font-size: 16px; }
@@ -147,7 +150,7 @@ body.play :is(#tree, #cv, #insp, #tbtn), body:not(.play) :is(#play, #side) { dis
 .k-op .k-code + p { padding-top: 9px; }
 .k-tests { columns: 2; column-gap: 40px; padding-top: 24px; }
 .k-tests > div { display: grid; grid-template-columns: 74px 1fr auto; gap: 12px; padding: 12px 0; border-top: 1px solid var(--k-line); break-inside: avoid; font-size: 16px; line-height: 1.35; } .k-tests b { font-weight: 600; } .k-tests .no { color: var(--k-acc); }
-.k-doc code { font: 500 .92em var(--mono); letter-spacing: -.4px; }
+:where(.k-doc) code { font: 500 .92em var(--mono); letter-spacing: -.4px; }
 
 /* Inspector */
 .k-in { padding: 16px 16px 24px; display: grid; gap: 18px; align-content: start; }
@@ -158,7 +161,7 @@ body.play :is(#tree, #cv, #insp, #tbtn), body:not(.play) :is(#play, #side) { dis
 .k-in button.k-id { border: 0; font-size: 13px; }
 .k-in button.k-id:hover { background: var(--k-acc); color: var(--k-on); }
 .k-ids { display: flex; flex-wrap: wrap; gap: 5px; }
-.k-pre { border-radius: 12px; background: var(--k-sec); padding: 18px 14px; display: grid; justify-items: center; gap: 12px; overflow: hidden; }
+.k-pre { border-radius: 12px; box-shadow: inset 0 0 0 1px var(--k-line); padding: 18px 14px; display: grid; justify-items: center; gap: 12px; overflow: hidden; }
 .k-pre > div { overflow: visible; } .k-pre small { color: var(--k-mut); font-size: 13px; }
 .k-st { display: flex; flex-wrap: wrap; gap: 4px; }
 .k-st button { font: inherit; font-size: 13px; font-weight: 500; color: inherit; border: 0; background: var(--k-hov); border-radius: 7px; padding: 6px 10px; cursor: pointer; min-height: 30px; }
@@ -216,6 +219,12 @@ body.play :is(#tree, #cv, #insp, #tbtn), body:not(.play) :is(#play, #side) { dis
 #dlg header { display: flex; align-items: center; gap: 8px; padding: 12px 12px 12px 20px; border-bottom: 1px solid var(--k-line); } #dlg h2 { margin: 0 auto 0 0; font-size: 17px; font-weight: 650; }
 #dlg > div { display: grid; grid-template-columns: 200px minmax(0, 1fr); min-height: 0; } #dlg nav { padding: 10px; display: grid; gap: 2px; align-content: start; border-right: 1px solid var(--k-line); overflow: auto; } #dlg nav .k-b { justify-content: start; }
 #dlg pre { margin: 0; padding: 18px 20px; overflow: auto; font: 500 13px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+
+/* Try a component */
+#try { border: 0; padding: 0; border-radius: 16px; background: var(--k-panel); color: inherit; width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); box-shadow: 0 30px 100px rgb(0 0 0 / .4); overflow: auto; } #try::backdrop { background: rgb(0 0 0 / .45); }
+#try header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 12px 12px 20px; position: sticky; top: 0; z-index: 2; background: var(--k-panel); } #try h2 { flex: 1 1 200px; min-width: 0; margin: 0; font-size: 17px; font-weight: 650; }
+#tryBox { display: grid; justify-items: center; align-content: center; min-height: 240px; padding: 32px 20px; overflow: auto; background: var(--k-p0); color: var(--k-i0); border-block: 1px solid var(--k-line); outline: 0; user-select: text; } .dk #tryBox { background: var(--k-p1); color: var(--k-i1); } #tryBox:focus-visible { outline: 2px solid var(--k-acc); outline-offset: -4px; }
+#tryUi { display: grid; gap: 16px; padding: 16px 20px 0; } #tryUi h3 { font-size: 13.5px; font-weight: 600; margin: 0 0 8px; } #try p { margin: 0; } #tryUi .m { color: var(--k-mut); } #tryAct { padding: 8px 20px 18px; min-height: 48px; font-weight: 550; } #tryAct code { font: 500 13px var(--mono); }
 #say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 @media (max-width: 1040px) {
