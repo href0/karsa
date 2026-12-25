@@ -593,7 +593,7 @@ const Studio = (() => {
     if (X.sections[h]) { if (S.mode !== "canvas") setMode("canvas"); select({ k: "sec", id: h }); fly(rect[h]); return true; }
     return false;
   }
-  const home = () => X.home?.(rect, slim.matches) || rect.all;
+  const home = () => X.home?.(rect, slim.matches) || (slim.matches && rect[X.first]) || rect.all;
   function define(project) {
     X = { items: {}, trace: [], components: {}, boards: {}, sections: {}, files: {}, ...project };
     T = STUDIO_TEXT[X.lang] || STUDIO_TEXT.en;

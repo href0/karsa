@@ -203,7 +203,7 @@ Object.assign(Studio, (() => {
     /* Components: the files name them, views.js draws them */
     const drawn = views.components || {}, components = {};
     for (const [id, x] of Object.entries(items)) if (x.kind === "cmp") {
-      const v = drawn[id] || {}, about = x.fields.map(([k, t]) => [k, link(t)]);
+      const v = drawn[id] || {}, about = x.fields.filter(([k]) => !(v.states && k === "States")).map(([k, t]) => [k, link(t)]); // the inspector already lists drawn states
       components[id] = { ...v, title: v.title || x.title, lead: v.lead || "", width: v.width || 320, fields: about, rules: v.rules || spec.said(id).filter((o) => items[o]?.kind === "br") };
       if (!v.demo) components[id].demo = () => `<p class="k-todo">${T.notDrawn}</p>`;
       const n = components[id].states?.length || 1;
