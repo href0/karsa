@@ -1,6 +1,6 @@
 # Raka POS · reference slice
 
-[Studio](studio/index.html) · [Product](PRD.md) · [Domain](DOMAIN.md) · [Architecture](ARCHITECTURE.md) · [Design](DESIGN.md) · [Tokens](TOKENS.md) · [Components](COMPONENTS.md) · [Contract](openapi.yaml) · [Tests](TESTS.md) · [Trace table](TRACEABILITY.md)
+[Studio](studio/index.html) · [Product](PRD.md) · [Domain](DOMAIN.md) · [Architecture](ARCHITECTURE.md) · [Design](DESIGN.md) · [Tokens](TOKENS.md) · [Components](COMPONENTS.md) · [Contract](openapi.yaml) · [Tests](TESTS.md) · [Trace table](TRACEABILITY.md) · [Handoff](HANDOFF.md) · [All on one canvas](blueprint/index.html)
 
 ## Reproduce the lifecycle
 
@@ -36,13 +36,13 @@ node tools/provider/provider.mjs examples/raka-pos --url http://127.0.0.1:4010
 node tools/provider/provider.mjs examples/raka-pos --url http://127.0.0.1:4011
 ```
 
-`python3 examples/raka-pos/service/test.py` starts both servers itself, replays the cases and shows that they fail on three services that are broken on purpose. The answers of both servers are equal in all cases. What differs behind them is listed in [the architecture](ARCHITECTURE.md#production-controls-and-mock-behavior).
+`python3 examples/raka-pos/service/test.py` starts both servers itself, replays the cases and shows that they fail on three services that are broken on purpose. It also compares every answer and stored order of both servers, which are the same wherever only one request runs at a time. What differs behind them is listed in [the architecture](ARCHITECTURE.md#production-controls-and-mock-behavior).
 
-## Work split
+The [work split](HANDOFF.md) for frontend, backend and QA has its own file.
 
-- Frontend owns the order adapter and screen state. Read getOrder, render errors inline and refresh after a conflict.
-- Backend owns authenticated commands, durable orders, server-side pricing and atomic settlement. Start from the [invariants and transaction boundaries](ARCHITECTURE.md) and the [reference service](service/server.py). Replace the test identities before integration.
-- QA owns the [shared cases](provider-cases.json) and what differs between the servers.
+## The specification on one canvas
+
+Open [the blueprint page](blueprint/index.html) from disk, inside a full checkout. It shows the files of this folder on the shared [studio](../../studio/README.md), where opening an ID such as BR-03 leaves only what depends on it lit. Screens and components are not drawn there. Their boards list what the files say, and the clickable POS stays in [studio/](studio/index.html). After an edit to a specification file run `node studio/build.mjs examples/raka-pos`.
 
 Validate the contract, its examples, the [fixtures](fixtures.json) and the [cases that must fail](contract-cases.json) from the repository root. Install the pinned tools once per clone.
 

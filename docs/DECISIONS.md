@@ -88,6 +88,23 @@ Links between IDs appeared in several files, and a deleted test or a renamed ope
 
 **Reconsider** when a release is decided, or when projects ask to choose their own folder names.
 
+## ADR-015 · A filter on the canvas gives the view back and names what is missing
+
+[#27](https://github.com/href0/karsa/issues/27) asks to filter by ID, restore the prior view and explain missing links, with the same relationships as the trace output. This completes the canvas of [ADR-011](#adr-011--one-shared-studio-copied-whole-and-filled-from-specification-files).
+
+| Choice | Reason | Alternative left out |
+|---|---|---|
+| Closing a filter restores place, zoom, selection and keyboard focus | A filter is a question asked in the middle of other work. Losing the place costs more than the answer | Keeping the place where the filter ended, which was the behavior before |
+| Choosing another board during a filter closes it and stays there | The person has moved on, so going back would undo their choice | A history with several steps |
+| The view moves only when nothing lit is in sight | A jump at every ID makes it hard to stay oriented | Always fitting everything that is lit |
+| The studio keeps its own reader, and `scripts/check_studio.mjs` compares it with `trace.mjs impact` for every ID of all four examples | The page runs from disk without modules or packages, and the studio folder is copied alone | One shared module, which the browser cannot load from `file://` |
+| Undefined, unlinked and deliberately omitted IDs have three separate marks | Only the first two are mistakes. One mark for all would hide them | A single warning |
+| Raka gets a page from its specification and nothing drawn | It is the second dataset that the issue asks for. [Lereng is the target](#adr-007--lereng-is-the-target-reference), so drawing Raka again would add no proof | Moving Raka's own studio over |
+
+**Consequences.** A change to the trace rules has to be made in `tools/trace/` and in `studio/spec.js`. The comparison fails when only one of them changes. The trace tool skips generated files when it looks for mentions, because `blueprint/data.js` repeats the specification.
+
+**Reconsider** when people need to share or bookmark a filtered view.
+
 ## ADR-016 · Cases are data, and the reference service needs nothing but Python
 
 [#11](https://github.com/href0/karsa/issues/11) asks for a second server behind the Raka contract and for one set of tests for both. The tests are part of the toolkit, see [provider tests](PROVIDER_TESTS.md). The service is part of the example. It was built against contract 0.2.0 without a change to it.

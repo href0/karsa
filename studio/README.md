@@ -2,7 +2,7 @@
 
 One canvas for a project's brief, rules, tokens, components, screens, API contract, tests and work packages. It opens from disk, without a build server, packages or network access. The folder holds no product content, so every project uses the same copy.
 
-Two examples in the source repository run on it: [Rantang](https://github.com/href0/karsa/tree/main/examples/rantang), a small one filled from specification files, and [Lereng](https://github.com/href0/karsa/tree/main/examples/lereng), a large one written by hand.
+Three examples in the source repository run on it: [Rantang](https://github.com/href0/karsa/tree/main/examples/rantang), a small one filled from specification files, [Lereng](https://github.com/href0/karsa/tree/main/examples/lereng), a large one written by hand, and [Raka](https://github.com/href0/karsa/tree/main/examples/raka-pos), which shows its specification without a single drawn screen.
 
 ## Fill it for a new project
 
@@ -59,6 +59,22 @@ An entry is a table row whose first cell is an ID, a heading such as `## TC-01 Â
 
 The YAML reader covers what OpenAPI files use: maps, lists, quotes, block text and `#` comments. It refuses anchors, tags and tabs with a line number instead of guessing. It reads the contract for display. It does not validate it against OpenAPI.
 
+## Follow one ID
+
+Open a rule, requirement or test by its ID, from the search or from any ID on the canvas. Everything that depends on it stays lit and the rest fades. A screen, an operation and a component have **Show impact** in the inspector for the same.
+
+The bar on top counts what is linked, and says why when a kind has nothing. Escape, the button on the bar and a click on an empty spot all close the filter. They bring back the place, the zoom, the selection and the keyboard focus from before it. Choosing another board while the filter is open closes it too, and stays at that board. The view moves only when nothing that is lit was in sight. A reload starts from the full canvas.
+
+The links are the rows of `TRACEABILITY.md`, read by the same rules as [the trace check](https://github.com/href0/karsa/blob/main/docs/TRACEABILITY.md). Components are not in that table. Their rules come from `DESIGN.md` or `COMPONENTS.md`, and their screens from the drawings.
+
+With a trace table, the tests section gets a board **Missing links**. The same words mark the ID on its own board and in the inspector.
+
+| Mark | Meaning |
+|---|---|
+| not defined | A row or a sentence names the ID, and no file defines it |
+| not linked | A file defines the ID, and no row holds it. The board also lists each requirement and rule that shares no row with a test |
+| left out on purpose | The second table of `TRACEABILITY.md` gives the reason |
+
 ## views.js
 
 `Studio.fromSpec(views)` combines the files with what they cannot hold. Every field is optional.
@@ -95,7 +111,7 @@ Requests run one at a time inside the page. Roles and denials are simulated and 
 
 ## Without specification files
 
-A page can pass a full project to `Studio.define()` and leave out `spec.js` and `data.js`. Lereng does so because its files are generated from its own data. The fields are the ones that `fromSpec` returns at the end of `spec.js`. A new project should start from specification files.
+A page can pass a full project to `Studio.define()` and leave out `spec.js` and `data.js`. Lereng does so because its files are generated from its own data. The fields are the ones that `fromSpec` returns at the end of `spec.js`. `trace` holds the rows as lists of IDs. `leftOut` maps an ID to the reason, as HTML, and `unknown` maps an undefined ID to the IDs that name it. Both may be missing. A new project should start from specification files.
 
 ## Files
 

@@ -77,6 +77,7 @@ Everything else was written for this repository by the owner or by coding agents
 | `examples/lereng/studio/` | Yes, for its own fonts and icons. The page needs `studio/` from the root |
 | `examples/rantang/` | Contains no third-party files. The page needs `studio/` from the root |
 | `examples/raka-pos/studio/` | Yes |
+| `examples/raka-pos/blueprint/` | Contains no third-party files. The page needs `studio/` from the root |
 | `templates/` | Contains no third-party files. Its MIT-0 text is inside the folder |
 | The folder that [the command line](CLI.md) copies into a project | Yes, for Karsa, the studio's font and icons, the templates and UI UX Pro Max. `cli/test.mjs` compares them |
 | `skills/`, `rules/`, `scripts/` or an example on its own | No Karsa license inside. Copy the root `LICENSE` too |

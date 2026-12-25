@@ -155,7 +155,11 @@ with ThreadPoolExecutor() as pool:
 
 for name, results in (("mock", mocked), ("service", served), ("service with a pause", slow)):
     assert not failures(results), (name, failures(results))
+alone = [name for name, case in served.items() if case["round"] == 1]  # with two requests at once either may win
+for name in alone:
+    assert mocked[name]["log"] == served[name]["log"], f"{name}: the mock and the service answer differently"
 print(f"{len(served)} shared cases passed on the mock, the service and the service with a pause between check and write")
+print(f"Every answer and stored order of the {len(alone)} cases without a race is the same on both")
 
 broken = {"no lock": no_lock, "no lock and no payment key": no_key, "no lock and whole orders saved": whole}
 expected = {"no lock": {"TC-09", "TC-10", "TC-12"}, "no lock and no payment key": {"TC-09", "TC-10", "TC-12"}, "no lock and whole orders saved": {"TC-09", "TC-10", "TC-11", "TC-12"}}
