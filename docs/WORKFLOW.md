@@ -39,8 +39,9 @@ Each shared file has one editor, also when every lane reads it.
 | openapi.yaml, openapi.accepted.yaml | One person or lane, usually the backend | Propose a change, never edit |
 | PRD.md, DOMAIN.md, DESIGN.md, ARCHITECTURE.md | Whoever answers for the product or the design | Report what is wrong or missing |
 | Fixtures, mock, shared cases | One lane, usually QA. It changes them with the contract | Ask for a record. Keep private test data in your own folder |
+| TESTS.md, TRACEABILITY.md and the page data of the canvas | The lane that owns the tests. Every new test changes all three | Report the test that is missing |
 | Generated files, such as a typed client | The lane that uses them, by running the command | Never edit by hand |
-| HANDOFF.md, and the evidence in TESTS.md and ARCHITECTURE.md | Whoever made the split, unless a lane owns the file | Report result and evidence in the place that HANDOFF.md names |
+| HANDOFF.md, and the evidence in ARCHITECTURE.md | Whoever made the split, unless a lane owns the file | Report result and evidence in the place that HANDOFF.md names |
 
 Work in your own branch or worktree, and commit only your own paths. Check before you hand in: `git diff --name-only <revision of the split>` lists nothing outside them.
 
@@ -60,9 +61,9 @@ For a proposed deposit on credit orders, identify the affected payment enum, bal
 
 1. A change of a frozen file goes first and alone. Every lane then takes it over.
 2. Frontend and backend follow in any order, because each was checked against the mock and the contract.
-3. QA goes last. It repeats its cases and journeys on the service that was merged.
+3. QA goes last. Its own tests can be written against the mock before that. It repeats its cases and journeys on the service that was merged.
 
-Whoever merges second runs its first check and its exit condition again on the merged result.
+Whoever merges second runs its first check and its exit condition again on the merged result. Then whoever made the split brings HANDOFF.md and the evidence up to date, because both still describe the time before there was code.
 
 ## Integration exit
 

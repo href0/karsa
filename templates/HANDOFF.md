@@ -28,7 +28,7 @@ No path stands in two rows. Inputs name every file a lane has to read, also the 
 |---|---|---|---|---|
 | Frontend | <flows and screens, rules, tokens, contract, mock> | <paths> | <command that runs before any work, and its result> | <flow from DESIGN.md, finished on the mock> |
 | Backend | <contract, rules, error mapping, invariants, provider cases, fixtures, mock> | <paths> | <command and result> | <provider cases on the service, and what must fail in a damaged copy> |
-| QA | <rules, tests, trace table, fixtures, mock> | <paths> | <command and result> | <repeatable evidence per test, and the damage that is noticed> |
+| QA | <rules, tests, trace table, fixtures, mock> | <paths, with the tests, the trace table and the page data of the canvas> | <command and result> | <repeatable evidence per test, and the damage that is noticed> |
 
 Each lane writes its result, open questions and proposed changes to <pull request or file>. <Person or lane> takes them over into the files above and into this one.
 
@@ -63,5 +63,6 @@ What only the owner can decide, approve or give access to. The text of an open q
 
 - Merge order: <which lane first, and what the next one runs again after it>
 - Run by: <lane or person, with the command>
+- Starts from: <the stored records, how to load them, and the first ID that a new record gets>
 - Scenario: <flow from DESIGN.md with people and values, one step per line>
 - Expected end: <stored records with their key values>

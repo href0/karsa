@@ -2,7 +2,7 @@
 
 Does Karsa take a short brief in a new domain to work packages that others can start from? Asked by [#16](https://github.com/href0/karsa/issues/16). One run at dc50254 with hosted Claude Code sessions on Linux. It shows that the way worked once. It measures no quality and no saving.
 
-The project itself is not in this repository, so it does not become another example. It is kept for [#15](https://github.com/href0/karsa/issues/15) and [#17](https://github.com/href0/karsa/issues/17).
+The project itself is not part of this change. It is kept, and can be shown as an example once the trial has ended. Until then it is used for [#15](https://github.com/href0/karsa/issues/15) and [#17](https://github.com/href0/karsa/issues/17).
 
 ## Brief
 
@@ -19,9 +19,9 @@ In short: tenants of several boarding houses report damage with a photo, a manag
 | Brief to packages | The brief, Karsa's repository and the list of outputs that Karsa promises | 6 requirements, 9 rules, 6 screens, a contract, 14 tests, a prototype and three packages from one tagged revision, in about 15 minutes. Ten open decisions |
 | Backend | The project folder and its own package | First code after about 2.5 minutes. The service passes all 14 shared cases. The race test fails without the version check |
 | Frontend | The project folder and its own package | First code after about 3 minutes. Six screens. The joint scenario passes on the mock with a script, not in a browser, so the exit condition of the package is **not met** |
-| QA and integration | Both lanes | Running when this page was written |
+| QA and integration | The project folder, its own package, then both branches | Tests first, then the merge. No conflict and no repair. 21 cases and six journeys pass on mock and service, with the joint scenario among them. Three damaged copies of the mock are noticed |
 
-**Interventions:** none. Nobody answered a question. The two lanes started from their own clone of the same revision, in sessions without the earlier conversation. Backend changed `api/` and frontend changed `web/`. The checks of the project passed in both clones before the first line of code. No file was touched by both and none outside the owned paths.
+**Interventions:** none. Nobody answered a question. The lanes started from their own clone of the same revision, in sessions without the earlier conversation. Backend changed `api/`, frontend `web/`, and QA `tests/`, the shared cases, the journeys and the tests in `spec/`. No file was changed by two lanes. QA also had to change the trace table and the page data of the canvas, which no package had given to anyone. The checks of the project passed in the clones of both code lanes before the first line of code.
 
 **Not as clean as asked.** The first agent worked with the repository at hand and opened files of Raka and Rantang to learn the layout of a mock and of `views.js`, because no starter file showed it. It also knew from its surroundings that they were examples. All agents had general notes about Karsa in their context.
 
@@ -46,15 +46,18 @@ The first agent's twelve points, worst first, with what happens to them.
 
 ## What the packages lacked
 
-Reported by the two lanes. Both could start and finish without asking, by assuming.
+Reported by the three lanes. All could work without asking, by assuming.
 
 | Missing | What the lane did | Now asked for by |
 |---|---|---|
 | Inputs: rules, fixtures, mock and tool guides were not listed | Read the whole project | Inputs name every file |
-| A duty in ARCHITECTURE.md, removing the location from photos, was no task and contradicted the contract | Followed the contract. The location is still in the photo | A step of the planning skill |
+| A duty in ARCHITECTURE.md, removing the location from photos, was no task and contradicted the contract | Followed the contract. The service returns the photo with its location, which QA confirmed | A step of the planning skill |
 | How to reset the records, lose an answer and test without a browser | Read the mock, wrote a script | "To test" in the frontend section |
 | Where role and name of the signed-in person come from. No operation returns them | A fixed list in the web code | Stand-ins in the frontend section |
-| Where a report goes, and who updates the evidence in the specification | A note outside the project | A line above the lanes |
+| Where a report goes, and who updates the evidence in the specification | A note outside the project | A line above the lanes, and the last step of the merge order |
+| Who owns the trace table and the page data | QA changed both | Owned files of QA |
+| Which records the joint scenario starts from, and the first new ID | Both servers agreed only because backend had read the mock | "Starts from" under Integration |
+| The package told frontend to decide from the state alone whether a command may be repeated. That is wrong for a command that keeps the state | Frontend and QA each added the version | Nothing yet. It concerns [the typed client](../../CLIENT.md) |
 
 ## Open
 
