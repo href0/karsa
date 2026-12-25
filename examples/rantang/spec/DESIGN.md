@@ -14,7 +14,7 @@ Leaf green marks the choice and the main action. Red appears only when something
 | SCR-02 · Closed for today | Member | See what was ordered | CMP-01, CMP-02, CMP-03 | Closed with a choice | getDay | Names the organizer to ask |
 | SCR-03 · Kitchen list | Organizer | Read totals and names | CMP-02 | Open, closed | listMeals | Reload the list |
 
-Put colors and sizes with their light and dark values in [tokens.json](tokens.json).
+Colors and sizes with their light and dark values are in [tokens.json](tokens.json).
 
 ## Components
 

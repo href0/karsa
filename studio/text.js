@@ -3,7 +3,7 @@ const STUDIO_TOOL = { name: "Karsa", prefix: "karsa" }; // working name of the t
 const STUDIO_TEXT = {
   id: {
     kinds: { req: "Kebutuhan", br: "Aturan", scr: "Layar", op: "Operasi", tc: "Tes", cmp: "Komponen", oq: "Keputusan terbuka" },
-    units: { scr: "layar", op: "operasi", tc: "tes", cmp: "komponen" },
+    count: (n, kind) => `${n} ${{ scr: "layar", op: "operasi", tc: "tes", cmp: "komponen" }[kind]}`,
     contents: "Isi blueprint", mode: "Mode", canvas: "Kanvas", play: "Prototipe", find: "Cari layar, aturan, token", findLabel: "Cari layar, aturan, atau token",
     noMatch: "Tidak ada yang cocok.", canvasHelp: "Kanvas blueprint. Panah untuk menggeser, plus dan minus untuk zoom.", tools: "Alat kanvas", inspector: "Inspektor", side: "Skenario dan catatan server",
     pick: "Pilih", pan: "Geser", flow: "Alur", flowTitle: "Tampilkan alur antar-layar (F)", out: "Perkecil", full: "Ukuran asli (0)", in: "Perbesar", all: "Tampilkan semua",
@@ -22,7 +22,7 @@ const STUDIO_TEXT = {
   },
   en: {
     kinds: { req: "Requirements", br: "Rules", scr: "Screens", op: "Operations", tc: "Tests", cmp: "Components", oq: "Open decisions" },
-    units: { scr: "screens", op: "operations", tc: "tests", cmp: "components" },
+    count: (n, kind) => `${n} ${{ scr: "screen", op: "operation", tc: "test", cmp: "component" }[kind]}${n === 1 ? "" : "s"}`,
     contents: "Blueprint contents", mode: "Mode", canvas: "Canvas", play: "Prototype", find: "Find a screen, rule, token", findLabel: "Find a screen, rule or token",
     noMatch: "Nothing matches.", canvasHelp: "Blueprint canvas. Arrow keys pan, plus and minus zoom.", tools: "Canvas tools", inspector: "Inspector", side: "Scenarios and server log",
     pick: "Select", pan: "Pan", flow: "Flow", flowTitle: "Show the flow between screens (F)", out: "Zoom out", full: "Actual size (0)", in: "Zoom in", all: "Show everything",

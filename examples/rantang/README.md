@@ -10,7 +10,7 @@ Open `blueprint/index.html` from disk. No installation or network access is need
 
 1. Search for `BR-02` and open it. Only the screens, the operation, tests and components that depend on closing time stay visible.
 2. Switch to **Prototype** and play **One minute too late**. Pick another meal, move the clock to 10:00 and confirm. The answer is a refusal and the earlier choice stays.
-3. Turn on **Lose the next answer**, then confirm twice. The list holds one choice.
+3. Turn on **Lose the next response**, then confirm twice. The list holds one choice.
 
 ## What was written by hand
 

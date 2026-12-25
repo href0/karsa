@@ -240,7 +240,7 @@ Object.assign(Studio, (() => {
 
     const listed = Object.fromEntries(Object.entries(items).filter(([, x]) => x.kind !== "cmp").map(([id, x]) => {
       if (x.kind === "op") return [id, { kind: "op", title: id, lead: link(x.op.summary), fields: x.fields.map(([k, t]) => [esc(k), cell(t)]), examples: x.op.answers.map((a) => ({ title: a.title, run: () => ({ line: x.op.line, body: x.op.sent[0]?.[1], status: a.status, reply: a.body, why: esc(a.why) }) })) }];
-      const near = new Set(trace.filter((r) => r.includes(id)).flat()), repeats = (t) => bare(t).split(/[\s,;]+/).every((w) => near.has(w)); // the related lists already show these
+      const near = new Set([...trace.filter((r) => r.includes(id)).flat(), ...(art[id] ? Object.keys(components) : [])]), repeats = (t) => bare(t).split(/[\s,;]+/).every((w) => near.has(w)); // the related lists already show these
       const long = x.title.length > 90 ? { label: x.title, title: T.kinds[x.kind], lead: link(x.title) } : { title: x.title };
       return [id, { kind: x.kind, ...long, fields: x.fields.filter(([, t]) => !repeats(t)).map(([k, t]) => [esc(k), link(t)]), search: x.fields.map(([, t]) => t).join(" "), links: x.kind === "oq" ? [] : Object.keys(items).filter((o) => items[o].kind === "oq" && spec.said(o).includes(id)) }];
     }));

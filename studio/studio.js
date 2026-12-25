@@ -110,7 +110,7 @@ const Studio = (() => {
     if (!inside) return;
     const n = (key && (el.querySelectorAll(key)[same] || el.querySelector(key))) || null;
     if (n && !n.disabled) { n.focus({ preventScroll: true }); if (at !== null && n.setSelectionRange) { const p = end ? n.value.length : Math.min(at, n.value.length); n.setSelectionRange(p, p); } }
-    else { const h = el.querySelector('[role="alert"] button, [role="alert"], h1, h2, button:enabled'); if (h) { if (!h.matches("button")) h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+    else for (const h of el.querySelectorAll('[role="alert"] button, [role="alert"], h1, h2, button:enabled')) { if (!h.matches("button")) h.tabIndex = -1; h.focus({ preventScroll: true }); if (document.activeElement === h) break; } // a hidden one cannot take focus
   }
 
   /* ---------- Tokens ---------- */
@@ -281,7 +281,7 @@ const Studio = (() => {
     cmps.forEach((c) => set.add(c));
     Wd.querySelectorAll(".k-doc [data-id]").forEach((n) => n.classList.toggle("hit", set.has(n.dataset.id)));
     Object.entries(X.boards).forEach(([k, b]) => bw(k).classList.toggle("hit", set.has(boardId(k)) || (!b.kind && !!bw(k).querySelector("[data-id].hit")) || !!b.trace));
-    const n = (kind, l) => (l.length ? `${l.length} ${T.units[kind]}` : "");
+    const n = (kind, l) => (l.length ? T.count(l.length, kind) : "");
     $("imp").innerHTML = `<span>${T.impactOf} ${S.trace}: ${[n("scr", i.scr), n("op", i.op), n("tc", i.tc), n("cmp", cmps)].filter(Boolean).join(", ")}</span>${kb("", "scan", "fithit", "", { "aria-label": T.impactAll, title: T.impactAll })}${kb("", "x", "untrace", "", { "aria-label": T.impactClose, title: `${T.impactClose} (Esc)` })}`;
     boxes();
   }
