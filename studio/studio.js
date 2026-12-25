@@ -759,7 +759,7 @@ const Studio = (() => {
   function drawPlay() {
     if (S.mode !== "play") return;
     const D = X.prototype.devices;
-    if (!stage.firstChild) stage.innerHTML = devs().map((d) => `<div class="k-cap" data-cap="${d}"></div><div class="k-dev ${d}${D[d].phone ? " pho" : ""}" data-dev="${d}"><div class="k-sh" role="group" tabindex="-1" aria-label="${esc(D[d].name)}"></div><button type="button" class="k-sw" data-k="dev:${d}"></button></div>`).join("");
+    if (!stage.firstChild) stage.innerHTML = devs().map((d) => `<div class="k-cap" data-cap="${d}"></div><div class="k-dev ${d}${D[d].phone ? " pho" : ""}" data-dev="${d}" style="width:${D[d].width}px"><div class="k-sh" role="group" tabindex="-1" aria-label="${esc(D[d].name)}"></div><button type="button" class="k-sw" data-k="dev:${d}"></button></div>`).join("");
     for (const d of devs()) {
       const el = stage.querySelector(`.k-dev[data-dev="${d}"]`);
       put(el.firstChild, D[d].html(P), "h1, h2", true);
