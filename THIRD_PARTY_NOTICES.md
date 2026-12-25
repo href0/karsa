@@ -11,4 +11,11 @@ The adapter selects the core skill from the distribution and normalizes its head
 - [Lucide icon subset and license](examples/raka-pos/studio/icons-license.txt)
 - [Plus Jakarta Sans font license](examples/raka-pos/studio/font-license.txt)
 
+## Lereng assets
+
+- [Lucide icon subset and license](examples/lereng/studio/icons-license.txt)
+- [Barlow font license](examples/lereng/studio/fonts/barlow-license.txt)
+- [Barlow Semi Condensed font license](examples/lereng/studio/fonts/barlow-semi-condensed-license.txt)
+- [Geist font license](examples/lereng/studio/fonts/geist-license.txt)
+
 These notices cover their respective works. The owner has not selected a license for Karsa's original work. Track [issue #22](https://github.com/href0/karsa/issues/22) for that decision.

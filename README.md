@@ -31,6 +31,12 @@ The [adapter](docs/UPSTREAM.md) checks the official ui-ux-pro-max-cli npm releas
 
 Start with [agent instructions](AGENTS.md), [the current checkpoint](docs/HANDOFF.md) and [tracking issue #1](https://github.com/href0/karsa/issues/1). The [delivery plan](docs/PLAN.md) maps dependencies and verification. [Project instructions](docs/PROJECT_INSTRUCTIONS.md) provide a short prompt for a fresh session.
 
+## See where this is heading
+
+[Lereng](examples/lereng/README.md) is a hand-built blueprint of the intended result. One canvas holds the brief, rules, components, nine screens, API contract and tests of a gear rental shop. Open [the studio](examples/lereng/studio/index.html) from a local checkout, change a design token, then play the race for the last tent.
+
+![Lereng studio with two counter screens on a canvas and an inspector on the right](examples/lereng/preview.jpg)
+
 ## Try Raka POS
 
 A cashier records a sale on credit. The warehouse ships it before the owner collects payment. Follow one order through [business rules](examples/raka-pos/PRD.md), [screens](examples/raka-pos/DESIGN.md), [OpenAPI](examples/raka-pos/openapi.yaml) and [acceptance checks](examples/raka-pos/TRACEABILITY.md).

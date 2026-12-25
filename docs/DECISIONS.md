@@ -13,3 +13,11 @@ Support Codex and Claude Code through the existing shared skills directory. Stag
 ## ADR-006 · Attribution and licensing
 
 Keep the upstream MIT notice and asset-specific licenses distinct. The project owner still decides the license for original Karsa work under [issue #22](https://github.com/href0/karsa/issues/22).
+
+## ADR-007 · Lereng is the target reference
+
+The owner approved the [Lereng blueprint](../examples/lereng/README.md) on 25 December 2026 as the intended result of the 1.0 plan and a likely public showcase. It was built by hand from the skills and proves no generator. Raka POS stays the tested 0.1 reference. A plan item is still delivered only when its own acceptance criteria pass on main.
+
+## ADR-008 · A prototype may run the contract mock in the page
+
+ADR-002 separates the Raka studio from its HTTP mock, so both can drift. In Lereng the screens, prototype, contract examples and tests share one in-page mock. A rule change becomes visible everywhere and the page still works offline. HTTP behavior, concurrent requests and real authorization stay untested. Reconsider when [#12](https://github.com/href0/karsa/issues/12) offers an adapter that can point the same screens at an HTTP mock or a provider. ADR-002 continues to apply to Raka.
