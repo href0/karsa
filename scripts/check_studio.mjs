@@ -23,6 +23,10 @@ for (const f of code) for (const name of readdirSync(at("examples"), { withFileT
 const Studio = loadPage(at("templates/blueprint/index.html"), Object.fromEntries([...["icons", "text", "studio", "spec"].map((f) => [`../studio/${f}.js`, text("studio", `${f}.js`)]), ["data.js", "Studio.load({});"]]));
 const plain = (v) => JSON.parse(JSON.stringify(v));
 
+// The top bar once made pages wider than a phone. Only a browser can measure that, so this keeps the three rules that prevent it.
+const css = text("studio/studio.css");
+for (const rule of [/body \{[^}]*grid-template: [^;]*\/ minmax\(0, 1fr\)/, /#bar h1 \{[^}]*min-width: 0; overflow: hidden/, /\.k-seg\[hidden\] \{ display: none; \}/]) assert.match(css, rule, "the top bar can push a narrow page sideways");
+
 // Both languages have the same words. text.js ends in constants, so read them through a copy of the page scope.
 const words = new Function(`${text("studio/text.js")};return STUDIO_TEXT`)(), shape = (o) => Object.entries(o).flatMap(([k, v]) => (v && typeof v === "object" ? shape(v).map((x) => `${k}.${x}`) : [`${k}:${typeof v}`])).sort();
 assert.deepEqual(shape(words.id), shape(words.en), "studio/text.js misses a word in one language");

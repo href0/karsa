@@ -4,7 +4,7 @@
 :root[data-theme=light] { color-scheme: light; } :root[data-theme=dark] { color-scheme: dark; }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
-body { font: 450 14px/1.45 Geist, system-ui, sans-serif; background: var(--k-bg); color: var(--k-ink); display: grid; grid-template-rows: 52px minmax(0, 1fr); overflow: hidden; -webkit-font-smoothing: antialiased; }
+body { font: 450 14px/1.45 Geist, system-ui, sans-serif; background: var(--k-bg); color: var(--k-ink); display: grid; grid-template: 52px minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; -webkit-font-smoothing: antialiased; }
 .k-b svg.i { width: 18px; height: 18px; }
 #bar .i, #tree .i, #insp .i, #side .i, #dock .i, #imp .i, #dlg .i, .k-lab .i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; display: block; }
 .k-b { font: inherit; font-weight: 550; color: inherit; background: none; border: 0; border-radius: 8px; height: 36px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; white-space: nowrap; }
@@ -20,9 +20,11 @@ body { font: 450 14px/1.45 Geist, system-ui, sans-serif; background: var(--k-bg)
 
 #bar { display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--k-panel); border-bottom: 1px solid var(--k-line); position: relative; z-index: 30; }
 #bar .mk { width: 28px; height: 28px; flex: none; color: var(--k-acc); }
-#bar h1 { font-size: 15px; font-weight: 650; margin: 0 0 0 4px; white-space: nowrap; }
+#bar > * { flex: none; } /* only the title gives way, so the bar never makes a narrow page wider than its window */
+#bar h1 { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 15px; font-weight: 650; margin: 0 0 0 4px; white-space: nowrap; }
 #bar h1 span { font-weight: 450; color: var(--k-mut); margin-left: 8px; }
 .k-seg { display: flex; background: var(--k-hov); border-radius: 9px; padding: 3px; margin-inline: auto; }
+.k-seg[hidden] { display: none; } .k-seg[hidden] + .k-b { margin-left: auto; }
 .k-seg .k-b { height: 32px; border-radius: 7px; padding: 0 16px; }
 .k-seg .on { background: var(--k-panel); color: var(--k-ink); box-shadow: 0 1px 3px rgb(0 0 0 / .16); }
 main { display: grid; grid-template-columns: 252px minmax(0, 1fr) 316px; min-height: 0; position: relative; }
