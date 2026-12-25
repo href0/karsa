@@ -109,16 +109,6 @@
     ]
   },
   {
-    "number": 15,
-    "version": "0.5",
-    "priority": "P1",
-    "title": "Rehearse a breaking requirement change from brief to review",
-    "depends_on": [
-      13,
-      14
-    ]
-  },
-  {
     "number": 19,
     "version": "0.5",
     "priority": "P1",
@@ -135,6 +125,16 @@
     "depends_on": [
       13,
       14
+    ]
+  },
+  {
+    "number": 15,
+    "version": "0.6",
+    "priority": "P1",
+    "title": "Rehearse a breaking requirement change from brief to review",
+    "depends_on": [
+      14,
+      16
     ]
   },
   {
@@ -196,7 +196,6 @@
     "depends_on": [
       6,
       7,
-      15,
       19,
       20
     ]
@@ -215,6 +214,8 @@
     "priority": "P0",
     "title": "Review the stable release candidate and migration guide",
     "depends_on": [
+      16,
+      17,
       21,
       22
     ]

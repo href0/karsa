@@ -40,6 +40,8 @@ node tools/trace/trace.mjs impact BR-01 spec               # what a change of on
 node tools/contract/contract.mjs check spec                # API contract and its examples
 ```
 
+**The next three tools are optional.** A blueprint is complete without them. They need an HTTP server, a mock or a service.
+
 Once a mock or a service runs, `node tools/provider/provider.mjs spec --url <its address>` replays the same cases on it. Write them as [the provider tests](../../docs/PROVIDER_TESTS.md) describe.
 
 For screens that call the API, `node tools/client/client.mjs spec client` writes a typed client from the contract. See [the typed client](../../docs/CLIENT.md). `node tools/journey/journey.mjs spec` follows them on the mock and the service and compares both. See [journeys](../../docs/JOURNEYS.md).

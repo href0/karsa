@@ -19,6 +19,23 @@ Run `$karsa-oracle` in Codex or `/karsa-oracle` in Claude Code. You don't need t
 
 Dota 2 is a game by Valve. Karsa is not affiliated with or endorsed by Valve.
 
+## Start your own project
+
+1. Clone this repository next to your project and set the project up. It may be new or in use. Your own files are never overwritten.
+
+   ```sh
+   git clone https://github.com/href0/karsa.git
+   node karsa/cli init my-project --dry-run
+   node karsa/cli init my-project
+   ```
+
+2. Start Codex or Claude Code in the project and ask for a hero. For example, “Use karsa-oracle for an appointment scheduler. Identify double-booking rules and open decisions before generating screens.”
+3. Walk through a realistic failure as well as the happy path. Review design, permissions and API examples together.
+4. Open `blueprint/index.html` to see the specification on the [studio canvas](studio/README.md) and draw the screens there.
+5. Record the agreed revision in the handoff. Split work using the [parallel delivery guide](docs/WORKFLOW.md).
+
+Skills are Markdown instructions read by an agent. [The command line](docs/CLI.md) copies them with the templates, the studio and the checks, and updates them later. It runs from this checkout and is not published. The design adapter uses the upstream CLI in an isolated directory.
+
 ## Design upstream and credit
 
 Karsa builds on [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) by **Next Level Builder** for visual direction, typography, color and interaction guidance. Karsa adds component review, interactive prototypes and a shared specification for frontend, backend and QA. Read the [vision](docs/VISION.md), [references](docs/REFERENCES.md) and [decisions](docs/DECISIONS.md).
@@ -65,22 +82,6 @@ python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
 Open [the local gallery](http://127.0.0.1:8000/examples/). Select Raka POS, choose **Simpan draft**, then **Bayar → Tempo**. Switch **Kasir** to **Gudang** to ship the order. Switch to **Pemilik** to collect payment under **Piutang**. The Indonesian prototype resets on reload. It uses local demo data independently of the HTTP mock.
-
-## Start your own project
-
-1. Clone this repository next to your project and set the project up. It may be new or in use. Your own files are never overwritten.
-
-   ```sh
-   node karsa/cli init my-project --dry-run
-   node karsa/cli init my-project
-   ```
-
-2. Start Codex or Claude Code in the project and ask for a hero. For example, “Use karsa-oracle for an appointment scheduler. Identify double-booking rules and open decisions before generating screens.”
-3. Walk through a realistic failure as well as the happy path. Review design, permissions and API examples together.
-4. Open `blueprint/index.html` to see the specification on the [studio canvas](studio/README.md) and draw the screens there.
-5. Record the agreed revision in the handoff. Split work using the [parallel delivery guide](docs/WORKFLOW.md).
-
-Skills are Markdown instructions read by an agent. [The command line](docs/CLI.md) copies them with the templates, the studio and the checks, and updates them later. It runs from this checkout and is not published. The design adapter uses the upstream CLI in an isolated directory.
 
 ## Verify the example
 
