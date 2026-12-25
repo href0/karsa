@@ -1,264 +1,104 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Karsa · Example gallery</title>
-    <style>
-      @font-face {
-        font-family: Jak;
-        src: url(raka-pos/studio/font.woff2);
-      }
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: auto;
-        max-width: 1140px;
-        padding: 32px 5vw 80px;
-        background: #f7f8f5;
-        color: #1c3029;
-        font:
-          500 16px/1.6 Jak,
-          sans-serif;
-      }
-      header,
-      section,
-      .row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        flex-wrap: wrap;
-      }
-      header {
-        padding-bottom: 22px;
-        border-bottom: 1px solid #d6dfdb;
-      }
-      header b {
-        font-size: 24px;
-        letter-spacing: -1px;
-      }
-      span,
-      small {
-        font-size: 14px;
-        color: #43645a;
-      }
-      h1 {
-        font-size: clamp(34px, 6vw, 64px);
-        letter-spacing: -0.055em;
-        line-height: 1.12;
-        margin: 46px 0 18px;
-      }
-      h2 {
-        margin: 8px 0;
-        font-size: 26px;
-        letter-spacing: -1px;
-      }
-      p {
-        margin: 0 0 24px;
-        max-width: 570px;
-      }
-      section,
-      article {
-        border: 1px solid #dbe2dd;
-        border-radius: 22px;
-        padding: 28px;
-        background: white;
-      }
-      section {
-        margin: 32px 0 20px;
-        background: #113d34;
-        color: white;
-      }
-      section span {
-        color: #aaeacb;
-      }
-      section p {
-        max-width: 410px;
-      }
-      a,
-      button {
-        display: inline-block;
-        text-decoration: none;
-        padding: 10px 15px;
-        font: inherit;
-        font-weight: 700;
-        font-size: 14px;
-        border-radius: 10px;
-        border: 1px solid #d3dfda;
-        cursor: pointer;
-        color: #18382d;
-        background: white;
-      }
-      a,
-      button[aria-pressed="true"],
-      button:hover {
-        background: #ccf899;
-        border-color: #ccf899;
-      }
-      button:disabled {
-        opacity: 0.55;
-        cursor: default;
-      }
-      .ticket {
-        background: white;
-        padding: 20px;
-        border-radius: 15px;
-        color: #18382d;
-        flex: 1;
-        max-width: 340px;
-        min-width: 220px;
-      }
-      .ticket strong {
-        display: block;
-        font-size: 28px;
-        margin: 10px 0;
-      }
-      .ticket span {
-        color: #126451;
-        background: #e1f6ef;
-        padding: 5px 9px;
-        border-radius: 6px;
-      }
-      section.lereng {
-        background: #0f56b3;
-      }
-      .lereng span {
-        color: #dce8fa;
-      }
-      .lereng a {
-        background: #f47b20;
-        border-color: #f47b20;
-        color: #23130a;
-      }
-      .lereng img {
-        flex: 1 1 340px;
-        min-width: 0;
-        max-width: 600px;
-        height: auto;
-        border-radius: 14px;
-      }
-      main {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-        gap: 20px;
-      }
-      article .row {
-        justify-content: start;
-        margin: 14px 0;
-      }
-      output {
-        display: block;
-        padding: 12px;
-        background: #f1f5f3;
-        border-radius: 10px;
-        font-size: 14px;
-        min-height: 68px;
-      }
-      button:focus-visible,
-      a:focus-visible {
-        outline: 3px solid #764eda;
-        outline-offset: 3px;
-      }
-    </style>
-  </head>
-  <body>
-    <header><b>✳ Karsa</b><small>Example gallery · 0.1</small></header>
-    <h1>One rule, two outcomes.</h1>
-    <p>
-      Explore how a change in payment, availability or permission affects the
-      next action on screen.
-    </p>
-    <section>
-      <div>
-        <span>Reference project · Indonesian UI</span>
-        <h2>Raka POS</h2>
-        <p>
-          Ship a wholesale order on credit, then collect the balance from a
-          different role.
-        </p>
-        <a href="raka-pos/studio/index.html">Open POS studio</a>
-      </div>
-      <div class="ticket">
-        <div class="row">#1049 <small>Toko Sinar Jaya</small></div>
-        <strong>Rp164.500</strong>
-        <div class="row"><span>Dikirim</span><span>Tempo</span></div>
-      </div>
-    </section>
-    <section class="lereng">
-      <div>
-        <span>Target blueprint · Indonesian UI</span>
-        <h2>Lereng</h2>
-        <p>
-          Change one color or open one rule of a gear rental shop, then see
-          every screen, API example and test that depends on it.
-        </p>
-        <a href="lereng/studio/index.html">Open Lereng studio</a>
-      </div>
-      <img
-        src="lereng/preview.jpg"
-        width="1440"
-        height="900"
-        alt="Lereng studio with two counter screens on a canvas and an inspector on the right"
-      />
-    </section>
-    <main>
-      <article id="lunch">
-        <small>Smallest project · Shared studio</small>
-        <h2>Rantang</h2>
-        <p>
-          Change a lunch choice one minute too late. The whole canvas is filled
-          from the project's own specification files.
-        </p>
-        <a href="rantang/blueprint/index.html">Open Rantang studio</a>
-      </article>
-      <article id="booking">
-        <small>Worked specification · Availability</small>
-        <h2>Clinic booking</h2>
-        <p>
-          Two phones ask for the last seat at 09:30. One gets it, the other
-          books the nearest open time. Includes a full specification.
-        </p>
-        <a href="clinic-booking/index.html">Open booking study</a>
-      </article>
-      <article id="expenses">
-        <small>Interaction study · Permissions</small>
-        <h2>Team expenses</h2>
-        <p>
-          Ari submitted a travel expense of Rp325.000. Only another team member
-          with manager access can approve it.
-        </p>
-        <div class="row">
-          <button id="ari" onclick="review(false)">Ari · Submitter</button
-          ><button id="lia" onclick="review(true)">Lia · Manager</button>
-        </div>
-        <output id="decision"></output>
-        <div class="row">
-          <button id="approve">Approve</button
-          ><button onclick="review(false, true)">Reset</button>
-        </div>
-      </article>
-    </main>
-    <script>
-      const el = (id) => document.getElementById(id);
-      let approved = false;
-      function review(manager, reset) {
-        if (reset) approved = false;
-        el("ari").setAttribute("aria-pressed", String(!manager));
-        el("lia").setAttribute("aria-pressed", String(manager));
-        el("approve").disabled = approved || !manager;
-        el("decision").value = approved
-          ? "Approved by Lia."
-          : manager
-            ? "Pending review. You can approve this claim."
-            : "Pending review. You cannot approve your own claim.";
-      }
-      el("approve").onclick = () => {
-        approved = true;
-        review(true);
-      };
-      review(false);
-    </script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karsa · Example gallery</title>
+<style>
+  @font-face { font-family: Geist; src: url(../studio/fonts/geist-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; }
+  :root { color-scheme: light; --page: #eef0f3; --card: #ffffff; --ink: #1b2130; --muted: #535d70; --line: #cfd5df; --edge: #747f92; --action: #1f4fa8; --on-action: #ffffff; --no-bg: #fce9dd; --no: #7a3208; --focus: #6b3fd4; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --page: #111317; --card: #1b1e24; --ink: #edf0f6; --muted: #aab3c3; --line: #363c47; --edge: #808b9f; --action: #a9c4ff; --on-action: #10203f; --no-bg: #47291a; --no: #ffc9a8; --focus: #c9b3ff; } }
+  :root[data-theme="dark"] { color-scheme: dark; --page: #111317; --card: #1b1e24; --ink: #edf0f6; --muted: #aab3c3; --line: #363c47; --edge: #808b9f; --action: #a9c4ff; --on-action: #10203f; --no-bg: #47291a; --no: #ffc9a8; --focus: #c9b3ff; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 430 16px/1.5 Geist, system-ui, sans-serif; }
+  .in { max-width: 1240px; margin: auto; padding: 0 clamp(16px, 4vw, 40px); }
+  h1, h2, p, dl, dd, ul { margin: 0; padding: 0; }
+  #top { padding-top: 20px; }
+  #top > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-weight: 600; }
+  h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.1; letter-spacing: -.03em; font-weight: 650; margin: 28px 0 10px; }
+  #top p { max-width: 62ch; color: var(--muted); }
+  form { display: grid; grid-template-columns: 2fr repeat(3, 1fr) auto; gap: 12px; align-items: end; margin: 26px 0 0; }
+  label { display: grid; gap: 5px; font-weight: 600; font-size: 14px; min-width: 0; }
+  input, select, button, a.main, .go a { font: inherit; font-size: 16px; min-height: 44px; border-radius: 9px; }
+  input, select { width: 100%; padding: 0 12px; border: 1px solid var(--edge); background: var(--card); color: inherit; font-weight: 430; }
+  button { padding: 0 15px; border: 1px solid var(--edge); background: var(--card); color: inherit; font-weight: 600; cursor: pointer; }
+  button:disabled { color: var(--muted); border-color: var(--line); cursor: default; }
+  #count { padding: 18px 0 14px; font-weight: 600; }
+  #none { background: var(--card); border-radius: 14px; padding: 28px clamp(18px, 4vw, 32px); margin-bottom: 40px; }
+  #none h2 { font-size: 22px; } #none p { margin: 6px 0 16px; color: var(--muted); } #ways { display: flex; flex-wrap: wrap; gap: 10px; }
+  #cards { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 20px; align-items: start; padding-bottom: 56px; }
+  article { background: var(--card); border-radius: 14px; padding: clamp(18px, 3vw, 28px); display: grid; gap: 16px; scroll-margin-top: 16px; }
+  article img { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--line); }
+  h2 { font-size: 26px; line-height: 1.2; letter-spacing: -.02em; font-weight: 650; }
+  .kind, dt { color: var(--muted); font-size: 14px; }
+  .moment { border-left: 4px solid var(--no); background: var(--no-bg); color: var(--no); padding: 12px 16px; display: grid; gap: 6px; }
+  .moment dt { color: inherit; } .moment code { font: 600 15px/1.5 ui-monospace, monospace; overflow-wrap: anywhere; }
+  .moment > div, .facts > div { display: grid; grid-template-columns: 108px 1fr; gap: 12px; align-items: baseline; }
+  .facts { display: grid; gap: 9px; border-top: 1px solid var(--line); padding-top: 16px; font-size: 15px; } .facts ul { padding-left: 17px; }
+  .go { display: flex; flex-wrap: wrap; gap: 10px; }
+  .go a { display: inline-flex; align-items: center; padding: 8px 15px; font-weight: 600; text-decoration: none; border: 1px solid var(--edge); color: inherit; }
+  .go a.main { background: var(--action); border-color: var(--action); color: var(--on-action); }
+  .go a:hover { text-decoration: underline; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  @media (max-width: 900px) { form { grid-template-columns: repeat(3, 1fr) auto; } form label:first-child { grid-column: 1 / -1; } }
+  @media (max-width: 620px) { form { grid-template-columns: 1fr 1fr; } form label:last-of-type, form button { grid-column: auto; } .moment > div, .facts > div { grid-template-columns: 1fr; gap: 0; } }
+</style>
+</head>
+<body>
+<header id="top" class="in">
+  <div><span>Karsa examples</span><button type="button" id="theme" aria-pressed="false">Dark theme</button></div>
+  <h1>Find an example</h1>
+  <p>Each one is an invented product with its rules written down. It shows a request that has to be refused, and what a person can do next.</p>
+  <form id="ask" role="search">
+    <label>Search <input id="q" type="search" autocomplete="off" maxlength="60" placeholder="Try “lost answer” or “deposit”"></label>
+    <label>Domain <select id="domain"></select></label>
+    <label>Role <select id="role"></select></label>
+    <label>Level <select id="maturity"></select></label>
+    <button type="reset" id="clear" disabled>Clear</button>
+  </form>
+</header>
+<main class="in">
+  <p id="count" role="status" tabindex="-1"></p>
+  <noscript><p>The search needs JavaScript. <a href="README.md">Read the list of examples</a> instead.</p></noscript>
+  <section id="none" aria-labelledby="none-name" hidden><h2 id="none-name">No example fits</h2><p id="why"></p><div id="ways"></div></section>
+  <ul id="cards"></ul>
+</main>
+<script src="gallery.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id), fields = ["q", ...Object.keys(FILTERS)];
+  const examples = (n) => `${n} ${n === 1 ? "example" : "examples"}`;
+  for (const f of Object.keys(FILTERS)) $(f).replaceChildren(new Option("All", ""), ...choices(f).map((v) => new Option(labelOf(f, v), v)));
+  $("cards").innerHTML = GALLERY.map((x) => `<li>${cardOf(x)}</li>`).join("");
+
+  const asked = () => Object.fromEntries(fields.map((f) => [f, $(f).value.trim()]));
+  const named = (f, v) => (f === "q" ? `“${v}”` : `${FILTERS[f].toLowerCase()} ${labelOf(f, v)}`);
+  function show(keep = true) {
+    const now = asked(), found = search(now), any = fields.some((f) => now[f]);
+    GALLERY.forEach((x, i) => { $("cards").children[i].hidden = !found.includes(x); });
+    $("count").textContent = found.length === GALLERY.length ? `All ${examples(GALLERY.length)}` : `${found.length} of ${examples(GALLERY.length)}`;
+    $("clear").disabled = !any; $("none").hidden = !!found.length; $("cards").hidden = !found.length;
+    if (!found.length) {
+      const ways = waysOut(now), way = (text, run) => { const b = document.createElement("button"); b.type = "button"; b.textContent = text; b.onclick = () => { run(); show(); $("count").focus(); }; return b; };
+      $("why").textContent = `Nothing has ${fields.filter((f) => now[f]).map((f) => named(f, now[f])).join(" and ")}. ${ways.length ? "Leave one out, or start again." : "Try another word, or start again."}`;
+      $("ways").replaceChildren(...ways.map(({ drop, count }) => way(`Without ${named(drop, now[drop])}: ${examples(count)}`, () => { $(drop).value = ""; })), way(`Show all ${examples(GALLERY.length)}`, () => $("ask").reset()));
+    }
+    if (keep) history.replaceState(null, "", any ? `#${toHash(now)}` : location.pathname + location.search);
+  }
+  function open() {
+    const card = GALLERY.some((x) => `#${x.folder}` === location.hash) && $(location.hash.slice(1)), start = fromHash(location.hash);
+    for (const f of fields) $(f).value = start[f];
+    show(false); card?.scrollIntoView();
+  }
+  $("ask").addEventListener("input", () => show());
+  $("ask").addEventListener("submit", (e) => { e.preventDefault(); show(); $("count").focus(); });
+  $("ask").addEventListener("reset", () => setTimeout(() => { show(); $("count").focus(); }));
+  addEventListener("hashchange", open);
+
+  const dark = () => (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+  const drawTheme = () => $("theme").setAttribute("aria-pressed", dark());
+  $("theme").onclick = () => { document.documentElement.dataset.theme = dark() ? "light" : "dark"; drawTheme(); };
+  drawTheme(); open();
+</script>
+</body>
 </html>

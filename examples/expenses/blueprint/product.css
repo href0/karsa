@@ -1,0 +1,29 @@
+/* Look of the team expenses. Colors and sizes come from spec/tokens.json. */
+.ex { width: 390px; min-height: 780px; padding: 34px 20px 24px; display: flex; flex-direction: column; gap: 16px; font: 450 16px/1.4 system-ui, sans-serif; text-align: left; color: var(--text-default); background: var(--surface-page); }
+.ex.k-cell { width: auto; min-height: 0; padding: 0; display: block; }
+.ex :is(h1, h2, p, ul, dl, dd) { margin: 0; padding: 0; }
+.ex h1 { font-size: 26px; line-height: 1.2; letter-spacing: -.4px; font-weight: 700; overflow-wrap: anywhere; }
+.ex h2 { font-size: 18px; line-height: 1.3; font-weight: 700; }
+.ex small, .ex p, .ex dt { color: var(--text-muted); font-size: 15px; }
+.ex .top { margin-bottom: -10px; }
+.ex section { display: grid; gap: 8px; }
+.rows { list-style: none; display: grid; gap: 8px; }
+.row { font: inherit; color: inherit; text-align: left; width: 100%; min-height: 68px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 12px var(--space-row); border: 0; border-radius: var(--radius-control); background: var(--surface-sunken); }
+button.row { cursor: pointer; }
+.what { flex: 1; min-width: 0; } .what b { display: block; font-weight: 650; overflow-wrap: anywhere; }
+.much { font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.how { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; } .how p { flex: 1 0 100%; color: var(--text-default); }
+.mark { display: inline-flex; align-items: center; gap: 6px; font-weight: 650; font-size: 15px; } .mark svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mark.waiting { color: var(--state-waiting); } .mark.approved { color: var(--state-approved); } .mark.rejected { color: var(--state-rejected); }
+.slip { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; padding: 16px 0; border-block: 2px dashed var(--surface-sunken); } .slip > :is(:first-child, .wide) { grid-column: 1 / -1; }
+.slip .sum { font-size: 38px; line-height: 1.15; letter-spacing: -1px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; } .slip dd { font-weight: 600; }
+.ex footer { margin-top: auto; padding-top: 8px; display: grid; gap: 10px; }
+.bt { font: inherit; font-weight: 650; width: 100%; min-height: 50px; padding: 0 14px; border: 0; border-radius: var(--radius-control); background: var(--action-primary); color: var(--action-on); cursor: pointer; }
+.bt.second { background: var(--surface-page); color: var(--text-default); box-shadow: inset 0 0 0 1.5px var(--border-control); }
+.bt:disabled { background: var(--surface-sunken); color: var(--text-muted); box-shadow: none; cursor: default; }
+.field { display: grid; gap: 5px; } .field > span { font-weight: 650; }
+.field textarea { font: inherit; color: inherit; width: 100%; padding: 10px 12px; resize: none; background: var(--surface-page); border: 1.5px solid var(--border-control); border-radius: var(--radius-control); }
+.field [aria-invalid] { border-color: var(--state-rejected); } .field [data-error] { color: var(--state-rejected); font-weight: 600; } .field [readonly] { background: var(--surface-sunken); }
+.msg { padding: 14px var(--space-row); border-radius: var(--radius-control); background: var(--message-bg); color: var(--message-fg); } .ex .msg p { color: inherit; } .msg b { font-weight: 650; }
+.ex .note { color: var(--text-default); }
+.ex :focus-visible, .ex .is-focus { outline: 3px solid var(--focus-ring); outline-offset: 2px; }

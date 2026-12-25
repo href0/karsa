@@ -57,7 +57,7 @@ assert.deepEqual(plain([odd.trace, odd.problems]), [[["REQ-01", "BR-01", "getA",
 
 // The canvas and `trace.mjs impact` give the same answer for every ID of every example. Lereng passes its own rows, the others are read from files.
 const template = at("templates/blueprint/index.html"), blank = "Studio.define(Studio.fromSpec({}));";
-const pages = { "raka-pos": ["", at("examples/raka-pos/blueprint/index.html")], "clinic-booking": ["", template, true], rantang: ["spec", at("examples/rantang/blueprint/index.html")], lereng: ["spec", at("examples/lereng/studio/index.html")] };
+const pages = { "raka-pos": ["", at("examples/raka-pos/blueprint/index.html")], "clinic-booking": ["", template, true], rantang: ["spec", at("examples/rantang/blueprint/index.html")], expenses: ["spec", at("examples/expenses/blueprint/index.html")], lereng: ["spec", at("examples/lereng/studio/index.html")] };
 let compared = 0;
 for (const [name, [folder, index, bare]] of Object.entries(pages)) {
   const spec = await readSpec(at("examples", name, folder)), shared = Object.fromEntries(["icons", "text", "studio", "spec"].map((f) => [`../studio/${f}.js`, text("studio", `${f}.js`)]));
@@ -87,8 +87,9 @@ for (const close of [(p) => p.key("Escape"), (p) => p.press("untrace")]) {
 }
 
 // The canvas and the prototype agree. A screen looks the same on its board and on its device, the walk that a person makes ends in the drawn screens, and the mock allows exactly what the canvas says that a role may do.
+const drawn = ["lereng", "rantang", "expenses"].map((name) => [name, pages[name][1]]);
 let walked = 0;
-for (const [name, index] of [["lereng", at("examples/lereng/studio/index.html")], ["rantang", at("examples/rantang/blueprint/index.html")]]) {
+for (const [name, index] of drawn) {
   const x = openPage(index).Studio.project(), { from, devices } = x.prototype, inner = (html) => html.replace(/^<div class="(?:dk)?">([\s\S]*)<\/div>$/, "$1");
   for (const [key, b] of Object.entries(x.boards)) {
     const make = b.kind === "scr" && from(b.id); if (!make) continue;
@@ -140,7 +141,7 @@ for (const [name, index] of [["lereng", at("examples/lereng/studio/index.html")]
 
 // Every component of a drawn project can be tried in every state, variant and size. Trying changes neither the running scenario nor a board, and starting over brings the example back.
 let tried = 0;
-for (const [name, index] of [["lereng", at("examples/lereng/studio/index.html")], ["rantang", at("examples/rantang/blueprint/index.html")]]) {
+for (const [name, index] of drawn) {
   const p = openPage(index), x = p.Studio.project(), begin = x.prototype.begin, boards = () => JSON.stringify(Object.values(x.boards).map((b) => b.html()));
   let state; x.prototype.begin = (s) => begin((state = s));
   p.press(`sc:${x.prototype.first}`);

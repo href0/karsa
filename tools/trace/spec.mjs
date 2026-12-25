@@ -1,7 +1,7 @@
 // Read one specification directory: which IDs exist, where they are defined and what the trace table links.
 // The rules are in docs/TRACEABILITY.md. This module never writes and knows no product.
-import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { join, relative, resolve as absolute, sep } from "node:path";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { basename, join, relative, resolve as absolute, sep } from "node:path";
 import { operations, pointer, resolve } from "../contract/compare.mjs";
 import { reader } from "../contract/read.mjs";
 
@@ -269,13 +269,13 @@ export async function readSpec(dir) {
     }
   }
 
-  // Fixtures: the file exists, and the part after # is in it.
-  const checked = new Set();
+  // Fixtures: the file exists, and the part after # is in it. A project on the studio keeps its mock beside spec/, in blueprint/. data.js there is only a copy of the specification.
+  const checked = new Set(), drawn = (file) => basename(absolute(dir)) === "spec" && file.startsWith(join("../blueprint/")) && basename(file) !== "data.js" && statSync(join(dir, file), { throwIfNoEntry: false })?.isFile();
   for (const { line, fixtures } of rows) for (const fixture of fixtures) {
     const cut = fixture.indexOf("#"), file = cut < 0 ? fixture : fixture.slice(0, cut), part = cut < 0 ? "" : fixture.slice(cut + 1), path = join(dir, file);
     if (checked.has(fixture)) continue;
     checked.add(fixture);
-    let wrong = names.includes(join(file)) ? null : "is not a file of this specification";
+    let wrong = names.includes(join(file)) || drawn(join(file)) ? null : "is not a file of this specification";
     if (!wrong && part) try {
       const text = readFileSync(path, "utf8");
       if (file.endsWith(".json")) pointer(JSON.parse(text), part.startsWith("/") ? part : `/${part}`);
