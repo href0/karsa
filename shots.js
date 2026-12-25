@@ -41,7 +41,7 @@ async function shot(key, x, box, theme) {
   if (x.board) {
     css(d, `#bar,#tree,#insp,#dock,#imp,#wires,.k-lab,.k-sec,.k-fam,.k-wl,#cv>:not(#world){display:none!important}body{background:#e4e5e9!important}#cv{position:fixed!important;inset:0!important;z-index:99;background:#e4e5e9!important}#world{transform:none!important}.k-bw{display:none!important}.k-bw[data-b="${x.board}"]{display:block!important;left:${PAD}px!important;top:${PAD}px!important;opacity:1!important}`);
     const el = d.querySelector(`.k-bw[data-b="${x.board}"]`); if (!el) throw Error("no board " + x.board);
-    if (x.tall) css(d, `.k-brd>*,.k-brd>*>*{height:${x.tall}px!important;max-height:none!important}`);
+    if (x.tall) css(d, `.ph,.ct{height:${x.tall}px!important;max-height:none!important}`);
     if (el.classList.contains("t-pho")) css(d, ".k-brd{border-radius:46px!important;overflow:hidden;box-shadow:0 0 0 11px #17181A,0 0 0 12.5px #4A4D52,0 14px 40px rgb(0 0 0/.2)!important}");
     await wait(200); const r = el.querySelector(".k-brd").getBoundingClientRect(); W.width = Math.ceil(r.width) + 2 * PAD + "px"; W.height = Math.ceil(r.height) + 2 * PAD + "px"; f.style.height = Math.ceil(r.height) + 2 * PAD + 10 + "px"; return;
   }
