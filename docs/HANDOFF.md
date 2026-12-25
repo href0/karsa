@@ -2,16 +2,16 @@
 
 Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkpoint. Verify live state before choosing work.
 
-## Brand discussion · waiting for the owner to pick
+## Blueprint and specialist pilots · 2026-12-25
 
-The owner decided on 25 December 2026 to rename early and to follow the Dota philosophy in [the brand exploration](BRANDING.md). Oracle leads, with Arc Warden second. Start from the current finalists there, Prefata and Adirupa. Do not restart the search outside that direction. Karsa remains the working name and no rename is authorized until the owner picks one.
+Karsa remains the working name. Branding exploration is paused and does not block delivery. See [role pilots](https://github.com/href0/karsa/issues/24) for the optional specialist work. Keep the direct functional skills available. The blueprint ends at a reviewed handoff for parallel client and service work.
 
 ## Target blueprint checkpoint · 2026-12-25
 
 - **Done** — [Lereng](../examples/lereng/README.md) is stored as the approved target with its own specification and check. See ADR-007 and ADR-008 in the [decision log](DECISIONS.md).
 - **Design source** — UI UX Pro Max 2.15.0 matched npm latest. The comparison is recorded in [the Lereng design notes](../examples/lereng/spec/DESIGN.md).
-- **Still open** — Screen readers, real touch devices, Safari and Firefox. Two capabilities in [the plan](PLAN.md) have no issue yet.
-- **Next** — Rename after the owner decides. Then continue with #2.
+- **Still open** — Screen readers, real touch devices, Safari and Firefox. See [the plan](PLAN.md) for the two reusable studio follow-ups.
+- **Next** — Continue the studio track with #2. For specialist work start with #26.
 
 ## Planning checkpoint · 2026-12-25
 
