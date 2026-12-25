@@ -1,1 +1,61 @@
-# Team expenses
+# Team expenses · a denied self-approval
+
+[Studio](blueprint/index.html) · [Requirements](spec/PRD.md) · [Rules](spec/DOMAIN.md) · [Architecture](spec/ARCHITECTURE.md) · [Design](spec/DESIGN.md) · [Contract](spec/openapi.yaml) · [Trace table](spec/TRACEABILITY.md) · [Tests](spec/TESTS.md) · [Handoff](spec/HANDOFF.md)
+
+People in an invented team claim back what they paid. A manager approves or rejects each claim, but never their own. The example shows a rule about permissions, a final decision and a safe repeat, outside retail. It runs on the shared [studio](../../studio/README.md).
+
+| Action | Member | Manager |
+|---|---|---|
+| Read claims | Their own | The team's |
+| Approve or reject a waiting claim | No | Yes, except their own |
+
+## Try it
+
+Open [the prototype](blueprint/index.html) from disk or from the [gallery](../README.md), inside a full checkout. No installation or network access is needed. Switch to **Prototype**.
+
+1. **A manager's own claim.** Lia is a manager. The screen shows no button on Lia's own claim. Press **Send it past the screen**: the server refuses with `SELF_APPROVAL` and the claim still waits. Sign in as Bayu and approve it.
+2. **A rejection with a reason.** Reject Nadia's claim. The reason is required, and Nadia reads it after reloading the list.
+3. **The answer gets lost.** Approve Ari's claim. The phone says that the result is unknown. Send it again: one approval is stored, with the time of the first request.
+4. **Two managers, one claim.** Let Bayu reject the claim that Lia is reading. Lia's approval is refused, and Lia sees Bayu's decision.
+
+**Restart scenario** or a reload brings back the five claims.
+
+## What is simulated
+
+- People and roles are chosen in the side panel. There is no sign-in.
+- One mock in the page handles one request at a time. “At once” is a chosen order.
+- The clock moves on by one minute with every decision.
+- There is no server, no HTTP and no stored data. Nothing is paid out.
+
+## Files
+
+| Path | Holds |
+|---|---|
+| [spec/](spec/PRD.md) | The specification, started with [the command line](../../docs/CLI.md) and filled in |
+| [blueprint/views.js](blueprint/views.js), [product.css](blueprint/product.css) | Six components, six screens, two phones and four scenarios |
+| [blueprint/mock.js](blueprint/mock.js) | Five claims, the rules and the seven tests |
+| [check.mjs](check.mjs) | Runs the tests, compares contract and mock, and walks every scenario to its last step |
+
+`blueprint/data.js` is generated. After an edit in `spec/`, build and check:
+
+```sh
+node studio/build.mjs examples/expenses
+node examples/expenses/check.mjs
+```
+
+## Verification on 25 December 2026
+
+@@VERIFY@@
+
+**Still open:** overlapping requests against a service, HTTP, a real touch screen, screen readers, Safari and Firefox.
+
+## Where the toolkit did not fit
+
+The project was set up in an empty folder with `node karsa/cli init`, filled in there and then moved here. The templates for requirements, rules, architecture, design, contract and tests needed no change.
+
+| Gap | Now |
+|---|---|
+| The Fixture column of the trace table accepted only files inside `spec/`. A project on the studio keeps its records in `blueprint/mock.js`, so Rantang and Lereng leave the column out | The [trace check](../../docs/TRACEABILITY.md) accepts files of `blueprint/` beside `spec/` |
+| The starter pack named a home for a mock over HTTP, but none for the mock of a prototype | [Its table](../../templates/README.md) names `blueprint/mock.js` |
+| Cancel stood below the panel with the reason, not inside it. Closing the panel then moved focus to the title instead of the button that had opened it | [The studio page](../../studio/README.md#keyboard-focus-and-messages) says that the buttons of a panel belong inside it |
+| A project on the studio cannot run its tests over HTTP without writing the mock a second time | Open. The prototype needs a mock that may answer later, see [ADR-018](../../docs/DECISIONS.md) |

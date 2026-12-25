@@ -61,7 +61,7 @@ stateDiagram-v2
 
 ## Error mapping
 
-Number the checks in the order the server runs them. The first failure wins. A refusal leaves the stored claim unchanged.
+The server runs the checks in this order. The first failure wins. A refusal leaves the stored claim unchanged.
 
 | Order | Command | Failure | Condition | Status and code | What the user sees | Safe next step |
 |---|---|---|---|---|---|---|

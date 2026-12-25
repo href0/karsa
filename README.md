@@ -52,7 +52,7 @@ Start with [agent instructions](AGENTS.md), [the current checkpoint](docs/HANDOF
 
 ## Put your project on a canvas
 
-The [studio](studio/README.md) is that canvas for any project. It reads the Markdown, OpenAPI and token files you already write from the [templates](templates/) and opens from disk. [Rantang](examples/rantang/README.md), a team lunch list, is the smallest complete example.
+The [studio](studio/README.md) is that canvas for any project. It reads the Markdown, OpenAPI and token files you already write from the [templates](templates/) and opens from disk. [Rantang](examples/rantang/README.md), a team lunch list, is the smallest complete example. [Team expenses](examples/expenses/README.md) adds a second phone, a denied self-approval and a safe repeat. Search all examples in [the gallery](examples/README.md).
 
 ## Try Raka POS
 
