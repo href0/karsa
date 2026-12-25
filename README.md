@@ -56,7 +56,7 @@ The [studio](studio/README.md) is that canvas for any project. It reads the Mark
 
 ## Try Raka POS
 
-A cashier records a sale on credit. The warehouse ships it before the owner collects payment. Follow one order through [business rules](examples/raka-pos/PRD.md), [screens](examples/raka-pos/DESIGN.md), [OpenAPI](examples/raka-pos/openapi.yaml) and [acceptance checks](examples/raka-pos/TRACEABILITY.md).
+A cashier records a sale on credit. The warehouse ships it before the owner collects payment. Follow one order through [business rules](examples/raka-pos/PRD.md), [screens](examples/raka-pos/DESIGN.md), [OpenAPI](examples/raka-pos/openapi.yaml) and [acceptance checks](examples/raka-pos/TESTS.md).
 
 ```sh
 git clone https://github.com/href0/karsa.git
@@ -86,7 +86,7 @@ python3 scripts/check.py
 python3 scripts/mock.py
 ```
 
-In another shell run `curl -H 'X-Demo-Role: cashier' http://127.0.0.1:4010/orders/1049`. See [contract exercises](examples/raka-pos/README.md) for write operations and [the contract rules](docs/CONTRACTS.md) to validate your own API.
+In another shell run `curl -H 'X-Demo-Role: cashier' http://127.0.0.1:4010/orders/1049`. See [contract exercises](examples/raka-pos/README.md) for write operations and [the contract rules](docs/CONTRACTS.md) to validate your own API. [The trace rules](docs/TRACEABILITY.md) show how to list what one changed rule touches.
 
 [Product requirements](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) · [Design principles](docs/DESIGN.md) · [Review rules](rules/README.md) · [Session handoff](docs/HANDOFF.md)
 

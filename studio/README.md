@@ -41,11 +41,11 @@ Without a `spec/` folder the build reads the same files from the project folder 
 | `DESIGN.md`, `COMPONENTS.md` | Foundation, screens and components |
 | `openapi.yaml` | One board per operation, with its own examples |
 | `TESTS.md` | Tests |
-| `TRACEABILITY.md` | Links between IDs, used by the impact view and the related lists |
+| `TRACEABILITY.md` | Links between IDs, used by the impact view and the related lists. `TC-01 to TC-03` names three tests, and a table of IDs with a reason lists what is left out on purpose |
 | `HANDOFF.md` | Work packages |
 | Any other Markdown file except `README.md` | One more board under foundation |
 
-An entry is a table row whose first cell is an ID, a heading such as `## TC-01 · Title`, or a list item such as `- OQ-01 · Text`. The first file in the order above that defines an ID wins. The kinds are `REQ`, `BR`, `SCR`, `CMP`, `TC` and `OQ`. An operation is known by its `operationId`.
+An entry is a table row whose first cell is an ID, a heading such as `## TC-01 · Title`, or a list item such as `- OQ-01 · Text`. The first file in the order above that defines an ID wins. The kinds are `REQ`, `BR`, `SCR`, `CMP`, `TC` and `OQ`. IDs have two or three digits, and the build names one that has more or fewer. Other prefixes, such as `NFR`, stay plain text. An operation is known by its `operationId`.
 
 ```json
 {
@@ -55,7 +55,7 @@ An entry is a table row whose first cell is an ID, a heading such as `## TC-01 �
 }
 ```
 
-`action.primary` becomes the CSS variable `--action-primary`.
+`action.primary` becomes the CSS variable `--action-primary`. The numbers in `contrast` are the target of each pair: 4.5 for text, 3 for outlines and focus rings. The palette lists every pair with its target and result. A name with other characters than letters, digits, dots, dashes and underscores is left out, and so is a color that is not `#RRGGBB` or `#RRGGBBAA` or a size that is not a number. The build names each of them.
 
 The YAML reader covers what OpenAPI files use: maps, lists, quotes, block text and `#` comments. It refuses anchors, tags and tabs with a line number instead of guessing. It reads the contract for display. It does not validate it against OpenAPI.
 
@@ -75,7 +75,7 @@ The YAML reader covers what OpenAPI files use: maps, lists, quotes, block text a
 | `tests` | `results()` returns `[{ id, pass }]`, `rerun()` runs them again |
 | `prototype` | Devices, scenarios and an in-page mock. See below |
 
-Mark each drawn component with `data-c="CMP-01"`, so that it can be selected on any screen. Escape data that people type with `Studio.esc()`. Titles are escaped for you. A `lead`, a field and everything returned by `html()` or `demo()` is HTML.
+Mark each drawn component with `data-c="CMP-01"`, so that it can be selected on any screen. Escape data that people type with `Studio.esc()`. Text from the specification files, titles, states and field names are escaped for you. A `lead`, the value of a field and everything returned by `html()` or `demo()` is HTML.
 
 ## Prototype
 

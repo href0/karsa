@@ -1,32 +1,15 @@
 // Validate API contracts and their example data, or compare two versions. See docs/CONTRACTS.md.
 //   node tools/contract/contract.mjs check <directory or openapi.yaml>...
 //   node tools/contract/contract.mjs compare <accepted.yaml> <proposed.yaml>
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { compare, operations, pointer, resolve, versionProblem } from "./compare.mjs";
+import { find, reader } from "./read.mjs";
 
-const INSTALL = "npm ci --prefix tools/contract --ignore-scripts";
-const pins = JSON.parse(readFileSync(new URL("package.json", import.meta.url))).dependencies;
-for (const [name, pin] of Object.entries(pins)) {
-  let found = "nothing";
-  try { found = JSON.parse(readFileSync(new URL(`node_modules/${name}/package.json`, import.meta.url))).version; } catch { /* reported below */ }
-  if (found !== pin) stop(`Contract check needs ${name} ${pin}, found ${found}. Run from the repository root: ${INSTALL}`);
-}
-const [{ default: Ajv }, { default: formats }, { parse }, { openapi }] = (await Promise.all(["ajv-draft-04", "ajv-formats", "yaml", "@apidevtools/openapi-schemas"].map((name) => import(name))))
-  .map((m) => (m.default?.default ? { ...m, default: m.default.default } : m));
-
-const ajv = (options) => { const a = new Ajv({ allErrors: true, ...options }); formats(a); return a; };
-const isDocument = ajv({ strict: false }).compile(openapi.v3);
+const { ajv, load } = await reader().catch((e) => stop(e.message));
 const where = (e) => `${e.instancePath}${e.params.missingProperty ? "/" + e.params.missingProperty : e.params.additionalProperty ? "/" + e.params.additionalProperty : ""} ${e.keyword}`;
 const errors = (validate, value) => (validate(value) ? [] : validate.errors.map(where));
-
-function load(file) {
-  const doc = parse(readFileSync(file, "utf8"));
-  if (!/^3\.0\.\d+$/.test(doc?.openapi)) throw new Error(`only OpenAPI 3.0 is supported, found ${doc?.openapi}`);
-  if (!isDocument(doc)) throw new Error("not a valid OpenAPI 3.0 document\n    " + isDocument.errors.slice(0, 5).map((e) => `${e.instancePath || "/"} ${e.message}`).join("\n    "));
-  return doc;
-}
 
 /** Compile one resolved schema. Misspelled formats and impossible schemas are errors. */
 function compiler() {
@@ -116,18 +99,14 @@ function checkCases(cases, source, doc, dir, { problems, notes, count, compile, 
 
 function line({ rule, at, text }) { return `${rule} · ${at}: ${text}`; }
 function stop(text) { console.error(text); process.exit(1); }
-function find(path) {
-  if (!existsSync(path)) stop(`${path} does not exist`);
-  if (!statSync(path).isDirectory()) return [path];
-  return readdirSync(path, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === "node_modules" ? [] : find(join(path, e.name))) : e.name === "openapi.yaml" ? [join(path, e.name)] : []));
-}
+function files(path) { try { return find(path, ["openapi.yaml"]); } catch (e) { return stop(e.message); } }
 
 const [command, ...args] = process.argv.slice(2);
 if (command === "check" && args.length) {
-  const files = args.flatMap(find);
-  if (!files.length) stop("No openapi.yaml found");
+  const found = args.flatMap(files);
+  if (!found.length) stop("No openapi.yaml found");
   let failed = false;
-  for (const file of files) {
+  for (const file of found) {
     const { problems, notes, count } = checkContract(file), name = relative(process.cwd(), file) || basename(file);
     for (const note of notes) console.log(`  ${note}`);
     if (problems.length) { failed = true; console.error(`${name} failed\n- ${problems.join("\n- ")}`); }

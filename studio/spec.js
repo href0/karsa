@@ -4,6 +4,7 @@
 Object.assign(Studio, (() => {
   const { esc, chip, code } = Studio;
   const KIND = { REQ: "req", BR: "br", SCR: "scr", CMP: "cmp", TC: "tc", OQ: "oq" };
+  const NAME = /^[a-z0-9][\w.-]*$/i, HEX = /^#([0-9a-f]{6}|[0-9a-f]{8})$/i; // a token name becomes a CSS variable and a color goes into a style
   const ID = /\b[A-Z]{2,4}-\d{2,3}\b/g, STARTS = /^([A-Z]{2,4}-\d{2,3})\b[\s·.:|-]*(.*)$/s;
   const bare = (s) => s.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[`*]/g, "").trim();
 
@@ -50,8 +51,9 @@ Object.assign(Studio, (() => {
     }
     /* A value that starts on this line and may continue on deeper ones. */
     function scalar(first, pad, l) {
-      const block = first.match(/^([|>])([-+]?)\d?\s*(#.*)?$/);
+      const block = first.match(/^([|>])(\S*)\s*(#.*)?$/);
       if (block) {
+        if (!["", "-"].includes(block[2])) fail(l, `"${block[1]}${block[2]}" is not supported, use ${block[1]} or ${block[1]}-`);
         const body = []; let base = -1;
         for (; at < lines.length && (lines[at].pad < 0 || lines[at].pad > pad); at++) { if (base < 0 && lines[at].pad >= 0) base = lines[at].pad; body.push(lines[at].pad < 0 ? "" : lines[at].raw.slice(base)); }
         while (body.length && !body.at(-1)) body.pop();
@@ -103,7 +105,7 @@ Object.assign(Studio, (() => {
   function operations(api) {
     const at = (v) => { for (let n = 0; v?.$ref && n < 9; n++) v = v.$ref.split("/").slice(1).reduce((o, k) => o?.[k.replace(/~1/g, "/").replace(/~0/g, "~")], api); return v; };
     const samples = (o) => { const c = Object.values(at(o)?.content || {})[0]; if (!c) return []; if (c.example !== undefined) return [["", c.example]]; const l = Object.entries(c.examples || {}).map(([k, x]) => [at(x).summary || k, at(x).value]); return l.length ? l : at(c.schema)?.example !== undefined ? [["", at(c.schema).example]] : []; };
-    const out = {};
+    const out = Object.create(null); // a word such as "constructor" is not an operation
     for (const [path, item] of Object.entries(api?.paths || {})) for (const m of ["get", "put", "post", "patch", "delete", "head", "options"]) {
       const o = item[m]; if (!o) continue;
       const params = [...(item.parameters || []), ...(o.parameters || [])].map(at), sent = samples(o.requestBody);
@@ -119,7 +121,7 @@ Object.assign(Studio, (() => {
   /* ---------- Facts: one entry per ID, taken from the first table, heading or list that defines it ---------- */
   const ORDER = ["PRD.md", "DOMAIN.md", "DESIGN.md", "COMPONENTS.md", "ARCHITECTURE.md", "TESTS.md"];
   function read(files) {
-    const docs = {}, items = {}, trace = [], problems = [], twice = {};
+    const docs = {}, items = Object.create(null), trace = [], problems = [], twice = {};
     const names = [...ORDER.filter((f) => files[f]), ...Object.keys(files).filter((f) => /\.md$/.test(f) && !ORDER.includes(f))];
     for (const f of names) docs[f] = markdown(files[f]);
     let ops = {}, tokens = { color: {}, dimension: {} };
@@ -132,8 +134,11 @@ Object.assign(Studio, (() => {
       if (items[id]) { if (items[id].file === file && where !== items[id].where && kind !== "cmp") twice[id] = file; return; }
       items[id] = { kind, title: bare(title) || id, fields: fields.filter(([, v]) => v && v !== "–" && v !== "—"), file, where };
     };
+    const unread = (s, f) => { const m = bare(s).match(/^([A-Z]+)-(\d+)\b/); if (m && KIND[m[1]] && !/^\d{2,3}$/.test(m[2])) problems.push(`${m[0]} in ${f} is not read, use two or three digits such as ${m[1]}-01`); };
     for (const f of ORDER) docs[f]?.parts.forEach((p) => {
       const h = p.title.match(STARTS);
+      unread(p.title, f);
+      for (const b of p.blocks) for (const s of b.t === "table" ? b.rows.map((r) => r[0]) : b.t === "list" ? b.items : []) unread(s, f);
       if (h) define(h[1], h[2], p.blocks.flatMap((b) => (b.t === "list" ? b.items.map((x) => { const m = x.match(/^([^:]{2,40}):\s+(.*)$/s); return m ? [bare(m[1]), m[2]] : ["", x]; }) : b.t === "p" ? [["", b.text]] : [])), f, p);
       for (const b of p.blocks) {
         if (b.t === "table") for (const r of b.rows) { const m = bare(r[0]).match(STARTS); if (m) define(m[1], m[2] || r[1] || "", b.head.map((k, i) => [bare(k), r[i]]).slice(m[2] ? 1 : 2), f, b); }
@@ -146,27 +151,43 @@ Object.assign(Studio, (() => {
     for (const id of Object.keys(ops)) for (const p of docs["DOMAIN.md"]?.parts || []) for (const b of p.blocks) if (b.t === "table" && !items[id].fields.length) { const r = b.rows.find((x) => bare(x[0]) === id); if (r) items[id].fields = b.head.map((k, i) => [bare(k), r[i]]).slice(1); }
 
     const idsIn = (s) => [...new Set([...(s.match(ID) || []).filter((x) => KIND[x.split("-")[0]]), ...bare(s).split(/[\s,;()]+/).filter((w) => ops[w])])];
-    for (const p of docs["TRACEABILITY.md"]?.parts || []) for (const b of p.blocks) if (b.t === "table") for (const r of b.rows) {
-      const row = [...new Set(r.flatMap(idsIn))];
-      if (row.length < 2) continue;
-      trace.push(row);
-      // A test without its own entry in TESTS.md is described by the trace row.
-      for (const id of row) if (id.startsWith("TC-") && !items[id]) { const rest = b.head.map((k, i) => [bare(k), r[i] || ""]).filter(([, v]) => v && !idsIn(v).length); items[id] = { kind: "tc", title: bare(rest[0]?.[1] || id), fields: rest.slice(1), file: "TRACEABILITY.md" }; }
+    /* "TC-01 to TC-03" names three tests. */
+    const spread = (s) => s.replace(/\b([A-Z]{2,4})-(\d{2,3})\s*(?:to|through|until|sampai|hingga|–|—|\.{2,3})\s*\1-(\d{2,3})\b/g, (all, k, a, z) => (+z > +a ? Array.from({ length: z - a + 1 }, (_, i) => `${k}-${String(+a + i).padStart(a.length, "0")}`).join(", ") : all));
+    const leads = (s) => STARTS.test(bare(s)) || ops[bare(s).split(/[\s,;]/)[0]], leftOut = new Set();
+    for (const p of docs["TRACEABILITY.md"]?.parts || []) for (const b of p.blocks) if (b.t === "table") {
+      // One column of IDs and a reason is the list of IDs that are left out on purpose.
+      const linking = b.head.filter((_, c) => { const filled = b.rows.map((r) => r[c] || "").filter((s) => /\w/.test(s)); return filled.length && filled.filter(leads).length * 2 >= filled.length; }).length > 1;
+      if (!linking) { for (const r of b.rows) for (const id of idsIn(spread(r[0]))) leftOut.add(id); continue; }
+      for (const r of b.rows) {
+        const row = [...new Set(r.flatMap((s) => idsIn(spread(s))))];
+        if (row.length < 2) continue;
+        trace.push(row);
+        // A test without its own entry in TESTS.md is described by the trace row.
+        for (const id of row) if (id.startsWith("TC-") && !items[id]) { const rest = b.head.map((k, i) => [bare(k), r[i] || ""]).filter(([, v]) => v && !idsIn(v).length); items[id] = { kind: "tc", title: bare(rest[0]?.[1] || id), fields: rest.slice(1), file: "TRACEABILITY.md" }; }
+      }
     }
     const said = (id) => { const x = items[id]; return idsIn([x.title, ...x.fields.map(([, v]) => v)].join(" ")).filter((o) => o !== id); };
     for (const id of Object.keys(items)) for (const o of said(id)) if (!items[o]) problems.push(`${id} names ${o}, which no file defines`);
     for (const o of new Set(trace.flat())) if (!items[o]) problems.push(`the trace names ${o}, which no file defines`);
-    if (trace.length) for (const [id, x] of Object.entries(items)) if (["req", "br", "scr", "op", "tc"].includes(x.kind) && !trace.some((r) => r.includes(id))) problems.push(`${id} is not linked in TRACEABILITY.md`);
+    if (trace.length) for (const [id, x] of Object.entries(items)) if (["req", "br", "scr", "op", "tc"].includes(x.kind) && !leftOut.has(id) && !trace.some((r) => r.includes(id))) problems.push(`${id} is not linked in TRACEABILITY.md`);
     return { docs, items, trace, ops, tokens, problems, said };
   }
-  /* tokens.json: color.{name}.{light,dark,role} in any group, dimension.{name}.{value,min,max,role}, contrast [[text, [backgrounds], minimum]] */
+  /* tokens.json holds color.{name}.{light,dark,role} in any group, dimension.{name}.{value,min,max,role}, contrast [[text, [backgrounds], minimum]] */
   function colors(t, problems) {
-    const color = {}, dimension = {};
-    for (const [k, v] of Object.values(t).flatMap((group) => Object.entries(group || {})).filter(([, x]) => x?.light)) { color[k] = { light: v.light, dark: v.dark || v.light, role: v.role || v.use || "" }; for (const d of ["light", "dark"]) if (!/^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(color[k][d])) problems.push(`tokens.json, ${k} needs a ${d} color such as #1A2B3C`); }
-    for (const [k, v] of Object.entries(t.dimension || {})) dimension[k] = { value: v.value, min: v.min ?? 0, max: v.max ?? Math.max(32, v.value * 2), role: v.role || v.use || "" };
+    const color = {}, dimension = {}, left = (why) => { problems.push(`tokens.json, ${why}. It is left out`); };
+    const named = (k) => NAME.test(k) || left(`the name ${JSON.stringify(k)} may only hold letters, digits, dots, dashes and underscores`);
+    for (const [k, v] of Object.values(t).flatMap((group) => Object.entries(group || {})).filter(([, x]) => x?.light)) {
+      const x = { light: v.light, dark: v.dark || v.light, role: String(v.role || v.use || ""), pairs: [] }, bad = ["light", "dark"].filter((d) => !HEX.test(x[d]));
+      if (named(k)) { if (bad.length) left(`${k} needs a ${bad.join(" and a ")} color such as #1A2B3C`); else color[k] = x; }
+    }
+    for (const [k, v] of Object.entries(t.dimension || {})) {
+      const x = { value: v?.value, min: v?.min ?? 0, max: v?.max ?? Math.max(32, v?.value * 2), role: String(v?.role || v?.use || "") };
+      if (named(k)) { if ([x.value, x.min, x.max].every(Number.isFinite)) dimension[k] = x; else left(`${k} needs a number of pixels as value, min and max`); }
+    }
     for (const [fg, on, min = 4.5] of t.contrast || []) for (const bg of [].concat(on)) {
       if (!color[fg] || !color[bg]) { problems.push(`tokens.json, contrast names ${color[fg] ? bg : fg}, which is not a color`); continue; }
-      color[fg].on ||= bg; color[fg].min ||= min;
+      if (!(min >= 1 && min <= 21)) { problems.push(`tokens.json, contrast of ${fg} needs a target between 1 and 21`); continue; }
+      color[fg].pairs.push({ on: bg, min });
       for (const d of ["light", "dark"]) { const r = Studio.contrast(color[fg][d], color[bg][d]); if (r < min) problems.push(`tokens.json, ${fg} on ${bg} is ${r.toFixed(2)}:1 in ${d}, below ${min}:1`); }
     }
     return { color, dimension };
@@ -177,7 +198,12 @@ Object.assign(Studio, (() => {
     const files = Studio.files || {}, spec = read(files), { items, docs, trace, tokens, problems } = spec;
     const T = STUDIO_TEXT[views.lang] || STUDIO_TEXT.en, skill = (...n) => n.map((x) => `${Studio.tool.prefix}-${x}`).join(", ");
     const known = (id) => items[id];
-    const link = (s) => esc(s).replace(/`([^`]+)`/g, (all, x) => (known(x) ? chip(x) : `<code>${x}</code>`)).replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\*([^*\s][^*]*)\*/g, "<em>$1</em>").replace(ID, (x) => (known(x) ? chip(x) : x));
+    /* Inline Markdown. Finished pieces are set aside, so a later step cannot change what is inside them. */
+    const link = (s) => {
+      const done = [], keep = (html) => `\u0001${done.push(html) - 1}\u0002`, id = (x) => (known(x) ? keep(chip(x)) : x);
+      return esc(String(s).replace(/[\u0001\u0002]/g, "")).replace(/`([^`]+)`/g, (all, x) => (known(x) ? id(x) : keep(`<code>${x}</code>`))).replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(ID, id)
+        .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\*([^*\s][^*]*)\*/g, "<em>$1</em>").replace(/\u0001(\d+)\u0002/g, (all, n) => done[n]);
+    };
     const cell = (s) => (known(bare(s)) ? chip(bare(s)) : link(s));
     const show = {
       p: (b) => `<p>${link(b.text)}</p>`, h: (b) => `<h3 class="k-h">${link(b.text)}</h3>`,
@@ -193,7 +219,7 @@ Object.assign(Studio, (() => {
     const page = (section, file) => docs[file]?.parts.forEach((p, i) => {
       if (!p.blocks.length || (i && STARTS.test(p.title) && file === "TESTS.md")) return;
       const cols = Math.max(0, ...p.blocks.map((b) => (b.t === "table" ? b.head.length : 0))), title = i ? bare(p.title) : docs[file].title || T.overview;
-      put(section, `${file.replace(/\.md$/, "").toLowerCase()}${i ? "-" + slug(p.title) : ""}`, { title, width: cols > 5 ? 1180 : cols > 3 ? 980 : 640, trace: file === "TRACEABILITY.md" && cols > 0, html: () => `<div class="k-doc k-page"><h2>${link(title)}</h2>${p.blocks.map((b) => show[b.t](b)).join("")}</div>` });
+      put(section, `${slug(file.replace(/\.md$/, "")) || "page"}${i ? "-" + slug(p.title) : ""}`, { title, width: cols > 5 ? 1180 : cols > 3 ? 980 : 640, trace: file === "TRACEABILITY.md" && cols > 0, html: () => `<div class="k-doc k-page"><h2>${link(title)}</h2>${p.blocks.map((b) => show[b.t](b)).join("")}</div>` });
     });
 
     page("brief", "PRD.md"); page("rules", "DOMAIN.md"); page("rules", "ARCHITECTURE.md");
@@ -221,7 +247,7 @@ Object.assign(Studio, (() => {
     /* Contract */
     for (const [id, o] of Object.entries(spec.ops)) {
       const bad = o.answers.filter((a) => +a.status >= 400), ok = o.answers.find((a) => +a.status < 400);
-      put("contract", "op-" + slug(id), { id, title: id, width: 640, kind: "op", html: () => `<div class="k-doc k-op" data-id="${id}"><header><p class="k-path"><b class="${o.method}">${o.method}</b>${esc(o.path)}</p><h2>${esc(id)}</h2><p>${link(o.summary)}</p></header>${items[id].fields.length ? `<dl>${items[id].fields.map(([k, t]) => `<dt>${esc(k)}</dt><dd>${cell(t)}</dd>`).join("")}</dl>` : ""}${o.sent.length ? `<h3>${T.request}</h3>${code(o.sent[0][1])}` : ""}${ok ? `<h3>${T.answer} ${ok.status}</h3>${ok.body === undefined ? "" : code(ok.body)}` : ""}${bad.length ? `<h3>${T.rejected}</h3><ul>${bad.map((a) => `<li><b>${a.status}</b><span>${esc(a.why)}</span></li>`).join("")}</ul>` : ""}</div>` });
+      put("contract", "op-" + slug(id), { id, title: id, width: 640, kind: "op", html: () => `<div class="k-doc k-op" data-id="${esc(id)}"><header><p class="k-path"><b class="${o.method}">${o.method}</b>${esc(o.path)}</p><h2>${esc(id)}</h2><p>${link(o.summary)}</p></header>${items[id].fields.length ? `<dl>${items[id].fields.map(([k, t]) => `<dt>${esc(k)}</dt><dd>${cell(t)}</dd>`).join("")}</dl>` : ""}${o.sent.length ? `<h3>${T.request}</h3>${code(o.sent[0][1])}` : ""}${ok ? `<h3>${T.answer} ${esc(ok.status)}</h3>${ok.body === undefined ? "" : code(ok.body)}` : ""}${bad.length ? `<h3>${T.rejected}</h3><ul>${bad.map((a) => `<li><b>${esc(a.status)}</b><span>${esc(a.why)}</span></li>`).join("")}</ul>` : ""}</div>` });
     }
 
     /* Tests and trace */
@@ -239,10 +265,10 @@ Object.assign(Studio, (() => {
     const bands = [["brief", "rules", "base", "parts"], ["screens"], ["contract", "tests", "work"]].map((b) => b.filter((k) => sections[k])).filter((b) => b.length);
 
     const listed = Object.fromEntries(Object.entries(items).filter(([, x]) => x.kind !== "cmp").map(([id, x]) => {
-      if (x.kind === "op") return [id, { kind: "op", title: id, lead: link(x.op.summary), fields: x.fields.map(([k, t]) => [esc(k), cell(t)]), examples: x.op.answers.map((a) => ({ title: a.title, run: () => ({ line: x.op.line, body: x.op.sent[0]?.[1], status: a.status, reply: a.body, why: esc(a.why) }) })) }];
+      if (x.kind === "op") return [id, { kind: "op", title: id, lead: link(x.op.summary), fields: x.fields.map(([k, t]) => [k, cell(t)]), examples: x.op.answers.map((a) => ({ title: a.title, run: () => ({ line: x.op.line, body: x.op.sent[0]?.[1], status: a.status, reply: a.body, why: esc(a.why) }) })) }];
       const near = new Set([...trace.filter((r) => r.includes(id)).flat(), ...(art[id] ? Object.keys(components) : [])]), repeats = (t) => bare(t).split(/[\s,;]+/).every((w) => near.has(w)); // the related lists already show these
       const long = x.title.length > 90 ? { label: x.title, title: T.kinds[x.kind], lead: link(x.title) } : { title: x.title };
-      return [id, { kind: x.kind, ...long, fields: x.fields.filter(([, t]) => !repeats(t)).map(([k, t]) => [esc(k), link(t)]), search: x.fields.map(([, t]) => t).join(" "), links: x.kind === "oq" ? [] : Object.keys(items).filter((o) => items[o].kind === "oq" && spec.said(o).includes(id)) }];
+      return [id, { kind: x.kind, ...long, fields: x.fields.filter(([, t]) => !repeats(t)).map(([k, t]) => [k, link(t)]), search: x.fields.map(([, t]) => t).join(" "), links: x.kind === "oq" ? [] : Object.keys(items).filter((o) => items[o].kind === "oq" && spec.said(o).includes(id)) }];
     }));
     for (const id of Object.keys(drawn)) if (items[id]?.kind !== "cmp") problems.push(`views.js draws ${id}, which no file defines`);
     for (const id of Object.keys(art)) if (items[id]?.kind !== "scr") problems.push(`views.js draws ${id}, which no file defines`);
@@ -251,7 +277,7 @@ Object.assign(Studio, (() => {
     const firstScreen = rows.screens[0];
     return {
       opened: ["brief", "screens"], first: firstScreen || rows.brief[0], name: (docs["PRD.md"]?.title || Studio.tool.name).split(" · ")[0], tagline: docs["PRD.md"]?.title.split(" · ").slice(1).join(" · "), ...views,
-      tokens, items: listed, trace, components, boards, sections, bands, problems, files: Object.fromEntries(Object.entries(files).map(([f, t]) => [f, () => t])),
+      flow: (views.flow || []).filter((w) => boards[w.from] && boards[w.to]), tokens, items: listed, trace, components, boards, sections, bands, problems, files: Object.fromEntries(Object.entries(files).map(([f, t]) => [f, () => t])),
     };
   }
   return { files: null, load(files) { Studio.files = files; }, markdown, yaml, read, fromSpec };

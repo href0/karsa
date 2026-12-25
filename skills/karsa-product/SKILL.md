@@ -13,11 +13,11 @@ Brief and open decisions.
 
 ## Procedure
 
-1. Assign stable REQ and BR identifiers. Preserve existing IDs during revisions.
+1. Assign stable REQ and BR identifiers. Preserve existing IDs during revisions and never reuse a retired number. Follow [the trace rules](../../docs/TRACEABILITY.md) when starting TRACEABILITY.md.
 2. Describe one happy path, a denied action and a recoverable failure per feature.
 3. Write Given, When, Then examples with concrete values. Link each to its business rule.
 4. Map dependencies and mark open decisions with owners. When someone asks to change a limit, permission or policy, state the current rule, who gains and who bears the cost of a mistake. Keep the current rule until its owner decides.
-5. When revising, say which existing tests still apply and what they do not cover. Separate work that can proceed now from work that waits for a decision.
+5. When revising a rule, run `node tools/trace/trace.mjs impact <ID> <spec directory>`. Say which existing tests still apply and what they do not cover. Separate work that can proceed now from work that waits for a decision.
 
 ## Deliverables
 

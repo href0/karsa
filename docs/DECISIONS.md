@@ -60,3 +60,11 @@ A page may also hand a full project to the studio without specification files. L
 **Proof.** [Rantang](../examples/rantang/README.md), a team lunch list, runs on the studio without a change to its code. `scripts/check_studio.mjs` also builds a new project from the untouched templates and reads the Raka and clinic specifications.
 
 **Reconsider** when a project needs several prototypes on one canvas, or when a contract uses YAML that the reader refuses. The Raka studio stays as it is.
+
+## ADR-012 · The trace table decides links, home files decide meaning
+
+Links between IDs appeared in several files, and a deleted test or a renamed operation passed unnoticed. Since [#14](https://github.com/href0/karsa/issues/14) each ID has one home file, and TRACEABILITY.md alone decides which IDs belong together. A generic check in `tools/trace/` is a required part of `scripts/check.py`. See [the trace rules](TRACEABILITY.md).
+
+**Alternatives considered.** A separate file with all links as data would be easier to read by a script, but people would maintain the same links twice. Deriving links from every mention in the text needs no table, but a sentence that only refers to a rule would then count as a link.
+
+**Consequences.** An ID that no row can link needs a written reason. A missing home file fails unless PRD.md records it as omitted. The check reads the contract with the same code as [the contract check](CONTRACTS.md), so it needs the same packages and adds none.

@@ -1,0 +1,91 @@
+# Traceability rules
+
+These rules let a person or a script see what a business change touches, and fail a review when a screen, operation or test was left behind. They apply to any project. The tool in `tools/trace/` knows no product.
+
+## Run the check
+
+It uses the packages of [the contract check](CONTRACTS.md#run-the-check), installed once per clone. Both commands only read.
+
+```sh
+node tools/trace/trace.mjs check path/to/your/spec
+node tools/trace/trace.mjs impact BR-02 path/to/your/spec
+```
+
+`check` takes directories and treats every directory below them that holds TRACEABILITY.md or PRD.md as one specification. `impact` takes any ID or operationId and one specification. `python3 scripts/check.py` runs the check for the examples here, together with [the tests of the rules](../tools/trace/test.mjs).
+
+## One home for each ID
+
+An ID is a kind, a hyphen and a number. It keeps its meaning. When a requirement ends, retire its number and never give it to something else. `BR-2` and `BR-02` are two different IDs.
+
+| ID | Defined in | Must be in the trace table |
+|---|---|---|
+| `REQ` requirement | PRD.md | Yes |
+| `BR` business rule | PRD.md, or DOMAIN.md if the project keeps all its rules there | Yes |
+| `SCR` screen | DESIGN.md | Yes |
+| operationId | openapi.yaml | Yes |
+| `TC` test | TESTS.md | Yes |
+| `OQ` open decision | PRD.md | No |
+| `CMP` component | DESIGN.md for a new interface, COMPONENTS.md for an existing one | No |
+| `CF` finding | COMPONENTS.md | No |
+| `NFR`, `INV`, `ADR` | ARCHITECTURE.md | No |
+
+An ID is defined where it opens a table row, a heading, or a list item followed by `·`, a colon or a dash. Everywhere else it is a reference. In its home file a heading may give the details of a row, and a later table with other columns may add details to IDs that are already defined.
+
+Any other prefix, such as `STU-01`, is not checked.
+
+## Allowed links
+
+TRACEABILITY.md is the only place that decides which IDs belong together. All other files hold the meaning.
+
+- A row links **exactly one requirement** to the rules, screens, operations, fixtures and tests that serve it. Everything in one row counts as linked. Use a second row when a rule touches fewer things than the rest.
+- A cell holds IDs separated by commas, a range such as `TC-01 to TC-03`, or – when nothing applies. Text belongs in other columns, such as Owner or Evidence.
+- The tool recognizes columns by the IDs in them, so headers may be in any language. Two depend on their header: Operation, or a word that starts with the same three letters, and Fixture.
+- A fixture is a path inside the specification. After `#` comes a JSON pointer for a .json file, or a text that must occur in any other file, such as `fixtures.json#/order` or `fixtures.js#A-0930`.
+- A second table lists IDs that are **left out on purpose**, each with a reason.
+- Other files may repeat a link, such as the Rule column in PRD.md. The trace table must then hold it too. It may hold more.
+
+## What the check reports
+
+Each problem names the affected IDs and every file and line where they appear.
+
+| Word | Meaning |
+|---|---|
+| `missing` | An ID, operation or fixture is named but defined nowhere, or its home file is gone |
+| `orphan` | An ID is defined, but no row links it to anything and no reason is given |
+| `duplicate` | One ID is defined twice or in two files |
+| `mismatch` | A home file links two IDs that the trace table does not link, or an ID is both linked and left out |
+| `unreadable` | A cell holds something else than IDs, a starter prompt is still there, or the contract cannot be read |
+
+A requirement or rule without a test is a note and not a failure. The person who reviews decides whether it needs one.
+
+**Small scopes stay small.** A column, row or section may be absent. If a whole home file is absent while the table still names its IDs, record the file under "Omitted sections" in PRD.md, as [the starter pack](../templates/README.md#what-can-be-left-out) asks. The check then trusts the trace table for those IDs and says so. Without that record it fails, because a deleted file looks the same.
+
+## What the impact report shows
+
+- Requirements, screens, operations, tests and fixtures from every row with that ID, and other rules in those rows.
+- Entries of contract-cases.json whose schema is used by those operations.
+- Every other line in the specification directory that names the ID, code included.
+
+Follow the list, then run the check again. The list is complete only when the check passes, and the command says so when it does not.
+
+## For scripts
+
+Add `--json` to either command for one JSON object on standard output.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | In order |
+| 1 | The specification has problems, or the ID is unknown |
+| 2 | The command could not run: wrong arguments, no such directory, no specification in it, or packages missing |
+
+`check` returns `ok` and `specs`, each with `spec`, `ok`, `count`, `problems` (`kind`, `ids`, `at`, `message`) and `notes`. `impact` returns `ok`, `exists`, `id`, `title`, `at`, `leftOut`, `rows`, `affected` with one list per kind, `fixtures`, `contractData`, `mentions` and `problems`. With exit code 2 the object holds `ok` and `error`. The words in the table above are stable. Sentences in `message` may change.
+
+## Limits
+
+- The tool compares IDs. It cannot see that a rule was reworded while its screens stayed the same. Run `impact` for every rule you change.
+- A test counts as present when TESTS.md defines it. Whether it runs and passes is for the project's own test command.
+- Links are direct. A rule that shares an operation with your rule is not listed, unless they share a row.
+- A stale operation name inside a sentence is not found. Tables with an Operation column are checked.
+- Only .md files are read for definitions and missing IDs, and tables need a `|` at the start of each line. Text in code blocks and comments is skipped.
+- A reference inside a link to another project is skipped. Other text that names a foreign ID is read as a reference to your own.
+- OpenAPI has the limits of [the contract check](CONTRACTS.md#limits).

@@ -25,7 +25,7 @@ Work from top to bottom. Each fact has one home. Other files refer to its ID.
 | Data that must match or be refused | [contract-cases.json](contract-cases.json), explained in [the contract rules](../docs/CONTRACTS.md) | [karsa-contract](../skills/karsa-contract/SKILL.md) | mock, testing |
 | Drawn components, screens and prototype | [blueprint/views.js](blueprint/views.js) | [karsa-showcase](../skills/karsa-showcase/SKILL.md) and [karsa-prototype](../skills/karsa-prototype/SKILL.md) | testing, planning |
 | Acceptance tests | [TESTS.md](TESTS.md) | [karsa-testing](../skills/karsa-testing/SKILL.md) | planning, audit |
-| Trace table | [TRACEABILITY.md](TRACEABILITY.md) | Started by [karsa-product](../skills/karsa-product/SKILL.md). Each later skill fills its column | audit |
+| Trace table, the only home of links between IDs | [TRACEABILITY.md](TRACEABILITY.md), explained in [the trace rules](../docs/TRACEABILITY.md) | Started by [karsa-product](../skills/karsa-product/SKILL.md). Each later skill fills its column | audit |
 | Work lanes and next action | [HANDOFF.md](HANDOFF.md) | [karsa-planning](../skills/karsa-planning/SKILL.md) and [karsa-handoff](../skills/karsa-handoff/SKILL.md) | whoever resumes |
 
 ## What can be left out
@@ -50,5 +50,7 @@ Remove a section only when its condition holds, and record it under "Omitted sec
 | Production controls and mock behavior | There is no mock or prototype | Reviewers could take a simulation for a safeguard |
 | ADR | No choice was made between real alternatives | A choice is costly to reverse |
 | Business rules, open decisions | Never | |
+
+If you leave out a whole file whose IDs the trace table still names, such as DESIGN.md or TESTS.md, record the file name here too. The [trace check](../docs/TRACEABILITY.md) fails otherwise, because a deleted file looks the same.
 
 A single-screen change with no new data usually needs PRD.md, the affected DOMAIN.md rows and TRACEABILITY.md. A new write command needs all three specification files.
