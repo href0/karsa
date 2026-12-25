@@ -54,6 +54,7 @@ async function run(project, size, label) {
     if (n.dispatchEvent(new win.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }))) n.click();
     await step();
   }
+  const dismiss = async (target) => { await press(target); await wait(150); }; // the browser tells a page about a closed dialog a moment later
   async function key(k, more = {}) { on().dispatchEvent(new win.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...more })); await step(); }
   async function type(target, value, end = false) {
     const n = $(target), bad = usable(n); if (bad) return ok(false, `type into ${target}`, bad);
@@ -81,7 +82,7 @@ async function run(project, size, label) {
   /* ----- Canvas ----- */
   ok(doc.hasFocus(), "the frame has the keyboard, keep this window in front");
   fits("canvas");
-  await press("#files"); modal($("#dlg"), "files"); await press('#dlg [data-k="closedlg"]'); at("files: closing returns to its button", "#files");
+  await press("#files"); modal($("#dlg"), "files"); await dismiss('#dlg [data-k="closedlg"]'); at("files: closing returns to its button", "#files");
 
   const find = async (words) => { if (slim) { if (!doc.body.classList.contains("tree")) await press("#tbtn"); await slide(); at("contents: opening moves to the search field", "#find"); } await type("#find", words); };
   await find("SCR-01");
@@ -97,7 +98,7 @@ async function run(project, size, label) {
     stops($("#insp"))[1].focus(); await key("Escape"); at("inspector: Escape closes the sheet and returns to its button", "#insp #grab"); ok(!doc.body.classList.contains("sheet"), "inspector: the sheet is closed");
     await press("#insp #grab");
   }
-  await press(`#insp [data-k="try:${cmp}"]`); modal($("#try"), "try"); await press('#try [data-k="try-close"]'); at("try: closing returns to its button", `[data-k="try:${cmp}"]`);
+  await press(`#insp [data-k="try:${cmp}"]`); modal($("#try"), "try"); await dismiss('#try [data-k="try-close"]'); at("try: closing returns to its button", `[data-k="try:${cmp}"]`);
   if (slim) await press("#insp #grab");
   $("#cv").focus(); await key("Escape"); ok(/SCR-01/.test($("#insp h2")?.parentElement.textContent), "canvas: Escape goes back to the screen");
 
@@ -110,7 +111,7 @@ async function run(project, size, label) {
   win.navigator.clipboard && Object.defineProperty(win.navigator, "clipboard", { configurable: true, value: { writeText: () => Promise.reject(new Error("no")) } });
   /* The first press after typing: the finger is down while the edit ends, so the button must still be there when it lifts. */
   await type(hex, "#0A7A3D"); const copy = $('#insp [data-k="copytok"]'), pointer = (kind) => copy.dispatchEvent(new win.PointerEvent(kind, { pointerId: 9, bubbles: true }));
-  pointer("pointerdown"); $(hex).dispatchEvent(new win.Event("change", { bubbles: true })); copy.focus(); await wait(120); ok(copy.isConnected && !copy.disabled, "token: the first press on Copy after typing arrives"); pointer("pointerup"); copy.click(); await wait(120); modal($("#dlg"), "refused copy"); ok(win.getSelection().toString().includes(color), "refused copy: the text is selected"); await press('#dlg [data-k="closedlg"]'); at("refused copy: closing returns to its button", '[data-k="copytok"]');
+  pointer("pointerdown"); $(hex).dispatchEvent(new win.Event("change", { bubbles: true })); copy.focus(); await wait(120); ok(copy.isConnected && !copy.disabled, "token: the first press on Copy after typing arrives"); pointer("pointerup"); copy.click(); await wait(120); modal($("#dlg"), "refused copy"); ok(win.getSelection().toString().includes(color), "refused copy: the text is selected"); await dismiss('#dlg [data-k="closedlg"]'); at("refused copy: closing returns to its button", '[data-k="copytok"]');
   await press('#insp [data-k="reset"]'); ok($("#insp").contains(on()), "token: focus stays in the inspector after a reset", name(on()));
   if (slim) { await key("Escape"); at("token: Escape closes the sheet", "#insp #grab"); }
 
