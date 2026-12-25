@@ -1,6 +1,6 @@
 # Raka acceptance tests
 
-TC-01 to TC-14, TC-17 and TC-18 are in [provider-cases.json](provider-cases.json) and run over HTTP on the [mock](../../scripts/mock.py) and the [reference service](service/server.py). Each starts from its own seed. After every step the stored order is read, and a refusal must leave it unchanged. TC-15 and TC-16 need a database and run in [the service tests](service/test.py). `python3 scripts/check.py` runs all of them.
+TC-01 to TC-14, TC-17 and TC-18 are in [provider-cases.json](provider-cases.json) and run over HTTP on the [mock](../../scripts/mock.py) and the [reference service](service/server.py). Each starts from its own seed. After every step the stored order is read, and a refusal must leave it unchanged. TC-15 and TC-16 need a database and run in [the service tests](service/test.py). TC-19 to TC-21 follow a person at the [client page](README.md#use-the-client) and run in [the client tests](client/test.mjs), on the data in the page, the mock and the service. `python3 scripts/check.py` runs all of them.
 
 | ID | Requirement | Scenario | Expected result |
 |---|---|---|---|
@@ -22,6 +22,9 @@ TC-01 to TC-14, TC-17 and TC-18 are in [provider-cases.json](provider-cases.json
 | TC-16 | REQ-02 | Store ten orders that break an invariant, such as an unknown customer or credit without a date | The database refuses each one and keeps the earlier order |
 | TC-17 | REQ-01, REQ-02 | On a draft: no identity or an unknown one reads and confirms, the warehouse confirms, and an unknown order | UNAUTHENTICATED, FORBIDDEN, NOT_FOUND. The draft stays |
 | TC-18 | REQ-03, REQ-04 | On a credit sale: no identity or an unknown one ships and settles, the cashier ships, the warehouse settles, and an unknown order | The same refusals. The order stays |
+| TC-19 | REQ-04 | The owner settles on another device, then the cashier settles on a page that still shows CREDIT | INVALID_STATE. The page then shows PAID with the owner as collector, and the amount the cashier typed |
+| TC-20 | REQ-04 | The service stores a payment and the answer is lost | The page reads the order, shows the payment and offers no second one. One request was sent |
+| TC-21 | REQ-04 | A payment never reaches the service, then the cashier sends it again | The page keeps the input and says that nothing is stored. The second request is stored |
 
 [contract-cases.json](contract-cases.json) holds data that the schemas must accept or refuse.
 

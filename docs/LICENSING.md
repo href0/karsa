@@ -30,7 +30,7 @@ These files come from someone else and are stored in this repository.
 
 The license texts were compared with the upstream repositories on the same day. All seven font files carry their copyright line and license address in their own metadata. None of the three font projects declares a Reserved Font Name. The Geist repository has since moved its line to 2026. The line stored here matches the font file that is stored here.
 
-`tools/uipro/package-lock.json` and `tools/contract/package-lock.json` hold npm metadata and no package code. The renderer at the end of Raka's `icons.js` and the icon wrapper in the studio are Karsa code.
+`tools/uipro/package-lock.json`, `tools/contract/package-lock.json` and `tools/typescript/package-lock.json` hold npm metadata and no package code. The renderer at the end of Raka's `icons.js` and the icon wrapper in the studio are Karsa code.
 
 ## Used but not redistributed
 
@@ -41,6 +41,7 @@ The license texts were compared with the upstream repositories on the same day. 
 | Google Fonts and Phosphor catalog data | Inside the UI UX Pro Max installation | Not reviewed. Check before copying any of it into Karsa |
 | Georgia and Arial | Named as system fonts in Raka | Not bundled |
 | ajv, ajv-draft-04, ajv-formats, yaml, @apidevtools/openapi-schemas and four packages they need | Installed by npm into the ignored `tools/contract/node_modules` for [the contract check](CONTRACTS.md) | 7 MIT, 1 ISC (yaml), 1 BSD-3-Clause (fast-uri), as declared in the lock |
+| TypeScript 7.1.2 with the compiler package of one platform | Installed by npm into the ignored `tools/typescript/node_modules`, only to check types in this repository. Not copied into projects | Apache-2.0, as declared in the lock |
 | Redocly CLI, Chromium | Mentioned as review tools | Not bundled |
 
 **UI UX Pro Max note.** The README inside the 2.15.0 npm package says CC-BY-NC-4.0. Its package metadata, the npm registry and the repository's LICENSE file say MIT. The repository changed to MIT in 363cd89 on 5 December 2025 and corrected that README line in b2ac9b2 on 6 September 2026, after 2.15.0 was published. The npm package contains no root license file, so keep the stored copy. A search for shared runs of eight words found only generic markup, imports and contrast wording in Karsa. No copied passage was found.
@@ -79,6 +80,7 @@ Everything else was written for this repository by the owner or by coding agents
 | `examples/raka-pos/studio/` | Yes |
 | `examples/raka-pos/blueprint/` | Contains no third-party files. The page needs `studio/` from the root |
 | `templates/` | Contains no third-party files. Its MIT-0 text is inside the folder |
+| A client written by [the generator](CLIENT.md) | Needs none. Its runtime comes from `templates/client/`, under MIT-0 |
 | The folder that [the command line](CLI.md) copies into a project | Yes, for Karsa, the studio's font and icons, the templates and UI UX Pro Max. `cli/test.mjs` compares them |
 | `skills/`, `rules/`, `scripts/` or an example on its own | No Karsa license inside. Copy the root `LICENSE` too |
 | `examples/index.html` with only `font.woff2` | No. Copy `font-license.txt` too |

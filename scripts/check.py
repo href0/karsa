@@ -54,11 +54,18 @@ def check_traces():
     if subprocess.run(["node", str(tool / "trace.mjs"), "check", "examples"], cwd=ROOT).returncode:
         raise SystemExit("Trace check failed, see the message above")
     subprocess.run(["node", str(tool / "test.mjs")], check=True)
-    # Every Raka test in TESTS.md is a case for all servers or a test of the service alone, and the reverse.
+    # Every Raka test in TESTS.md is a case for all servers, a test of the service alone or a journey of the client, and the reverse.
     written = set(re.findall(r"^\| (TC-\d+) \|", (POS / "TESTS.md").read_text(), re.M))
     run = {case["id"] for case in json.loads((POS / "provider-cases.json").read_text())["cases"]}
     run |= set(re.findall(r"^ +# (TC-\d+)", (POS / "service/test.py").read_text(), re.M))
+    run |= set(re.findall(r"^ +// (TC-\d+)", (POS / "client/test.mjs").read_text(), re.M))
     assert written == run, ("Raka tests differ between TESTS.md and what runs", sorted(written ^ run))
+
+
+def check_client():
+    subprocess.run(["node", str(ROOT / "tools/client/client.mjs"), "examples/raka-pos", "examples/raka-pos/client", "--global", "RakaApi", "--check"], cwd=ROOT, check=True)
+    subprocess.run(["node", str(ROOT / "tools/client/test.mjs")], check=True)
+    subprocess.run(["node", str(POS / "client/test.mjs")], check=True)
 
 
 def check_cli():
@@ -80,5 +87,6 @@ if __name__ == "__main__":
     check_examples()
     check_contracts()
     check_traces()
+    check_client()
     check_cli()
     check_providers()

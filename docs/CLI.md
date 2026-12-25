@@ -15,7 +15,7 @@ node karsa/cli check my-project
 
 | Path | Holds | Belongs to |
 |---|---|---|
-| `karsa/` | Skills, review rules, starter files, the [studio](../studio/README.md), the [contract](CONTRACTS.md) and [trace](TRACEABILITY.md) checks, the [provider tests](PROVIDER_TESTS.md) and the design adapter | Karsa. Never edit it |
+| `karsa/` | Skills, review rules, starter files, the [studio](../studio/README.md), the [contract](CONTRACTS.md) and [trace](TRACEABILITY.md) checks, the [client generator](CLIENT.md), the [provider tests](PROVIDER_TESTS.md) and the design adapter | Karsa. Never edit it |
 | `.claude/skills/karsa-*`, `.agents/skills/karsa-*` | One small file per skill, which leads to the steps in `karsa/skills/` | Karsa |
 | `spec/` | The [starter pack](../templates/README.md) without COMPONENTS.md, which is for an interface that already exists | The project |
 | `blueprint/` | The canvas page and its drawings | The project |

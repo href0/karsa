@@ -24,6 +24,9 @@ This table decides which IDs belong together, by [the trace rules](../../docs/TR
 | REQ-04 | BR-04 | SCR-04 | settleOrder, shipOrder | fixtures.json#/order, fixtures.json#/cash | TC-11 |
 | REQ-04 | BR-04 | SCR-04 | settleOrder | fixtures.json#/cash | TC-15 |
 | REQ-04 | BR-04 | SCR-04 | settleOrder | fixtures.json#/order, fixtures.json#/cash | TC-18 |
+| REQ-04 | BR-04 | SCR-04 | settleOrder, getOrder | fixtures.json#/credit, fixtures.json#/cash | TC-19 |
+| REQ-04 | BR-04 | SCR-04 | settleOrder, getOrder | fixtures.json#/credit, fixtures.json#/cash | TC-20 |
+| REQ-04 | BR-04 | SCR-04 | settleOrder, getOrder | fixtures.json#/credit, fixtures.json#/cash | TC-21 |
 
 ## Left out on purpose
 
