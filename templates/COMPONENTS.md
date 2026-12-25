@@ -76,7 +76,7 @@ Observed and desired behavior stay in separate columns. The desired column is a 
 
 | ID | Component and screen | Observed | Evidence | Desired | Severity | Follow-up |
 |---|---|---|---|---|---|---|
-| CF-01 | CMP-01, SCR-01 | <what happens> | <code> | <what should happen> | <high, medium, low> | <issue> |
+| CF-01 | CMP-01, SCR-01 | <what happens> | <evidence code> | <what should happen> | <high, medium, low> | <issue> |
 
 Severity: high blocks the task or risks wrong data, medium makes the task unreliable for some users, low is a polish or consistency gap.
 

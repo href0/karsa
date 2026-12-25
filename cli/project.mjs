@@ -1,5 +1,5 @@
 // Plan, write and check the files of one project. Never writes outside it and never replaces a file somebody changed.
-import { closeSync, lstatSync, mkdirSync, openSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { constants, copyFileSync, linkSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { HOME, MANIFEST, ROOT, TOOL, VERSION, digest } from "./source.mjs";
 
@@ -109,10 +109,21 @@ export function plan(root, source) {
   return steps;
 }
 
-/** Create a file that must not exist yet. A half-written file is taken away again. */
-function create(file, data) {
-  const fd = openSync(file, "wx");
-  try { writeFileSync(fd, data); closeSync(fd); } catch (e) { try { closeSync(fd); } catch { /* closed */ } rmSync(file, { force: true }); throw e; }
+const TEMPORARY = `.${HOME}-tmp`;
+
+/** Write the whole file next to its place first, so that a run cut off at any moment leaves the old file, the new one or none. */
+function place(file, data, { action, now }) {
+  const next = file + TEMPORARY;
+  try {
+    writeFileSync(next, data, { flag: "wx" });
+    if (action === "update") {
+      if (!look(file)?.isFile() || digest(readFileSync(file)) !== now) throw new Stop("changed", file);
+      renameSync(next, file);
+    } else {
+      // A hard link never replaces a file that appeared in the meantime. Some file systems have none.
+      try { linkSync(next, file); } catch (e) { if (e.code === "EEXIST") throw new Stop("changed", file); copyFileSync(next, file, constants.COPYFILE_EXCL); }
+    }
+  } finally { rmSync(next, { force: true }); }
 }
 
 /** Carry out a plan without conflicts. Every place is looked at again right before it is written. The manifest comes last. */
@@ -122,18 +133,13 @@ export function write(root, steps) {
     mkdirSync(root, { recursive: true });
     if (realpathSync(root) !== root) throw new Stop("changed", root);
     for (const { path, item, action, file, now } of steps) {
-      if (action !== "create" && action !== "update") continue;
       const at = locate(root, path);
+      // What an interrupted run left behind.
+      if (at.file && look(at.file + TEMPORARY)?.isFile()) rmSync(at.file + TEMPORARY);
+      if (action !== "create" && action !== "update") continue;
       if (at.problem || at.file !== file || Boolean(at.found) !== (action === "update")) throw new Stop("changed", path);
-      if (action === "create") { mkdirSync(dirname(file), { recursive: true }); create(file, item.data); }
-      else {
-        const next = `${file}.${process.pid}.tmp`;
-        create(next, item.data);
-        try {
-          if (!at.found.isFile() || digest(readFileSync(file)) !== now) throw new Stop("changed", path);
-          renameSync(next, file);
-        } catch (e) { rmSync(next, { force: true }); throw e; }
-      }
+      mkdirSync(dirname(file), { recursive: true });
+      place(file, item.data, { action, now });
       done++;
     }
   } catch (e) { e.written = done; throw e; }
@@ -153,4 +159,18 @@ export function inspect(root) {
     else problems.push({ path, why: problem || (!found ? "missing" : now ? "edited" : "link") });
   }
   return { manifest, problems, count };
+}
+
+/** Code in Markdown, blanked out so that every line keeps its number. No starter prompt stands in code. */
+const withoutCode = (text) => text.replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[`~]*[ \t]*$|(`+)(?!`)[^\n]*?[^`\n]\2(?!`)/gm, (code) => code.replace(/[^\n]/g, " "));
+
+/** Starter prompts such as <role> that are still in the specification, by file. Only the exact words of the starter files count. */
+export function prompts(root) {
+  const found = [];
+  for (const name of readdirSync(join(root, "spec")).filter((f) => f.endsWith(".md")).sort()) {
+    const all = (text) => [...text.matchAll(/<[^<>\n]+>/g)], starter = new Set(all(textOf(root, `${HOME}/templates/${name}`)).map((m) => m[0]));
+    const text = withoutCode(textOf(root, `spec/${name}`)), left = all(text).filter((m) => starter.has(m[0]));
+    if (left.length) found.push({ path: `spec/${name}`, count: left.length, first: left[0][0], line: text.slice(0, left[0].index).split("\n").length });
+  }
+  return found;
 }
