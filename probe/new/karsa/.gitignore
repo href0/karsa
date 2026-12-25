@@ -1,0 +1,4 @@
+node_modules/
+__pycache__/
+/skills/ui-ux-pro-max/
+/.uipro-stage-*/

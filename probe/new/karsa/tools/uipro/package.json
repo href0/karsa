@@ -1,0 +1,7 @@
+{
+  "name": "karsa-uipro-adapter",
+  "private": true,
+  "dependencies": {
+    "ui-ux-pro-max-cli": "2.15.0"
+  }
+}

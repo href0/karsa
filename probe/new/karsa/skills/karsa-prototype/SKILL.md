@@ -1,0 +1,29 @@
+---
+name: karsa-prototype
+description: Create an interactive screen flow for review before production implementation.
+---
+
+# prototype
+
+Use the current project brief and [review rules](../../rules/README.md). Treat unconfirmed details as assumptions. Preserve earlier decisions unless current evidence changes them.
+
+For visual work, first follow [karsa-upstream](../karsa-upstream/SKILL.md) once per task. Apply the [design review procedure](../../docs/DESIGN_INTELLIGENCE.md) and preserve approved decisions.
+
+## Inputs
+
+Screen inventory, fixtures, role matrix and design rules.
+
+## Procedure
+
+1. Start from the most frequent task and show its current role and data.
+2. Use the same identifiers and values across screens. Recalculate derived totals after edits.
+3. Simulate one conflict, one permission denial and a successful retry. Explain any unsupported behavior.
+4. Run the scenario from a fresh state and record the expected result and reset method.
+
+## Deliverables
+
+Write or update DESIGN.md in the target project. Build the flow in blueprint/views.js on the [shared studio](../../studio/README.md), or in prototype.html when the project does not use it. Use the relevant [starter files](../../templates/) when available. List the paths changed and any unresolved decisions.
+
+## Completion check
+
+The flow is reproducible without private data or live transactions.

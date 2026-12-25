@@ -1,0 +1,12 @@
+{
+  "valid": [
+    {"name": "Healthy service", "schema": "Health", "value": {"status": "ok"}}
+  ],
+  "invalid": [
+    {"name": "Unknown status", "schema": "Health", "error": "/status enum", "value": {"status": "fine"}},
+    {"name": "Missing status", "schema": "Health", "error": "/status required", "value": {}}
+  ],
+  "breaking": [
+    {"name": "Status is no longer guaranteed", "rule": "required", "set": {"/components/schemas/Health/required": null}}
+  ]
+}

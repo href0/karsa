@@ -1,0 +1,98 @@
+# API contract rules
+
+These rules let a client and a server be built apart from the same file. They apply to any project. Raka POS is the worked example.
+
+## Files
+
+| File, side by side | Holds | Needed |
+|---|---|---|
+| `openapi.yaml` | The contract being worked on, OpenAPI 3.0 | Always |
+| `contract-cases.json` | Data that must match a schema, data that must be refused, and edits that must count as breaking | Recommended. Start from [the template](../templates/contract-cases.json) |
+| `openapi.accepted.yaml` | A copy of the last version that dependent work may build on | As soon as a client or server depends on it |
+
+Product data and product rules stay in these files. The tool in `karsa/tools/contract/` knows no product.
+
+## Run the check
+
+Node 20+ is required. Install the pinned packages once per clone, and again when the lock changes.
+
+```sh
+npm ci --prefix karsa/tools/contract --ignore-scripts
+node karsa/tools/contract/contract.mjs check path/to/your/spec
+node karsa/tools/contract/contract.mjs compare old.yaml new.yaml
+```
+
+`check` takes files or directories and looks for every `openapi.yaml` below them. It fails when any of these is not true:
+
+- The document matches the official OpenAPI 3.0 schema, and each operation has its own operationId.
+- Each JSON request and response has an example, and every example matches its schema.
+- A response whose description is only a list of codes, such as `INVALID_STATE, NOT_FOUND`, uses codes the schema knows and one of them in its example.
+- The data under `valid` matches. Each entry under `invalid` fails with exactly the stated error and no other. Each edit under `breaking` is reported by the stated rule.
+- The version number fits the change since `openapi.accepted.yaml`.
+
+In the Karsa repository `python3 scripts/check.py` runs it for the examples and templates, together with [the tests of the rules](https://github.com/href0/karsa/blob/main/tools/contract/test.mjs).
+
+### Entries in contract-cases.json
+
+| Section | Fields |
+|---|---|
+| `valid` | `name`, `schema`, and the data as `value`, or as `file` with a pointer in `at` |
+| `invalid` | The same, and `error` with the field and the failed keyword, such as `/due_date required` |
+| `breaking` | `name`, `rule` from the table below, and `set` with pointers into openapi.yaml and their new values. null removes the entry |
+
+`schema` is a name under components/schemas or an inline schema.
+
+## What breaks a client
+
+A request may only become more permissive. A response may only promise the same or more. The rule name is the one the tool prints and `contract-cases.json` uses.
+
+| Rule | Request | Response |
+|---|---|---|
+| `required` | Breaking: a field becomes required, or a new required field | Breaking: a field may now be missing. Making it required is safe |
+| `property` | Breaking: a field or parameter is removed. A new optional field is safe | Breaking: a field is removed. A new field is safe, because clients must ignore fields they do not know |
+| `enum` | Breaking: a value is no longer accepted. A new value is safe | Breaking: a new value can be returned. Dropping a value is safe |
+| `nullable` | Breaking: null is no longer accepted | Breaking: null can now be returned |
+| `money` | Breaking: the unit in `x-unit` changes or disappears. Writing it down for the first time is safe | Same |
+| `date` | Breaking: a date becomes a timestamp, or the reverse | Same |
+| `type`, `range` | Breaking: another type or a tighter limit | Breaking: another type or a looser limit |
+| `error` | – | Breaking: an operation gets a new status or a status gets a new code. Dropping an error is safe |
+| `operation` | Breaking: path, method or operationId changes, or the sign-in a client uses today is no longer enough. The scheme itself is compared, not its name. Another way to sign in, or none, is safe | Breaking: a success status is removed |
+| `server` | Breaking: the path in the server address changes, such as /v1 to /v2 | – |
+| `other` | Every remaining difference, such as pattern, allOf, a default, the way a parameter is written, callbacks and links. Treat it as breaking until someone has reviewed it | Same |
+
+These changes are never breaking by themselves, but they need a new version: another host in the server address, `deprecated`, extensions other than `x-unit`, and an additional optional parameter, media type or response header. The path belongs to the contract because a client adds it to every call. The host is a setting that each installation chooses, for example a local mock. Announce a move of a production host separately.
+
+- **Missing and null are different.** Prefer a required field that may be null over an optional one, and say in its description what null means.
+- **Money** is an integer in the smallest unit the business uses. Name it in `x-unit`, for example IDR for whole rupiah. Never change the unit of an existing field. Add a new field.
+- **Dates** use `format: date` for a calendar day and `format: date-time` with an offset for a moment. Say who decides the business day.
+- **Errors** carry a stable code. Text for people belongs to the client. Name every code a status can return in its description or show it in an example, because the comparison reads them there. State the order of the checks, so that two servers give the same answer.
+- **`additionalProperties: false`** in a response catches mistakes in examples and fixtures. A running client must still ignore unknown fields.
+
+The tool never stays silent about a difference it does not know. It reports it as `other` or asks for a new version. Only these are left out, and `compare` says so when they are all that differs:
+
+- Text: description, summary, title, tags, externalDocs, the info section and the description of a sign-in right.
+- Examples, except for new error codes in them.
+- Components that no operation uses, and the OpenAPI patch version.
+
+The tool compares structure. It cannot see a changed meaning behind the same schema, such as a new rounding rule, a different order of checks or a business rule in a description. Treat such a change as breaking and raise the version by hand.
+
+## Version numbers
+
+| Change since the accepted version | From 1.0.0 | Below 1.0.0 |
+|---|---|---|
+| Breaking | 1.4.2 → 2.0.0 | 0.4.2 → 0.5.0 |
+| Compatible | 1.4.2 → 1.5.0 | 0.4.2 → 0.4.3 |
+| Text and examples only, no new error code | Not needed | Not needed |
+
+## Accept a version
+
+1. Edit `openapi.yaml` and raise its version. Update the fixtures, mock, tests and trace table in the same change.
+2. Run `compare` with the accepted file and put the list of breaking changes in the pull request.
+3. Agree on it with whoever builds the client and the server.
+4. Copy `openapi.yaml` over `openapi.accepted.yaml` and run the check again. A changed accepted file in a diff means a new baseline, so review it as a decision.
+
+While both files differ, the lower version stays the baseline and the higher one is a proposal.
+
+## Limits
+
+Only OpenAPI 3.0 is supported. References to other files and recursive schemas stop the check with a message. A renamed path parameter counts as a removed operation. A matching contract says nothing about a running server. Provider tests cover that.
