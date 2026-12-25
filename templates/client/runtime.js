@@ -44,10 +44,10 @@ function connect(operations, shapes, server, options = {}) {
   /** Whether a value is what its type in api.d.ts promises, with whole numbers and dates that can be read. Fields that the contract does not know are fine. */
   function fits(shape, value) {
     if (shape.named) return fits(shapes[shape.named], value);
-    if (shape.enum) return shape.enum.includes(value);
-    if (value === null) return !!shape.nullable || !Object.keys(shape).length;
-    const kind = Array.isArray(value) ? "array" : typeof value;
-    if (shape.type && (shape.type === "integer" ? !Number.isInteger(value) : shape.type !== kind)) return false;
+    if (shape.enum && !shape.enum.includes(value)) return false;
+    // Null passes the type next to "nullable". The parts of any and all still decide for themselves.
+    const kind = value === null ? "null" : Array.isArray(value) ? "array" : typeof value;
+    if (shape.type && !(kind === "null" && shape.nullable) && (shape.type === "integer" ? !Number.isInteger(value) : shape.type !== kind)) return false;
     if (kind === "string" && shape.format && !(DATES[shape.format].test(value) && !Number.isNaN(Date.parse(value)))) return false;
     if (kind === "array" && shape.items && !value.every((item) => fits(shape.items, item))) return false;
     if (kind === "object") {

@@ -105,6 +105,8 @@ The runtime inside `api.js` comes from [templates/client/](../templates/client/)
 ## Limits
 
 - OpenAPI 3.0 with JSON, as [the contract check](CONTRACTS.md#limits) reads it. Other content, cookie parameters, redirects and unusual ways to write a parameter stop with a message.
+- `nullable` and `properties` need a `type` next to them, otherwise the generator stops. To allow null for a reference, write `nullable: true` into the schema that is referred to, and reach it through `allOf`, `oneOf` or `anyOf`.
+- A leap second in a date-time, such as 23:59:60Z, counts as unreadable, because a browser cannot read it.
 - `readOnly` and `writeOnly` are not applied. Use two schemas.
 - Ranges, lengths and patterns of an answer are not checked, and neither are rules between fields, such as a paid order without a collector. [Contract cases](CONTRACTS.md) and [provider tests](PROVIDER_TESTS.md) cover those.
 - No cache, no automatic repeat and no offline queue. Each of them is a decision of the product.

@@ -6,6 +6,8 @@ import { createServer, request } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { resolve } from "../contract/compare.mjs";
+import { reader } from "../contract/read.mjs";
 import { generate } from "./client.mjs";
 import { serve } from "./serve.mjs";
 
@@ -95,6 +97,8 @@ const tests = {
       [/operationId readBook is used twice/, (d) => { d.paths["/books"].get.operationId = "readBook"; }],
       [/has no operationId/, (d) => { delete read(d).operationId; }],
       [/schema odd-name cannot/, (d) => { d.components.schemas["odd-name"] = { type: "string" }; }],
+      [/nullable needs a type/, (d) => { d.components.schemas.Book.properties.due = { nullable: true, allOf: [{ $ref: "#/components/schemas/Paper" }] }; }],
+      [/properties need type: object/, (d) => { delete d.components.schemas.Paper.type; }],
       [/recursive schema/, (d) => { d.components.schemas.Book.properties.next = { $ref: "#/components/schemas/Book" }; }],
     ]) assert.throws(() => generate(contract(change)), says);
     assert.throws(() => generate(contract(), { global: "not a name" }), /cannot be the name/);
@@ -143,7 +147,7 @@ const tests = {
   },
 
   async "one of, all of, null and free fields are checked as the types say"() {
-    const one = (schema) => load(generate(contract((d) => { d.paths["/books"].get.responses[200] = media(schema); })));
+    const one = (schema) => load(generate(contract((d) => { d.paths["/books"].get.responses[200] = media(schema); d.components.schemas.Maybe = { type: "object", nullable: true, required: ["n"], properties: { n: { type: "integer" } } }; })));
     const time = { type: "string", format: "date-time" }, paper = { kind: "PAPER", pages: 1 };
     for (const [schema, good, bad] of [
       [{ oneOf: [{ $ref: "#/components/schemas/Paper" }, { type: "string" }] }, [paper, "x"], [1, { kind: "PAPER" }, { ...paper, kind: "TAPE" }]],
@@ -152,11 +156,62 @@ const tests = {
       [{ type: "object", required: ["n"], properties: { n: { type: "integer" } }, additionalProperties: { type: "string" } }, [{ n: 1, x: "y" }], [{ n: 1, x: 2 }]],
       [{ type: "string", nullable: true, enum: ["a", null] }, ["a", null], ["b"]],
       [{}, [null, 1, "x", [], {}], []],
+      ...["allOf", "oneOf", "anyOf"].flatMap((kind) => [
+        [{ [kind]: [{ $ref: "#/components/schemas/Maybe" }] }, [null, { n: 1 }], [{}, { n: "1" }, "x", 1, []]],
+        [{ [kind]: [{ $ref: "#/components/schemas/Paper" }] }, [paper], [null, {}]],
+        [{ type: "object", required: ["buyer"], properties: { buyer: { [kind]: [{ [kind]: [{ $ref: "#/components/schemas/Maybe" }] }] } } }, [{ buyer: null }, { buyer: { n: 1 } }], [{}, null, { buyer: {} }]],
+        [{ type: "array", items: { [kind]: [{ $ref: "#/components/schemas/Maybe" }] } }, [[null, { n: 1 }]], [[1], null]],
+      ]),
+      [{ allOf: [{ $ref: "#/components/schemas/Maybe" }, { type: "object" }] }, [{ n: 1 }], [null]],
+      [{ type: "object", nullable: true, allOf: [{ $ref: "#/components/schemas/Paper" }] }, [paper], [null]],
+      [{ oneOf: [{ $ref: "#/components/schemas/Paper" }, { type: "integer", nullable: true }] }, [null, 1, paper], ["1", {}]],
+      [{ type: "string", enum: ["a", null] }, ["a"], [null, "b"]],
     ]) {
       const { createClient } = await one(schema), kind = async (body) => (await createClient({ fetch: async () => json(200, JSON.stringify(body)) }).listBooks()).kind;
       for (const body of good) assert.equal(await kind(body), "ok", JSON.stringify([schema, body]));
       for (const body of bad) assert.equal(await kind(body), "unknown", JSON.stringify([schema, body]));
     }
+  },
+
+  async "the client and the contract validator agree on made-up schemas and answers"() {
+    let seed = 12; // always the same schemas
+    const dice = (n) => { seed = (seed * 48271) % 2147483647; return seed % n; }, pick = (list) => list[dice(list.length)], maybe = () => (dice(2) ? { nullable: true } : {});
+    const simple = [() => ({ type: "string" }), () => ({ type: "integer" }), () => ({ type: "number" }), () => ({ type: "boolean" }), () => ({ type: "string", enum: ["a", "b", null] }), () => ({ type: "string", format: "date" })];
+    const make = (deep) => (deep && dice(3) ? pick([
+      () => ({ type: "array", items: make(deep - 1), ...maybe() }),
+      () => ({ type: "object", required: dice(2) ? ["a"] : ["b"], properties: { a: make(deep - 1), b: make(deep - 1) }, ...maybe() }),
+      () => ({ type: "object", additionalProperties: make(deep - 1), ...maybe() }),
+      () => ({ allOf: [make(deep - 1), make(deep - 1)] }), () => ({ anyOf: [make(deep - 1), make(deep - 1)] }), () => ({ allOf: [make(deep - 1)] }), () => ({ anyOf: [make(deep - 1)], allOf: [make(deep - 1)] }),
+      () => ({ $ref: `#/components/schemas/N${dice(6)}` }), () => ({}),
+    ])() : { ...pick(simple)(), ...maybe() });
+    const value = (deep) => pick([() => null, () => "a", () => "2027-01-08", () => 1, () => 1.5, () => true, ...(deep ? [() => [value(deep - 1), value(deep - 1)], () => [], () => ({ a: value(deep - 1), b: value(deep - 1) }), () => ({ b: value(deep - 1) }), () => ({})] : [])])();
+    /** A value that has a fair chance to match. */
+    const like = (s, doc) => {
+      if (s.$ref) return like(doc.components.schemas[s.$ref.split("/").pop()], doc);
+      if (!dice(8)) return value(1);
+      if (s.nullable && !dice(3)) return null;
+      if (s.enum) return pick(s.enum);
+      if (s.type === "array") return [like(s.items, doc), like(s.items, doc)];
+      if (s.type === "object") return Object.fromEntries((s.properties ? Object.keys(s.properties) : ["x"]).map((k) => [k, like(s.properties?.[k] || s.additionalProperties, doc)]));
+      return s.type ? { string: s.format ? "2027-01-08" : "a", integer: 1, number: 1.5, boolean: true }[s.type] : like(pick(s.allOf || s.anyOf || [{ type: "integer" }]), doc);
+    };
+    const doc = contract((d) => {
+      for (let i = 0; i < 6; i++) d.components.schemas[`N${i}`] = { type: "object", required: ["a"], properties: { a: pick(simple)() }, ...maybe() };
+      for (let i = 0; i < 300; i++) d.paths[`/made/${i}`] = { get: { operationId: `made${i}`, responses: { 200: media(make(3)) } } };
+    });
+    const { compiler } = await reader(), compile = compiler(), plain = resolve(doc), { createClient } = await load(generate(doc)), count = { ok: 0, unknown: 0, nulls: 0 };
+    let body;
+    const api = createClient({ fetch: async () => json(200, JSON.stringify(body)) });
+    for (let i = 0; i < 300; i++) {
+      const schema = doc.paths[`/made/${i}`].get.responses[200].content["application/json"].schema, valid = compile(plain.paths[`/made/${i}`].get.responses[200].content["application/json"].schema);
+      for (let n = 0; n < 12; n++) {
+        body = n ? (n < 9 ? like(schema, doc) : value(2)) : null;
+        const { kind } = await api[`made${i}`]();
+        assert.equal(kind, valid(body) ? "ok" : "unknown", JSON.stringify([schema, body]));
+        count[kind]++; if (body === null && kind === "ok") count.nulls++;
+      }
+    }
+    assert.ok(count.ok > 500 && count.unknown > 500 && count.nulls > 50, JSON.stringify(count));
   },
 
   async "a redirect is no answer, and nothing is sent to the other address"() {
@@ -220,7 +275,8 @@ const tests = {
     const found = existsSync(tsc) ? JSON.parse(readFileSync(join(tsc, "package.json"))).version : "nothing";
     assert.equal(found, pin, "Install TypeScript for this check from the repository root: npm ci --prefix tools/typescript --ignore-scripts");
     const compile = (dir) => { const r = spawnSync(process.execPath, [join(tsc, "bin/tsc"), "-p", dir], { encoding: "utf8" }); return r.stdout + r.stderr; };
-    for (const [name, text] of Object.entries(generate(contract()))) put(`types/${name}`, text);
+    const nulls = (d) => { d.components.schemas.Maybe = { type: "object", nullable: true, required: ["n"], properties: { n: { type: "integer" } } }; Object.assign(d.components.schemas.Paper.properties, { buyer: { allOf: [{ $ref: "#/components/schemas/Maybe" }] }, seller: { anyOf: [{ $ref: "#/components/schemas/Maybe" }, { type: "string" }] }, both: { allOf: [{ $ref: "#/components/schemas/Maybe" }, { type: "object" }] } }); };
+    for (const [name, text] of Object.entries(generate(contract(nulls)))) put(`types/${name}`, text);
     put("types/tsconfig.json", JSON.stringify({ compilerOptions: { strict: true, noEmit: true, target: "es2022", module: "es2022", moduleResolution: "bundler", lib: ["es2022", "dom"], types: [] }, include: ["*.ts"] }));
     // Each line below @ts-expect-error has to be an error, or the compiler reports the comment itself.
     put("types/use.ts", `import { createClient, follow, type Schemas } from "./api.js";
@@ -243,6 +299,11 @@ export async function use() {
   // @ts-expect-error no such kind
   api.addBook({ body: { kind: "TAPE", pages: 3 } });
   api.addBook({ body: { kind: "PAPER", pages: 3, due: "2027-01-08" } });
+  const none: Schemas.Paper = { kind: "PAPER", pages: 1, buyer: null, seller: null };
+  // @ts-expect-error one of the two parts does not allow null
+  none.both = null;
+  // @ts-expect-error not a buyer
+  none.buyer = "x";
   const added = await api.addBook({ body: { kind: "PAPER", pages: 3 } });
   if (added.kind === "refused") { const code: "TAKEN" = added.code; const status: 409 = added.status; void [code, status]; }
   await api.listBooks();

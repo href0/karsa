@@ -20,18 +20,24 @@ const NAMED = "x-named"; // where a resolved schema came from, so that types kee
 /** The TypeScript type of a schema. comment() puts the limits of a field into words. */
 function type(schema, top = false) {
   if (!top && schema[NAMED]) return `Schemas.${schema[NAMED]}`;
-  if (schema.enum) return union(schema.enum.map((value) => (value !== null && typeof value === "object" ? "unknown" : text(value))));
-  const own = [];
-  if (schema.type === "string") own.push("string");
+  // The contract check refuses the first one too. The second one would let any text or number through.
+  if (schema.nullable && !schema.type) throw new Error("nullable needs a type next to it. To allow null for a reference, write it into the schema that is referred to");
+  if (schema.properties && !schema.type) throw new Error("properties need type: object next to them");
+  const own = [], values = allowed(schema);
+  if (values) own.push(`(${union(values.map((value) => (value !== null && typeof value === "object" ? "unknown" : text(value))))})`);
+  else if (schema.type === "string") own.push("string");
   else if (schema.type === "integer" || schema.type === "number") own.push("number");
   else if (schema.type === "boolean") own.push("boolean");
   else if (schema.type === "array") { const item = type(schema.items || {}); own.push(/^[\w.]+$/.test(item) ? `${item}[]` : `(${item})[]`); }
-  else if (schema.type === "object" || schema.properties) own.push(object(schema));
+  else if (schema.type === "object") own.push(object(schema));
+  if (schema.nullable && !values && own.length) own[0] = `(${own[0]} | null)`;
   for (const kind of ["oneOf", "anyOf"]) if (schema[kind]) own.push(`(${union(schema[kind].map((s) => type(s)))})`);
   for (const s of schema.allOf || []) own.push(`(${type(s)})`);
-  const found = own.join(" & ").replace(/^\(([^()&]*)\)$/, "$1") || "unknown";
-  return schema.nullable && found !== "unknown" ? `${found.includes(" & ") ? `(${found})` : found} | null` : found;
+  return own.length === 1 ? own[0].replace(/^\(([^]*)\)$/, "$1") : own.join(" & ") || "unknown";
 }
+
+/** The values of an enum that its type lets through, or undefined without an enum. */
+const allowed = (schema) => schema.enum?.filter((value) => value !== null || !schema.type || schema.nullable);
 
 function object({ properties = {}, required = [], additionalProperties: more }) {
   const names = [...new Set([...Object.keys(properties), ...required])], open = more !== undefined && more !== false;
@@ -44,9 +50,9 @@ function object({ properties = {}, required = [], additionalProperties: more }) 
 /** The part of a schema that its type promises, for the check at run time. `use` learns which named schemas are needed. */
 function shape(schema, use, top = false) {
   if (!top && schema[NAMED]) { use(schema[NAMED]); return { named: schema[NAMED] }; }
-  if (schema.enum) return schema.enum.some((value) => value !== null && typeof value === "object") ? {} : { enum: schema.enum };
-  const inner = (s) => shape(s, use), { properties, additionalProperties: more } = schema, found = {};
-  if (schema.type || properties) found.type = schema.type || "object";
+  const inner = (s) => shape(s, use), { type: kind, properties, additionalProperties: more } = schema, found = {}, values = allowed(schema);
+  if (values && !values.some((value) => value !== null && typeof value === "object")) found.enum = values;
+  else if (kind) Object.assign(found, { type: kind }, schema.nullable && { nullable: true });
   if (schema.type === "string" && ["date", "date-time"].includes(schema.format)) found.format = schema.format;
   if (schema.items) found.items = inner(schema.items);
   if (found.type === "object") {
@@ -57,7 +63,7 @@ function shape(schema, use, top = false) {
   const any = schema.oneOf || schema.anyOf;
   if (any) found.any = any.map(inner);
   if (schema.allOf || (schema.oneOf && schema.anyOf)) found.all = [...(schema.allOf || []).map(inner), ...(schema.oneOf && schema.anyOf ? [{ any: schema.anyOf.map(inner) }] : [])];
-  return schema.nullable && Object.keys(found).length ? { ...found, nullable: true } : found;
+  return found;
 }
 
 /** Limits that a type cannot hold, in words. */

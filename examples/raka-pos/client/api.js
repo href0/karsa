@@ -13,7 +13,7 @@ const OPERATIONS = {
 };
 
 const SHAPES = {
-  "Order": {"type":"object","required":["id","customer_id","status","payment","total","change","due_date","paid_by","paid_at"],"properties":{"id":{"type":"integer"},"customer_id":{"type":"string","nullable":true},"status":{"enum":["DRAFT","PROCESSING","SHIPPED"]},"payment":{"enum":["UNPAID","CREDIT","PAID"]},"total":{"type":"integer"},"change":{"type":"integer"},"due_date":{"type":"string","format":"date","nullable":true},"paid_by":{"type":"string","nullable":true},"paid_at":{"type":"string","format":"date-time","nullable":true}}},
+  "Order": {"type":"object","required":["id","customer_id","status","payment","total","change","due_date","paid_by","paid_at"],"properties":{"id":{"type":"integer"},"customer_id":{"type":"string","nullable":true},"status":{"enum":["DRAFT","PROCESSING","SHIPPED"]},"payment":{"enum":["UNPAID","CREDIT","PAID"]},"total":{"type":"integer"},"change":{"type":"integer"},"due_date":{"type":"string","nullable":true,"format":"date"},"paid_by":{"type":"string","nullable":true},"paid_at":{"type":"string","nullable":true,"format":"date-time"}}},
   "Error": {"type":"object","required":["code"],"properties":{"code":{"enum":["INVALID_REQUEST","UNAUTHENTICATED","FORBIDDEN","NOT_FOUND","INVALID_STATE","INVALID_PAYMENT"]}}},
 };
 
@@ -63,10 +63,10 @@ function connect(operations, shapes, server, options = {}) {
   /** Whether a value is what its type in api.d.ts promises, with whole numbers and dates that can be read. Fields that the contract does not know are fine. */
   function fits(shape, value) {
     if (shape.named) return fits(shapes[shape.named], value);
-    if (shape.enum) return shape.enum.includes(value);
-    if (value === null) return !!shape.nullable || !Object.keys(shape).length;
-    const kind = Array.isArray(value) ? "array" : typeof value;
-    if (shape.type && (shape.type === "integer" ? !Number.isInteger(value) : shape.type !== kind)) return false;
+    if (shape.enum && !shape.enum.includes(value)) return false;
+    // Null passes the type next to "nullable". The parts of any and all still decide for themselves.
+    const kind = value === null ? "null" : Array.isArray(value) ? "array" : typeof value;
+    if (shape.type && !(kind === "null" && shape.nullable) && (shape.type === "integer" ? !Number.isInteger(value) : shape.type !== kind)) return false;
     if (kind === "string" && shape.format && !(DATES[shape.format].test(value) && !Number.isNaN(Date.parse(value)))) return false;
     if (kind === "array" && shape.items && !value.every((item) => fits(shape.items, item))) return false;
     if (kind === "object") {
