@@ -85,6 +85,13 @@ The [upstream adapter](UPSTREAM.md) and [decision log](DECISIONS.md) record the 
 - **Still open** — A race against a real service, HTTP, screen readers, touch, Safari and Firefox.
 - **Next** — #14 and #20 can use this example. #18 can copy the revised templates.
 
+## Trace check and impact report · #14 · 2026-12-25
+
+- **Done** — [Trace rules](TRACEABILITY.md) and a generic check in `tools/trace/`, required by `scripts/check.py`. `impact` lists what one ID touches.
+- **Examples corrected** — Raka now has [TESTS.md](../examples/raka-pos/TESTS.md), and SCR-05 is left out with a reason. The clinic row for BR-06 now names listSlots, which its front desk screen already listed.
+- **Still open** — A reworded rule behind the same ID needs a reviewer. Lereng has no Fixture column, because its files are generated from studio code.
+- **Next** — #18 can call both commands with `--json`. #15 can use `impact` for its rehearsal.
+
 ## Cold start
 
 Use the GitHub connector to read main, the selected issue, its newest comments and linked PRs. With a local checkout and authenticated GitHub CLI, the equivalent checks include

@@ -41,3 +41,11 @@ The owner stated on 25 December 2026 that Karsa takes its philosophy from the wo
 The owner chose on 25 December 2026 that the contract check uses existing validators and is a required part of `scripts/check.py`. An optional check could be skipped unnoticed. A parser and validator written here would need no installation, but Karsa would have to maintain them and prove them right. The cost is one `npm ci` per clone, nine packages of about 5 MB in an ignored folder. The packages and their purpose are Ajv with its draft-04 and format add-ons for JSON Schema, yaml for reading the files, and @apidevtools/openapi-schemas for the official OpenAPI 3.0 schema. The lock pins every version and hash.
 
 The comparison of two versions is Karsa code, because its rules are a project policy. See [the contract rules](CONTRACTS.md). Reconsider when a project needs OpenAPI 3.1.
+
+## ADR-012 · The trace table decides links, home files decide meaning
+
+Links between IDs appeared in several files, and a deleted test or a renamed operation passed unnoticed. Since [#14](https://github.com/href0/karsa/issues/14) each ID has one home file, and TRACEABILITY.md alone decides which IDs belong together. A generic check in `tools/trace/` is a required part of `scripts/check.py`. See [the trace rules](TRACEABILITY.md).
+
+**Alternatives considered.** A separate file with all links as data would be easier to read by a script, but people would maintain the same links twice. Deriving links from every mention in the text needs no table, but a sentence that only refers to a rule would then count as a link.
+
+**Consequences.** An ID that no row can link needs a written reason. A missing home file fails unless PRD.md records it as omitted. The check reads the contract with the same code as [the contract check](CONTRACTS.md), so it needs the same packages and adds none.

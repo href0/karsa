@@ -42,9 +42,3 @@ The sources disagree or are silent on these points. The current rule describes w
 | OQ-08 | How many orders and users, what response time, how much downtime and data loss are acceptable, and how long are records kept? | Not set | Product owner | NFR-03 to NFR-06 | Choosing a production host |
 | OQ-10 | Is an order overdue from the day after its due date? Only the studio shows Terlambat | Derived label on that day, never stored | Product owner | SCR-04 | Adding receivables to the contract |
 | OQ-11 | May any cashier act on any order? The studio shows one shop, Bandung Pusat. No source mentions branches | One shop, permission by role only | Product owner | Role matrix | A second shop |
-
-## Omitted sections
-
-| Section | Reason | Add it when |
-|---|---|---|
-| TESTS.md | TC-01 to TC-08 are executable in [check.py](../../scripts/check.py) and listed in the [trace table](TRACEABILITY.md) | A test needs a manual step or a real provider |
