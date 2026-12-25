@@ -22,11 +22,14 @@ One feature needs about a quarter of the text in this folder. Read [the review r
 |---|---|---|
 | 1. Scope and rules | [oracle](../../skills/karsa-oracle/SKILL.md), [product](../../skills/karsa-product/SKILL.md) | `PRD.md` |
 | 2. States, roles, errors | [domain](../../skills/karsa-domain/SKILL.md) | `DOMAIN.md` |
-| 3. API | [contract](../../skills/karsa-contract/SKILL.md) | `openapi.yaml`, `contract-cases.json` |
-| 4. Look | [invoker](../../skills/karsa-invoker/SKILL.md), [design-system](../../skills/karsa-design-system/SKILL.md) | `DESIGN.md`, `tokens.json` |
-| 5. Mock and prototype | [mock](../../skills/karsa-mock/SKILL.md), [prototype](../../skills/karsa-prototype/SKILL.md), [the Prototype part](../../studio/README.md#prototype) of the studio guide | `fixtures.json`, `blueprint/mock.js`, `blueprint/views.js` |
-| 6. Tests and links | [testing](../../skills/karsa-testing/SKILL.md) | `TESTS.md`, `TRACEABILITY.md` |
-| 7. Work packages | [planning](../../skills/karsa-planning/SKILL.md), [handoff](../../skills/karsa-handoff/SKILL.md) | `HANDOFF.md` |
+| 3. Languages, storage, folders, limits | [architecture](../../skills/karsa-architecture/SKILL.md) | `ARCHITECTURE.md` |
+| 4. API | [contract](../../skills/karsa-contract/SKILL.md) | `openapi.yaml`, `contract-cases.json`, then its copy `openapi.accepted.yaml` |
+| 5. Look | [invoker](../../skills/karsa-invoker/SKILL.md), [design-system](../../skills/karsa-design-system/SKILL.md) | `DESIGN.md`, `tokens.json` |
+| 6. Mock and prototype | [mock](../../skills/karsa-mock/SKILL.md), [prototype](../../skills/karsa-prototype/SKILL.md), [the Prototype part](../../studio/README.md#prototype) of the studio guide | `fixtures.json`, `blueprint/mock.js`, `blueprint/views.js` |
+| 7. Tests and links | [testing](../../skills/karsa-testing/SKILL.md) | `TESTS.md`, `TRACEABILITY.md` |
+| 8. Work packages | [planning](../../skills/karsa-planning/SKILL.md), [handoff](../../skills/karsa-handoff/SKILL.md) | `HANDOFF.md` |
+
+After each step run `node studio/build.mjs .`, then `node cli/main.mjs check .`. The open prompts of that step are gone, and after step 8 the check ends with code 0.
 
 Delete what does not apply, by [the list of what can be left out](../../templates/README.md#what-can-be-left-out). Open a guide in `docs/` only when a skill sends you there for something that you are doing. Before changing a rule, list what it touches and keep its ID.
 

@@ -74,6 +74,8 @@
   const examples = (n) => `${n} ${n === 1 ? "example" : "examples"}`;
   for (const f of Object.keys(FILTERS)) $(f).replaceChildren(new Option("All", ""), ...choices(f).map((v) => new Option(labelOf(f, v), v)));
   $("cards").innerHTML = GALLERY.map((x) => `<li>${cardOf(x)}</li>`).join("");
+  // A web address serves Markdown as plain text, so there the descriptions open on GitHub. From disk and on a local server they stay in this checkout.
+  if (location.protocol === "https:") for (const a of document.querySelectorAll('a[href$=".md"]')) a.href = `https://github.com/href0/karsa/blob/main/examples/${a.getAttribute("href")}`;
 
   const asked = () => Object.fromEntries(fields.map((f) => [f, $(f).value.trim()]));
   const named = (f, v) => (f === "q" ? `“${v}”` : `the ${FILTERS[f].toLowerCase()} ${labelOf(f, v)}`);
