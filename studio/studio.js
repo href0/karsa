@@ -27,7 +27,8 @@ const Studio = (() => {
     return (arr ? "[" : "{") + "\n" + ent.map(([k, x]) => n + key(k) + pretty(x, n)).join(",\n") + "\n" + ind + (arr ? "]" : "}");
   }
   const code = (v) => `<pre class="k-code">${esc(typeof v === "string" ? v : pretty(v))}</pre>`;
-  const chip = (id, t = id) => `<span class="k-id" data-id="${id}">${t}</span>`;
+  const plain = (html) => html.replace(/&(?:amp|lt|gt|quot|#39);/g, (c) => ({ "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" })[c]);
+  const chip = (id, t = id) => `<span class="k-id" data-id="${esc(id)}">${esc(t)}</span>`;
   const chips = (ids) => ids.map((i) => chip(i)).join(" ");
 
   /* Colors and sizes. A changed token lives in S.tok until it is reset. */
@@ -40,10 +41,14 @@ const Studio = (() => {
   const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
   const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
   const isHex = (s) => /^#[0-9a-f]{6}$/i.test(s);
-  const minOf = (k) => COLOR()[k].min || MIN;
   const dec = (n) => String(n).replace(".", T.decimal);
   const vars = (get, d) => Object.keys(COLOR()).map((k) => `${cssName(k)}:${get(k, d)}`).join(";") + ";" + Object.keys(DIM()).map((k) => `${cssName(k)}:${get(k)}px`).join(";");
-  const ratio = (k, d) => { const on = COLOR()[k].on; return on ? contrast(tokVal(k, d), tokVal(on, d)) : 0; };
+  /* A color names what it is used with: `on` for one other color, or `pairs` with a target for each. */
+  const pairsOf = (k) => COLOR()[k].pairs || (COLOR()[k].on ? [{ on: COLOR()[k].on, min: MIN }] : []);
+  const ratio = (k, on, d) => contrast(tokVal(k, d), tokVal(on, d));
+  const tight = (k, d) => pairsOf(k).map((p) => ({ ...p, r: ratio(k, p.on, d) })).sort((a, b) => a.r / a.min - b.r / b.min)[0]; // the pair closest to its target, or below it
+  const allPairs = () => { const seen = new Set(); return Object.keys(COLOR()).flatMap((k) => pairsOf(k).map((p) => ({ k, ...p }))).filter(({ k, on, min }) => { const key = [k, on].sort().join(" ") + min; return !seen.has(key) && seen.add(key); }); };
+  const times = (r) => `${dec((Math.floor(r * 10 + 1e-6) / 10).toFixed(1))} : 1`; // rounded down, so a shown value never claims more than was measured
 
   /* Relations. X.trace is a list of rows, each a list of IDs that belong together. */
   const kindOf = (id) => X.items[id]?.kind || (X.components[id] ? "cmp" : "");
@@ -53,15 +58,15 @@ const Studio = (() => {
   }
 
   /* Boards that every project can use */
-  const swatch = (k, d) => { const v = tokVal(k, d), r = ratio(k, d); return `<div><i style="background:${v}"></i><b>${k}</b><span>${v.toUpperCase()}</span><span>${r ? dec(r.toFixed(1)) + " : 1" : ""}</span></div>`; };
-  const palette = () => { const low = Object.keys(COLOR()).filter((k) => [0, 1].some((d) => ratio(k, d) && ratio(k, d) < minOf(k))); return `<div class="k-two k-pal"><div class="k-tl"><h3>${T.light}</h3>${Object.keys(COLOR()).map((k) => swatch(k, 0)).join("")}</div><div class="k-td"><h3>${T.dark}</h3>${Object.keys(COLOR()).map((k) => swatch(k, 1)).join("")}</div></div><p class="k-note">${T.ratios} ${low.length ? T.ratiosLow(dec(MIN), low.join(", ")) : T.ratiosOk(dec(MIN))}</p>`; };
-  const sizes = () => `<div class="k-dims">${Object.entries(DIM()).map(([k, x]) => `<div><b>${k}</b><span>${tokVal(k)} px</span><small>${x.role}</small></div>`).join("")}</div>`;
+  const swatch = (k, d) => { const v = tokVal(k, d), p = tight(k, d); return `<div><i style="background:${v}"></i><b>${k}</b><span>${v.toUpperCase()}</span><span>${p ? times(p.r) : ""}</span></div>`; };
+  const palette = () => { const all = allPairs().map((p) => ({ ...p, r: [0, 1].map((d) => ratio(p.k, p.on, d)) })), low = all.filter((p) => Math.min(...p.r) < p.min); return `<div class="k-two k-pal"><div class="k-tl"><h3>${T.light}</h3>${Object.keys(COLOR()).map((k) => swatch(k, 0)).join("")}</div><div class="k-td"><h3>${T.dark}</h3>${Object.keys(COLOR()).map((k) => swatch(k, 1)).join("")}</div></div>${all.length ? `<p class="k-note">${low.length ? T.ratiosLow(low.length, all.length) : T.ratiosOk(all.length)}</p><table class="k-tab k-pairs"><thead><tr>${[T.pair, T.target, T.light, T.dark, T.result].map((x) => `<th>${x}</th>`).join("")}</tr></thead><tbody>${all.map((p) => `<tr><td>${T.pairOf(p.k, p.on)}</td><td>${dec(p.min)} : 1</td>${p.r.map((r) => `<td${r < p.min ? ' class="bad"' : ""}>${times(r)}</td>`).join("")}<td>${low.includes(p) ? T.fail : T.pass}</td></tr>`).join("")}</tbody></table>` : ""}`; };
+  const sizes = () => `<div class="k-dims">${Object.entries(DIM()).map(([k, x]) => `<div><b>${k}</b><span>${tokVal(k)} px</span><small>${esc(x.role || "")}</small></div>`).join("")}</div>`;
   const root = (more = "") => `${(X.scope || ".product").slice(1)}${more}`;
   const kit = (id) => {
     const c = X.components[id], all = c.states?.length ? c.states : [T.states];
-    const cell = (s) => `<figure><div class="${root(" k-cell")}">${c.demo(s)}</div><figcaption>${s}</figcaption></figure>`;
+    const cell = (s) => `<figure><div class="${root(" k-cell")}">${c.demo(s)}</div><figcaption>${esc(s)}</figcaption></figure>`;
     const body = c.variants
-      ? `<div class="k-mx" style="--n:${all.length}"><span></span>${all.map((s) => `<b>${s}</b>`).join("")}${c.variants.map(([v, n]) => `<b>${n}</b>${all.map((s) => `<div class="${root(" k-cell")}">${c.demo(s, v)}</div>`).join("")}`).join("")}</div>`
+      ? `<div class="k-mx" style="--n:${all.length}"><span></span>${all.map((s) => `<b>${esc(s)}</b>`).join("")}${c.variants.map(([v, n]) => `<b>${esc(n)}</b>${all.map((s) => `<div class="${root(" k-cell")}">${c.demo(s, v)}</div>`).join("")}`).join("")}</div>`
       : `<div class="k-cells" style="--cw:${c.width}px">${all.map(cell).join("")}</div>`;
     return `<div class="k-doc k-kit"><header>${chip(id)}<h2>${esc(c.title)}</h2>${c.lead ? `<p>${c.lead}</p>` : ""}</header>${body}</div>`;
   };
@@ -69,7 +74,7 @@ const Studio = (() => {
   /* ---------- Page ---------- */
   let V, Wd, I, stage, calm, slim;
   const $ = (id) => document.getElementById(id);
-  const kb = (t, i, a, cls = "", more = {}) => `<button type="button" class="k-b ${t ? "" : "ico"} ${cls}"${attr({ "data-k": a, ...more })}>${i ? ic(i) : ""}${t ? `<span>${t}</span>` : ""}</button>`;
+  const kb = (t, i, a, cls = "", more = {}) => `<button type="button" class="k-b ${t ? "" : "ico"} ${cls}"${attr({ "data-k": a, ...more })}>${i ? ic(i) : ""}${t ? `<span>${esc(t)}</span>` : ""}</button>`;
   const say = (t) => { $("say").textContent = t; };
   const MARK = '<svg class="mk" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 5h18v18H5Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.500 2.500h5v5h-5Zm18 0h5v5h-5Zm-18 18h5v5h-5Zm18 0h5v5h-5Z" fill="currentColor"/><path d="M11 9.500v9M17.500 9.500 11.500 14l6 4.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const shell = () => `<header id="bar">
@@ -78,7 +83,7 @@ const Studio = (() => {
   <h1>${esc(X.name)}<span>${esc(X.tagline || "")}</span></h1>
   <div class="k-seg" role="group" aria-label="${T.mode}"${X.prototype ? "" : ' style="visibility:hidden"'}><button class="k-b" id="mCanvas">${T.canvas}</button><button class="k-b" id="mPlay">${T.play}</button></div>
   <button class="k-b" id="theme"></button>
-  <button class="k-b" id="files" title="${T.filesTitle}" data-k="file:${S.file}">${ic("file-text")}<span>${T.files}</span></button>
+  <button class="k-b" id="files" title="${T.filesTitle}" data-k="file:${esc(S.file)}">${ic("file-text")}<span>${T.files}</span></button>
 </header>
 <main>
   <nav id="tree" aria-label="${T.contents}">
@@ -132,19 +137,19 @@ const Studio = (() => {
     before = null;
     refreshBoards(flagged("tokens")); drawInsp(); boxes();
   }
-  const conText = (c, min) => `${dec(c.toFixed(1))} : 1${c < min ? T.weak(dec(min)) : T.clear}`;
+  const conText = ({ r, min }) => times(r) + (r < min ? T.weak(dec(min)) : min < MIN ? T.enough(dec(min)) : T.clear);
   function tokRowEd(k) {
     if (DIM()[k]) { const { min, max, role } = DIM()[k]; return `<label class="k-dm${changed(k) ? " ch" : ""}" title="${esc(role)}"><b>${k}</b><output>${tokVal(k)} px</output><input type="range" min="${min}" max="${max}" value="${tokVal(k)}" data-t="${k}"></label>`; }
     if (!COLOR()[k]) return "";
-    const v = tokVal(k), c = ratio(k), role = esc(COLOR()[k].role);
-    return `<div class="k-tk${changed(k) ? " ch" : ""}"><input type="color" value="${v.slice(0, 7)}" data-t="${k}" aria-label="${T.colorOf} ${k}"><b title="${k}: ${role}">${k}</b><small class="${c && c < minOf(k) ? "bad" : ""}">${c ? conText(c, minOf(k)) : role}</small><input class="k-hex" data-t="hex:${k}" value="${v.slice(0, 7).toUpperCase()}" maxlength="7" spellcheck="false" aria-label="${T.codeOf} ${k}"></div>`;
+    const v = tokVal(k), p = tight(k), role = esc(COLOR()[k].role || "");
+    return `<div class="k-tk${changed(k) ? " ch" : ""}"><input type="color" value="${v.slice(0, 7)}" data-t="${k}" aria-label="${T.colorOf} ${k}"><b title="${k}: ${role}">${k}</b><small class="${p && p.r < p.min ? "bad" : ""}">${p ? conText(p) : role}</small><input class="k-hex" data-t="hex:${k}" value="${v.slice(0, 7).toUpperCase()}" maxlength="7" spellcheck="false" aria-label="${T.codeOf} ${k}"></div>`;
   }
   const tokActs = () => `<div class="k-act">${kb(T.undo, "undo-2", "undo", "ln", { disabled: !S.undo.length })}${kb(T.reset, "rotate-ccw", "reset", "ln", { disabled: !Object.keys(S.tok).length })}${kb(T.copyTokens, "copy", "copytok", "ln", { disabled: !Object.keys(S.tok).length })}</div>`;
 
   /* ---------- Canvas: layout ---------- */
   const rect = {}, labs = [];
   const isScr = (b) => X.boards[b].kind === "scr";
-  const boardName = (b) => { const x = X.boards[b]; return x.kind === "op" ? `<b>${esc(x.title)}</b>` : `${x.id ? `<b>${x.id}</b> ` : ""}${esc(x.title)}`; };
+  const boardName = (b) => { const x = X.boards[b]; return x.kind === "op" ? `<b>${esc(x.title)}</b>` : `${x.id ? `<b>${esc(x.id)}</b> ` : ""}${esc(x.title)}`; };
   function buildWorld() {
     Wd.innerHTML = '<svg id="wires" aria-hidden="true"></svg>' + Object.entries(X.sections).map(([k, s]) => `<div class="k-sec" data-s="${k}"><div class="k-lab s" data-go="${k}"><b>${esc(s.title)}</b>  ${s.skill || ""}</div></div>`).join("") +
       Object.entries(X.boards).map(([k, b]) => `<div class="k-bw t-${b.kind || "doc"}${b.width < 500 && b.kind === "scr" ? " t-pho" : ""}" data-b="${k}" style="width:${b.width}px"><div class="k-lab" data-go="${k}">${boardName(k)}</div><div class="k-brd"${b.kind === "scr" || b.kind === "cmp" ? ' aria-hidden="true"' : ""}>${b.html()}</div></div>`).join("");
@@ -282,7 +287,7 @@ const Studio = (() => {
     Wd.querySelectorAll(".k-doc [data-id]").forEach((n) => n.classList.toggle("hit", set.has(n.dataset.id)));
     Object.entries(X.boards).forEach(([k, b]) => bw(k).classList.toggle("hit", set.has(boardId(k)) || (!b.kind && !!bw(k).querySelector("[data-id].hit")) || !!b.trace));
     const n = (kind, l) => (l.length ? T.count(l.length, kind) : "");
-    $("imp").innerHTML = `<span>${T.impactOf} ${S.trace}: ${[n("scr", i.scr), n("op", i.op), n("tc", i.tc), n("cmp", cmps)].filter(Boolean).join(", ")}</span>${kb("", "scan", "fithit", "", { "aria-label": T.impactAll, title: T.impactAll })}${kb("", "x", "untrace", "", { "aria-label": T.impactClose, title: `${T.impactClose} (Esc)` })}`;
+    $("imp").innerHTML = `<span>${T.impactOf} ${esc(S.trace)}: ${[n("scr", i.scr), n("op", i.op), n("tc", i.tc), n("cmp", cmps)].filter(Boolean).join(", ")}</span>${kb("", "scan", "fithit", "", { "aria-label": T.impactAll, title: T.impactAll })}${kb("", "x", "untrace", "", { "aria-label": T.impactClose, title: `${T.impactClose} (Esc)` })}`;
     boxes();
   }
   function select(s, { to = false } = {}) {
@@ -332,7 +337,7 @@ const Studio = (() => {
       cam.x -= (e.shiftKey ? e.deltaY : e.deltaX) * k; cam.y -= (e.shiftKey ? 0 : e.deltaY) * k; hover = null; paint();
     }, { passive: false });
     V.addEventListener("pointerdown", (e) => {
-      if (e.target.closest("#dock, #imp")) return;
+      if (e.button > 0 || e.target.closest("#dock, #imp")) return;
       V.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]);
       if (ptr.size === 1) moved = 0; else { moved = 99; pinch = gap2(); }
       cancelAnimationFrame(anim);
@@ -340,6 +345,7 @@ const Studio = (() => {
     V.addEventListener("pointermove", (e) => {
       const was = ptr.get(e.pointerId), o = V.getBoundingClientRect();
       if (!was) { if (e.pointerType !== "mouse" || S.tool === "h" || S.trace) return; const h = hitOf(e.target), n = h?.k === "cmp" ? elOf(h) : h?.k === "board" ? bw(h.id).querySelector(".k-brd") : null; if (n !== hover) { hover = n; boxes(); } return; }
+      if (e.pointerType === "mouse" && !e.buttons) { ptr.delete(e.pointerId); return V.classList.remove("drag"); } // the release happened where the page could not see it
       const dx = e.clientX - was[0], dy = e.clientY - was[1];
       moved += Math.abs(dx) + Math.abs(dy);
       ptr.set(e.pointerId, [e.clientX, e.clientY]);
@@ -389,7 +395,7 @@ const Studio = (() => {
   ];
   function drawTree() {
     const q = $("find").value.trim().toLowerCase(), cur = S.sel?.k === "board" ? S.sel.id : S.sel?.k === "cmp" ? S.sel.b : "", sec = sectionOf(cur) || (S.sel?.k === "sec" && S.sel.id);
-    const row = (key, id, t, on) => `<button type="button" class="k-row${on ? " on" : ""}" data-k="open:${key}"${on ? ' aria-current="true"' : ""}>${id ? `<small>${id}</small>` : ""}<span>${esc(t)}</span></button>`;
+    const row = (key, id, t, on) => `<button type="button" class="k-row${on ? " on" : ""}" data-k="open:${esc(key)}"${on ? ' aria-current="true"' : ""}>${id ? `<small>${esc(id)}</small>` : ""}<span>${esc(t)}</span></button>`;
     if (q) { const r = INDEX.filter((x) => (x.id + " " + x.t + " " + (x.q || "")).toLowerCase().includes(q)).sort((a, b) => (b.id.toLowerCase() === q) - (a.id.toLowerCase() === q)).slice(0, 24); return put($("list"), r.map((x) => row(x.key, x.id, x.t.length > 74 ? x.t.slice(0, 72) + "…" : x.t)).join("") || `<p>${T.noMatch}${X.hint ? " " + esc(X.hint) : ""}</p>`); }
     opened ||= new Set(X.opened || Object.keys(X.sections).slice(0, 1));
     if (sec) opened.add(sec);
@@ -406,12 +412,12 @@ const Studio = (() => {
   }
 
   /* ---------- Inspector ---------- */
-  const idBtn = (id) => `<button type="button" class="k-id" data-k="open:${id}">${id}</button>`;
+  const idBtn = (id) => `<button type="button" class="k-id" data-k="open:${esc(id)}">${esc(id)}</button>`;
   const ids = (t, l) => (l.length ? `<section><h3>${t}</h3><div class="k-ids">${l.map(idBtn).join("")}</div></section>` : "");
   const related = (i, not = []) => ["req", "br", "scr", "op", "tc"].filter((k) => !not.includes(k)).map((k) => ids(T.kinds[k], i[k])).join("");
-  const linked = (html) => html.replace(/<span class="k-id" data-id="([^"]+)">([^<]*)<\/span>/g, (all, id, t) => (X.items[id] || X.components[id] ? idBtn(id) : all));
-  const head = (id, t, p) => `<header>${id ? `<span class="k-id">${id}</span>` : ""}<h2>${esc(t)}</h2>${p ? `<p class="m">${linked(p)}</p>` : ""}</header>`;
-  const fields = (x) => (x.fields || []).filter(([, v]) => v).map(([k, v]) => `<section>${k ? `<h3>${k}</h3>` : ""}<p>${linked(v)}</p></section>`).join("");
+  const linked = (html) => html.replace(/<span class="k-id" data-id="([^"]+)">([^<]*)<\/span>/g, (all, id) => (X.items[plain(id)] || X.components[plain(id)] ? idBtn(plain(id)) : all));
+  const head = (id, t, p) => `<header>${id ? `<span class="k-id">${esc(id)}</span>` : ""}<h2>${esc(t)}</h2>${p ? `<p class="m">${linked(p)}</p>` : ""}</header>`;
+  const fields = (x) => (x.fields || []).filter(([, v]) => v).map(([k, v]) => `<section>${k ? `<h3>${esc(k)}</h3>` : ""}<p>${linked(v)}</p></section>`).join("");
   function pTokens() {
     return [T.tokens, `<div class="k-in">${head("", T.tokens, T.tokensLead)}${tokActs()}${Object.keys(DIM()).length ? `<section><h3>${T.sizes}</h3>${Object.keys(DIM()).map(tokRowEd).join("")}</section>` : ""}<section><h3>${T.colors(S.theme)}</h3>${Object.keys(COLOR()).map(tokRowEd).join("")}</section></div>`];
   }
@@ -420,7 +426,7 @@ const Studio = (() => {
     const uses = [...Wd.querySelectorAll(`.k-bw.t-scr [data-c="${id}"]`)].map((n) => n.closest(".k-bw").dataset.b).filter((b) => !X.boards[b].ref), at = [...new Set(uses.map(boardId))].sort();
     const view = (w, st = "") => `<div class="${root(" k-cell")}" style="width:${c.width}px;zoom:${Math.min(1, w / c.width).toFixed(3)};${st}">${c.demo(s)}</div>`;
     const pre = !c.demo ? "" : tok.some(changed) ? `<div class="k-cmp"><div>${view(116, esc(vars(baseVal, S.theme)))}<small>${T.before}</small></div><div>${view(116)}<small>${T.after}</small></div></div>` : view(254);
-    return [`${id} ${c.title}`, `<div class="k-in">${head(id, c.title, c.lead)}${pre ? `<section><div class="k-pre" aria-hidden="true">${pre}</div></section>` : ""}${states.length > 1 ? `<section><h3>${T.states}</h3><div class="k-st">${states.map((x, i) => `<button type="button" class="${i === k ? "on" : ""}" data-k="state:${id}:${i}" aria-pressed="${i === k}">${x}</button>`).join("")}</div></section>` : ""}${fields(c)}${tok.length ? `<section><h3>${T.tokensUsed}</h3>${tok.map(tokRowEd).join("")}</section>${tokActs()}` : ""}${at.length ? ids(T.usedAt(uses.length), at) : ""}${ids(T.boundTo, c.rules || [])}</div>`];
+    return [`${id} ${c.title}`, `<div class="k-in">${head(id, c.title, c.lead)}${pre ? `<section><div class="k-pre" aria-hidden="true">${pre}</div></section>` : ""}${states.length > 1 ? `<section><h3>${T.states}</h3><div class="k-st">${states.map((x, i) => `<button type="button" class="${i === k ? "on" : ""}" data-k="state:${id}:${i}" aria-pressed="${i === k}">${esc(x)}</button>`).join("")}</div></section>` : ""}${fields(c)}${tok.length ? `<section><h3>${T.tokensUsed}</h3>${tok.map(tokRowEd).join("")}</section>${tokActs()}` : ""}${at.length ? ids(T.usedAt(uses.length), at) : ""}${ids(T.boundTo, c.rules || [])}</div>`];
   }
   function pScr(k) {
     const id = boardId(k), s = X.items[id], i = impact(id), used = [...new Set([...bw(k).querySelectorAll("[data-c]")].map((n) => n.dataset.c))].filter((c) => X.components[c]).sort();
@@ -428,7 +434,7 @@ const Studio = (() => {
   }
   function pOp(id) {
     const o = X.items[id], n = Math.min(S.ex[id] || 0, Math.max(0, o.examples.length - 1)), r = o.examples[n]?.run(), i = impact(id), bad = r?.status >= 400;
-    const tried = !r ? "" : `<section><h3>${o.live ? T.tryMock : T.contractExamples}</h3><div class="k-st">${o.examples.map((x, j) => `<button type="button" class="${j === n ? "on" : ""}" data-k="ex:${id}:${j}" aria-pressed="${j === n}">${esc(x.title)}</button>`).join("")}</div></section><section><h3>${T.request}${r.as ? T.asRole(r.as) : ""}</h3>${code(r.line.replace(/([?&])/g, "\n  $1") + (r.body && Object.keys(r.body).length ? "\n\n" + pretty(r.body) : ""))}</section><section><h3>${T.answer} <span class="k-res${bad ? " bad" : ""}">${r.status}</span></h3>${bad && r.why ? `<p style="padding-bottom:8px">${r.why}</p>` : ""}${r.reply === undefined ? "" : code(r.reply)}</section>`;
+    const tried = !r ? "" : `<section><h3>${o.live ? T.tryMock : T.contractExamples}</h3><div class="k-st">${o.examples.map((x, j) => `<button type="button" class="${j === n ? "on" : ""}" data-k="ex:${esc(id)}:${j}" aria-pressed="${j === n}">${esc(x.title)}</button>`).join("")}</div></section><section><h3>${T.request}${r.as ? T.asRole(esc(r.as)) : ""}</h3>${code(r.line.replace(/([?&])/g, "\n  $1") + (r.body && Object.keys(r.body).length ? "\n\n" + pretty(r.body) : ""))}</section><section><h3>${T.answer} <span class="k-res${bad ? " bad" : ""}">${esc(r.status)}</span></h3>${bad && r.why ? `<p style="padding-bottom:8px">${r.why}</p>` : ""}${r.reply === undefined ? "" : code(r.reply)}</section>`;
     return [id, `<div class="k-in">${head("", id, o.lead)}${tried}${fields(o)}${ids(T.kinds.scr, i.scr)}${ids(T.kinds.br, i.br)}${ids(T.kinds.tc, i.tc)}</div>`];
   }
   function pId(id) {
@@ -457,15 +463,15 @@ const Studio = (() => {
       if (!good) return;
       setTok(k, v.toLowerCase() + baseVal(k).slice(7)); // keep a transparency that the field does not show
       if (t.startsWith("hex:")) box.querySelector("[type=color]").value = v; else box.querySelector(".k-hex").value = v.toUpperCase();
-      const c = ratio(k), n = box.querySelector("small");
-      if (c) { n.textContent = conText(c, minOf(k)); n.classList.toggle("bad", c < minOf(k)); }
+      const p = tight(k), n = box.querySelector("small");
+      if (p) { n.textContent = conText(p); n.classList.toggle("bad", p.r < p.min); }
     });
     I.addEventListener("change", (e) => { if (e.target.dataset.t) commitTok(); });
   }
 
   /* ---------- Files ---------- */
   function drawFiles() {
-    put($("dlg"), `<header><h2 id="dlgT">${T.filesTitle}</h2>${kb(T.copy, "copy", "copyfile", "ln")}${kb("", "x", "closedlg", "", { "aria-label": T.close })}</header><div><nav aria-label="${T.files}">${Object.keys(X.files).map((f) => `<button type="button" class="k-b${f === S.file ? " on" : ""}" data-k="file:${f}"${f === S.file ? ' aria-current="true"' : ""}>${f}</button>`).join("")}</nav><pre tabindex="0">${esc(X.files[S.file]())}</pre></div>`);
+    put($("dlg"), `<header><h2 id="dlgT">${T.filesTitle}</h2>${kb(T.copy, "copy", "copyfile", "ln")}${kb("", "x", "closedlg", "", { "aria-label": T.close })}</header><div><nav aria-label="${T.files}">${Object.keys(X.files).map((f) => `<button type="button" class="k-b${f === S.file ? " on" : ""}" data-k="file:${esc(f)}"${f === S.file ? ' aria-current="true"' : ""}>${esc(f)}</button>`).join("")}</nav><pre tabindex="0">${esc(X.files[S.file]())}</pre></div>`);
   }
   async function clip(text, what) {
     try { await navigator.clipboard.writeText(text); say(`${what} ${T.copied}`); return true; } catch (e) { say(T.noCopy); return false; }
@@ -476,7 +482,7 @@ const Studio = (() => {
   /* ---------- Controls ---------- */
   function onClick(e) {
     const b = e.target.closest("[data-k]"); if (!b) { if (document.body.classList.contains("tree") && !e.target.closest("#tree, #tbtn")) tree(false); return; }
-    const [a, x, y] = b.dataset.k.split(/:(.*)/s).filter(Boolean).flatMap((v, i) => (i && /^(state|ex):/.test(b.dataset.k) ? v.split(":") : [v]));
+    const [, a, x, y] = b.dataset.k.match(/^(state|ex):(.*):(\d+)$/s) || b.dataset.k.match(/^([^:]*)(?::(.+))?$/s);
     const run = {
       toolv: () => setTool("v"), toolh: () => setTool("h"), wires: () => { S.wires = !S.wires; wiresOn(); }, in: () => zoomAt(1.25), out: () => zoomAt(0.8), full: () => zoomAt(1 / cam.z), all: () => fly(rect.all),
       fithit: fitSel, untrace: () => select(null), sheet: () => { const on = document.body.classList.toggle("sheet"); b.setAttribute("aria-expanded", on); },
@@ -580,7 +586,7 @@ const Studio = (() => {
     const { devices: D, scenes, controls, api } = X.prototype, s = scenes[P.sc]; let going = true;
     const list = s ? s.steps.map(({ on, text, done, help, label }) => { const ok = going && !!done(P), now = going && !ok; if (!ok) going = false; return `<li class="${ok ? "done" : now ? "now" : ""}"${now ? ' aria-current="step"' : ""}><div>${text}${now && help ? `<br>${kb(label, "", "help:" + help, "go")}` : now && P.dev !== on ? `<br>${kb(D[on].open || D[on].name, D[on].phone ? "smartphone" : "monitor", "dev:" + on, "ln")}` : ""}</div></li>`; }).join("") : "";
     const menu = Object.entries(scenes).map(([k, x]) => (k === P.sc ? `<div><b>${esc(x.title)}</b><p>${x.text}</p><ol>${list}</ol></div>` : `<button type="button" data-k="sc:${k}">${esc(x.title)}${ic("play")}</button>`)).join("");
-    const log = P.log.map((l) => `<details data-n="${l.n}"${openLog.has(l.n) ? " open" : ""}><summary data-t="log:${l.n}"><span class="k-res${l.status >= 400 || !l.status ? " bad" : ""}">${l.status || T.lost}</span><b>${l.op}</b><small>${D[l.dev].log?.(l) || D[l.dev].name.toLowerCase()}</small></summary><div><p>${l.method} ${esc(l.path)}</p>${l.req && Object.keys(l.req).length ? code(l.req) : ""}<p>${l.status ? T.answer : `${T.lostTo} ${D[l.dev].name.toLowerCase()}`}</p>${code(l.res)}</div></details>`).join("");
+    const log = P.log.map((l) => `<details data-n="${l.n}"${openLog.has(l.n) ? " open" : ""}><summary data-t="log:${l.n}"><span class="k-res${l.status >= 400 || !l.status ? " bad" : ""}">${l.status || T.lost}</span><b>${esc(l.op)}</b><small>${D[l.dev].log?.(l) || D[l.dev].name.toLowerCase()}</small></summary><div><p>${l.method} ${esc(l.path)}</p>${l.req && Object.keys(l.req).length ? code(l.req) : ""}<p>${l.status ? T.answer : `${T.lostTo} ${D[l.dev].name.toLowerCase()}`}</p>${code(l.res)}</div></details>`).join("");
     const lose = api ? `<label><div class="k-line"><span>${T.drop}</span><span class="k-tg"><input type="checkbox" data-k="drop"${P.drop ? " checked" : ""}></span></div></label>` : "";
     put($("side"), `<button type="button" id="grab" data-k="sheet" aria-expanded="${document.body.classList.contains("sheet")}"><span>${s ? esc(s.title) : T.free}</span>${ic("chevron-up")}</button><section class="k-sc"><h2>${T.scenes}</h2>${menu}</section><section class="k-sim"><h2>${T.simulation}</h2>${controls?.(P) || ""}${lose}${P.sc ? kb(T.again, "rotate-ccw", "sc:" + P.sc, "ln") : ""}</section>${api ? `<section class="k-log"><h2>${T.log}</h2>${log || `<p>${T.noLog}</p>`}</section>` : ""}`);
   }

@@ -36,4 +36,4 @@ The server decides the day and the closing time in Asia/Jakarta. The phone only 
 | 1 | Not allowed | A member asks for the whole list | 403 FORBIDDEN | Unchanged | *Only the organizer can open this list* | Ask the organizer |
 | 2 | Closed | 10:00:00 or later | 409 DAY_CLOSED | Unchanged | *Choices closed at 10:00* | Ask the organizer named on the screen |
 | 3 | Unknown meal | Not on today's menu | 422 UNKNOWN_MEAL | Unchanged | *This meal is not on today's menu* | Reload the menu |
-| – | No response | Lost connection | None | Unknown | *No answer from the server* | Confirm again. The same choice is stored only once |
+| – | No response | Lost connection | None | Unknown until the next answer | *No answer from the server* | Confirm the wanted meal, also when it is the earlier one. Nothing counts as saved before an answer |

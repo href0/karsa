@@ -10,14 +10,15 @@ const button = (text, { act = "", off = false, busy = false, focus = false } = {
 const refusal = (title, text) => `<div class="no" role="alert" data-c="CMP-03"><b>${title}</b><p>${text}</p></div>`;
 const closed = () => refusal("Choices closed at 10:00", `The kitchen has the list. Ask ${ORGANIZER} if something is wrong.`);
 
-const lost = () => refusal("No answer from the server", "Confirm again. The same choice is stored only once.");
+const lost = () => refusal("No answer from the server", "Your last choice may or may not be on the list. Confirm the meal that you want now.");
 
-/* The phone shows only what the server last answered, plus the row that is being picked. */
+/* The phone shows only what the server last answered, plus the row that is being picked.
+   After a lost answer the stored choice is unknown, so nothing counts as saved until the next answer. */
 function phone({ day, pick, busy, err }) {
-  const now = pick || day.mine, same = now === day.mine;
+  const now = pick || day.mine, unknown = err === "OFFLINE", same = !unknown && now === day.mine;
   return `<div class="rt"><header><small>Monday 28 December</small><h1>${day.open ? "What will you have?" : "Closed for today"}</h1><p>${day.open ? `Choose before ${day.closes_at}. You can change it until then.` : day.mine ? `${MEALS[day.mine][0]} is on the list for you.` : "Nothing is on the list for you."}</p></header>
-    ${err === "OFFLINE" ? lost() : !day.open ? closed() : ""}<div class="meals">${day.menu.map((id) => meal(id, { on: id === now, locked: !day.open })).join("")}</div>
-    ${day.open ? `<footer>${button(busy ? "Saving" : same && day.mine ? "Saved" : day.mine ? "Change my choice" : "Confirm lunch", { act: "save", off: same, busy: !!busy })}</footer>` : ""}</div>`;
+    ${unknown ? lost() : !day.open ? closed() : ""}<div class="meals">${day.menu.map((id) => meal(id, { on: id === now, locked: !day.open })).join("")}</div>
+    ${day.open ? `<footer>${button(busy ? "Saving" : same && day.mine ? "Saved" : unknown ? "Confirm this meal" : day.mine ? "Change my choice" : "Confirm lunch", { act: "save", off: same, busy: !!busy })}</footer>` : ""}</div>`;
 }
 const kitchen = (x) => `<div class="rt"><header><small>For ${ORGANIZER}</small><h1>${x.meals.length} portions</h1><p>${x.open ? "Still open until 10:00." : "Closed. This list is final."}</p></header><ul class="sum">${Object.entries(x.totals).filter(([, n]) => n).map(([id, n]) => `<li><b>${n}</b> ${MEALS[id][0]}</li>`).join("")}</ul><table><tbody>${x.meals.map((m) => `<tr><th scope="row">${esc(m.person)}</th><td>${MEALS[m.meal][0]}</td></tr>`).join("")}</tbody></table><footer>${button("Copy list for the kitchen")}</footer></div>`;
 
@@ -49,10 +50,10 @@ Studio.define(Studio.fromSpec({
     act(dev, action, value) {
       const s = P.phone;
       if (s.busy) return;
-      if (action === "pick") { s.pick = value; s.err = null; Studio.draw(); }
-      if (action === "save") { s.busy = "save"; Studio.send(dev, choose("Dewi", s.pick), "saved"); }
+      if (action === "pick") { s.pick = value; if (s.err !== "OFFLINE") s.err = null; Studio.draw(); }
+      if (action === "save") { s.busy = "save"; Studio.send(dev, choose("Dewi", s.pick || s.day.mine), "saved"); }
     },
-    then: { saved(res) { const s = P.phone; if (res.status === 200) { s.day = res.body; s.pick = ""; Studio.say("Your choice is saved."); } else { s.err = res.body.code; if (s.err !== "OFFLINE") { s.pick = ""; reload(); } Studio.say(s.err === "OFFLINE" ? "No answer from the server." : "Your choice was not changed."); } } },
+    then: { saved(res) { const s = P.phone; if (res.status === 200) { s.day = res.body; s.pick = ""; s.err = null; Studio.say("Your choice is saved."); } else { s.err = res.body.code; if (s.err !== "OFFLINE") { s.pick = ""; reload(); } Studio.say(s.err === "OFFLINE" ? "No answer from the server." : "Your choice was not changed."); } } },
     controls: (p) => `<div><span>Server clock ${p.db.now.slice(0, 5)}</span>${Studio.kb("Go to 10:00", "fast-forward", "close", "ln", { disabled: p.db.now >= CLOSES })}</div>`,
     commands: { close: () => { P.db.now = CLOSES; Studio.draw(); } },
     help: { close: () => { P.db.now = CLOSES; Studio.draw(); } },

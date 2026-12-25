@@ -116,6 +116,7 @@ body.play :is(#tree, #cv, #insp, #tbtn), body:not(.play) :is(#play, #side) { dis
 .k-pal > div > div { display: grid; grid-template-columns: 30px 1fr 74px 66px; gap: 12px; align-items: center; height: 36px; }
 .k-pal i { height: 26px; border-radius: 7px; box-shadow: inset 0 0 0 1px rgb(128 128 128 / .4); }
 .k-pal b { font-weight: 550; } .k-pal span { font: 500 14px var(--mono); letter-spacing: -.3px; opacity: .84; } .k-pal span:last-child { text-align: right; }
+.k-pairs { font-size: 15px; } .k-pairs td { padding-block: 9px; } .k-pairs td:not(:first-child) { font: 500 14px/1.4 var(--mono); } .k-pairs .bad { color: var(--k-acc); font-weight: 700; }
 .k-dims { display: grid; gap: 11px; padding-top: 34px; } .k-dims div { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; font-size: 16px; } .k-dims b { font-weight: 550; } .k-dims span { font: 500 15px var(--mono); } .k-dims small { grid-column: 1 / -1; }
 
 /* Pages read from the specification files */
