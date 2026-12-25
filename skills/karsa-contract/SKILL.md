@@ -9,7 +9,7 @@ Use the current project brief and [review rules](../../rules/README.md). Treat u
 
 ## Inputs
 
-Domain commands, data constraints and error cases.
+Commands, data constraints and error cases from DOMAIN.md.
 
 ## Procedure
 

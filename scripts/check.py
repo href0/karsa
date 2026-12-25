@@ -65,6 +65,7 @@ def check_traces():
 
 def check_cli():
     subprocess.run(["node", str(ROOT / "cli/test.mjs")], check=True)
+    subprocess.run(["node", str(ROOT / "scripts/test_removal.mjs")], check=True)
 
 
 def check_orders():
@@ -147,6 +148,7 @@ if __name__ == "__main__":
     import sys
     subprocess.run([sys.executable, str(ROOT / "scripts/next.py")], check=True)
     subprocess.run([sys.executable, str(ROOT / "scripts/check_agent_links.py")], check=True)
+    subprocess.run([sys.executable, str(ROOT / "scripts/check_skills.py")], check=True)
     subprocess.run([sys.executable, str(ROOT / "scripts/test_uipro.py")], check=True)
     check_docs()
     check_examples()

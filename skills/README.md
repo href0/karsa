@@ -1,6 +1,6 @@
 # Karsa skills
 
-Read the relevant SKILL.md alongside the repository rules. These are project instructions. Select by task and use only the steps needed for that task. Copy the matching starter files from [templates](../templates/) to the target project. Keep handoffs in the project rather than in the skill directory.
+Read the relevant SKILL.md alongside the repository rules. These are project instructions. Select by task and use only the steps needed for that task. Copy the matching starter files from [templates](../templates/) to the target project. Keep handoffs in the project rather than in the skill directory. [Agent support](../docs/AGENT_SUPPORT.md) explains how Claude Code and Codex find, call and lose the skills, and how to use them with any other agent.
 
 ## Start with a hero
 
@@ -30,4 +30,4 @@ For all other work start with the functional skill below. You can also call any 
 - [karsa-audit](karsa-audit/SKILL.md) — Review proposed changes for drift across requirements, mockups, API contracts and tests.
 - [karsa-handoff](karsa-handoff/SKILL.md) — Prepare or resume a development session using repository context and recorded decisions.
 
-Example sequence for a new checkout flow: Oracle for discovery and product, domain, Invoker for the design system alongside architecture, contract and prototype, mock, testing, planning, audit, handoff. Reuse an existing brief when it already answers the discovery questions.
+Example sequence for a new checkout flow: Oracle for discovery and product, domain, Invoker for the design system alongside architecture, contract and prototype, mock, testing, planning, audit, handoff. Reuse an existing brief when it already answers the discovery questions. [The starter pack](../templates/README.md#who-writes-what) lists the files that each skill writes and who reads them next.
