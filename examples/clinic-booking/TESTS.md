@@ -10,7 +10,7 @@ Every test starts from a new copy of [fixtures.js](fixtures.js) and runs in [che
 - **Action:** both send createBooking for `A-0930`. The test runs twice, once with Ayu first and once with Bima first.
 - **Expected response:** 201 for the first request, 409 SLOT_FULL for the second.
 - **Expected stored state:** two active bookings, Eka and the winner. The other person has none.
-- **Recovery:** the other person reads the list again. The nearest open times are 09:45, 10:00 and 07:00. Booking 09:45 returns 201.
+- **Recovery:** the other person reads the list again. The nearest open times are 09:45, 10:00 and 07:00. Booking 09:45 returns 201. If Bima already holds 10:00, only 07:00 is offered, because 09:45 would overlap.
 - **Evidence:** `check.mjs`. The order is simulated. Requests on two connections were tried on the [storage design](ARCHITECTURE.md#proposed-storage) only.
 
 ### TC-04 · REQ-02

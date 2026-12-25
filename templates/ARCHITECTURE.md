@@ -42,7 +42,7 @@ A client check helps the user. It never counts as enforcement.
 
 ## Critical path trace
 
-Follow the command whose repetition costs the most.
+Follow the command that costs the most when it is repeated or when two people send it at once.
 
 | Step | Decision | Source | Evidence |
 |---|---|---|---|
@@ -50,7 +50,9 @@ Follow the command whose repetition costs the most.
 | Permission | <who, checked where> | DOMAIN.md | |
 | Storage constraint | <guard and constraint> | INV-01 | |
 | Response | <first and repeated result> | <operationId> | <TC> |
-| Recovery | <what a client does after no response> | DOMAIN.md | |
+| Response, other person | <what the one who came second receives, or "one actor only"> | <operationId> | <TC> |
+| Recovery, refused | <what that person can do next> | DOMAIN.md | |
+| Recovery, no response | <how a client finds out before it repeats> | DOMAIN.md | |
 
 ## Data and operations
 

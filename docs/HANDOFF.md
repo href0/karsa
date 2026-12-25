@@ -74,9 +74,9 @@ The [upstream adapter](UPSTREAM.md) and [decision log](DECISIONS.md) record the 
 ## Clinic booking · #9 · 2026-12-25
 
 - **Done** — [Clinic booking](../examples/clinic-booking/README.md) is a second worked specification, with a study that reproduces a race for the last seat and a safe alternative.
-- **Template findings** — Eight places where the starter pack did not fit a schedule are in [its README](../examples/clinic-booking/README.md#where-the-starter-pack-did-not-fit). The templates are unchanged.
+- **Template findings** — The starter pack did not fit a schedule in eight places. All eight are now handled in the templates. [The clinic README](../examples/clinic-booking/README.md#where-the-starter-pack-did-not-fit) lists each change.
 - **Still open** — A race against a real service, HTTP, screen readers, touch, Safari and Firefox.
-- **Next** — Decide which findings change the templates. #14 and #20 can use this example.
+- **Next** — #14 and #20 can use this example. #18 can copy the revised templates.
 
 ## Cold start
 

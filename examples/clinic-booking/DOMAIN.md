@@ -9,12 +9,9 @@ A **time** in the text is a **slot** in the contract: one room, one start, one e
 | Action | Record scope | Visitor | Receptionist | Manager | Rule |
 |---|---|---|---|---|---|
 | listSlots | Any day, without names | yes | yes | yes | BR-07 |
-| listBookings | Own bookings | yes | – | – | BR-07 |
-| listBookings | All bookings of the day | no, others are left out | yes | yes | BR-07 |
-| createBooking | For the signed-in person | yes | no, staff name a visitor | no, staff name a visitor | BR-04 |
-| createBooking | For a registered visitor | no | yes | yes | BR-04 |
-| cancelBooking | Own booking | until two hours before | – | – | BR-05 |
-| cancelBooking | Any booking | no, answered as unknown | until the start | until the start | BR-05 |
+| listBookings | All bookings of the day | own only, others are left out | yes | yes | BR-07 |
+| createBooking | For a registered visitor | own only, without naming anyone | yes, naming the visitor | yes, naming the visitor | BR-04 |
+| cancelBooking | Any booking | own only, until two hours before. Others are answered as unknown | until the start | until the start | BR-05 |
 | changeCapacity | Any time that has not started | no | no | yes | BR-06 |
 
 The server reads the person and the role from the session. A visitor never sends their own identity. An unknown caller receives 401 for every action. The mock trusts the actor that the page or the test gives it.

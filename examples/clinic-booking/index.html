@@ -361,13 +361,14 @@
           ? nearestOpen(
               phone.slots,
               phone.slots.find((s) => s.id === phone.chosen),
+              phone.bookings,
             )
           : [];
         const hint = !taken
           ? ""
           : options.length
             ? " Nearest open times:"
-            : " No other time is open on this day.";
+            : " No other open time fits on this day.";
         say(phone, MESSAGES[answer.body.code] + hint, true, focus);
         phone.options = options;
       }
