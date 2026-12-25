@@ -2,9 +2,16 @@
 
 Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkpoint. Verify live state before choosing work.
 
-## Brand discussion · paused
+## Brand discussion · waiting for the owner to pick
 
-For naming or rebranding requests, start with [the brand exploration](BRANDING.md). The last open question compares the primordial mind as the origin of one idea with Zet as the guardian of alignment. Karsa remains the working name. No rename is authorized. The engineering queue is unchanged.
+The owner decided on 25 December 2026 to rename early and to follow the Dota philosophy in [the brand exploration](BRANDING.md). Start from the names that passed the availability check there. Do not restart the search outside that direction. Karsa remains the working name and no rename is authorized until the owner picks one.
+
+## Target blueprint checkpoint · 2026-12-25
+
+- **Done** — [Lereng](../examples/lereng/README.md) is stored as the approved target with its own specification and check. See ADR-007 and ADR-008 in the [decision log](DECISIONS.md).
+- **Design source** — UI UX Pro Max 2.15.0 matched npm latest. The comparison is recorded in [the Lereng design notes](../examples/lereng/spec/DESIGN.md).
+- **Still open** — Screen readers, real touch devices, Safari and Firefox. Two capabilities in [the plan](PLAN.md) have no issue yet.
+- **Next** — Rename after the owner decides. Then continue with #2.
 
 ## Planning checkpoint · 2026-12-25
 

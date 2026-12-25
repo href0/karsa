@@ -1,6 +1,24 @@
 # Brand exploration · Karsa
 
-**Paused on 25 December 2026.** Karsa remains the working name. This is a decision-oriented record of the naming discussion, including earlier suggestions. No replacement, domain, tagline, logo or migration has been approved.
+**Reopened on 25 December 2026.** The owner wants to rename now, before deeper investment, and confirmed that the Dota philosophy below leads the search. Karsa remains the working name until the owner picks a replacement. No domain, tagline, logo or migration has been approved.
+
+## Names that passed the availability check
+
+Checked on 25 December 2026 between 03:01 and 03:05 UTC. Domains were looked up in the registries through RDAP for .com, .id and .dev. karsa.com, karsa.id and karsa.dev returned as registered, and random strings returned as unregistered. An unregistered domain can still be reserved or sold at a premium. Trademarks were not checked.
+
+| Name | Story from this document | .com | .id | .dev | npm |
+|---|---|---|---|---|---|
+| Invokarsa | Invoker and Karsa. Invoke an intention and give it a form | free | free | free | free |
+| Maguspec | Rubick. Learn from others, compose, keep the credit | free | free | free | free |
+| Fatespec | Oracle. Describe the future so it can come to pass | free | free | free | free |
+| Zetflux | Zet. Keep separate efforts aligned | free | free | free | free |
+| Spekarsa | Spectre. One identity in many manifestations | free | free | free | free |
+
+Maguspec is the only entry of the last shortlist with all three domains free. ThirdWill, Zetform, Nerif, Trivoke, ThirdShard, Wexort and Foreform lose .com and keep .id and .dev. Among earlier favorites, MagusKit, Rekalar and RekaSpec are free, Prekoda and BeforeCode lose .com, and Rekarupa loses .com and .id. Other archive entries with every domain free are RearmKit, Cymurri, Magusflow, Magusry, Magivoke, Magivra, Rubiforge, Rubitect and Spekarya.
+
+A web search found no product called Invokarsa, Maguspec or Spekarsa. InvokeAI is an established image tool with a related word. Fatespec and Zetflux still need that search.
+
+**Migration size.** On this date the name appears in 38 tracked files, including 14 skill folders and 45 repository URLs. The repository has no stars, forks, releases or tags, and nothing is published on npm. Requirement IDs such as KA-01 can stay as they are.
 
 ## Resume here · the thought before the split
 
