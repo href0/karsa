@@ -1,8 +1,12 @@
-// Read an OpenAPI file with the pinned packages. Shared by the contract check and the trace check.
+// Read an OpenAPI file with the pinned packages. Shared by the contract, trace and provider checks.
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const INSTALL = "npm ci --prefix tools/contract --ignore-scripts";
+
+const where = (e) => `${e.instancePath}${e.params.missingProperty ? "/" + e.params.missingProperty : e.params.additionalProperty ? "/" + e.params.additionalProperty : ""} ${e.keyword}`;
+/** What a compiled schema refuses about a value, such as "/due_date required". */
+export const errors = (validate, value) => (validate(value) ? [] : validate.errors.map(where));
 
 /** Load the pinned packages. Throws with the install command when one is missing or has another version. */
 export async function reader() {
@@ -23,7 +27,16 @@ export async function reader() {
     if (!isDocument(doc)) throw new Error("not a valid OpenAPI 3.0 document\n    " + isDocument.errors.slice(0, 5).map((e) => `${e.instancePath || "/"} ${e.message}`).join("\n    "));
     return doc;
   };
-  return { ajv, load };
+
+  /** Compile one resolved schema. Misspelled formats and impossible schemas are errors. */
+  const compiler = () => {
+    const known = new Set();
+    const a = ajv({ strictSchema: true, strictTypes: false, strictTuples: false });
+    const learn = (node) => { if (node && typeof node === "object") for (const [key, value] of Object.entries(node)) { if (key.startsWith("x-") && !known.has(key)) { known.add(key); a.addKeyword(key); } learn(value); } };
+    a.addVocabulary(["example", "discriminator", "xml", "externalDocs", "readOnly", "writeOnly", "deprecated"].filter((key) => !a.getKeyword(key)));
+    return (schema) => { learn(schema); return a.compile(schema); };
+  };
+  return { compiler, load };
 }
 
 /** Every file with one of these names below a directory. A path to a file is returned as it is. */
