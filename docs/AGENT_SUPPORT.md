@@ -39,7 +39,20 @@ You can do the same steps yourself. They are plain Markdown. Without a file syst
 
 ## Remove
 
-The command line has no command for this. Run these lines in the folder of your project. They move everything into a new folder, `karsa-removed/`, and delete nothing.
+Use `remove` of [the command line](CLI.md#remove), from a checkout of Karsa. The first line only shows what would go:
+
+```sh
+node karsa/cli remove my-project --dry-run
+node karsa/cli remove my-project
+```
+
+It deletes what the setup wrote and nobody changed. Your own skills stay, also one whose name starts with `karsa-`, and so does every file of Karsa that you edited. It names those files, and packages that were installed later. Then it lists each line in `AGENTS.md`, `CLAUDE.md`, `spec/` and `blueprint/` that still mentions Karsa.
+
+These four are never changed. In `AGENTS.md`, delete the lines about Karsa yourself and keep your own text around them. `spec/` stays readable without Karsa. The canvas in `blueprint/` does not open any more. Start a new session afterwards.
+
+### Without Node or a checkout
+
+Run these lines in the folder of your project. They move everything into a new folder, `karsa-removed/`, and delete nothing.
 
 ```sh
 (
@@ -61,9 +74,11 @@ The command line has no command for this. Run these lines in the folder of your 
 - **A checkout of Karsa is left alone.** It has no `manifest.json`, so the lines stop there.
 - **Your changes to a file of Karsa** are in `karsa-removed/`, with every file you added to its folders. Take out what you want to keep, then delete `karsa-removed/`. If that folder exists already, the lines stop before they move anything.
 
-The last line lists what still mentions Karsa. `AGENTS.md`, `CLAUDE.md`, `spec/` and `blueprint/` are never changed. In `AGENTS.md`, delete the lines about Karsa yourself and keep your own text around them. `spec/` stays readable without Karsa. The canvas in `blueprint/` does not open any more. Start a new session afterwards.
+The last line lists what still mentions Karsa. What is said above about your own files holds here too.
 
-| To hide a single skill | How |
+### Hide a single skill
+
+| Agent | How |
 |---|---|
 | Claude Code | `{"skillOverrides": {"karsa-audit": "off"}}` in the project's `.claude/settings.json` |
 | Codex CLI | Only in your personal configuration. The same entry in the project's `.codex/config.toml` had no effect |
@@ -82,12 +97,12 @@ All on 2026-12-25 on Linux, in a cloud computer, with projects set up from this 
 | Loads `AGENTS.md` | Yes | Yes |
 | Loads the right skill for each of the 16 names | Yes | Yes |
 | Reads the steps and writes `spec/PRD.md` and `spec/HANDOFF.md`, and a second session reads the note | Yes, with `--permission-mode acceptEdits` | Yes, with `--sandbox workspace-write` |
-| Lists no Karsa skill after the removal, and keeps the project's own skill and files | Yes | Yes |
+| Lists no Karsa skill after the removal, with `remove` and with the shell lines, and keeps the project's own skill and files | Yes | Yes |
 | Finds and loads the skills in a clone of Karsa itself | Yes, and loads the review rules | Yes, and is told to read the review rules |
-| Duration of all cases | About 10 s | About 10 s |
+| Duration of all cases | About 10 s | About 20 s |
 | **A real model follows the skills** | Not tested in the installed client. See the hosted run below | **Not tested** |
 
-**In these cases a script answered in place of the model.** The clients were real and unchanged, but not signed in. The table shows what they find, send, read and write. It does not show that a model picks a skill or follows it well. Run it again after an update of a client, in a few seconds and without an account:
+**In these cases a script answered in place of the model.** The clients were real and unchanged, but not signed in. The table shows what they find, send, read and write. It does not show that a model picks a skill or follows it well. Run it again after an update of a client, in about half a minute and without an account:
 
 ```sh
 node scripts/try_agents.mjs claude=claude codex=codex
@@ -117,7 +132,7 @@ The run also showed four rough edges. All are dealt with since. The run was not 
 ### Not tested
 
 - Codex with a real model, and a signed-in installed Claude Code
-- macOS, Windows and WSL. The files are plain and need no links. The removal commands are for a Unix shell and were run with Dash and Bash
+- macOS, Windows and WSL. The files are plain and need no links. The shell lines for the removal are for a Unix shell and were run with Dash and Bash
 - The menus behind `/` and `$`, the question whether to trust a folder, the desktop apps, editor extensions and the web versions of both clients
 - Whether a model picks the right skill without being told its name
 - Every other agent. Some read `AGENTS.md` or `.agents/skills`, but none was tried. Use the way without discovery
