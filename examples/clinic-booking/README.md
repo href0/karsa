@@ -46,6 +46,7 @@ The page and the tests share one mock, as [ADR-008](../../docs/DECISIONS.md) all
 | Contract examples against their schemas with Python jsonschema 4.26 | 32 valid, including parameters. Three wrong values refused |
 | Storage design on PostgreSQL 16.16 with parallel connections | One winner out of twenty. See [the trial](ARCHITECTURE.md#proposed-storage) |
 | Study in a hosted Chromium at 1440 and 500 px wide | Both winners, the offered alternative, a lost answer, a refused seat change and a late cancellation behaved as described. No sideways scrolling |
+| Bima holds 10:00 and then loses 09:30, in the same browser at 1440 px | Only 07:00 is offered. 09:45 is open, but it would overlap |
 | Focus in the same browser | It moves to the refusal. Tab and Enter choose 09:45 and lead to Book this time |
 
 **Still open:** requests at the same moment against a service, HTTP behavior, the manager's seat change in a browser, 360 px, 200% zoom, screen readers, touch devices, Safari and Firefox.
