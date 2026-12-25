@@ -27,11 +27,29 @@ export function digest(data) {
   return createHash("sha256").update(text).digest("hex");
 }
 
-/** Files below a path of the checkout, without generated ones and without skills of others. */
-function walk(path) {
-  if (statSync(join(ROOT, path)).isFile()) return [path];
+/**
+ * What Git knows about this checkout, or null for a copy without its own history, such as a downloaded archive.
+ * `files` leaves out what Git ignores. `changes` are files that the commit does not hold, whatever the user's settings hide.
+ */
+function history() {
+  const { GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE, ...env } = process.env; // set inside a Git hook, for another repository
+  const git = (...args) => execFileSync("git", ["-C", ROOT, ...args], { encoding: "utf8", env, maxBuffer: 1e8, stdio: ["ignore", "pipe", "ignore"] }), list = (...args) => git(...args, "--", "cli", ...COPIED).split("\0").filter(Boolean);
+  try {
+    if (realpathSync(git("rev-parse", "--show-toplevel").trim()) !== ROOT) return null;
+    const changes = list("status", "--porcelain", "-z", "--no-renames", "--untracked-files=all").map((line) => line.slice(3)).sort();
+    return { files: new Set(list("ls-files", "-z", "-co", "--exclude-standard")), changes, revision: git("rev-parse", "HEAD").trim() + (changes.length ? "-dirty" : "") };
+  } catch { return null; }
+}
+
+/** Files below a path of the checkout, without generated ones, without what Git ignores and without skills of others. */
+function walk(path, known) {
+  if (statSync(join(ROOT, path)).isFile()) {
+    if (known && !known.has(path)) return [];
+    if (/[\\\p{Cc}]/u.test(path)) throw new Error(`${JSON.stringify(path)} has a name that not every system can store`);
+    return [path];
+  }
   return readdirSync(join(ROOT, path), { withFileTypes: true }).filter((e) => !SKIPPED.test(e.name) && !(path === "skills" && e.isDirectory() && !e.name.startsWith(`${TOOL.prefix}-`)))
-    .flatMap((e) => { if (e.isSymbolicLink()) throw new Error(`${path}/${e.name} is a link and cannot be copied`); return walk(`${path}/${e.name}`); }).sort();
+    .flatMap((e) => { if (e.isSymbolicLink()) throw new Error(`${path}/${e.name} is a link and cannot be copied`); return walk(`${path}/${e.name}`, known); }).sort();
 }
 
 /** Paths in a copied text still point to the right file: links, page scripts, and commands written from the root. `toolkit` and `starters` map a path here to its path in a project. */
@@ -53,7 +71,7 @@ function adapt(text, from, to, toolkit, starters) {
 
 /** Everything a project receives, by its path there. `kind` is "toolkit" for files nobody edits and "project" for files that belong to the project from then on. */
 export function collect() {
-  const sources = COPIED.flatMap(walk), files = new Map();
+  const git = history(), sources = COPIED.flatMap((path) => walk(path, git?.files)), files = new Map();
   const toolkit = new Map([...sources.map((f) => [f, `${HOME}/${f}`]), ["cli/toolkit/README.md", `${HOME}/README.md`], ["cli/toolkit/gitignore", `${HOME}/.gitignore`]]);
   const starters = new Map(sources.filter((f) => f.startsWith("templates/")).flatMap((f) => {
     const name = f.slice("templates/".length);
@@ -82,11 +100,5 @@ export function collect() {
     for (const folder of AGENTS) files.set(`${folder}/${name}/SKILL.md`, { kind: "toolkit", data: Buffer.from(`${head}\nRead \`${HOME}/${file}\` from the root of this project and follow it. Links in that file start at its own folder.\n`) });
   }
   for (const f of files.values()) f.sha256 = digest(f.data);
-  return { files, skills, studio: version("studio"), revision: revision() };
-}
-
-/** Commit of the checkout, with -dirty after a local change, or null for a copy without history. */
-function revision() {
-  const git = (...args) => execFileSync("git", ["-C", ROOT, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-  try { return realpathSync(git("rev-parse", "--show-toplevel")) === ROOT ? git("describe", "--always", "--dirty", "--abbrev=40", "--exclude=*") : null; } catch { return null; }
+  return { files, skills, studio: version("studio"), revision: git?.revision ?? null, changes: git?.changes ?? null };
 }

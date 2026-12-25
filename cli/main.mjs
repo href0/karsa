@@ -4,16 +4,18 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { Stop, inspect, plan, target, textOf, write } from "./project.mjs";
+import { Stop, inspect, plan, prompts, target, textOf, write } from "./project.mjs";
 import { HOME, VERSION, collect } from "./source.mjs";
 import { plain as words } from "./text.mjs";
 
 const say = (text) => console.log(text), warn = (text) => console.error(text);
 
 function init(path, dry) {
-  const root = target(path), steps = plan(root, collect()), of = (action) => steps.filter((s) => s.action === action);
+  const root = target(path), source = collect(), steps = plan(root, source), of = (action) => steps.filter((s) => s.action === action);
   const conflicts = of("conflict"), changes = [...of("create"), ...of("update")];
   say(words.heading(root, dry));
+  if (!source.changes) say(words.noHistory);
+  else if (source.changes.length) say(words.uncommitted(source.changes.map((f) => (/\p{Cc}/u.test(f) ? JSON.stringify(f) : f))));
   for (const { action, path, why } of steps) if (action !== "same" && action !== "conflict") say(words.step(action, path, words.why[why]));
   if (of("same").length) say(words.same(of("same").length));
   if (of("leftover").length) say(words.leftover);
@@ -44,7 +46,10 @@ function check(path) {
     ["trace", "spec", ready, ["tools/trace/trace.mjs", "check", "spec"]],
     ["contract", "spec/openapi.yaml", ready, ["tools/contract/contract.mjs", "check", "spec"]],
   ];
-  let open = false;
+  const left = prompts(root);
+  let open = left.length > 0;
+  say(words.check(words.checks.prompts, words.result[open ? "open" : "ok"]));
+  for (const p of left) say(words.prompt(p));
   for (const [name, needs, able, [script, ...args]] of checks) {
     const run = existsSync(join(root, needs)) && able ? spawnSync(process.execPath, [join(HOME, script), ...args], { cwd: root, encoding: "utf8" }) : null;
     const result = !existsSync(join(root, needs)) ? "absent" : !able ? "skipped" : run.status === 0 ? "ok" : run.status === 1 ? "open" : "failed";

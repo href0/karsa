@@ -57,7 +57,7 @@ stateDiagram-v2
 
 | Command | Actor | From | Guard | To | Failure | Retry behavior |
 |---|---|---|---|---|---|---|
-| <verb> | <role> | <state on each axis> | <condition> | <state on each axis> | <code> | <effect> |
+| <verb> | <role> | <state on each axis> | <condition> | <state on each axis> | <error code> | <effect> |
 
 | <Axis 1> \ <Axis 2> | <STATE_A> | <STATE_B> |
 |---|---|---|
