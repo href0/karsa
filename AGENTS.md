@@ -10,7 +10,7 @@
 
 ## Shared instructions, rules and skills
 
-Read [the review rules](rules/README.md) before editing unless already loaded. Use the relevant [skill](skills/README.md) from the repository root. Resolve skill references from the canonical `skills/karsa-*/SKILL.md` location.
+Read [the review rules](rules/README.md) before editing unless already loaded. Start product scope and requirements with [karsa-oracle](skills/karsa-oracle/SKILL.md). Start visual direction, tokens, components and the component gallery with [karsa-invoker](skills/karsa-invoker/SKILL.md). Each leads to the functional skill with the steps. For other work, or when the user names one, use the relevant [functional skill](skills/README.md) from the repository root. Resolve skill references from the canonical `skills/karsa-*/SKILL.md` location.
 
 Edit only `AGENTS.md`, `rules/` and `skills/` for shared guidance. Keep `CLAUDE.md`, `.claude/rules`, `.claude/skills` and `.agents/skills` as relative symlinks. Never replace them with copies. See [agent setup](docs/AGENT_SETUP.md).
 

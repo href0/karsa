@@ -1,6 +1,6 @@
 ---
 name: karsa-design-system
-description: Define visual directions, semantic tokens and reusable component behavior for a product interface.
+description: Define visual directions, semantic tokens and reusable component behavior for a product interface. Procedure behind karsa-invoker, the usual entry point. Also works on its own when named.
 ---
 
 # design system
