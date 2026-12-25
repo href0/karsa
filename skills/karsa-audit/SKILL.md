@@ -15,7 +15,7 @@ Current diff, previous baseline and linked specifications.
 
 ## Procedure
 
-1. Trace each changed rule through screens, schema, mock and tests. Flag orphaned references.
+1. Run `node tools/trace/trace.mjs check <spec directory>`, then `impact <ID> <spec directory>` for each changed rule. Compare every listed screen, operation, fixture and test with the diff. The check finds broken links, not a changed meaning. See [the trace rules](../../docs/TRACEABILITY.md).
 2. Reproduce the highest risk failure. Record expected and observed behavior with exact paths.
 3. Separate blockers from improvements and rank findings by user impact.
 4. Run available checks, list untested claims and recommend the smallest repair.
