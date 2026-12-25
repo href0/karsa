@@ -26,9 +26,9 @@ Karsa remains the working name. Branding exploration is paused and does not bloc
 
 - **Done** — A reusable [component matrix](../templates/COMPONENTS.md) and the [Raka inventory](../examples/raka-pos/COMPONENTS.md), 27 components on the five POS screens and the studio shell. No UI or API change.
 - **Evidence** — Draft, credit, shipment and settlement passed with keyboard and with pointer in a hosted Chromium at 1440 × 813. Narrow checks at 500 and 768 px.
-- **Main findings** — Product search does not filter while typing (CF-01, no issue yet). Dialogs and redrawn controls lose focus (CF-02, CF-03). The order action is out of view at 500 px (CF-09).
+- **Main findings** — Product search did not filter while typing (CF-01, fixed in 777f73b). Dialogs and redrawn controls lose focus (CF-02, CF-03). The order action is out of view at 500 px (CF-09).
 - **Still open** — 360 px, 200% zoom, touch, screen readers, Safari and Firefox.
-- **Next** — Review the inventory, then start [#3](https://github.com/href0/karsa/issues/3) with the border and focus tokens in CF-13. Fix CF-01 first if the prototype will be shown to anyone.
+- **Next** — Review the inventory, then start [#3](https://github.com/href0/karsa/issues/3) with the border and focus tokens in CF-13.
 
 ## Planning checkpoint · 2026-12-25
 
