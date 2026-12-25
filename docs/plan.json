@@ -171,7 +171,7 @@
     "number": 7,
     "version": "0.8",
     "priority": "P0",
-    "title": "Fix keyboard, dialog and responsive behavior across the POS flow",
+    "title": "Fix keyboard, dialog and responsive behavior in the shared studio",
     "depends_on": [
       4,
       5
