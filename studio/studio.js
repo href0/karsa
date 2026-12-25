@@ -171,11 +171,12 @@ const Studio = (() => {
     paintTokens();
   }
   const flagged = (flag) => Object.keys(X.boards).filter((k) => X.boards[k][flag]);
-  function commitTok() {
-    if (before && JSON.stringify(before) !== JSON.stringify(S.tok)) S.undo.push(before);
-    before = null;
-    refreshBoards(flagged("tokens")); drawInsp(); boxes();
-  }
+  const edited = () => !!before && JSON.stringify(before) !== JSON.stringify(S.tok);
+  const drawTok = () => { refreshBoards(flagged("tokens")); drawInsp(); boxes(); };
+  function commitTok() { if (edited()) S.undo.push(before); before = null; }
+  /* Tab and a press on another control end an edit before they arrive there. Drawing the panel at that moment would take their target away, so it waits. */
+  let pressing = false;
+  const whenFree = (fn) => setTimeout(() => (pressing ? whenFree(fn) : fn()), pressing ? 40 : 0);
   const conText = ({ r, min }) => times(r) + (r < min ? T.weak(dec(min)) : min < MIN ? T.enough(dec(min)) : T.clear);
   function tokRowEd(k) {
     if (DIM()[k]) { const { min, max, role } = DIM()[k]; return `<label class="k-dm${changed(k) ? " ch" : ""}" title="${esc(role)}"><b>${k}</b><output>${tokVal(k)} px</output><input type="range" min="${min}" max="${max}" value="${tokVal(k)}" data-t="${k}"></label>`; }
@@ -559,18 +560,21 @@ const Studio = (() => {
     put(I, `<button type="button" id="grab" data-k="sheet" aria-expanded="${document.body.classList.contains("sheet")}"><span>${esc(t)}</span>${ic("chevron-up")}</button>${h}`);
   }
   function bindInsp() {
+    for (const [name, on] of [["pointerdown", true], ["pointerup", false], ["pointercancel", false]]) document.addEventListener(name, () => { pressing = on; }, true);
+    const ready = () => { const any = !!Object.keys(S.tok).length; for (const [k, on] of [["undo", S.undo.length || edited()], ["reset", any], ["copytok", any]]) I.querySelector(`[data-k="${k}"]`).disabled = !on; };
     I.addEventListener("input", (e) => {
       const t = e.target.dataset.t; if (!t) return;
-      if (e.target.type === "range") { setTok(t, +e.target.value); e.target.parentElement.querySelector("output").value = e.target.value + " px"; return boxes(); }
+      if (e.target.type === "range") { setTok(t, +e.target.value); ready(); e.target.parentElement.querySelector("output").value = e.target.value + " px"; return boxes(); }
       const k = t.replace("hex:", ""), v = e.target.value.trim(), good = isHex(v), box = e.target.closest(".k-tk");
       if (t.startsWith("hex:")) e.target.setAttribute("aria-invalid", String(!good));
       if (!good) return;
       setTok(k, v.toLowerCase() + baseVal(k).slice(7)); // keep a transparency that the field does not show
+      ready();
       if (t.startsWith("hex:")) box.querySelector("[type=color]").value = v; else box.querySelector(".k-hex").value = v.toUpperCase();
       const p = tight(k), n = box.querySelector("small");
       if (p) { n.textContent = conText(p); n.classList.toggle("bad", p.r < p.min); }
     });
-    I.addEventListener("change", (e) => { if (e.target.dataset.t) commitTok(); });
+    I.addEventListener("change", (e) => { if (e.target.dataset.t) { commitTok(); whenFree(drawTok); } });
   }
 
   /* ---------- Try a component ----------
@@ -643,7 +647,7 @@ const Studio = (() => {
       open: () => { if (slim.matches) tree(false); if (x.startsWith("tok:")) { select(null); const n = I.querySelector(`[data-t="${x.slice(4)}"]`); if (slim.matches) document.body.classList.add("sheet"); n?.scrollIntoView({ block: "center" }); n?.focus(); } else open(x, { to: true }); },
       trace: () => (S.trace === x ? unfilter() : filter(x)),
       state: () => { S.st[x] = +y; drawInsp(); }, ex: () => { S.ex[x] = +y; drawInsp(); },
-      undo: () => { S.tok = S.undo.pop(); paintTokens(); commitTok(); }, reset: () => { S.undo.push(copy(S.tok)); S.tok = {}; paintTokens(); commitTok(); },
+      undo: () => { commitTok(); S.tok = S.undo.pop() || {}; paintTokens(); drawTok(); }, reset: () => { commitTok(); S.undo.push(copy(S.tok)); S.tok = {}; paintTokens(); drawTok(); },
       copytok: () => flash(b, copyTokens()),
       rerun: () => { X.tests.rerun(); refreshBoards(flagged("tests")); drawInsp(); say(`${X.tests.results().filter((r) => r.pass).length} ${T.passCount}`); },
       file: () => { loose = null; S.file = x; drawFiles(); if (!$("dlg").open) $("dlg").showModal(); $("dlg").querySelector("pre").scrollTop = 0; }, copyfile: () => flash(b, clip(X.files[S.file](), S.file)), closedlg: () => $("dlg").close(),

@@ -129,7 +129,7 @@ for (const [name, index] of [["lereng", at("examples/lereng/studio/index.html")]
     ["rantang", at("examples/rantang/blueprint/index.html"), "action.primary", "action.on", (x) => ({ "data.js": dataFile({ ...rantang, "tokens.json": JSON.stringify(merge(JSON.parse(rantang["tokens.json"]), x)) }) })],
   ];
   for (const [name, index, color, on, apply] of projects) {
-    const p = openPage(index), type = (t, value, kind = "text") => { p.use("insp", { t, value, kind }, "input"); p.use("insp", { t, value, kind }, "change"); }, look = () => p.text("tok"), start = look();
+    const p = openPage(index), type = (t, value, kind = "text") => { p.use("insp", { t, value, kind }, "input"); p.use("insp", { t, value, kind }, "change"); p.settle(); }, look = () => p.text("tok"), start = look();
     p.press(`open:tok:${color}`);
     const own = JSON.parse(p.Studio.project().files["tokens.json"]()), copyNow = async () => { p.press("copytok"); await new Promise(setImmediate); return JSON.parse(p.copied.at(-1)); };
     for (const bad of ["", "red", "#12345", "#1234567", "#GG0000", "<b>", "url(x)"]) { type(`hex:${color}`, bad); assert.equal(look(), start, `${name}: ${JSON.stringify(bad)} is taken as a color`); }
