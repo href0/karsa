@@ -14,7 +14,7 @@
 <script>
 const SIZES = { 360: [360, 740], 390: [390, 844], 768: [768, 1024], 1440: [1440, 900], "1440 at 200%": [720, 450] }; // zoom halves the page's own pixels, so half a window gives the same layout
 const PROJECTS = { lereng: "../examples/lereng/studio/index.html", rantang: "../examples/rantang/blueprint/index.html", expenses: "../examples/expenses/blueprint/index.html" };
-const ask = new URLSearchParams(location.search), results = [], notes = new Set();
+const ask = new URLSearchParams(location.search), results = [], notes = new Set(); let current; // the frame that is being tested
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const CONTROL = "button, input, select, textarea, summary, a[href], [tabindex]";
 
@@ -36,7 +36,11 @@ async function run(project, size, label) {
   const on = () => doc.activeElement, said = () => $("#say").textContent, name = (n) => (!n ? "nothing" : n === doc.body ? "the page" : `${n.tagName.toLowerCase()} ${n.id ? `#${n.id}` : n.getAttribute("aria-label") || n.dataset.k || n.dataset.act || n.textContent.trim().slice(0, 40)}`);
   const ok = (good, what, more = "") => results.push({ where: `${project} at ${label}`, what, good: !!good, more });
   const at = (what, want) => { const n = on(), good = typeof want === "string" ? n?.matches(want) : want(n); ok(good, what, `focus is on ${name(n)}`); };
-  const step = () => wait(30), answer = () => wait(520);
+  /* Wait for what is needed, not for a fixed time: until no animation with an end runs and the canvas keeps its place for three frames, or until a condition holds. */
+  const frame = () => new Promise((done) => win.requestAnimationFrame(done)), place = () => $("#world").style.transform, moving = () => doc.getAnimations().some((a) => a.playState === "running" && Number.isFinite(a.effect.getComputedTiming().endTime));
+  async function until(what, test) { const from = performance.now(); while (!test()) { if (performance.now() - from > 10000) return ok(false, what, "not within 10 seconds"); await frame(); } }
+  async function still() { let was = "", calm = 0; await until("the page comes to rest", () => { const now = place(); calm = moving() || now !== was ? 0 : calm + 1; was = now; return calm > 3; }); }
+  const answer = async () => { await until("an answer arrives", () => !$('#stage [aria-busy="true"]')); await still(); };
   const seen = (n) => n.checkVisibility({ visibilityProperty: true }) && !n.closest("[inert]") && n.getClientRects().length > 0;
   const stops = (box = doc) => [...box.querySelectorAll(CONTROL)].filter((n) => n.tabIndex >= 0 && !n.disabled && seen(n));
   /* A control counts as usable when Tab can reach it, scrolling brings it into the window and nothing lies on top of it. */
@@ -47,21 +51,21 @@ async function run(project, size, label) {
     return !hit ? `is outside the window at ${Math.round(x)}, ${Math.round(y)}` : n === hit || n.contains(hit) || hit.closest("label")?.contains(n) ? "" : `lies under ${name(hit)}`;
   }
   /* Press like Enter on the focused control: the key first, and the click only if nothing stopped the key. */
-  async function press(target, key = "Enter") {
+  function strike(target, key = "Enter") {
     const n = typeof target === "string" ? $(target) : target, bad = usable(n);
     if (bad) { ok(false, `press ${typeof target === "string" ? target : name(n)}`, bad); if (!n) return; }
     n.focus(); if (on() !== n) ok(false, `focus ${name(n)}`, `focus is on ${name(on())}`);
     if (n.dispatchEvent(new win.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }))) n.click();
-    await step();
   }
-  const dismiss = async (target) => { await press(target); await wait(150); }; // the browser tells a page about a closed dialog a moment later
-  async function key(k, more = {}) { on().dispatchEvent(new win.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...more })); await step(); }
+  const press = async (target) => { strike(target); await still(); };
+  async function dismiss(target) { let closed = false; $("dialog[open]").addEventListener("close", () => { closed = true; }, { once: true }); strike(target); await until("the dialog closes", () => closed); await still(); } // the browser tells a page about it a moment later
+  async function key(k, more = {}) { on().dispatchEvent(new win.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...more })); await still(); }
   async function type(target, value, end = false) {
     const n = $(target), bad = usable(n); if (bad) return ok(false, `type into ${target}`, bad);
-    n.focus(); n.value = value; n.dispatchEvent(new win.Event("input", { bubbles: true })); if (end) n.dispatchEvent(new win.Event("change", { bubbles: true })); await wait(60);
+    n.focus(); n.value = value; n.dispatchEvent(new win.Event("input", { bubbles: true })); if (end) n.dispatchEvent(new win.Event("change", { bubbles: true })); await still();
   }
   /* One letter at a time, where the caret stands, with a new drawing after each. */
-  async function letters(text) { for (const c of text) { doc.execCommand("insertText", false, c); await step(); } }
+  async function letters(text) { for (const c of text) { doc.execCommand("insertText", false, c); await still(); } }
   /* No sideways scrolling, and nothing smaller than 24 px to hit. */
   function fits(view, only = "body") {
     const wide = doc.documentElement.scrollWidth; ok(wide <= win.innerWidth, `${view}: no sideways scrolling`, `${wide} px wide`);
@@ -79,17 +83,16 @@ async function run(project, size, label) {
     ok(stops(d).every((n) => n.getAttribute("aria-label") || n.textContent.trim() || n.labels?.length || n.id === "tryBox"), `${view}: every control has a name`);
   };
 
-  const slide = () => (slim ? wait(260) : 0); // the contents panel moves in and out
-
   /* ----- Canvas ----- */
   ok(doc.hasFocus(), "the frame has the keyboard, keep this window in front");
+  current = win; win.addEventListener("blur", () => current === win && ok(false, "the window lost the keyboard, so other faults of this run may not exist"), { once: true }); // without it the browser sends no focus events
   fits("canvas");
   await press("#files"); modal($("#dlg"), "files"); await dismiss('#dlg [data-k="closedlg"]'); at("files: closing returns to its button", "#files");
 
-  const find = async (words) => { if (slim) { if (!doc.body.classList.contains("tree")) await press("#tbtn"); await slide(); at("contents: opening moves to the search field", "#find"); } await type("#find", words); };
+  const find = async (words) => { if (slim) { if (!doc.body.classList.contains("tree")) await press("#tbtn"); at("contents: opening moves to the search field", "#find"); } await type("#find", words); };
   await find("SCR-01");
-  if (slim) { fits("contents", "#tree"); $("#cv").focus(); await step(); ok(!doc.body.classList.contains("tree"), "contents: moving on closes the panel"); await slide(); await press("#tbtn"); await slide(); await key("Escape"); ok($("#find").value === "" && on() === $("#find"), "contents: the first Escape clears the search"); await key("Escape"); await slide(); at("contents: Escape returns to its button", "#tbtn"); await find("SCR-01"); }
-  $("#find").focus(); await key("Enter"); await wait(300);
+  if (slim) { fits("contents", "#tree"); $("#cv").focus(); await still(); ok(!doc.body.classList.contains("tree"), "contents: moving on closes the panel"); await press("#tbtn"); await key("Escape"); ok($("#find").value === "" && on() === $("#find"), "contents: the first Escape clears the search"); await key("Escape"); at("contents: Escape returns to its button", "#tbtn"); await find("SCR-01"); }
+  $("#find").focus(); await key("Enter");
   at("search: Enter opens the first result and stays on the canvas", slim ? "#cv" : "#find"); ok(/SCR-01/.test($("#insp").textContent), "search: the inspector shows the screen");
   $("#cv").focus(); await key("Enter"); const first = said(); ok(/^CMP-\d+ .*, 1 (dari|of) \d+$/.test(first), "canvas: Enter selects the first component", first);
   await key("Enter"); const second = said(); ok(/, 2 (dari|of) /.test(second), "canvas: Enter goes to the next one", second);
@@ -106,33 +109,32 @@ async function run(project, size, label) {
 
   /* Token edits: a refused value, a correction, and a copy that the browser refuses. */
   const color = project === "lereng" ? "accent.now" : "action.primary", hex = `#insp [data-t="hex:${color}"]`;
-  await find(color); $("#find").focus(); await key("Enter"); await wait(300);
+  await find(color); $("#find").focus(); await key("Enter");
   const was = $(hex).value; await type(hex, "#12"); ok($(hex).getAttribute("aria-invalid") === "true" && /#1D5C4A/.test($(`[id="con-${color}"]`).textContent), "token: a wrong code says so in its row");
-  $(hex).dispatchEvent(new win.Event("change", { bubbles: true })); await wait(80); ok(said().startsWith("#12 "), "token: the refusal is read out", said()); ok($(hex).value === was, "token: the earlier value stays"); at("token: focus stays in the field", hex);
+  $(hex).dispatchEvent(new win.Event("change", { bubbles: true })); await still(); ok(said().startsWith("#12 "), "token: the refusal is read out", said()); ok($(hex).value === was, "token: the earlier value stays"); at("token: focus stays in the field", hex);
   await type(hex, "#0A7A3C", true); at("token: a correct code keeps focus", hex);
   win.navigator.clipboard && Object.defineProperty(win.navigator, "clipboard", { configurable: true, value: { writeText: () => Promise.reject(new Error("no")) } });
   /* The first press after typing: the finger is down while the edit ends, so the button must still be there when it lifts. */
   await type(hex, "#0A7A3D"); const copy = $('#insp [data-k="copytok"]'), pointer = (kind) => copy.dispatchEvent(new win.PointerEvent(kind, { pointerId: 9, bubbles: true }));
-  pointer("pointerdown"); $(hex).dispatchEvent(new win.Event("change", { bubbles: true })); copy.focus(); await wait(120); ok(copy.isConnected && !copy.disabled, "token: the first press on Copy after typing arrives"); pointer("pointerup"); copy.click(); await wait(120); modal($("#dlg"), "refused copy"); ok(win.getSelection().toString().includes(color), "refused copy: the text is selected"); await dismiss('#dlg [data-k="closedlg"]'); at("refused copy: closing returns to its button", '[data-k="copytok"]');
+  pointer("pointerdown"); $(hex).dispatchEvent(new win.Event("change", { bubbles: true })); copy.focus(); await wait(120); ok(copy.isConnected && !copy.disabled, "token: the first press on Copy after typing arrives"); pointer("pointerup"); copy.click(); await until("refused copy: the dialog opens", () => $("#dlg").open && !copy.isConnected); await still(); modal($("#dlg"), "refused copy"); ok(win.getSelection().toString().includes(color), "refused copy: the text is selected"); await dismiss('#dlg [data-k="closedlg"]'); at("refused copy: closing returns to its button", '[data-k="copytok"]');
   await press('#insp [data-k="reset"]'); ok($("#insp").contains(on()), "token: focus stays in the inspector after a reset", name(on()));
   if (slim) { await key("Escape"); at("token: Escape closes the sheet", "#insp #grab"); }
 
   /* Touch: tap, drag with one finger, pinch with two. */
   const cv = $("#cv"), finger = (kind, id, x, y) => (doc.elementFromPoint(x, y) || cv).dispatchEvent(new win.PointerEvent(kind, { pointerId: id, pointerType: "touch", isPrimary: id === 1, clientX: x, clientY: y, bubbles: true, cancelable: true }));
-  await find("SCR-01"); $("#find").focus(); await key("Enter"); await wait(700);
-  const box = cv.getBoundingClientRect(), place = () => $("#world").style.transform, scale = () => +place().match(/scale\(([\d.]+)\)/)?.[1];
+  await find("SCR-01"); $("#find").focus(); await key("Enter");
+  const box = cv.getBoundingClientRect(), scale = () => +place().match(/scale\(([\d.]+)\)/)?.[1];
   const target = all('.k-bw[data-b="scr-01"] [data-c]').map((n) => n.getBoundingClientRect()).find((r) => { const x = r.left + r.width / 2, y = r.top + r.height / 2; return x > box.left && x < box.right && y > box.top && y < box.bottom && doc.elementFromPoint(x, y)?.closest("#world"); });
-  if (target) { const x = target.left + target.width / 2, y = target.top + target.height / 2; finger("pointerdown", 1, x, y); finger("pointerup", 1, x, y); await step(); ok(/CMP-\d+/.test($("#insp h2").parentElement.textContent), "touch: a tap selects a component", $("#insp h2").textContent); } else ok(false, "touch: a component is in view");
-  await wait(400);
-  const x = box.left + box.width / 2, y = box.top + 90, from = place(); finger("pointerdown", 1, x, y); finger("pointermove", 1, x + 30, y + 20); finger("pointerup", 1, x + 30, y + 20); await step(); ok(place() !== from, "touch: one finger moves the canvas");
-  const small = scale(); finger("pointerdown", 1, x - 20, y); finger("pointerdown", 2, x + 20, y); finger("pointermove", 2, x + 60, y); finger("pointerup", 1, x - 20, y); finger("pointerup", 2, x + 60, y); await step(); ok(scale() > small * 1.5, "touch: two fingers zoom", `${small} to ${scale()}`);
+  if (target) { const x = target.left + target.width / 2, y = target.top + target.height / 2; finger("pointerdown", 1, x, y); finger("pointerup", 1, x, y); await still(); ok(/CMP-\d+/.test($("#insp h2").parentElement.textContent), "touch: a tap selects a component", $("#insp h2").textContent); } else ok(false, "touch: a component is in view");
+  await wait(400); // a second tap within 360 ms would be a double tap
+  const x = box.left + box.width / 2, y = box.top + 90, from = place(); finger("pointerdown", 1, x, y); finger("pointermove", 1, x + 30, y + 20); finger("pointerup", 1, x + 30, y + 20); await still(); ok(place() !== from, "touch: one finger moves the canvas");
+  const small = scale(); finger("pointerdown", 1, x - 20, y); finger("pointerdown", 2, x + 20, y); finger("pointermove", 2, x + 60, y); finger("pointerup", 1, x - 20, y); finger("pointerup", 2, x + 60, y); await still(); ok(scale() > small * 1.5, "touch: two fingers zoom", `${small} to ${scale()}`);
 
   /* ----- Prototype ----- */
   const act = (name) => `.k-dev.on [data-act="${name}"]`, side = (k) => `#side [data-k="${k}"]`, inDevice = (n) => !!n?.closest(".k-dev.on") && n !== doc.body;
   const pressSide = async (k) => { if (slim && !doc.body.classList.contains("sheet")) await press("#side #grab"); await press(side(k)); }, shut = async () => { if (slim && doc.body.classList.contains("sheet")) await press("#side #grab"); };
   const log = () => all("#side .k-log summary b").filter((n) => !/^(get|list)/.test(n.textContent)).length; // what changes data, without the reads that follow
-  const glide = () => wait(420); // a device moves to its new place
-  const twice = async (name, what) => { const before = log(); await press(act(name)); const n = $(act(name)); ok(n?.disabled && n.getAttribute("aria-busy") === "true", `${what}: the button waits for the answer`); at(`${what}: focus waits beside the button`, inDevice); n?.click(); await key("Enter"); await answer(); ok(log() === before + 1, `${what}: a second press sends nothing`, `${log() - before} requests`); };
+  const twice = async (name, what) => { const before = log(); strike(act(name)); /* no wait, the answer is on its way */ const n = $(act(name)); ok(n?.disabled && n.getAttribute("aria-busy") === "true", `${what}: the button waits for the answer`); at(`${what}: focus waits beside the button`, inDevice); n?.click(); on().dispatchEvent(new win.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })); await answer(); ok(log() === before + 1, `${what}: a second press sends nothing`, `${log() - before} requests`); };
   await press("#mPlay"); fits("prototype");
   if (slim) { await press("#side #grab"); fits("scenarios"); await press("#side #grab"); }
 
@@ -154,24 +156,23 @@ async function run(project, size, label) {
     await type(field, "x".repeat(203)); at("reason: focus stays in the field", field); ok($(field).getAttribute("aria-invalid") === "true" && /^Too long. Remove 3/.test(said()), "reason: a text that is too long is read out", said()); ok($(act("reject")).disabled, "reason: a text that is too long cannot be sent");
     await type(field, "Order this at the office"); ok(!$(field).hasAttribute("aria-invalid") && said() === "" && !$(act("reject")).disabled, "reason: the correction clears the message", said());
     await twice("reject", "rejection"); at("rejection: focus stays on the phone", inDevice); ok(/Rejected by you/.test($(".k-dev.m").textContent), "rejection: the phone shows the stored decision");
-    await pressSide("sc:own"); await shut(); await press(act("open:C-206")); await pressSide("help:past"); await answer(); await shut(); ok(/cannot decide your own claim/.test($(".k-dev.on").textContent) && !$(act("approve")), "own claim: the refusal is shown and no button to approve");
+    await pressSide("sc:own"); await shut(); await press(act("open:C-206")); await pressSide("help:past"); await until("own claim: the refusal arrives", () => /cannot decide your own claim/.test($(".k-dev.on").textContent)); /* no button is busy here */ await shut(); ok(/cannot decide your own claim/.test($(".k-dev.on").textContent) && !$(act("approve")), "own claim: the refusal is shown and no button to approve");
     await pressSide("sc:faster"); await shut(); await press(act("open:C-204")); await pressSide("help:faster"); await shut();
     await twice("approve", "late approval"); at("late approval: focus moves to the refusal", '.k-dev.on [role="alert"]'); ok(/Rejected by Bayu/.test(on().textContent), "late approval: the refusal names the stored decision");
     await pressSide("sc:lost"); await shut(); await press(act("open:C-204")); await twice("approve", "lost answer"); at("lost answer: focus moves to the message", '.k-dev.on [role="alert"]');
     await twice("approve", "repeat"); at("repeat: focus stays on the phone", inDevice); ok(/Approved by you/.test($(".k-dev.m").textContent), "repeat: the approval is stored");
-    if ($(".k-tabs").checkVisibility()) await press('.k-tabs [data-k="dev:a"]'); else await press('.k-sw[data-k="dev:a"]'); await glide();
+    if ($(".k-tabs").checkVisibility()) await press('.k-tabs [data-k="dev:a"]'); else await press('.k-sw[data-k="dev:a"]');
     await press(act("reload")); at("claimant: focus stays on the button", act("reload")); ok(/Approved\s*by Lia, 28 Dec at 09:12/.test($(".k-dev.a").textContent), "claimant: the list shows one approval with the first time");
     return;
   }
 
   await pressSide("sc:penuh"); at("side: a scenario starts at its first step", '#side [aria-current="step"]'); await shut();
   if ($(".k-tabs").checkVisibility()) { await press('.k-tabs [data-k="dev:c"]'); at("device: focus stays on its tab", '.k-tabs [data-k="dev:c"]'); await press('.k-tabs [data-k="dev:r"]'); }
-  else { await press('.k-sw[data-k="dev:c"]'); at("device: focus moves into the device", '.k-dev.c > .k-sh'); await glide(); await press('.k-sw[data-k="dev:r"]'); }
-  await glide();
+  else { await press('.k-sw[data-k="dev:c"]'); at("device: focus moves into the device", '.k-dev.c > .k-sh'); await press('.k-sw[data-k="dev:r"]'); }
   await press(act("next")); at("booking: focus moves to the next step", (n) => inDevice(n) && n.matches("h1, h2"));
   await twice("book", "booking"); at("booking: focus moves to the ticket", (n) => inDevice(n) && n.matches("h1, h2"));
 
-  await pressSide("help:ambil"); at("side: focus goes on to the current step", (n) => !!n?.closest("#side")); await shut(); await glide();
+  await pressSide("help:ambil"); at("side: focus goes on to the current step", (n) => !!n?.closest("#side")); await shut();
   const field = '.k-dev.on [data-in="pay"]'; await type(field, "1000"); at("amount: focus stays in the field", field); ok($(field).getAttribute("aria-invalid") === "true" && /^Kurang Rp/.test(said()), "amount: a short amount is read out", said()); ok($(act("paid")).disabled, "amount: a short amount cannot be sent");
   await type(field, "9000000"); ok(!$(field).hasAttribute("aria-invalid") && said() === "" && !$(act("paid")).disabled, "amount: the correction clears the message", said());
   await twice("paid", "payment"); at("payment: focus stays with the money", inDevice);
@@ -200,6 +201,7 @@ document.getElementById("go").onclick = async () => {
     if ((ask.get("project") || project) !== project || (ask.get("size") || label) !== label) continue;
     out.textContent = `Running ${project} at ${label}`;
     try { await run(project, size, label); } catch (e) { results.push({ where: `${project} at ${label}`, what: "the run stopped", good: false, more: e.stack }); }
+    current = null;
   }
   const bad = results.filter((r) => !r.good);
   out.textContent = `${bad.length || !results.length ? "FAILED" : "PASSED"}: ${results.length - bad.length} of ${results.length} checks\n${bad.map((r) => `- ${r.where}: ${r.what} (${r.more})`).join("\n")}\n${[...notes].join("\n")}`;

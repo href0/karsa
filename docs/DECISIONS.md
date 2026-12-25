@@ -199,7 +199,8 @@ UI UX Pro Max 2.15.0, equal to npm latest on 2026-12-25 at 12:18 UTC, was asked 
 - 2.5.8, target size: the stage scales a device to fit, so the smallest controls of Lereng's counter measure 18 px there at 1440 px. They are 30 px or more at the product's own size.
 - 1.4.10, reflow: Lereng's counter is a 1280 px screen. In a narrow window its picture scrolls in two directions.
 - 4.1.3, status messages: a refusal that stays on screen is written again with each redraw, and some screen readers may repeat it.
-- Not tested: screen readers, a real touch screen, browser zoom itself, Safari, Firefox and forced colors.
+- By touch, only one rental scenario of Lereng was tried, on a real phone on 25 December 2026. Its buttons were easy to press. Device and browser are not known.
+- Not tested: screen readers, browser zoom itself, Safari, Firefox and forced colors.
 
 **Reconsider** when the studio stops redrawing whole devices.
 
