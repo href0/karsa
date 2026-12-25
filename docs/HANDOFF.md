@@ -53,6 +53,12 @@ Project-local links expose the same skills and rules in both CLIs. See [agent se
 
 The [upstream adapter](UPSTREAM.md) and [decision log](DECISIONS.md) record the original UI UX Pro Max reference and the two-agent setup. The initial pin is 2.15.0. Verify the live registry before recommending changes. Fresh clones contain the adapter and lock. Use the setup instructions to generate the shared skill locally. Keep #2 as the next general candidate. The upstream MIT notice does not settle #22.
 
+## Specification starter pack · #8 · 2026-12-25
+
+- **Done** — The [starter pack](../templates/README.md) covers rules, roles, states, data, errors, architecture and what a small scope may omit. Raka has a [domain](../examples/raka-pos/DOMAIN.md) and a proposed [architecture](../examples/raka-pos/ARCHITECTURE.md).
+- **Still open** — Eleven owner decisions in [the Raka PRD](../examples/raka-pos/PRD.md#open-decisions). OQ-01, OQ-02, OQ-03 and OQ-09 affect the contract in #10. Provider behavior is untested.
+- **Next** — #9 can use the starter pack. #10 can start with the error mapping and those four decisions.
+
 ## Cold start
 
 Use the GitHub connector to read main, the selected issue, its newest comments and linked PRs. With a local checkout and authenticated GitHub CLI, the equivalent checks include

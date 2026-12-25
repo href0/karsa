@@ -21,7 +21,7 @@ Brief and open decisions.
 
 ## Deliverables
 
-Write or update PRD.md, TRACEABILITY.md in the target project. Use the relevant [starter files](../../templates/) when available. List the paths changed and any unresolved decisions.
+Write or update PRD.md, TRACEABILITY.md in the target project. PRD.md holds requirements, business rules with their boundary values, open decisions and omitted sections. Use the relevant [starter files](../../templates/) when available and record every section you leave out by the [scope table](../../templates/README.md#what-can-be-left-out). List the paths changed and any unresolved decisions.
 
 ## Completion check
 

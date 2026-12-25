@@ -13,14 +13,14 @@ Product rules and representative scenarios.
 
 ## Procedure
 
-1. Name aggregates, value objects, identity and ownership. Define units, time zone and null semantics.
-2. Separate independent state axes. List legal transitions as actor, command, guard and result.
-3. Specify forbidden actions, duplicate submissions and conflicting updates.
+1. Name aggregates, value objects, identity and ownership. Define units, time zone and null semantics. Draw their relationships and fill the data dictionary.
+2. Fill the role matrix without empty cells. Separate independent state axes. List legal transitions as actor, command, guard and result, and the combinations that can be reached.
+3. Specify forbidden actions, duplicate submissions and conflicting updates. Map each failure to a check order, a status and code, the stored state and a safe next step, including a lost response.
 4. Run sample records through the transitions and compare final balances or counts.
 
 ## Deliverables
 
-Write or update DOMAIN.md, TRACEABILITY.md in the target project. Use the relevant [starter files](../../templates/) when available. List the paths changed and any unresolved decisions.
+Write or update DOMAIN.md, TRACEABILITY.md in the target project. DOMAIN.md holds the role matrix, entities, ERD, data dictionary, lifecycles, calendar and error mapping. Add questions to the open decisions in PRD.md. Use the relevant [starter files](../../templates/) when available and record every section you leave out by the [scope table](../../templates/README.md#what-can-be-left-out). List the paths changed and any unresolved decisions.
 
 ## Completion check
 

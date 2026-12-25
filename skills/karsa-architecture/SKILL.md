@@ -13,14 +13,14 @@ PRD, domain transitions, operational constraints.
 
 ## Procedure
 
-1. Draw the shortest read and write paths, including trust boundaries.
+1. Draw the shortest read and write paths, including trust boundaries. List non-functional requirements with their source. Write "Not set" and an owner where nobody agreed on a target.
 2. Choose the simplest deployment that meets the stated load. Compare one alternative on cost and failure recovery.
-3. Define transaction boundaries, constraints, retry policy and migration sequence.
-4. Record the decision, consequences and conditions for reconsideration.
+3. Define transaction boundaries, constraints, retry policy and migration sequence. Name the enforcement point of each server-owned invariant and trace the most costly repeated command from requirement to recovery.
+4. Record the decision, consequences and conditions for reconsideration. Describe production controls apart from mock behavior.
 
 ## Deliverables
 
-Write or update ARCHITECTURE.md, DOMAIN.md in the target project. Use the relevant [starter files](../../templates/) when available. List the paths changed and any unresolved decisions.
+Write or update ARCHITECTURE.md in the target project. It holds the non-functional requirements, paths, transaction boundaries, invariants, critical path trace, production controls and ADRs. Correct DOMAIN.md when a constraint exposes a gap there. Use the relevant [starter files](../../templates/) when available and record every section you leave out by the [scope table](../../templates/README.md#what-can-be-left-out). List the paths changed and any unresolved decisions.
 
 ## Completion check
 

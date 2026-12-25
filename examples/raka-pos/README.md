@@ -1,6 +1,6 @@
 # Raka POS · reference slice
 
-[Studio](studio/index.html) · [Product](PRD.md) · [Design](DESIGN.md) · [Tokens](TOKENS.md) · [Components](COMPONENTS.md) · [Contract](openapi.yaml) · [Trace table](TRACEABILITY.md)
+[Studio](studio/index.html) · [Product](PRD.md) · [Domain](DOMAIN.md) · [Architecture](ARCHITECTURE.md) · [Design](DESIGN.md) · [Tokens](TOKENS.md) · [Components](COMPONENTS.md) · [Contract](openapi.yaml) · [Trace table](TRACEABILITY.md)
 
 ## Reproduce the lifecycle
 
@@ -23,7 +23,7 @@ The fixture fixes the business date at 25 December 2026 in Bandung. The standalo
 ## Work split
 
 - Frontend owns the order adapter and screen state. Read getOrder, render errors inline and refresh after a conflict.
-- Backend owns authenticated commands, durable orders, server-side pricing and atomic settlement. Replace the mock identity selector before integration.
+- Backend owns authenticated commands, durable orders, server-side pricing and atomic settlement. Start from the [invariants and transaction boundaries](ARCHITECTURE.md). Replace the mock identity selector before integration.
 - QA owns fresh fixture setup, rejected writes and comparison against a test provider.
 
 For optional structural validation run `npx --yes @redocly/cli@1 lint --extends=minimal examples/raka-pos/openapi.yaml`. Smoke tests are separate from full schema and provider verification.
