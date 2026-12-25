@@ -71,6 +71,6 @@ Asked by [#15](https://github.com/href0/karsa/issues/15). One rule of the projec
 
 ## Open
 
-- The changed starter files have not been used by a fresh agent. #17 and a second trial are the next occasion.
+- The changed starter files were used in [the second trial](library.md), up to the packages. Nobody has built from those packages yet.
 - Canvas, prototype and web were never seen in a browser. No Codex, no person, no macOS or Windows.
 - Ten decisions of the product wait for an owner who does not exist: from which amount a repair is expensive, who estimates it, what happens when the cost turns out higher or the tenant never confirms, how many photos and how large, who sees the cost, closing without a repair, how long data is kept, notifications, and the account system.
