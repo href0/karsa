@@ -1,5 +1,7 @@
 # Blueprint specialists
 
+**Status · 2026-12-25** — No specialist entry point is installed. The owner removed the Oracle and Invoker pilots after the [v4 test](trials/v4/RESULTS.md) found no visible gain over the revised direct skills in hosted Claude Code. Use the direct skills. This page stays as the design record for a future role. The removed entry points are in the history at dc830ca.
+
 A role selects a procedure and makes its decisions reviewable. The direct [functional skills](../skills/README.md) remain the source of steps and output requirements. Use one role at a time in the current session. No command dispatcher, automatic delegation, mandatory sequence or production implementation is implied.
 
 ## Routing and authority
@@ -11,7 +13,7 @@ A role selects a procedure and makes its decisions reviewable. The direct [funct
 
 ## Ownership map
 
-Only Oracle and Invoker are pilot candidates. Remaining names describe possible responsibilities. All procedures below use the karsa- prefix.
+Only Oracle and Invoker were piloted, and both pilots are removed. All names describe possible responsibilities. All procedures below use the karsa- prefix.
 
 | Working name | Procedures | Owns | Boundary |
 |---|---|---|---|
@@ -30,7 +32,7 @@ Only Oracle and Invoker are pilot candidates. Remaining names describe possible 
 
 At [Lereng revision 1](../examples/lereng/spec/PRD.md), a request to consider expiring unpaid bookings after two hours is a proposal. Ask the owner to specify when the clock starts and what happens at the boundary. Keep the provisional pickup-day rule and label automatic cancellation as unsimulated.
 
-Direct route: use [product](../skills/karsa-product/SKILL.md) on the agreed booking slice. Specialist route: Oracle selects that same procedure because the actor and problem are known. Both preserve PRD.md and TRACEABILITY.md as the requirements outputs, recording a pending question without inventing a new approved rule.
+Direct route: use [product](../skills/karsa-product/SKILL.md) on the agreed booking slice. Specialist route, as piloted: Oracle selected that same procedure because the actor and problem are known. Both preserve PRD.md and TRACEABILITY.md as the requirements outputs, recording a pending question without inventing a new approved rule.
 
 Trace REQ-02 → BR-03 → SCR-02, SCR-07, SCR-08, SCR-09 → createBooking → TC-03 and TC-04 in the [trace table](../examples/lereng/spec/TRACEABILITY.md). TC-03 covers the last unit and TC-04 covers replay. Neither proves expiry. After approval request a separate boundary test, then reconcile screens, contract and mock. For Lereng, edit the source data and regenerate via the [example instructions](../examples/lereng/README.md). Never hand-edit generated output. Stop at the reviewed blueprint.
 
