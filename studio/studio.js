@@ -766,8 +766,9 @@ const Studio = (() => {
     placeDevs(); drawSide();
   }
   function placeDevs() {
+    // Devices share the stage while there is room. A wide screen beside a phone needs more, or it would be too small to use.
     const D = X.prototype.devices, all = devs(), tabs = document.querySelector(".k-tabs"), box = $("play"), w = box.clientWidth, h = box.clientHeight, on = P.dev, set = {};
-    const [a, b] = all, mixed = all.length === 2 && D[a].phone && !D[b].phone, thin = w < (mixed ? 1000 : 760), // a wide screen beside a phone would be too small to use W = (d) => D[d].width, Hh = (d) => D[d].height;
+    const [a, b] = all, mixed = all.length === 2 && D[a].phone && !D[b].phone, thin = w < (mixed ? 1000 : 760), W = (d) => D[d].width, Hh = (d) => D[d].height;
     if (thin) {
       const H = h - 156, r = Math.min(1, (w - 44) / W(on), H / Hh(on)), c = Math.max(0.6, Math.min(1, (w - 24) / W(on)));
       set[on] = D[on].phone ? [(w - W(on) * r) / 2, 24, Math.max(r, 0.72)] : [12, 20, c];
