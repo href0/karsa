@@ -6,8 +6,9 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 
 - **Done** — [v3 protocol](trials/v3/PROTOCOL.md), key, inputs and harness pre-registered in 4753286. The [hosted Claude Code round](trials/v3/8b123bf/claude-code-hosted/README.md) ran 40 runs, five pairs per case, with eight blind reviewers.
 - **Result for that client only** — Oracle is at revise (O3 +1.8, O4 −0.3). Invoker is pending (I3 +1.4, I4 +0.2). There were no critical errors and no token overhead. Direct skills stay the defaults. Do not compare with [v2](trials/v2/8b123bf/README.md), because the cases and the model changed.
-- **Still open** — Native Claude Code and native Codex runs on the owner's computer, a browser, and any change to the skills. No merge or rebrand.
-- **Next** — The owner follows [the native steps](trials/v3/NATIVE.md) per client. A new session then scores each client with fresh blind reviewers. Track this in #31.
+- **Revised since** — The checks that made the specialists score higher moved into [karsa-product](../skills/karsa-product/SKILL.md) and [karsa-showcase](../skills/karsa-showcase/SKILL.md). The effect is not tested yet. Oracle, Invoker and the other skills are unchanged.
+- **Still open** — Native Claude Code and native Codex are untested. The owner chose to continue with hosted runs only, so neither role can become a default. No browser evidence. No merge or rebrand.
+- **Next** — Test the revised direct skills on new cases in hosted runs, because the new lines were written from the v3 cases. [Native steps](trials/v3/NATIVE.md) stay available. Track this in #31.
 
 ## Blueprint and specialist pilots · 2026-12-25
 

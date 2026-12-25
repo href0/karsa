@@ -2,6 +2,8 @@
 
 Steps for the owner's computer. They follow the [protocol](PROTOCOL.md). Each client gets its own work folder, plan and result folder. Do not mix them.
 
+**On hold since 2026-12-25.** The owner chose hosted runs only. Native clients count as untested. The harness still evaluates 8b123bf, before the later changes to karsa-product and karsa-showcase.
+
 ## Before you start
 
 - macOS, Linux or WSL with Git, Node and Python 3.9 or newer.
