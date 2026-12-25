@@ -638,7 +638,8 @@
     }
     .play #space {
       background: var(--surface-page);
-      overflow: auto;
+      /* Always there, so the page width does not change once it scrolls. */
+      overflow: auto scroll;
       touch-action: auto;
     }
     .play .dock,
@@ -1494,6 +1495,7 @@ ${role === 0 && o.s === 1 ? "<small>Staf gudang atau pemilik dapat menandai pesa
         mark(b, !!i === v, "aria-pressed"),
       );
     }
+    const canvasLabel = area.ariaLabel;
     let home;
     function toggle() {
       play = !play;
@@ -1503,10 +1505,12 @@ ${role === 0 && o.s === 1 ? "<small>Staf gudang atau pemilik dapat menandai pesa
       }
       document.body.classList.toggle("play", play);
       area.tabIndex = play ? -1 : 0;
+      area.ariaLabel = play ? "Prototipe" : canvasLabel;
       picker(false);
       pan(false);
       render();
       if (play) return playFit();
+      area.scrollTo(0, 0);
       ({ cam, aim } = home);
       resize();
       reveal();
