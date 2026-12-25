@@ -129,7 +129,7 @@ Studio.define(Studio.fromSpec({
   ],
   tests: { results: () => results, rerun: () => { results = runTests(); } },
   prototype: {
-    first: "mahal", api,
+    first: "berubah", api,
     devices: { rani: device("Rani · penghuni"), sari: device("Sari · pengelola"), wati: device("Wati · pemilik"), anton: device("Anton · teknisi") },
     begin: (state) => { P = state; },
     from: (id) => ({ "SCR-01": () => scene(seed()), "SCR-02": () => at({}), "SCR-03": () => at({}, { sari: 1 }), "SCR-04": () => at(pending, { wati: 1 }), "SCR-05": () => at(ready, { anton: 1 }), "SCR-06": () => at(done, { rani: 1 }) })[id],

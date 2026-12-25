@@ -1,8 +1,8 @@
 /* Helper for screenshots only. It opens the real pages of the examples in frames, clicks their own buttons and frames one screen. */
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const ST = { lereng: "examples/lereng/studio/index.html", rantang: "examples/rantang/blueprint/index.html", expenses: "examples/expenses/blueprint/index.html", kos: "examples/kos-beres/blueprint/index.html" };
+const ST = { lereng: "examples/lereng/studio/index.html", rantang: "examples/rantang/blueprint/index.html", expenses: "examples/expenses/blueprint/index.html", kos: "examples/kos-beres/blueprint/index.html", kos2: "examples/kos-beres-2/blueprint/index.html" };
 const RAKA = "examples/raka-pos/studio/index.html", CLIENT = "examples/raka-pos/client/index.html", CLINIC = "examples/clinic-booking/index.html";
-const PAD = 30;
+
 const b = (n, id, tall) => ({ n, board: id, tall }), sec = (n, h) => ({ n, hash: h, w: 1440, h: 900 });
 const full = (n, scene, acts = [], ptr = "") => ({ n, hash: "prototype", w: 1440, h: 900, scene, acts, ptr });
 const dev = (n, scene, d, acts) => ({ n, hash: "prototype", w: 1440, h: 1200, scene, acts, dev: d });
@@ -11,14 +11,16 @@ const crop = (n, url, sel, acts, more) => ({ n, url, w: 1440, h: 1500, sel, acts
 const val = (sel, v) => (w) => { const e = w.document.querySelector(sel); e.value = v; e.dispatchEvent(new w.Event("input", { bubbles: true })); e.dispatchEvent(new w.Event("change", { bubbles: true })); };
 const BOOK = '.k-dev.r [data-act="book"]', C = (a) => `.k-dev.c [data-act="${a}"]`;
 const RACE = ['[data-k="help:konter"]', '[data-k="dev:r"]', BOOK, '.k-dev.r [data-act="alt"]', BOOK];
+const TUTUP = ['[data-k="help:tolak"]', '.k-dev.wati [data-act="reject"]', '.k-dev.sari [data-act="list"]', '.k-dev.sari [data-act^="open"]', '.k-dev.sari [data-act="closing"]', '[data-k="help:tutup"]', '.k-dev.sari [data-act="decline"]', '.k-dev.rani [data-act="list"]', '.k-dev.rani [data-act^="open"]'];
 const SETS = {
-  lereng: [sec("00-canvas", "konter"), full("01-prototype", "rebutan"), b("02-choose", "scr-06", 1010), b("03-check", "scr-07"), b("04-refused", "scr-08"), b("05-ticket", "scr-09"), b("06-board", "scr-01"), b("07-new", "scr-02", 1010), b("08-handover", "scr-03"), b("09-return", "scr-04"), b("10-denied", "scr-05"), b("11-choose-dark", "scr-06d", 1010), b("12-ticket-dark", "scr-09d"), b("13-board-dark", "scr-01d"),
+  lereng: [sec("00-canvas", "konter"), full("01-prototype", "rebutan"), b("02-choose", "scr-06", 950), b("03-check", "scr-07"), b("04-refused", "scr-08"), b("05-ticket", "scr-09"), b("06-board", "scr-01"), b("07-new", "scr-02", 950), b("08-handover", "scr-03"), b("09-return", "scr-04"), b("10-denied", "scr-05"), b("11-choose-dark", "scr-06d", 950), b("12-ticket-dark", "scr-09d"), b("13-board-dark", "scr-01d"),
     dev("14-lost", "putus", "r", [BOOK])],
   race: [full("f0", "rebutan", [], '[data-k="help:konter"]'), full("f1", "rebutan", RACE.slice(0, 2), BOOK), full("f2", "rebutan", RACE.slice(0, 3), '.k-dev.r [data-act="alt"]'), full("f3", "rebutan", RACE.slice(0, 4), BOOK), full("f4", "rebutan", RACE)],
   rantang: [sec("00-canvas", "screens"), full("01-prototype", "late"), b("02-choose", "scr-01"), b("03-closed", "scr-02"), b("04-kitchen", "scr-03"), b("05-choose-dark", "scr-01d"), dev("06-refused", "late", "phone", ['[data-act="pick:pecel"]', '[data-k="help:close"]', '[data-act="save"]']), dev("07-lost", "change", "phone", ['[data-k="drop"]', '[data-act="pick:gudeg"]', '[data-act="save"]'])],
   expenses: [sec("00-canvas", "screens"), full("01-prototype", "own"), b("02-claims", "scr-01"), b("03-queue", "scr-02"), b("04-claim", "scr-03"), b("05-reason", "scr-04"), b("06-own", "scr-05"), b("07-decided-first", "scr-06"), b("08-claim-dark", "scr-03d"), b("09-own-dark", "scr-05d"), dev("10-lost", "lost", "m", ['.k-dev.m [data-act="open:C-204"]', '.k-dev.m [data-act="approve"]'])],
   kos: [sec("00-canvas", "screens"), full("01-prototype", "berubah"), b("02-report", "scr-01"), b("03-list", "scr-02"), b("04-technician", "scr-03"), b("05-cost", "scr-04"), b("06-work", "scr-05"), b("07-confirm", "scr-06"), b("08-report-dark", "scr-01d"), b("09-list-dark", "scr-02d"), b("10-cost-dark", "scr-04d"),
     dev("11-changed", "berubah", "wati", ['[data-k="help:naik"]', '[data-k="dev:wati"]', '.k-dev.wati [data-act="approve"]']), full("12-prototype-changed", "berubah", ['[data-k="help:naik"]', '[data-k="dev:wati"]', '.k-dev.wati [data-act="approve"]']), dev("13-lost", "hilang", "rani", ['[data-k="drop"]', '.k-dev.rani [data-act="create"]'])],
+  kos2: [dev("14-owner-refused", "tutup", "wati", TUTUP.slice(0, 1)), dev("15-manager-reason", "tutup", "sari", TUTUP.slice(0, 6)), dev("16-tenant-reads", "tutup", "rani", TUTUP), full("17-prototype-closed", "tutup", TUTUP)],
   raka: [raka("01-cashier", (w) => w.go(0)), raka("02-credit", (w) => { w.go(0); w.pay(0, 1); }), raka("03-recorded", (w) => { w.go(0); w.pay(0, 1); w.save(2); }),
     raka("04-orders", (w) => { w.go(0); w.pay(0, 1); w.save(2); w.closeBox(); w.switchRole(1); }), raka("05-shipped", (w) => { w.go(0); w.pay(0, 1); w.save(2); w.switchRole(1); w.detail(1049); w.ship(1049); }),
     raka("06-owed", (w) => { w.go(0); w.pay(0, 1); w.save(2); w.switchRole(2); w.ship(1049); w.closeBox(); w.go(2); }), raka("07-collect", (w) => { w.go(0); w.pay(0, 1); w.save(2); w.switchRole(2); w.ship(1049); w.closeBox(); w.go(2); w.pay(1049); val("#cash", "200000")(w); }),
@@ -32,6 +34,7 @@ const NAMED = { CLINIC: byText(".controls", "Send both"), LOSE: byText(".control
 const css = (d, t) => { const s = d.createElement("style"); s.textContent = t; d.head.append(s); };
 const NOW = "*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}";
 async function shot(key, x, box, theme) {
+  const PAD = x.tall ? 19 : 30;
   const f = document.createElement("iframe"), W = box.style;
   const iw = x.board ? 1440 : x.w, ih = x.board ? 1200 : x.h;
   f.style.cssText = `width:${iw}px;height:${ih}px`; W.width = iw + "px"; W.height = ih + "px";

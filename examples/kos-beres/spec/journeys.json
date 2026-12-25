@@ -1,5 +1,8 @@
 {
   "journeys": "../web/client/journeys.mjs",
-  "servers": {"mock": {"start": ["python3", "mock.py", "--port", "{port}"]}},
+  "servers": {
+    "mock": {"start": ["python3", "mock.py", "--port", "{port}"]},
+    "service": {"start": ["python3", "../api/server.py", "--port", "{port}", "--db", "../tests/data/journeys.db", "--test"]}
+  },
   "differences": []
 }

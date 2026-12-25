@@ -1,0 +1,208 @@
+{
+  "note": "Data buatan. person menunjuk ke people. Foto laporan yang tidak disebut memakai photo.",
+  "people": {
+    "rani": {
+      "role": "tenant",
+      "name": "Rani",
+      "house": "Kos Melati",
+      "room": "12"
+    },
+    "joko": {
+      "role": "tenant",
+      "name": "Joko",
+      "house": "Kos Kenanga",
+      "room": "3"
+    },
+    "sari": {
+      "role": "manager",
+      "name": "Sari"
+    },
+    "wati": {
+      "role": "owner",
+      "name": "Wati",
+      "house": "Kos Melati"
+    },
+    "hadi": {
+      "role": "owner",
+      "name": "Hadi",
+      "house": "Kos Kenanga"
+    },
+    "anton": {
+      "role": "technician",
+      "name": "Anton",
+      "technician_id": "tek-anton"
+    },
+    "budi": {
+      "role": "technician",
+      "name": "Budi",
+      "technician_id": "tek-budi"
+    }
+  },
+  "now": "2026-12-25T08:10:00+07:00",
+  "photo": {
+    "media_type": "image/png",
+    "data": "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAIklEQVR42mN4eO8aVsRAQCJq2j4IQpGAiyLLkSeB0w6sCAD0SZJOpsGJAgAAAABJRU5ErkJggg=="
+  },
+  "new_report": {
+    "request_key": "7f0c2a54-3b1e-4d7a-9a51-0c6f4d1e2b11",
+    "description": "Keran kamar mandi bocor terus",
+    "photo": {
+      "media_type": "image/png",
+      "data": "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAIklEQVR42mN4eO8aVsRAQCJq2j4IQpGAiyLLkSeB0w6sCAD0SZJOpsGJAgAAAABJRU5ErkJggg=="
+    }
+  },
+  "reports": {
+    "reported": {
+      "id": 101,
+      "house_name": "Kos Melati",
+      "room": "12",
+      "reporter_name": "Rani",
+      "description": "Keran kamar mandi bocor terus",
+      "reported_at": "2026-12-25T08:10:00+07:00",
+      "work": "REPORTED",
+      "approval": "NOT_REQUIRED",
+      "technician_id": null,
+      "technician_name": null,
+      "estimate": null,
+      "approval_limit": 500000,
+      "reject_reason": null,
+      "finish_note": null,
+      "reopen_note": null,
+      "decline_reason": null,
+      "version": 1
+    },
+    "pending": {
+      "id": 101,
+      "house_name": "Kos Melati",
+      "room": "12",
+      "reporter_name": "Rani",
+      "description": "Keran kamar mandi bocor terus",
+      "reported_at": "2026-12-25T08:10:00+07:00",
+      "work": "ASSIGNED",
+      "approval": "PENDING",
+      "technician_id": "tek-anton",
+      "technician_name": "Anton",
+      "estimate": 750000,
+      "approval_limit": 500000,
+      "reject_reason": null,
+      "finish_note": null,
+      "reopen_note": null,
+      "decline_reason": null,
+      "version": 2
+    },
+    "ready": {
+      "id": 101,
+      "house_name": "Kos Melati",
+      "room": "12",
+      "reporter_name": "Rani",
+      "description": "Keran kamar mandi bocor terus",
+      "reported_at": "2026-12-25T08:10:00+07:00",
+      "work": "ASSIGNED",
+      "approval": "NOT_REQUIRED",
+      "technician_id": "tek-anton",
+      "technician_name": "Anton",
+      "estimate": 150000,
+      "approval_limit": 500000,
+      "reject_reason": null,
+      "finish_note": null,
+      "reopen_note": null,
+      "decline_reason": null,
+      "version": 2
+    },
+    "in_progress": {
+      "id": 101,
+      "house_name": "Kos Melati",
+      "room": "12",
+      "reporter_name": "Rani",
+      "description": "Keran kamar mandi bocor terus",
+      "reported_at": "2026-12-25T08:10:00+07:00",
+      "work": "IN_PROGRESS",
+      "approval": "APPROVED",
+      "technician_id": "tek-anton",
+      "technician_name": "Anton",
+      "estimate": 750000,
+      "approval_limit": 500000,
+      "reject_reason": null,
+      "finish_note": null,
+      "reopen_note": null,
+      "decline_reason": null,
+      "version": 4
+    },
+    "done": {
+      "id": 101,
+      "house_name": "Kos Melati",
+      "room": "12",
+      "reporter_name": "Rani",
+      "description": "Keran kamar mandi bocor terus",
+      "reported_at": "2026-12-25T08:10:00+07:00",
+      "work": "DONE",
+      "approval": "NOT_REQUIRED",
+      "technician_id": "tek-anton",
+      "technician_name": "Anton",
+      "estimate": 150000,
+      "approval_limit": 500000,
+      "reject_reason": null,
+      "finish_note": "Karet keran diganti",
+      "reopen_note": null,
+      "decline_reason": null,
+      "version": 4
+    },
+    "rejected": {
+      "id": 101,
+      "house_name": "Kos Melati",
+      "room": "12",
+      "reporter_name": "Rani",
+      "description": "Pintu lemari lepas dari engsel",
+      "reported_at": "2026-12-25T08:10:00+07:00",
+      "work": "ASSIGNED",
+      "approval": "REJECTED",
+      "technician_id": "tek-anton",
+      "technician_name": "Anton",
+      "estimate": 750000,
+      "approval_limit": 500000,
+      "reject_reason": "Terlalu mahal",
+      "finish_note": null,
+      "reopen_note": null,
+      "decline_reason": null,
+      "version": 3
+    },
+    "declined": {
+      "id": 101,
+      "house_name": "Kos Melati",
+      "room": "12",
+      "reporter_name": "Rani",
+      "description": "Pintu lemari lepas dari engsel",
+      "reported_at": "2026-12-25T08:10:00+07:00",
+      "work": "DECLINED",
+      "approval": "REJECTED",
+      "technician_id": "tek-anton",
+      "technician_name": "Anton",
+      "estimate": 750000,
+      "approval_limit": 500000,
+      "reject_reason": "Terlalu mahal",
+      "finish_note": null,
+      "reopen_note": null,
+      "decline_reason": "Lemari diganti saat kontrak baru",
+      "version": 4
+    },
+    "other": {
+      "id": 102,
+      "house_name": "Kos Kenanga",
+      "room": "3",
+      "reporter_name": "Joko",
+      "description": "Lampu kamar mati sejak semalam",
+      "reported_at": "2026-12-25T08:10:00+07:00",
+      "work": "REPORTED",
+      "approval": "NOT_REQUIRED",
+      "technician_id": null,
+      "technician_name": null,
+      "estimate": null,
+      "approval_limit": 500000,
+      "reject_reason": null,
+      "finish_note": null,
+      "reopen_note": null,
+      "decline_reason": null,
+      "version": 1
+    }
+  }
+}

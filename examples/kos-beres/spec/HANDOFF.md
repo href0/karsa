@@ -3,7 +3,7 @@
 - Feature and revision: Kos Beres revisi 1, REQ-01 sampai REQ-06, tag Git `baseline-1`
 - Status: draft. Belum ditinjau pengelola atau pemilik kos. Kontrak 0.1.0 dibekukan untuk ketiga paket di bawah
 - Decisions and open assumptions: OQ-01 sampai OQ-10 di [PRD.md](PRD.md), ADR-01 sampai ADR-03 di [ARCHITECTURE.md](ARCHITECTURE.md). Tidak satu pun sudah dijawab pemiliknya
-- Checks: semua perintah di [AGENTS.md](../AGENTS.md) lulus pada 2026-12-25. 14 kasus dan satu perjalanan lulus pada tiruan
+- Checks: semua perintah di [README.md](../README.md) lulus pada 2026-12-25. 14 kasus dan satu perjalanan lulus pada tiruan
 - Not checked: kanvas dan prototipe belum pernah dibuka di browser, jadi tampilan, fokus keyboard, zoom dan lebar 390 px belum terlihat. Empat skenario prototipe hanya dijalankan tanpa layar, dengan skrip sementara di luar proyek
 - Next action: ketiga paket bisa mulai sekarang dan tidak saling menunggu
 
@@ -13,7 +13,7 @@
 | Backend | openapi.accepted.yaml, DOMAIN.md, ARCHITECTURE.md, provider-cases.json | `api/` | Bangun service dengan SQLite, transaksi dan izin | provider-cases.json lulus pada service, dan TC-09 gagal pada salinan tanpa pemeriksaan version |
 | QA | TESTS.md, provider-cases.json, journeys.json, fixtures.json, `spec/mock.py` | `tests/`, `web/client/journeys.mjs`, `spec/TESTS.md`, `spec/provider-cases.json`, `spec/journeys.json`, `spec/fixtures.json`, `spec/mock.py` | Tutup celah tes, lalu siapkan perbandingan tiruan dan service | Setiap TC punya bukti yang bisa diulang, dan salinan tiruan yang dirusak ketahuan |
 
-Kontrak, PRD.md, DOMAIN.md, DESIGN.md dan ARCHITECTURE.md tidak diubah oleh ketiga paket. Kalau ada yang salah atau kurang, catat di laporan paket dan tetap ikuti kontrak yang dibekukan. Perubahan kontrak mengikuti [aturan kontrak](../karsa/docs/CONTRACTS.md) dan diputuskan bersama.
+Kontrak, PRD.md, DOMAIN.md, DESIGN.md dan ARCHITECTURE.md tidak diubah oleh ketiga paket. Kalau ada yang salah atau kurang, catat di laporan paket dan tetap ikuti kontrak yang dibekukan. Perubahan kontrak mengikuti [aturan kontrak](../../../docs/CONTRACTS.md) dan diputuskan bersama.
 
 ## Paket frontend
 
@@ -22,7 +22,7 @@ Kontrak, PRD.md, DOMAIN.md, DESIGN.md dan ARCHITECTURE.md tidak diubah oleh keti
 3. SCR-03 sampai SCR-06 dengan `follow()` dari klien. `open` untuk setiap perintah diambil dari tabel Lifecycles di DOMAIN.md, dan `version` dari laporan yang dilihat orang itu.
 4. Setiap kode di Error mapping punya kata dan langkah berikutnya. Isian tidak hilang setelah penolakan atau jawaban hilang.
 
-Jalankan `node karsa/tools/client/serve.mjs web --api http://127.0.0.1:4010`, dengan `/api` sebagai alamat dasar klien.
+Jalankan `node ../../tools/client/serve.mjs web --api http://127.0.0.1:4010`, dengan `/api` sebagai alamat dasar klien.
 
 ## Paket backend
 
@@ -47,7 +47,7 @@ Jalankan `node karsa/tools/client/serve.mjs web --api http://127.0.0.1:4010`, de
 
 ## Integration
 
-Setelah ketiga paket selesai, jalankan skenario ini di web terhadap service dengan data uji kosong, lalu bandingkan dengan tiruan memakai `node karsa/tools/journey/journey.mjs spec`.
+Setelah ketiga paket selesai, jalankan skenario ini di web terhadap service dengan data uji kosong, lalu bandingkan dengan tiruan memakai `node ../../tools/journey/journey.mjs spec`.
 
 1. Rani melapor "Keran kamar mandi bocor terus" dengan satu foto. Jawaban pertama hilang, ia mengirim lagi.
 2. Sari memilih Anton dengan Rp750.000. Anton belum bisa mulai.
