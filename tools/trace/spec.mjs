@@ -319,7 +319,7 @@ export function impactOf(spec, id) {
   const mentions = [];
   for (const name of names) {
     const bytes = readFileSync(join(dir, name));
-    if (bytes.length > 1e6 || bytes.includes(0)) continue;
+    if (bytes.length > 1e6 || bytes.includes(0) || bytes.toString("utf8", 0, 60).startsWith("// Generated from the specification files")) continue; // the canvas page repeats every file
     const word = new RegExp(`(?<![\\w-])${id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`);
     bytes.toString("utf8").split(/\r?\n/).forEach((text, i) => {
       const shown = name.endsWith(".md") ? spread(plain(text, (target) => outside(target))) : text;

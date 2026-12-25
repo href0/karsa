@@ -121,7 +121,7 @@ Object.assign(Studio, (() => {
   /* ---------- Facts: one entry per ID, taken from the first table, heading or list that defines it ---------- */
   const ORDER = ["PRD.md", "DOMAIN.md", "DESIGN.md", "COMPONENTS.md", "ARCHITECTURE.md", "TESTS.md"];
   function read(files) {
-    const docs = {}, items = Object.create(null), trace = [], problems = [], twice = {};
+    const docs = {}, items = Object.create(null), trace = [], leftOut = Object.create(null), unknown = Object.create(null), problems = [], twice = {};
     const names = [...ORDER.filter((f) => files[f]), ...Object.keys(files).filter((f) => /\.md$/.test(f) && !ORDER.includes(f))];
     for (const f of names) docs[f] = markdown(files[f]);
     let ops = {}, tokens = { color: {}, dimension: {} };
@@ -153,24 +153,30 @@ Object.assign(Studio, (() => {
     const idsIn = (s) => [...new Set([...(s.match(ID) || []).filter((x) => KIND[x.split("-")[0]]), ...bare(s).split(/[\s,;()]+/).filter((w) => ops[w])])];
     /* "TC-01 to TC-03" names three tests. */
     const spread = (s) => s.replace(/\b([A-Z]{2,4})-(\d{2,3})\s*(?:to|through|until|sampai|hingga|–|—|\.{2,3})\s*\1-(\d{2,3})\b/g, (all, k, a, z) => (+z > +a ? Array.from({ length: z - a + 1 }, (_, i) => `${k}-${String(+a + i).padStart(a.length, "0")}`).join(", ") : all));
-    const leads = (s) => STARTS.test(bare(s)) || ops[bare(s).split(/[\s,;]/)[0]], leftOut = new Set();
+    /* The columns follow docs/TRACEABILITY.md in the source repository, so this view and that check read the same links: a column holds one
+       kind of ID, the first column of a kind counts, and text in other columns, such as an owner, links nothing. */
+    const leads = (s) => { const m = bare(s).match(STARTS); return m ? KIND[m[1].split("-")[0]] : ops[bare(s).split(/[\s,;]/)[0]] ? "op" : ""; };
+    const opsIn = (s) => [...new Set(bare(s).split(/[\s,;/&+]+/).filter((w) => ops[w] || (Object.keys(ops).length && !/[<>]/.test(s) && /^[a-z_][\w.-]*$/i.test(w) && !/^(and|dan|n)$/i.test(w))))];
     for (const p of docs["TRACEABILITY.md"]?.parts || []) for (const b of p.blocks) if (b.t === "table") {
+      const kinds = b.head.reduce((all, h, c) => {
+        const filled = b.rows.map((r) => r[c] || "").filter((s) => /\w/.test(s)), kind = /^op[eé]r/i.test(bare(h)) ? "op" : [...new Set(filled.map(leads))].find((k) => k && filled.filter((s) => leads(s) === k).length * 2 >= filled.length) || "";
+        return [...all, all.includes(kind) ? "" : kind];
+      }, []);
       // One column of IDs and a reason is the list of IDs that are left out on purpose.
-      const linking = b.head.filter((_, c) => { const filled = b.rows.map((r) => r[c] || "").filter((s) => /\w/.test(s)); return filled.length && filled.filter(leads).length * 2 >= filled.length; }).length > 1;
-      if (!linking) { for (const r of b.rows) for (const id of idsIn(spread(r[0]))) leftOut.add(id); continue; }
+      if (kinds.filter(Boolean).length < 2) { for (const r of b.rows) for (const id of idsIn(spread(r[0]))) leftOut[id] = r[1] || ""; continue; }
       for (const r of b.rows) {
-        const row = [...new Set(r.flatMap((s) => idsIn(spread(s))))];
+        const row = [...new Set(kinds.flatMap((k, c) => (k === "op" ? opsIn(r[c] || "") : k ? idsIn(spread(r[c] || "")).filter((id) => KIND[id.split("-")[0]] === k) : [])))];
         if (row.length < 2) continue;
         trace.push(row);
-        // A test without its own entry in TESTS.md is described by the trace row.
-        for (const id of row) if (id.startsWith("TC-") && !items[id]) { const rest = b.head.map((k, i) => [bare(k), r[i] || ""]).filter(([, v]) => v && !idsIn(v).length); items[id] = { kind: "tc", title: bare(rest[0]?.[1] || id), fields: rest.slice(1), file: "TRACEABILITY.md" }; }
+        // Without a TESTS.md the trace row describes the test. With one, a test that it lacks is missing.
+        if (!docs["TESTS.md"]) for (const id of row) if (id.startsWith("TC-") && !items[id]) { const rest = b.head.map((k, i) => [bare(k), r[i] || ""]).filter(([, v]) => v && !idsIn(v).length); items[id] = { kind: "tc", title: bare(rest[0]?.[1] || id), fields: rest.slice(1), file: "TRACEABILITY.md" }; }
       }
     }
     const said = (id) => { const x = items[id]; return idsIn([x.title, ...x.fields.map(([, v]) => v)].join(" ")).filter((o) => o !== id); };
-    for (const id of Object.keys(items)) for (const o of said(id)) if (!items[o]) problems.push(`${id} names ${o}, which no file defines`);
+    for (const id of Object.keys(items)) for (const o of said(id)) if (!items[o]) { problems.push(`${id} names ${o}, which no file defines`); (unknown[o] ||= []).push(id); }
     for (const o of new Set(trace.flat())) if (!items[o]) problems.push(`the trace names ${o}, which no file defines`);
-    if (trace.length) for (const [id, x] of Object.entries(items)) if (["req", "br", "scr", "op", "tc"].includes(x.kind) && !leftOut.has(id) && !trace.some((r) => r.includes(id))) problems.push(`${id} is not linked in TRACEABILITY.md`);
-    return { docs, items, trace, ops, tokens, problems, said };
+    if (trace.length) for (const [id, x] of Object.entries(items)) if (["req", "br", "scr", "op", "tc"].includes(x.kind) && !(id in leftOut) && !trace.some((r) => r.includes(id))) problems.push(`${id} is not linked in TRACEABILITY.md`);
+    return { docs, items, trace, leftOut, unknown, ops, tokens, problems, said };
   }
   /* tokens.json holds color.{name}.{light,dark,role} in any group, dimension.{name}.{value,min,max,role}, contrast [[text, [backgrounds], minimum]] */
   function colors(t, problems) {
@@ -197,14 +203,14 @@ Object.assign(Studio, (() => {
   function fromSpec(views = {}) {
     const files = Studio.files || {}, spec = read(files), { items, docs, trace, tokens, problems } = spec;
     const T = STUDIO_TEXT[views.lang] || STUDIO_TEXT.en, skill = (...n) => n.map((x) => `${Studio.tool.prefix}-${x}`).join(", ");
-    const known = (id) => items[id];
+    const known = (id) => items[id] || spec.unknown[id] || (!items[id] && trace.some((r) => r.includes(id))); // an undefined ID stays an ID, so that it can say what is wrong
     /* Inline Markdown. Finished pieces are set aside, so a later step cannot change what is inside them. */
     const link = (s) => {
       const done = [], keep = (html) => `\u0001${done.push(html) - 1}\u0002`, id = (x) => (known(x) ? keep(chip(x)) : x);
       return esc(String(s).replace(/[\u0001\u0002]/g, "")).replace(/`([^`]+)`/g, (all, x) => (known(x) ? id(x) : keep(`<code>${x}</code>`))).replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(ID, id)
         .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\*([^*\s][^*]*)\*/g, "<em>$1</em>").replace(/\u0001(\d+)\u0002/g, (all, n) => done[n]);
     };
-    const cell = (s) => (known(bare(s)) ? chip(bare(s)) : link(s));
+    const cell = (s) => { const all = bare(s).split(/\s*,\s*/); return all.every(known) ? all.map((x) => chip(x)).join(" ") : link(s); };
     const show = {
       p: (b) => `<p>${link(b.text)}</p>`, h: (b) => `<h3 class="k-h">${link(b.text)}</h3>`,
       list: (b) => `<${b.ordered ? "ol" : "ul"}>${b.items.map((x) => `<li${rowId(x)}>${link(x)}</li>`).join("")}</${b.ordered ? "ol" : "ul"}>`,
@@ -252,6 +258,7 @@ Object.assign(Studio, (() => {
 
     /* Tests and trace */
     page("tests", "TRACEABILITY.md");
+    if (trace.length) put("tests", "missing-links", { title: T.miss.title, width: 640, html: () => Studio.gapBoard() });
     const tcs = Object.entries(items).filter(([, x]) => x.kind === "tc"), results = () => views.tests?.results() || [];
     if (tcs.length) put("tests", "tests-run", { title: T.testList, width: 1060, tests: true, html: () => { const r = Object.fromEntries(results().map((x) => [x.id, x.pass])), n = results().length; return `<div class="k-doc"><h2>${n ? T.testCount(results().filter((x) => x.pass).length, n) : T.testList}</h2><p class="k-lead">${n ? T.testsLive : T.testsStill}</p><div class="k-tests">${tcs.map(([id, x]) => `<div data-id="${id}">${chip(id)}<p>${esc(x.title)}</p>${id in r ? `<b class="${r[id] ? "ok" : "no"}">${r[id] ? T.pass : T.fail}</b>` : ""}</div>`).join("")}</div></div>`; } });
     page("tests", "TESTS.md"); page("work", "HANDOFF.md");
@@ -268,7 +275,7 @@ Object.assign(Studio, (() => {
       if (x.kind === "op") return [id, { kind: "op", title: id, lead: link(x.op.summary), fields: x.fields.map(([k, t]) => [k, cell(t)]), examples: x.op.answers.map((a) => ({ title: a.title, run: () => ({ line: x.op.line, body: x.op.sent[0]?.[1], status: a.status, reply: a.body, why: esc(a.why) }) })) }];
       const near = new Set([...trace.filter((r) => r.includes(id)).flat(), ...(art[id] ? Object.keys(components) : [])]), repeats = (t) => bare(t).split(/[\s,;]+/).every((w) => near.has(w)); // the related lists already show these
       const long = x.title.length > 90 ? { label: x.title, title: T.kinds[x.kind], lead: link(x.title) } : { title: x.title };
-      return [id, { kind: x.kind, ...long, fields: x.fields.filter(([, t]) => !repeats(t)).map(([k, t]) => [k, link(t)]), search: x.fields.map(([, t]) => t).join(" "), links: x.kind === "oq" ? [] : Object.keys(items).filter((o) => items[o].kind === "oq" && spec.said(o).includes(id)) }];
+      return [id, { kind: x.kind, ...long, fields: x.fields.filter(([, t]) => !repeats(t)).map(([k, t]) => [k, link(t)]), search: x.fields.map(([, t]) => t).join(" "), about: x.kind === "oq" ? spec.said(id) : undefined, links: x.kind === "oq" ? [] : Object.keys(items).filter((o) => items[o].kind === "oq" && spec.said(o).includes(id)) }];
     }));
     for (const id of Object.keys(drawn)) if (items[id]?.kind !== "cmp") problems.push(`views.js draws ${id}, which no file defines`);
     for (const id of Object.keys(art)) if (items[id]?.kind !== "scr") problems.push(`views.js draws ${id}, which no file defines`);
@@ -277,7 +284,7 @@ Object.assign(Studio, (() => {
     const firstScreen = rows.screens[0];
     return {
       opened: ["brief", "screens"], first: firstScreen || rows.brief[0], name: (docs["PRD.md"]?.title || Studio.tool.name).split(" · ")[0], tagline: docs["PRD.md"]?.title.split(" · ").slice(1).join(" · "), ...views,
-      flow: (views.flow || []).filter((w) => boards[w.from] && boards[w.to]), tokens, items: listed, trace, components, boards, sections, bands, problems, files: Object.fromEntries(Object.entries(files).map(([f, t]) => [f, () => t])),
+      flow: (views.flow || []).filter((w) => boards[w.from] && boards[w.to]), tokens, items: listed, trace, leftOut: Object.fromEntries(Object.entries(spec.leftOut).map(([id, why]) => [id, link(why)])), unknown: spec.unknown, components, boards, sections, bands, problems, files: Object.fromEntries(Object.entries(files).map(([f, t]) => [f, () => t])),
     };
   }
   return { files: null, load(files) { Studio.files = files; }, markdown, yaml, read, fromSpec };

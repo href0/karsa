@@ -5,6 +5,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writ
 import { availableParallelism, tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { dataFile } from "../../studio/build.mjs";
 import { find } from "../contract/read.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url)), TOOL = fileURLToPath(new URL("trace.mjs", import.meta.url));
@@ -149,7 +150,7 @@ await all(cases, ([name, edit, status, expected]) => within(async (dir) => {
 
 // Impact of one ID, output for scripts and exit codes.
 await within(async (dir) => {
-  write(dir, spec());
+  write(dir, { ...spec(), "blueprint/data.js": dataFile(spec()) }); // the canvas page holds a copy of every file and is not listed
   const { status, out } = await run("impact", "BR-01", dir, "--json"), found = JSON.parse(out), ids = (name) => found.affected[name].map((x) => x.id);
   assert.equal(status, 0);
   assert.deepEqual([ids("requirements"), ids("rules"), ids("screens"), ids("operations"), ids("tests")], [["REQ-01"], [], ["SCR-01"], ["borrowBook"], ["TC-01", "TC-02"]]);

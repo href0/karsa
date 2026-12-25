@@ -10,4 +10,4 @@ Start the local server in the [quickstart](../README.md) or open index.html dire
 | [Rantang](rantang/README.md) | Smallest complete project on the shared studio, filled from specification files | Change a lunch choice one minute too late |
 | [Team expenses](index.html#expenses) | Interaction study | Compare self-approval and manager review |
 
-The clinic and expense studies use synthetic, in-memory state. Reload to reset them. Raka POS, Lereng, the clinic and Rantang include a contract and tests. Lereng shows the intended end result and was written by hand. Lereng and Rantang load the shared [studio](../studio/README.md) from the repository root, so open them inside a full checkout.
+The clinic and expense studies use synthetic, in-memory state. Reload to reset them. Raka POS, Lereng, the clinic and Rantang include a contract and tests. Lereng shows the intended end result and was written by hand. Lereng, Rantang and Raka's blueprint page load the shared [studio](../studio/README.md) from the repository root, so open them inside a full checkout.

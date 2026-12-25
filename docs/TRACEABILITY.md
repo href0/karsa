@@ -67,7 +67,7 @@ A requirement or rule without a test is a note and not a failure. The person who
 
 - Requirements, screens, operations, tests and fixtures from every row with that ID, and other rules in those rows.
 - Entries of contract-cases.json whose schema is used by those operations.
-- Every other line in the specification directory that names the ID, code included.
+- Every other line in the specification directory that names the ID, code included. The copy of the files that the [studio](../studio/README.md) builds is skipped.
 
 Follow the list, then run the check again. The list is complete only when the check passes, and the command says so when it does not.
 

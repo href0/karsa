@@ -6,7 +6,7 @@ const Studio = (() => {
   let boardOf = {};
 
   /* Studio state (S) and prototype state (P). Plain JSON so a session can be restored. */
-  const S = { mode: "canvas", theme: 0, tok: {}, undo: [], sel: null, trace: "", wires: true, tool: "v", st: {}, ex: {}, file: "", cam: null };
+  const S = { mode: "canvas", theme: 0, tok: {}, undo: [], sel: null, trace: "", back: null, wires: true, tool: "v", st: {}, ex: {}, file: "", cam: null };
   let P = null;
 
   /* ---------- Helpers without a page ---------- */
@@ -57,6 +57,41 @@ const Studio = (() => {
     return { req: of("req"), br: of("br"), scr: of("scr"), op: of("op"), tc: of("tc") };
   }
 
+  /* Links that are not there. TRACEABILITY.md, or X.trace, is the only source, as for the impact view. X.leftOut holds
+     the IDs left out on purpose with their reason (HTML), X.unknown the IDs that a file names and none defines. */
+  const LINKED = ["req", "br", "scr", "op", "tc"];
+  let G = { lost: [], loose: [], untested: [], left: [] }, uses = [];
+  function gaps() {
+    const own = Object.keys(X.items).filter((id) => LINKED.includes(kindOf(id))), traced = new Set(X.trace.filter((r) => r.length > 1).flat()), left = Object.keys(X.leftOut);
+    uses = LINKED.filter((k) => X.trace.some((r) => r.some((id) => kindOf(id) === k)));
+    return {
+      lost: [...new Set([...X.trace.flat(), ...Object.keys(X.unknown)])].filter((id) => !kindOf(id)).sort(),
+      loose: X.trace.length ? own.filter((id) => !traced.has(id) && !left.includes(id)) : [],
+      untested: uses.includes("tc") ? own.filter((id) => ["req", "br"].includes(kindOf(id)) && traced.has(id) && !impact(id).tc.length) : [],
+      left: left.filter(kindOf),
+    };
+  }
+  const near = (id) => [...new Set([...X.trace.filter((r) => r.includes(id)).flat(), ...(Object.hasOwn(X.unknown, id) ? X.unknown[id] : [])])].filter((o) => o !== id);
+  /* Why something is absent around one ID, one sentence each, as HTML. */
+  function missing(id) {
+    const m = T.miss, kind = kindOf(id), by = near(id);
+    if (!kind) return [m.lost(by.filter(kindOf).map((o) => chip(o)).join(", "))];
+    if (kind === "cmp" || kind === "oq") return [m[kind]];
+    if (!X.trace.length) return [m.noTrace];
+    if (G.left.includes(id)) return [`${m.left} ${X.leftOut[id]}`];
+    if (G.loose.includes(id)) return [m.loose];
+    const i = impact(id);
+    const wrong = G.lost.filter((o) => by.includes(o) || (Object.hasOwn(X.unknown, o) && X.unknown[o].includes(id)));
+    return [...wrong.map((o) => m.names(chip(o))), ...uses.filter((k) => k !== kind && !i[k].length).map((k) => m.none[k])];
+  }
+  const gapOf = (id) => (G.lost.includes(id) ? "lost" : G.loose.includes(id) ? "loose" : G.left.includes(id) ? "left" : "");
+  /* Every gap of the project in one table. */
+  function gapBoard() {
+    const m = T.miss, row = (id, text) => `<tr data-id="${esc(id)}"><td>${chip(id)}</td><td>${text}</td></tr>`, open = G.lost.length + G.loose.length;
+    const rows = [...[...G.lost, ...G.loose, ...G.left].map((id) => row(id, missing(id)[0])), ...G.untested.map((id) => row(id, m.none.tc))];
+    return `<div class="k-doc"><h2>${m.title}</h2><p class="k-lead">${open ? m.some(open) : m.all}</p>${rows.length ? `<table class="k-tab k-gaps"><thead><tr><th>ID</th><th>${m.why}</th></tr></thead><tbody>${rows.join("")}</tbody></table>` : ""}</div>`;
+  }
+
   /* Boards that every project can use */
   const swatch = (k, d) => { const v = tokVal(k, d), p = tight(k, d); return `<div><i style="background:${v}"></i><b>${k}</b><span>${v.toUpperCase()}</span><span>${p ? times(p.r) : ""}</span></div>`; };
   const palette = () => { const all = allPairs().map((p) => ({ ...p, r: [0, 1].map((d) => ratio(p.k, p.on, d)) })), low = all.filter((p) => Math.min(...p.r) < p.min); return `<div class="k-two k-pal"><div class="k-tl"><h3>${T.light}</h3>${Object.keys(COLOR()).map((k) => swatch(k, 0)).join("")}</div><div class="k-td"><h3>${T.dark}</h3>${Object.keys(COLOR()).map((k) => swatch(k, 1)).join("")}</div></div>${all.length ? `<p class="k-note">${low.length ? T.ratiosLow(low.length, all.length) : T.ratiosOk(all.length)}</p><table class="k-tab k-pairs"><thead><tr>${[T.pair, T.target, T.light, T.dark, T.result].map((x) => `<th>${x}</th>`).join("")}</tr></thead><tbody>${all.map((p) => `<tr><td>${T.pairOf(p.k, p.on)}</td><td>${dec(p.min)} : 1</td>${p.r.map((r) => `<td${r < p.min ? ' class="bad"' : ""}>${times(r)}</td>`).join("")}<td>${low.includes(p) ? T.fail : T.pass}</td></tr>`).join("")}</tbody></table>` : ""}`; };
@@ -81,7 +116,7 @@ const Studio = (() => {
   <button class="k-b ico" id="tbtn" aria-label="${T.contents}" aria-expanded="false">${ic("panel-left")}</button>
   ${MARK}
   <h1>${esc(X.name)}<span>${esc(X.tagline || "")}</span></h1>
-  <div class="k-seg" role="group" aria-label="${T.mode}"${X.prototype ? "" : ' style="visibility:hidden"'}><button class="k-b" id="mCanvas">${T.canvas}</button><button class="k-b" id="mPlay">${T.play}</button></div>
+  <div class="k-seg" role="group" aria-label="${T.mode}"${X.prototype ? "" : " hidden"}><button class="k-b" id="mCanvas">${T.canvas}</button><button class="k-b" id="mPlay">${T.play}</button></div>
   <button class="k-b" id="theme"></button>
   <button class="k-b" id="files" title="${T.filesTitle}" data-k="file:${esc(S.file)}">${ic("file-text")}<span>${T.files}</span></button>
 </header>
@@ -149,17 +184,21 @@ const Studio = (() => {
   /* ---------- Canvas: layout ---------- */
   const rect = {}, labs = [];
   const isScr = (b) => X.boards[b].kind === "scr";
-  const boardName = (b) => { const x = X.boards[b]; return x.kind === "op" ? `<b>${esc(x.title)}</b>` : `${x.id ? `<b>${esc(x.id)}</b> ` : ""}${esc(x.title)}`; };
+  const boardName = (b) => { const x = X.boards[b], gap = x.id ? gapOf(x.id) : ""; return (x.kind === "op" ? `<b>${esc(x.title)}</b>` : `${x.id ? `<b>${esc(x.id)}</b> ` : ""}${esc(x.title)}`) + (gap ? ` <em class="${gap}">${T.miss.tag[gap]}</em>` : ""); };
   function buildWorld() {
     Wd.innerHTML = '<svg id="wires" aria-hidden="true"></svg>' + Object.entries(X.sections).map(([k, s]) => `<div class="k-sec" data-s="${k}"><div class="k-lab s" data-go="${k}"><b>${esc(s.title)}</b>  ${s.skill || ""}</div></div>`).join("") +
       Object.entries(X.boards).map(([k, b]) => `<div class="k-bw t-${b.kind || "doc"}${b.width < 500 && b.kind === "scr" ? " t-pho" : ""}" data-b="${k}" style="width:${b.width}px"><div class="k-lab" data-go="${k}">${boardName(k)}</div><div class="k-brd"${b.kind === "scr" || b.kind === "cmp" ? ' aria-hidden="true"' : ""}>${b.html()}</div></div>`).join("");
     mute(Wd);
     arrange();
   }
-  const mute = (el) => el.querySelectorAll("button,input,select,textarea,a").forEach((n) => (n.tabIndex = -1));
+  /* A board is a picture: its controls leave the tab order, and an ID with a gap says so. */
+  const mute = (el) => {
+    el.querySelectorAll("button,input,select,textarea,a").forEach((n) => (n.tabIndex = -1));
+    el.querySelectorAll(".k-id[data-id]").forEach((n) => { const gap = gapOf(n.dataset.id); if (gap) { n.classList.add("gap", gap); n.title = T.miss.tag[gap]; } });
+  };
   const bw = (k) => Wd.querySelector(`.k-bw[data-b="${k}"]`);
   function refreshBoards(keys) { keys.forEach((k) => { const n = bw(k).querySelector(".k-brd"); n.innerHTML = X.boards[k].html(); mute(n); }); if (S.trace) markTrace(); }
-  function arrange() {
+  function arrange(gap = 380) {
     let y = 0;
     labs.length = 0;
     for (const band of X.bands) {
@@ -188,9 +227,12 @@ const Studio = (() => {
         labs.push({ el: el.querySelector(".k-lab"), w: wide, s: 1 });
         x += wide + 200; tall = Math.max(tall, h);
       }
-      y += tall + 380;
+      y += tall + gap;
     }
     rect.all = union(Object.keys(X.sections));
+    // Section names keep their size on screen. When the whole canvas only fits at a small zoom, they need more room above them.
+    const room = Math.ceil(32 / goal(rect.all).z);
+    if (gap === 380 && room > gap) return arrange(room);
     drawWires();
   }
   function union(keys) {
@@ -236,8 +278,9 @@ const Studio = (() => {
     const low = slim.matches ? 118 : 74, w = V.clientWidth, h = V.clientHeight - low, m = Math.min(56, w * 0.06), z = clampZ(Math.min((w - 2 * m) / r.w, (h - 2 * m - 12) / r.h, max));
     return { z, x: (w - r.w * z) / 2 - r.x * z, y: (h - r.h * z) / 2 - r.y * z + 14 };
   }
-  function fly(r, max) {
-    const g = goal(r, max), a = { ...cam }, w = V.clientWidth / 2, h = V.clientHeight / 2;
+  const fly = (r, max) => glide(goal(r, max));
+  function glide(g) {
+    const a = { ...cam }, w = V.clientWidth / 2, h = V.clientHeight / 2;
     cancelAnimationFrame(anim);
     if (calm.matches || document.hidden) { Object.assign(cam, g); return paint(); }
     const from = { cx: (w - a.x) / a.z, cy: (h - a.y) / a.z, l: Math.log(a.z) }, to = { cx: (w - g.x) / g.z, cy: (h - g.y) / g.z, l: Math.log(g.z) }, t0 = performance.now();
@@ -276,21 +319,46 @@ const Studio = (() => {
     $("ov").innerHTML = out.join("");
   }
   const boardId = (k) => X.boards[k].ref || X.boards[k].id;
+  /* Components follow rules, so they light up for a rule and for a requirement with that rule. */
+  const boundTo = (id) => (["req", "br"].includes(kindOf(id)) ? Object.keys(X.components).filter((c) => (X.components[c].rules || []).some((b) => impact(id).br.includes(b))).sort() : []);
+  const usedAt = (id) => [...Wd.querySelectorAll(`.k-bw.t-scr [data-c="${id}"]`)].map((n) => n.closest(".k-bw").dataset.b).filter((b) => !X.boards[b].ref);
+  const words = (html) => html.replace(/<[^>]+>/g, ""); // the text of trusted markup, still escaped
+  /* A filter remembers where the reader was: the middle of the view, zoom, selection and focused control. */
+  function remember() {
+    if (S.trace) return; // moving from one ID to the next keeps the first view
+    const a = document.activeElement, box = a?.closest?.("#tree, #insp");
+    S.back = { x: (V.clientWidth / 2 - cam.x) / cam.z, y: (V.clientHeight / 2 - cam.y) / cam.z, z: cam.z, sel: S.sel, key: a?.id === "find" ? "#find" : box && a.dataset.k ? `#${box.id} [data-k="${CSS.escape(a.dataset.k)}"]` : "" };
+  }
+  function filter(id) { remember(); S.trace = id; markTrace(); drawInsp(); say($("imp").textContent); reach(); }
+  /* Bring what is lit into view, but only if none of it is there yet. */
+  function reach() {
+    const lit = Object.keys(X.boards).filter((k) => !X.boards[k].trace && bw(k).classList.contains("hit")), x0 = -cam.x / cam.z, y0 = -cam.y / cam.z, w = V.clientWidth / cam.z, h = V.clientHeight / cam.z;
+    if (lit.length && !lit.some((k) => { const r = rect[k]; return r.x < x0 + w && r.x + r.w > x0 && r.y < y0 + h && r.y + r.h > y0; })) fitSel();
+  }
+  function unfilter() {
+    const b = S.back;
+    select(b?.sel || null);
+    if (!b) return;
+    glide({ z: b.z, x: V.clientWidth / 2 - b.x * b.z, y: V.clientHeight / 2 - b.y * b.z });
+    const n = b.key ? document.querySelector(b.key) : null;
+    n?.focus({ preventScroll: true });
+    if (!n || document.activeElement !== n) V.focus({ preventScroll: true }); // the control is gone or hidden
+  }
   function markTrace() {
     const on = !!S.trace;
     Wd.classList.toggle("tr", on);
     $("imp").hidden = !on;
     if (!on) return boxes();
-    const i = impact(S.trace), set = new Set([...Object.values(i).flat(), S.trace]), br = ["req", "br"].includes(kindOf(S.trace)) ? i.br : [];
-    const cmps = Object.keys(X.components).filter((c) => (X.components[c].rules || []).some((b) => br.includes(b)));
-    cmps.forEach((c) => set.add(c));
+    const id = S.trace, kind = kindOf(id), set = new Set([...Object.values(impact(id)).flat(), ...near(id), ...(X.items[id]?.about || []), ...boundTo(id), id]);
+    if (kind === "cmp") [...(X.components[id].rules || []), ...usedAt(id).map(boardId)].forEach((o) => set.add(o));
     Wd.querySelectorAll(".k-doc [data-id]").forEach((n) => n.classList.toggle("hit", set.has(n.dataset.id)));
     Object.entries(X.boards).forEach(([k, b]) => bw(k).classList.toggle("hit", set.has(boardId(k)) || (!b.kind && !!bw(k).querySelector("[data-id].hit")) || !!b.trace));
-    const n = (kind, l) => (l.length ? T.count(l.length, kind) : "");
-    $("imp").innerHTML = `<span>${T.impactOf} ${esc(S.trace)}: ${[n("scr", i.scr), n("op", i.op), n("tc", i.tc), n("cmp", cmps)].filter(Boolean).join(", ")}</span>${kb("", "scan", "fithit", "", { "aria-label": T.impactAll, title: T.impactAll })}${kb("", "x", "untrace", "", { "aria-label": T.impactClose, title: `${T.impactClose} (Esc)` })}`;
+    const found = [...LINKED, "cmp", "oq"].map((k) => [k, [...set].filter((o) => o !== id && kindOf(o) === k).length]).filter(([, n]) => n).map(([k, n]) => T.count(n, k)).join(", "), why = missing(id), some = !!Wd.querySelector(".k-bw.hit");
+    put($("imp"), `<p><span>${T.impactOf} ${esc(id)}: ${found || T.miss.nothing}</span>${why.length ? `<small>${why.slice(0, 2).map(words).join(" ")}${why.length > 2 ? " " + T.miss.more(why.length - 2) : ""}</small>` : ""}</p>${kb("", "scan", "fithit", "", { "aria-label": T.impactAll, title: T.impactAll, disabled: !some })}${kb("", "x", "untrace", "", { "aria-label": T.impactClose, title: `${T.impactClose} (Esc)` })}`);
     boxes();
   }
   function select(s, { to = false } = {}) {
+    if (s?.k === "id") remember(); else S.back = null; // anything else than an ID closes the filter and stays in place
     S.sel = s;
     if (s?.k === "cmp") { const n = elOf(s); if (n) S.st[s.id] = Math.max(0, (X.components[s.id].states || []).indexOf(X.components[s.id].stateOf?.(n))); }
     const tr = s?.k === "id" ? s.id : "";
@@ -299,6 +367,7 @@ const Studio = (() => {
     const b = s?.k === "board" ? s.id : s?.k === "cmp" ? s.b : "";
     if (b) bw(b).classList.add("on");
     drawTree(); drawInsp(); boxes();
+    if (tr) reach();
     if (to && b) fly(rect[b]);
     if (s?.k === "board") try { history.replaceState(null, "", "#" + s.id); } catch (e) { /* some viewers forbid changing the address */ }
   }
@@ -321,7 +390,7 @@ const Studio = (() => {
   /* ---------- Pointer and keyboard ---------- */
   const setTool = (t) => { S.tool = t; V.classList.toggle("pan", t === "h"); hover = null; boxes(); drawDock(); };
   function fitSel() {
-    if (S.trace) return fly(union(Object.keys(X.boards).filter((k) => bw(k).classList.contains("hit") && !X.boards[k].trace)));
+    if (S.trace) { const all = Object.keys(X.boards).filter((k) => bw(k).classList.contains("hit")), hits = all.filter((k) => !X.boards[k].trace); return all.length ? fly(union(hits.length ? hits : all)) : undefined; }
     const e = elOf(S.sel); if (!e) return fly(rect.all);
     const o = Wd.getBoundingClientRect(), r = e.getBoundingClientRect();
     fly({ x: (r.left - o.left) / cam.z, y: (r.top - o.top) / cam.z, w: r.width / cam.z, h: r.height / cam.z }, 2.2);
@@ -363,7 +432,7 @@ const Studio = (() => {
       tap = { t: twice ? 0 : now, x: e.clientX, y: e.clientY };
       if (twice) { const b = h && (h.k === "cmp" ? h.b : ["board", "sec"].includes(h.k) ? h.id : ""); if (b) fly(rect[b]); return; }
       if (S.tool === "h") return;
-      if (!h) select(null); else if (h.k === "go") open(h.id); else if (h.k === "sec") { select(h); fly(rect[h.id]); } else select(h);
+      if (!h) S.trace ? unfilter() : select(null); else if (h.k === "go") open(h.id); else if (h.k === "sec") { select(h); fly(rect[h.id]); } else select(h);
     };
     V.addEventListener("pointerup", lift); V.addEventListener("pointercancel", lift);
     V.addEventListener("pointerleave", () => { if (hover) { hover = null; boxes(); } });
@@ -373,7 +442,7 @@ const Studio = (() => {
       document.body.classList.add("kbd");
       if (S.mode !== "canvas" || e.ctrlKey || e.metaKey || e.altKey || $("dlg").open) return;
       const a = document.activeElement, free = a === document.body || a === V;
-      if (e.key === "Escape") { if (document.body.classList.contains("tree")) return tree(false); if (S.trace) return select(null); if (free) return select(null); }
+      if (e.key === "Escape") { if (document.body.classList.contains("tree")) return tree(false); if (S.trace) return unfilter(); if (free) return select(null); }
       if (!free) return;
       const mv = { ArrowLeft: [90, 0], ArrowRight: [-90, 0], ArrowUp: [0, 90], ArrowDown: [0, -90] }[e.key];
       const does = { "+": () => zoomAt(1.25), "=": () => zoomAt(1.25), "-": () => zoomAt(0.8), 0: () => zoomAt(1 / cam.z), 1: () => fly(rect.all), 2: fitSel, v: () => setTool("v"), h: () => setTool("h"), f: () => { S.wires = !S.wires; wiresOn(); } }[e.key.toLowerCase()];
@@ -391,6 +460,7 @@ const Studio = (() => {
   const buildIndex = () => [
     ...Object.entries(X.boards).filter(([, b]) => !b.ref).map(([k, b]) => ({ key: k, id: b.id && b.kind !== "op" ? b.id : "", t: b.title })),
     ...Object.entries(X.items).filter(([id]) => !boardOf[id]).map(([id, x]) => ({ key: id, id, t: x.label || x.title, q: x.search })),
+    ...G.lost.map((id) => ({ key: id, id, t: T.miss.tag.lost })),
     ...[...Object.keys(COLOR()), ...Object.keys(DIM())].map((k) => ({ key: "tok:" + k, id: "", t: k })),
   ];
   function drawTree() {
@@ -412,10 +482,12 @@ const Studio = (() => {
   }
 
   /* ---------- Inspector ---------- */
-  const idBtn = (id) => `<button type="button" class="k-id" data-k="open:${esc(id)}">${esc(id)}</button>`;
+  const idBtn = (id) => `<button type="button" class="k-id${gapOf(id) ? ` gap ${gapOf(id)}` : ""}" data-k="open:${esc(id)}">${esc(id)}</button>`;
   const ids = (t, l) => (l.length ? `<section><h3>${t}</h3><div class="k-ids">${l.map(idBtn).join("")}</div></section>` : "");
   const related = (i, not = []) => ["req", "br", "scr", "op", "tc"].filter((k) => !not.includes(k)).map((k) => ids(T.kinds[k], i[k])).join("");
-  const linked = (html) => html.replace(/<span class="k-id" data-id="([^"]+)">([^<]*)<\/span>/g, (all, id) => (X.items[plain(id)] || X.components[plain(id)] ? idBtn(plain(id)) : all));
+  const linked = (html) => html.replace(/<span class="k-id" data-id="([^"]+)">([^<]*)<\/span>/g, (all, id) => (kindOf(plain(id)) || G.lost.includes(plain(id)) ? idBtn(plain(id)) : all));
+  const impactBtn = (id) => kb(T.impact, "crosshair", "trace:" + id, S.trace === id ? "ln on" : "ln", { "aria-pressed": String(S.trace === id) });
+  const misses = (id) => { const l = missing(id); return l.length ? `<section><h3>${T.miss.head}</h3>${l.map((t) => `<p class="m">${linked(t)}</p>`).join("")}</section>` : ""; };
   const head = (id, t, p) => `<header>${id ? `<span class="k-id">${esc(id)}</span>` : ""}<h2>${esc(t)}</h2>${p ? `<p class="m">${linked(p)}</p>` : ""}</header>`;
   const fields = (x) => (x.fields || []).filter(([, v]) => v).map(([k, v]) => `<section>${k ? `<h3>${esc(k)}</h3>` : ""}<p>${linked(v)}</p></section>`).join("");
   function pTokens() {
@@ -423,27 +495,30 @@ const Studio = (() => {
   }
   function pCmp(id) {
     const c = X.components[id], states = c.states || [], k = Math.min(S.st[id] || 0, Math.max(0, states.length - 1)), s = states[k], tok = c.tokens || [];
-    const uses = [...Wd.querySelectorAll(`.k-bw.t-scr [data-c="${id}"]`)].map((n) => n.closest(".k-bw").dataset.b).filter((b) => !X.boards[b].ref), at = [...new Set(uses.map(boardId))].sort();
+    const used = usedAt(id), at = [...new Set(used.map(boardId))].sort();
     const view = (w, st = "") => `<div class="${root(" k-cell")}" style="width:${c.width}px;zoom:${Math.min(1, w / c.width).toFixed(3)};${st}">${c.demo(s)}</div>`;
     const pre = !c.demo ? "" : tok.some(changed) ? `<div class="k-cmp"><div>${view(116, esc(vars(baseVal, S.theme)))}<small>${T.before}</small></div><div>${view(116)}<small>${T.after}</small></div></div>` : view(254);
-    return [`${id} ${c.title}`, `<div class="k-in">${head(id, c.title, c.lead)}${pre ? `<section><div class="k-pre" aria-hidden="true">${pre}</div></section>` : ""}${states.length > 1 ? `<section><h3>${T.states}</h3><div class="k-st">${states.map((x, i) => `<button type="button" class="${i === k ? "on" : ""}" data-k="state:${id}:${i}" aria-pressed="${i === k}">${esc(x)}</button>`).join("")}</div></section>` : ""}${fields(c)}${tok.length ? `<section><h3>${T.tokensUsed}</h3>${tok.map(tokRowEd).join("")}</section>${tokActs()}` : ""}${at.length ? ids(T.usedAt(uses.length), at) : ""}${ids(T.boundTo, c.rules || [])}</div>`];
+    return [`${id} ${c.title}`, `<div class="k-in">${head(id, c.title, c.lead)}<div class="k-act">${impactBtn(id)}</div>${pre ? `<section><div class="k-pre" aria-hidden="true">${pre}</div></section>` : ""}${states.length > 1 ? `<section><h3>${T.states}</h3><div class="k-st">${states.map((x, i) => `<button type="button" class="${i === k ? "on" : ""}" data-k="state:${id}:${i}" aria-pressed="${i === k}">${esc(x)}</button>`).join("")}</div></section>` : ""}${fields(c)}${tok.length ? `<section><h3>${T.tokensUsed}</h3>${tok.map(tokRowEd).join("")}</section>${tokActs()}` : ""}${at.length ? ids(T.usedAt(used.length), at) : ""}${ids(T.boundTo, c.rules || [])}</div>`];
   }
   function pScr(k) {
     const id = boardId(k), s = X.items[id], i = impact(id), used = [...new Set([...bw(k).querySelectorAll("[data-c]")].map((n) => n.dataset.c))].filter((c) => X.components[c]).sort();
-    return [`${id} ${s.title}`, `<div class="k-in">${head(id, s.title, s.lead)}<div class="k-act">${X.prototype?.from?.(id) ? kb(T.playHere, "play", "play:" + id, "go") : ""}${kb(T.impact, "crosshair", "trace:" + id, "ln")}</div>${fields(s)}${ids(T.kinds.op, i.op)}${ids(T.kinds.br, i.br)}${ids(T.kinds.tc, i.tc)}${ids(T.kinds.cmp, used)}</div>`];
+    return [`${id} ${s.title}`, `<div class="k-in">${head(id, s.title, s.lead)}<div class="k-act">${X.prototype?.from?.(id) ? kb(T.playHere, "play", "play:" + id, "go") : ""}${impactBtn(id)}</div>${fields(s)}${misses(id)}${ids(T.kinds.op, i.op)}${ids(T.kinds.br, i.br)}${ids(T.kinds.tc, i.tc)}${ids(T.kinds.cmp, used)}</div>`];
   }
   function pOp(id) {
     const o = X.items[id], n = Math.min(S.ex[id] || 0, Math.max(0, o.examples.length - 1)), r = o.examples[n]?.run(), i = impact(id), bad = r?.status >= 400;
     const tried = !r ? "" : `<section><h3>${o.live ? T.tryMock : T.contractExamples}</h3><div class="k-st">${o.examples.map((x, j) => `<button type="button" class="${j === n ? "on" : ""}" data-k="ex:${esc(id)}:${j}" aria-pressed="${j === n}">${esc(x.title)}</button>`).join("")}</div></section><section><h3>${T.request}${r.as ? T.asRole(esc(r.as)) : ""}</h3>${code(r.line.replace(/([?&])/g, "\n  $1") + (r.body && Object.keys(r.body).length ? "\n\n" + pretty(r.body) : ""))}</section><section><h3>${T.answer} <span class="k-res${bad ? " bad" : ""}">${esc(r.status)}</span></h3>${bad && r.why ? `<p style="padding-bottom:8px">${r.why}</p>` : ""}${r.reply === undefined ? "" : code(r.reply)}</section>`;
-    return [id, `<div class="k-in">${head("", id, o.lead)}${tried}${fields(o)}${ids(T.kinds.scr, i.scr)}${ids(T.kinds.br, i.br)}${ids(T.kinds.tc, i.tc)}</div>`];
+    return [id, `<div class="k-in">${head("", id, o.lead)}<div class="k-act">${impactBtn(id)}</div>${tried}${fields(o)}${misses(id)}${ids(T.kinds.scr, i.scr)}${ids(T.kinds.br, i.br)}${ids(T.kinds.tc, i.tc)}</div>`];
   }
+  /* IDs that an open decision names. No trace row holds them. */
+  const about = (x) => Object.fromEntries(x.about ? LINKED.map((k) => [k, x.about.filter((o) => kindOf(o) === k)]) : []);
   function pId(id) {
     const x = X.items[id];
+    if (!kindOf(id)) return [`${id} ${T.miss.tag.lost}`, `<div class="k-in">${head(id, T.miss.tag.lost)}${misses(id)}</div>`];
     if (x.kind === "op") return pOp(id);
     const i = impact(id), res = x.kind === "tc" && X.tests ? X.tests.results().find((r) => r.id === id) : null, title = x.label ? T.kinds[x.kind] || id : x.title;
     const tried = res ? `<section><h3>${T.lastResult}</h3><p>${res.pass ? T.passed : T.failed}</p></section>${kb(T.rerun, "rotate-ccw", "rerun", "ln")}` : "";
     const wait = (X.decisions || []).filter((o) => o.affects.includes(id)).map((o) => `<section><h3>${T.undecided}</h3><p>${o.question}</p>${o.until ? `<p class="m">${T.meanwhile}: ${o.until}</p>` : ""}</section>`).join("");
-    return [`${id} ${x.label ? "" : title}`.trim(), `<div class="k-in">${head(id, title, x.lead)}${fields(x)}${tried}${wait}${related(i, [x.kind])}${ids(T.kinds.oq, x.links || [])}</div>`];
+    return [`${id} ${x.label ? "" : title}`.trim(), `<div class="k-in">${head(id, title, x.lead)}${fields(x)}${tried}${wait}${misses(id)}${related({ ...i, ...about(x) }, [x.kind])}${ids(T.kinds.cmp, boundTo(id))}${ids(T.kinds.oq, x.links || [])}</div>`];
   }
   function pSec(k) {
     const s = X.sections[k];
@@ -485,9 +560,9 @@ const Studio = (() => {
     const [, a, x, y] = b.dataset.k.match(/^(state|ex):(.*):(\d+)$/s) || b.dataset.k.match(/^([^:]*)(?::(.+))?$/s);
     const run = {
       toolv: () => setTool("v"), toolh: () => setTool("h"), wires: () => { S.wires = !S.wires; wiresOn(); }, in: () => zoomAt(1.25), out: () => zoomAt(0.8), full: () => zoomAt(1 / cam.z), all: () => fly(rect.all),
-      fithit: fitSel, untrace: () => select(null), sheet: () => { const on = document.body.classList.toggle("sheet"); b.setAttribute("aria-expanded", on); },
+      fithit: fitSel, untrace: unfilter, sheet: () => { const on = document.body.classList.toggle("sheet"); b.setAttribute("aria-expanded", on); },
       open: () => { if (slim.matches) tree(false); if (x.startsWith("tok:")) { select(null); const n = I.querySelector(`[data-t="${x.slice(4)}"]`); if (slim.matches) document.body.classList.add("sheet"); n?.scrollIntoView({ block: "center" }); n?.focus(); } else open(x, { to: true }); },
-      trace: () => { S.sel = { k: "board", id: boardOf[x] }; S.trace = x; markTrace(); say($("imp").textContent); },
+      trace: () => (S.trace === x ? unfilter() : filter(x)),
       state: () => { S.st[x] = +y; drawInsp(); }, ex: () => { S.ex[x] = +y; drawInsp(); },
       undo: () => { S.tok = S.undo.pop(); paintTokens(); commitTok(); }, reset: () => { S.undo.push(copy(S.tok)); S.tok = {}; paintTokens(); commitTok(); },
       copytok: () => flash(b, clip(tokenDiff(), T.tokensCopied)),
@@ -601,8 +676,9 @@ const Studio = (() => {
   }
   const home = () => X.home?.(rect, slim.matches) || (slim.matches && rect[X.first]) || rect.all;
   function define(project) {
-    X = { items: {}, trace: [], components: {}, boards: {}, sections: {}, files: {}, ...project };
+    X = { items: {}, trace: [], leftOut: {}, unknown: {}, components: {}, boards: {}, sections: {}, files: {}, ...project };
     T = STUDIO_TEXT[X.lang] || STUDIO_TEXT.en;
+    G = gaps();
     boardOf = {};
     for (const [k, b] of Object.entries(X.boards)) if (b.id && !b.ref) boardOf[b.id] = k;
     X.bands ||= [Object.keys(X.sections)];
@@ -644,7 +720,7 @@ const Studio = (() => {
   return {
     define, start, tool: STUDIO_TOOL, project: () => X, text: () => T,
     esc, attr, copy, ic, code, pretty, flat, chip, chips, kb,
-    tokVal, contrast, cssName, palette, sizes, kit, impact, kindOf,
+    tokVal, contrast, cssName, palette, sizes, kit, impact, kindOf, missing, gapBoard,
     say, send, record, draw: drawPlay, last: () => P.last,
   };
 })();

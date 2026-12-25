@@ -1,5 +1,7 @@
 // Generate and verify the Raka theme: node examples/raka-pos/check.mjs [--write]
 import { readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { build } from "../../studio/build.mjs";
 
 const here = (path) => new URL(path, import.meta.url);
 const read = (path) => { try { return readFileSync(here(path), "utf8"); } catch { return ""; } };
@@ -76,6 +78,9 @@ for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g))
 // All artboards share one document, so a repeated ID would point a preview at the live screen.
 const ids = [...page.matchAll(/ id="([\w-]+)"/g)].map((m) => m[1]);
 for (const id of new Set(ids)) expect(ids.filter((other) => other === id).length === 1, `studio writes id ${id} in more than one place`);
+
+// The blueprint page shows the specification files as they are now.
+for (const text of build(fileURLToPath(here(".")), { check: !process.argv.includes("--write") }).open) problems.push(text);
 
 finish();
 function finish() {
