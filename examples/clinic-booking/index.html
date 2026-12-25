@@ -345,12 +345,13 @@
         const answer = clinic.send(phone.actor, operation, input);
         if (!el("lose").checked) return answer;
         el("lose").checked = false;
+        // The time that was asked for, or true after a cancellation.
+        phone.unknown = input.slot_id || true;
         return null;
       }
       function answered(phone, answer, done, focus = true) {
         if (!answer) {
           say(phone, MESSAGES.NO_ANSWER, true, focus);
-          phone.unknown = true;
           return;
         }
         reload(phone);
@@ -449,13 +450,23 @@
               "check",
               "Check my bookings",
               act(() => {
+                const asked = phone.unknown;
                 reload(phone);
                 const n = phone.bookings.length;
+                const missing =
+                  asked !== true &&
+                  !phone.bookings.some((b) => b.slot_id === asked);
+                if (missing)
+                  return say(
+                    phone,
+                    "That time is not booked for you at this moment. Your request may still arrive. Book the same time again before you choose another.",
+                    true,
+                  );
                 say(
                   phone,
                   n
                     ? `The clinic holds ${n === 1 ? "this booking" : "these bookings"} for you. See the list below.`
-                    : "The clinic holds no booking for you on this day.",
+                    : "The clinic holds no booking for you at this moment.",
                 );
               }),
             ),

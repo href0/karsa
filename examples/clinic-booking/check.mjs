@@ -90,8 +90,10 @@ const tests = {
     call(bima, "createBooking", { slot_id: offered[0].id }, 201);
   },
   "TC-04": () => {
-    // The answer to the first request is lost and the same request is sent again.
+    // The answer to the first request is lost and the same request is sent again. Or the first
+    // request is late: the list is still empty, the repeat is stored and the late one is refused.
     const { call, booked } = open();
+    assert.deepEqual(call(ayu, "listBookings", day, 200).bookings, []);
     call(ayu, "createBooking", { slot_id: "A-0930" }, 201);
     call(ayu, "createBooking", { slot_id: "A-0930" }, 409, "ALREADY_BOOKED");
     assert.deepEqual(call(ayu, "listBookings", day, 200).bookings.map((b) => b.slot_id), ["A-0930"]);

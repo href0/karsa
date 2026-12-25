@@ -16,8 +16,8 @@ Every test starts from a new copy of [fixtures.js](fixtures.js) and runs in [che
 ### TC-04 · REQ-02
 
 - **Seed and actor:** the same time. Ayu books it and the answer is lost.
-- **Action:** Ayu sends the same request again.
-- **Expected response:** 409 ALREADY_BOOKED, not SLOT_FULL, although no seat is free.
+- **Action:** Ayu sends the same request again. The test also covers a first request that arrives late: Ayu's list is empty, the repeat is stored, then the late one arrives.
+- **Expected response:** 409 ALREADY_BOOKED for the request that comes second, not SLOT_FULL, although no seat is free.
 - **Expected stored state:** one booking for Ayu. listBookings shows it.
 - **Evidence:** `check.mjs`
 
