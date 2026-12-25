@@ -97,14 +97,14 @@ body.play :is(#tree, #cv, #insp, #tbtn), body:not(.play) :is(#play, #side) { dis
 #imp .k-b { flex: none; } #imp .k-b:hover { background: rgb(0 0 0 / .16); }
 #imp :focus-visible { outline-color: currentColor; }
 
-/* Document boards */
+/* Document boards. :where() lets the product's own rules win inside a component example. */
 .k-doc { padding: 46px 48px 48px; font-size: 17px; line-height: 1.5; }
-.k-doc h2 { font-size: 36px; line-height: 1.12; letter-spacing: -1.1px; font-weight: 650; margin: 0 0 14px; text-wrap: balance; }
-.k-doc h3 { font-size: 18px; font-weight: 650; margin: 0 0 6px; letter-spacing: -.2px; }
-.k-doc p { margin: 0; }
-.k-doc ul, .k-doc ol { margin: 0; padding-left: 20px; }
-.k-doc small { font-size: 15px; color: var(--k-mut); }
-.k-doc em { font-style: normal; color: var(--k-mut); }
+:where(.k-doc) h2 { font-size: 36px; line-height: 1.12; letter-spacing: -1.1px; font-weight: 650; margin: 0 0 14px; text-wrap: balance; }
+:where(.k-doc) h3 { font-size: 18px; font-weight: 650; margin: 0 0 6px; letter-spacing: -.2px; }
+:where(.k-doc) p { margin: 0; }
+:where(.k-doc) :is(ul, ol) { margin: 0; padding-left: 20px; }
+:where(.k-doc) small { font-size: 15px; color: var(--k-mut); }
+:where(.k-doc) em { font-style: normal; color: var(--k-mut); }
 .k-lead { font-size: 21px; line-height: 1.42; max-width: 42em; letter-spacing: -.2px; }
 .k-h { padding-top: 34px; }
 .k-note { color: var(--k-mut); padding-top: 18px; font-size: 16px; }
@@ -150,7 +150,7 @@ body.play :is(#tree, #cv, #insp, #tbtn), body:not(.play) :is(#play, #side) { dis
 .k-op .k-code + p { padding-top: 9px; }
 .k-tests { columns: 2; column-gap: 40px; padding-top: 24px; }
 .k-tests > div { display: grid; grid-template-columns: 74px 1fr auto; gap: 12px; padding: 12px 0; border-top: 1px solid var(--k-line); break-inside: avoid; font-size: 16px; line-height: 1.35; } .k-tests b { font-weight: 600; } .k-tests .no { color: var(--k-acc); }
-.k-doc code { font: 500 .92em var(--mono); letter-spacing: -.4px; }
+:where(.k-doc) code { font: 500 .92em var(--mono); letter-spacing: -.4px; }
 
 /* Inspector */
 .k-in { padding: 16px 16px 24px; display: grid; gap: 18px; align-content: start; }

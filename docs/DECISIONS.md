@@ -105,7 +105,7 @@ Links between IDs appeared in several files, and a deleted test or a renamed ope
 
 **Reconsider** when people need to share or bookmark a filtered view.
 
-## ADR-016 · Boards stay pictures, one component at a time can be tried
+## ADR-017 · Boards stay pictures, one component at a time can be tried
 
 [#4](https://github.com/href0/karsa/issues/4) asks for a component matrix by family with sizes, and for examples that a reviewer can use and reset without touching the prototype. Lereng is the reference and Rantang the second project.
 
