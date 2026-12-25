@@ -11,6 +11,7 @@
   :root[data-theme="dark"] { color-scheme: dark; --page: #111317; --card: #1b1e24; --ink: #edf0f6; --muted: #aab3c3; --line: #363c47; --edge: #808b9f; --action: #a9c4ff; --on-action: #10203f; --no-bg: #47291a; --no: #ffc9a8; --focus: #c9b3ff; }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
+  html { scrollbar-gutter: stable; }
   body { margin: 0; background: var(--page); color: var(--ink); font: 430 16px/1.5 Geist, system-ui, sans-serif; }
   .in { max-width: 1240px; margin: auto; padding: 0 clamp(16px, 4vw, 40px); }
   h1, h2, p, dl, dd, ul { margin: 0; padding: 0; }
@@ -24,7 +25,7 @@
   input, select { width: 100%; padding: 0 12px; border: 1px solid var(--edge); background: var(--card); color: inherit; font-weight: 430; }
   button { padding: 0 15px; border: 1px solid var(--edge); background: var(--card); color: inherit; font-weight: 600; cursor: pointer; }
   button:disabled { color: var(--muted); border-color: var(--line); cursor: default; }
-  #count { padding: 18px 0 14px; font-weight: 600; }
+  #count { width: fit-content; margin: 16px 0 12px; font-weight: 600; }
   #none { background: var(--card); border-radius: 14px; padding: 28px clamp(18px, 4vw, 32px); margin-bottom: 40px; }
   #none h2 { font-size: 22px; } #none p { margin: 6px 0 16px; color: var(--muted); } #ways { display: flex; flex-wrap: wrap; gap: 10px; }
   #cards { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 20px; align-items: start; padding-bottom: 56px; }
@@ -64,7 +65,7 @@
 <main class="in">
   <p id="count" role="status" tabindex="-1"></p>
   <noscript><p>The search needs JavaScript. <a href="README.md">Read the list of examples</a> instead.</p></noscript>
-  <section id="none" aria-labelledby="none-name" hidden><h2 id="none-name">No example fits</h2><p id="why"></p><div id="ways"></div></section>
+  <section id="none" aria-labelledby="none-name" hidden><h2 id="none-name">Nothing fits all of this</h2><p id="why"></p><div id="ways"></div></section>
   <ul id="cards"></ul>
 </main>
 <script src="gallery.js"></script>
@@ -75,7 +76,7 @@
   $("cards").innerHTML = GALLERY.map((x) => `<li>${cardOf(x)}</li>`).join("");
 
   const asked = () => Object.fromEntries(fields.map((f) => [f, $(f).value.trim()]));
-  const named = (f, v) => (f === "q" ? `“${v}”` : `${FILTERS[f].toLowerCase()} ${labelOf(f, v)}`);
+  const named = (f, v) => (f === "q" ? `“${v}”` : `the ${FILTERS[f].toLowerCase()} ${labelOf(f, v)}`);
   function show(keep = true) {
     const now = asked(), found = search(now), any = fields.some((f) => now[f]);
     GALLERY.forEach((x, i) => { $("cards").children[i].hidden = !found.includes(x); });
@@ -83,7 +84,7 @@
     $("clear").disabled = !any; $("none").hidden = !!found.length; $("cards").hidden = !found.length;
     if (!found.length) {
       const ways = waysOut(now), way = (text, run) => { const b = document.createElement("button"); b.type = "button"; b.textContent = text; b.onclick = () => { run(); show(); $("count").focus(); }; return b; };
-      $("why").textContent = `Nothing has ${fields.filter((f) => now[f]).map((f) => named(f, now[f])).join(" and ")}. ${ways.length ? "Leave one out, or start again." : "Try another word, or start again."}`;
+      $("why").textContent = `No example has ${fields.filter((f) => now[f]).map((f) => named(f, now[f])).join(" and ")}. ${ways.length ? "Leave one out, or start again." : "Try another word, or start again."}`;
       $("ways").replaceChildren(...ways.map(({ drop, count }) => way(`Without ${named(drop, now[drop])}: ${examples(count)}`, () => { $(drop).value = ""; })), way(`Show all ${examples(GALLERY.length)}`, () => $("ask").reset()));
     }
     if (keep) history.replaceState(null, "", any ? `#${toHash(now)}` : location.pathname + location.search);

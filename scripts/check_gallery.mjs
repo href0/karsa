@@ -71,4 +71,10 @@ for (const domain of ["", ...g.choices("domain")]) for (const role of ["", ...g.
   for (const { drop, count } of g.waysOut(asked)) { assert.ok(count > 0); assert.equal(names({ ...asked, [drop]: "" }).length, count); }
 }
 assert.ok(empty > 100); assert.deepEqual(g.fromHash("#role=Pilot&domain=%3Cb%3E&x=1"), { q: "", domain: "", role: "", maturity: "" }); assert.deepEqual(g.fromHash("#rantang").q, "");
-console.log(`Gallery: ${folders.length} examples match their files, ${Object.keys(g.FILTERS).length} filters and ${empty} empty results verified`);
+// Text and controls stay readable in both themes, and the dark colors are the same whether the system or the button asks for them.
+const themes = [...page.matchAll(/color-scheme: (light|dark); ([^}]+)\}/g)].map(([, name, css]) => [name, Object.fromEntries([...css.matchAll(/--([\w-]+): (#[0-9a-f]{6});/g)].map((m) => [m[1], m[2]]))]);
+assert.deepEqual(themes.map(([name]) => name), ["light", "dark", "dark"]); assert.deepEqual(themes[1], themes[2]);
+const light = (hex) => { const [r, gr, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * gr + 0.0722 * b; };
+const pairs = [["ink", "page", 4.5], ["ink", "card", 4.5], ["muted", "page", 4.5], ["muted", "card", 4.5], ["action", "card", 4.5], ["on-action", "action", 4.5], ["no", "no-bg", 4.5], ["edge", "page", 3], ["edge", "card", 3], ["focus", "page", 3], ["focus", "card", 3]];
+for (const [name, color] of themes) for (const [a, b, least] of pairs) { const [low, high] = [light(color[a]), light(color[b])].sort((x, y) => x - y), ratio = (high + 0.05) / (low + 0.05); assert.ok(ratio >= least, `${a} on ${b} is ${ratio.toFixed(2)}:1 in the ${name} theme, below ${least}:1`); }
+console.log(`Gallery: ${folders.length} examples match their files, ${Object.keys(g.FILTERS).length} filters and ${empty} empty results and ${pairs.length} color pairs in two themes verified`);
