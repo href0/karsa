@@ -26,7 +26,7 @@ For any other agent, a chat with access to the files, or an agent that does not 
 3. Go on with the skill for the next file. [The starter pack](../../templates/README.md#who-writes-what) lists which skill writes which file.
 4. End with `skills/karsa-handoff/SKILL.md`, and start the next session with the same file and the words "resume from `spec/HANDOFF.md`".
 
-You can do the same steps yourself. They are plain Markdown.
+You can do the same steps yourself. They are plain Markdown. [Agent support](../../docs/AGENT_SUPPORT.md) lists what was tested with which agent.
 
 ## Commands
 

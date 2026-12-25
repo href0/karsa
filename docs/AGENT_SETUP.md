@@ -1,6 +1,6 @@
 # Shared Codex and Claude Code setup
 
-Use a Git checkout with symbolic links enabled. Start either tool at the repository root. This configuration is scoped to Karsa and does not change personal settings.
+This page is about work on Karsa itself. For a project that uses Karsa see [agent support](AGENT_SUPPORT.md). Use a Git checkout with symbolic links enabled. Start either tool at the repository root. This configuration is scoped to Karsa and does not change personal settings.
 
 ## Edit once
 
@@ -30,13 +30,10 @@ All four index entries should begin with 120000. If Git materialized a link as o
 
 ## Try a skill
 
-| Tool | Local invocation | Linux discovery on 2026-12-25, without a sign-in or the upstream sync |
-|---|---|---|
-| Codex CLI | `$karsa-oracle` | 0.180.0 · 16 Karsa skills with both heroes via skills/list |
-| Claude Code | `/karsa-oracle` | 2.1.358 · 16 Karsa skills with both heroes via initialization |
+Call `$karsa-oracle` in Codex or `/karsa-oracle` in Claude Code with a short brief such as “Identify the booking conflict rules and open decisions for a two-room clinic.” Then run karsa-handoff the same way and verify the next action reflects the decisions. [Agent support](AGENT_SUPPORT.md#what-was-tested) lists what was tested with which version. For a browser-based session without a filesystem checkout, read the canonical files through GitHub. See [Project instructions](PROJECT_INSTRUCTIONS.md).
 
-An earlier check after a sync with 2.15.0 also listed UI UX Pro Max in both clients. Try a short brief such as “Identify the booking conflict rules and open decisions for a two-room clinic.” Then run the corresponding karsa-handoff skill and verify the next action reflects the decisions. Discovery checks verify registration. They do not evaluate model output. For a browser-based session without a filesystem checkout, read the canonical files through GitHub. See [Project instructions](PROJECT_INSTRUCTIONS.md).
+Without a sign-in, `node scripts/try_agents.mjs claude=claude codex=codex` runs the installed clients on throwaway projects and on a clone of the last commit. An earlier check after a sync with 2.15.0 also listed UI UX Pro Max in both clients.
 
 ## Reuse in another project
 
-Use [the command line](CLI.md). It keeps skills, rules and templates in their relative layout inside one folder, gives both tools a small file per skill and leaves existing instructions alone. Karsa's own AGENTS.md refers to its own tracker, so a project gets a different one. To remove the integration in a downstream checkout, unlink only the aliases you installed after verifying them with readlink. Keep the canonical files. Removing a tracked link in Karsa itself will fail the repository check.
+Use [the command line](CLI.md). It keeps skills, rules and templates in their relative layout inside one folder, gives both tools a small file per skill and leaves existing instructions alone. Karsa's own AGENTS.md refers to its own tracker, so a project gets a different one. [Agent support](AGENT_SUPPORT.md) covers finding, calling and removing the skills there. The links in this repository stay. Removing a tracked link in Karsa itself fails the repository check.

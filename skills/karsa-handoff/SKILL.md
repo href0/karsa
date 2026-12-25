@@ -9,7 +9,7 @@ Use the current project brief and [review rules](../../rules/README.md). Treat u
 
 ## Inputs
 
-Current Git revision, task status and check results.
+Current Git revision, task status and check results. To resume, also the existing HANDOFF.md.
 
 ## Procedure
 
