@@ -1,10 +1,10 @@
 # Starter pack
 
-Copy the files needed for one feature into a project specification directory. Replace angle-bracket prompts, remove irrelevant sections and assign stable IDs. The sample health operation is a valid OpenAPI starting point. Replace it with the first real operation. See [Raka POS](../examples/raka-pos/README.md) for a worked example. These files are under [MIT-0](LICENSE). Copy them without keeping a notice.
+[The command line](../docs/CLI.md) sets up a project with these files. By hand, copy the files needed for one feature into a project specification directory. Replace angle-bracket prompts, remove irrelevant sections and assign stable IDs. The sample health operation is a valid OpenAPI starting point. Replace it with the first real operation. See [Raka POS](../examples/raka-pos/README.md) for a worked example. These files are under [MIT-0](LICENSE). Copy them without keeping a notice.
 
 List the components of a new interface in [DESIGN.md](DESIGN.md). Use the [component matrix](COMPONENTS.md) before changing an existing interface. It records each control, its states, keyboard order and focus, and keeps observed behavior apart from desired behavior.
 
-Copy [blueprint/](blueprint/) and [the studio](../studio/README.md) as well to see all files on one canvas. The canvas is optional and reads the files as they are.
+Copy [blueprint/](blueprint/) and [the studio](../studio/README.md) as well to see all files on one canvas. The canvas is optional and reads the files as they are. The files in [project/](project/) are the first instructions for agents in a new project.
 
 ## Who writes what
 

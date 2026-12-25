@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import vm from "node:vm";
 
 const NEARLY = [[/^openapi\.(yml|json)$/, "openapi.yaml"], [/^(design-)?tokens\.(ya?ml|json5)$/, "tokens.json"]];
-const READS = /\.md$|^openapi\.yaml$|^tokens\.json$/;
+export const READS = /\.md$|^openapi\.yaml$|^tokens\.json$/;
 
 const folder = (project) => (existsSync(join(project, "spec")) ? join(project, "spec") : project);
 

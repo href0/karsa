@@ -12,6 +12,9 @@ LINKS = {
 
 
 def check_links(root=ROOT):
+    # A copy that cli/ set up in another project has a manifest. The project's agents find its skills without links.
+    if (root / "manifest.json").is_file() and not (root / "AGENTS.md").exists():
+        return
     for alias, target in LINKS.items():
         link = root / alias
         if not link.is_symlink() or os.readlink(link) != target:

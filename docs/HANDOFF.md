@@ -7,7 +7,13 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 - **Done** — [`studio/`](../studio/README.md) shows any project's specification, screens, contract, tests and work packages on one canvas. Lereng runs on it. [Rantang](../examples/rantang/README.md) is a second project in another domain. See ADR-011 in the [decision log](DECISIONS.md).
 - **Still open** — #27 also asks for restoring the prior view after a filter, and for a check on Raka, whose files can be read but have no blueprint page. Real touch devices, screen readers, Safari and Firefox are untested.
 - **Plan** — The owner agreed to bring the CLI forward and move the Raka studio work back. See [the reasons](PLAN.md#why-the-cli-comes-before-later-stages).
-- **Next** — Start the CLI (#18). It can copy `studio/` and `templates/blueprint/`, then call `build` from `studio/build.mjs`.
+- **Next** — The command line below copies the studio into a project.
+
+## Command line · #18 · 2026-12-25
+
+- **Done** — [`cli/`](../cli/main.mjs) sets up a project from a checkout, updates it and checks it. See [the usage page](CLI.md) and ADR-013 in the [decision log](DECISIONS.md). `python3 scripts/check.py` runs its tests.
+- **Still open** — macOS and Windows are untested. Publication, a global install and hero personas are separate work.
+- **Next** — #19 can build on the skill files that both agents already find in a new project.
 
 ## Specialist evaluation v3 · 2026-12-25
 
