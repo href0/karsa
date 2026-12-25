@@ -15,6 +15,8 @@ Open `studio/index.html` from disk or from the [local gallery](../README.md), in
 3. Switch to **Prototipe** and play **Rebutan tenda terakhir**. The counter books the last tent first, so the phone receives a 409 and offers new dates.
 4. Play **Potongan perlu pemilik**. A clerk cannot charge Rp150.000 for damage. The deposit stays unchanged until the owner signs in.
 
+5. Open **Komponen** in the contents list. The twelve components stand in four families. Select one and press **Coba**: type a low amount into `CMP-02`, or press the button of `CMP-01` and watch it wait. **Ulangi dari awal** brings the example back. The prototype keeps its own data.
+
 **Ulangi skenario** resets the prototype. Reloading the page resets everything.
 
 ## Scope

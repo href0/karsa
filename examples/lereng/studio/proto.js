@@ -24,8 +24,8 @@ const THEN = {
 const send1 = (kind, path, body, busy) => { P.c.busy = busy; P.c.err = null; send("c", { role: P.c.role, method: "POST", path: `/bookings/${P.c.sel}/${path}`, body }, kind); };
 
 function pickDate(s, d, dev) {
-  if (!s.from || s.to || day(d) <= day(s.from)) { s.from = d; s.to = null; return; }
-  s.to = d;
+  pickRange(s, d);
+  if (!s.to) return;
   const av = look(dev, s.from, s.to);
   (dev === "c" ? P.c : P.r).avail = av;
 }

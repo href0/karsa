@@ -41,9 +41,9 @@ Path, query and header fields and the body are one object. A misspelled or missi
 |---|---|---|
 | `ok` | The server did it | `status`, `body` |
 | `refused` | An error that the contract names. Nothing was changed | `status`, `code`, `body` |
-| `unknown` | Time ran out, the network failed, or something answered that the contract does not know, such as the error page of a proxy | `reason`, and `status` if there was one |
+| `unknown` | Time ran out, the network failed, the server redirected, or something answered that does not match the contract, such as the error page of a proxy | `reason`, and `status` if there was one |
 
-The codes come from the descriptions and examples of the contract, by [the same rule](CONTRACTS.md#what-breaks-a-client) as the comparison of versions. Unknown extra fields in an answer are fine. A missing required field is not. Limits such as a range or a date format appear as comments, because the server decides them.
+The codes come from the descriptions and examples of the contract, by [the same rule](CONTRACTS.md#what-breaks-a-client) as the comparison of versions. Each answer is held against its types, down to the last nested field. A missing field, null where it is not allowed, a new value of an enum, a number sent as text, a fraction of a whole number or a date that cannot be read makes it `unknown`. Unknown extra fields are fine. Other limits of a field, such as a range or a pattern, stand next to it as a comment. The client does not check them, because the server decides them.
 
 | Option | Use |
 |---|---|
@@ -59,20 +59,27 @@ The codes come from the descriptions and examples of the contract, by [the same 
 ```js
 import { follow } from "./api.js";
 
-const order = follow(() => api.getOrder({ id: 1049 }), { returns: true });
+const order = follow(() => api.getOrder({ id: 1049 }), { returns: true, is: (o) => o.id === 1049 });
 order.subscribe(draw);
 await order.refresh();
 const { result } = await order.send("settle", () => api.settleOrder({ id: 1049, body }), { open: (o) => o.payment === "CREDIT" });
 ```
 
-`open` says when the command fits the record. Take it from the lifecycle in DOMAIN.md. Set `returns` when every command answers with the whole record. Otherwise the record is read again after a success.
+| Setting | Says |
+|---|---|
+| `open`, required | When the command fits the record. Take it from the lifecycle in DOMAIN.md. It has to turn false once the command is stored |
+| `done` | When the record in a successful answer shows the command. Without it, that `open` is false is enough. Asked only with `returns` |
+| `returns` | Every command answers with the whole record. Otherwise it is read again after a success |
+| `is` | Which record is the followed one. An answer with another one counts as no answer |
+
+A success that the record does not show is treated like a lost answer.
 
 | `result` | What happened | What the screen does |
 |---|---|---|
 | `done` | Stored | Show the record |
 | `refused` | The server said no. After 409 or 412 the record was read again | Keep the input and explain the code |
-| `open` | The answer was lost, the record was read, and the command is not stored | Keep the input and offer to send it again |
-| `changed` | The answer was lost, and the record no longer fits the command. This one or somebody else's was stored | Show the record. Do not offer it again |
+| `open` | The answer was lost or contradicted itself, the record was read, and the command is not stored | Keep the input and offer to send it again |
+| `changed` | The same, but the record no longer fits the command. This one or somebody else's was stored | Show the record. Do not offer it again |
 | `unknown` | The answer was lost and the record could not be read either | Let the person check. Until `refresh()` succeeds nothing else is sent |
 | `busy` | Something else is on its way | Nothing. A second click sends nothing |
 
@@ -99,5 +106,5 @@ The runtime inside `api.js` comes from [templates/client/](../templates/client/)
 
 - OpenAPI 3.0 with JSON, as [the contract check](CONTRACTS.md#limits) reads it. Other content, cookie parameters, redirects and unusual ways to write a parameter stop with a message.
 - `readOnly` and `writeOnly` are not applied. Use two schemas.
-- The types trust the server. At run time the client checks the status, the code, the kind of the body and its required fields, and nothing deeper. [Contract cases](CONTRACTS.md) and tests of the server cover the rest.
+- Ranges, lengths and patterns of an answer are not checked, and neither are rules between fields, such as a paid order without a collector. [Contract cases](CONTRACTS.md) and [provider tests](PROVIDER_TESTS.md) cover those.
 - No cache, no automatic repeat and no offline queue. Each of them is a decision of the product.

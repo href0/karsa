@@ -14,12 +14,12 @@ const OPEN = {
 /** One order with its commands. The role is read again for each request. @param {number} id @param {() => Role} role @param {RakaApi.Options} [options] */
 function openOrder(id, role, options) {
   const api = RakaApi.createClient({ ...options, headers: () => ({ "X-Demo-Role": role() }) });
-  const order = RakaApi.follow(() => api.getOrder({ id }), { returns: true });
+  const order = RakaApi.follow(() => api.getOrder({ id }), { returns: true, is: (o) => o.id === id });
   return {
     order,
-    confirm: (/** @type {RakaApi.Schemas.Cash | RakaApi.Schemas.Credit} */ body) => order.send("confirm", () => api.confirmOrder({ id, body }), { open: OPEN.confirm }),
-    ship: () => order.send("ship", () => api.shipOrder({ id }), { open: OPEN.ship }),
-    settle: (/** @type {RakaApi.Schemas.Cash} */ body) => order.send("settle", () => api.settleOrder({ id, body }), { open: OPEN.settle }),
+    confirm: (/** @type {RakaApi.Schemas.Cash | RakaApi.Schemas.Credit} */ body) => order.send("confirm", () => api.confirmOrder({ id, body }), { open: OPEN.confirm, done: (o) => o.status === "PROCESSING" && o.payment === (body.method === "CASH" ? "PAID" : "CREDIT") }),
+    ship: () => order.send("ship", () => api.shipOrder({ id }), { open: OPEN.ship, done: (o) => o.status === "SHIPPED" }),
+    settle: (/** @type {RakaApi.Schemas.Cash} */ body) => order.send("settle", () => api.settleOrder({ id, body }), { open: OPEN.settle, done: (o) => o.payment === "PAID" }),
   };
 }
 
@@ -37,7 +37,7 @@ function readRupiah(text) {
 }
 
 /** Who took the cash. The shop owner resolves a doubt, by OQ-03. @param {Order} o */
-const collected = (o) => `Pesanan sudah lunas. Jangan terima uang lagi.\nDicatat oleh ${o.paid_by}, ${moment(o.paid_at || "")}, kembalian ${rupiah(o.change)}. Jika itu bukan Anda, laporkan kepada pemilik toko.`;
+const collected = (o) => `Pesanan sudah lunas. Jangan terima uang lagi.\nDicatat oleh ${o.paid_by ?? "orang yang tidak disebut"}${o.paid_at ? `, ${moment(o.paid_at)}` : ""}, kembalian ${rupiah(o.change)}. Jika itu bukan Anda, laporkan kepada pemilik toko.`;
 
 /** @type {Record<RakaApi.Schemas.Error["code"], string>} */
 const REFUSED = {

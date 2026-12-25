@@ -137,6 +137,24 @@ Links between IDs appeared in several files, and a deleted test or a renamed ope
 
 **Reconsider** when a project needs an ID that a server creates during a case, or when a production engine is chosen.
 
+## ADR-017 · Boards stay pictures, one component at a time can be tried
+
+[#4](https://github.com/href0/karsa/issues/4) asks for a component matrix by family with sizes, and for examples that a reviewer can use and reset without touching the prototype. Lereng is the reference and Rantang the second project.
+
+| Choice | Reason | Alternative left out |
+|---|---|---|
+| Family, variants and sizes are optional columns of the component table | The specification stays the source. A project without them builds as before | A list in `views.js`, which the files would not show |
+| The build compares the listed names with the drawn ones | A promised state that nobody drew is easy to miss on a large canvas | A note that asks people to compare |
+| One component opens in a native dialog, at its real size | The browser keeps focus inside, closes on Escape and hides the page behind it. The canvas can be zoomed far out, so controls there are too small to use | Live boards on the canvas, where a press would also select or drag. A live preview in the 316 px inspector |
+| The studio copies the starting data and passes only that copy | An example cannot reach the prototype by accident. `scripts/check_studio.mjs` tries every state, variant and size of both projects and compares the running scenario and all boards | Trust in each project's code |
+| Without extra code the dialog names the action that the product would receive | Every drawn component can be tried at once, and nothing pretends to work | Hiding the button until a project adds behavior |
+
+UI UX Pro Max 2.15.0, equal to npm latest on 2026-12-25 at 11:38 UTC, was asked for "component gallery playground states variants sizes reset". Its advice on visible focus and on buttons that expose their pressed state is followed. Its palettes, fonts and landing page pattern were not, because the studio already has an approved look.
+
+**Consequences.** A project that updates the studio can get new open points where its table and its drawings disagree. A control that becomes disabled in the dialog hands focus to the example and gets it back later. The prototype still moves focus to a neighbor in that case, which is part of [#7](https://github.com/href0/karsa/issues/7).
+
+**Reconsider** when reviewers need to compare two live examples side by side.
+
 ## ADR-018 · The client generator is Karsa code, and a lost answer is a result of its own
 
 [#12](https://github.com/href0/karsa/issues/12) asks for a typed client that can be written again from the contract, and for a page that can use a server without losing its offline demo. The tool and its rules are in [the typed client](CLIENT.md).
@@ -147,6 +165,7 @@ Links between IDs appeared in several files, and a deleted test or a renamed ope
 | Plain JavaScript with a types file next to it | It runs in a browser without a build step and gives the same help in an editor | A TypeScript source, which every project would have to compile |
 | Three kinds of answer: ok, refused, unknown | A lost answer to a payment is neither a success nor a failure. With its own kind, a screen that forgets it does not pass the type check | Exceptions, which are easy to miss and hide the difference between a refusal and a lost answer |
 | `follow()` reads the record before a command can be sent again | It needs nothing but the conflict that BR-04 of Raka already requires, so the accepted contract stays as it is | Sending again by itself. A request key, which would change the contract |
+| The client holds each answer against its types, and a success must show in the record | A wrong 200 after cash was taken would otherwise look like a payment or break the page. The compact shapes stand in the generated file, so no validator is needed | Trusting the server. Ajv in the browser, which adds a package and refuses more than the types promise |
 | A small development server passes `/api/` on | No server has to allow other origins, and nobody copies such a rule into production | CORS in the mock and in the reference service |
 | The runtime lives in `templates/client/` | It is copied into projects, and the owner put everything that is made to be copied under MIT-0 in [ADR-006](#adr-006--attribution-and-licensing) | Keeping it in `tools/`, where each generated client would carry the MIT notice |
 | Raka gets a separate page with one order | The same page runs on data in the page or on a server, which is the case [ADR-008](#adr-008--a-prototype-may-run-the-contract-mock-in-the-page) waits for. Raka's studio stays the standalone demo of ADR-002 and is not developed further | Raka's studio, which creates and confirms in one step, unlike the contract. The prototype stage of the shared [studio](../studio/README.md), whose mock has to answer at once, so it cannot wait for a server |

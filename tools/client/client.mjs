@@ -17,7 +17,7 @@ const indent = (block, by = "  ") => block.replace(/^(?=.)/gm, by);
 const note = (...parts) => { const words = parts.filter(Boolean).map((p) => p.trim().replace(/\.$/, "")).join(". ").replace(/\s+/g, " ").replace(/\*\//g, "*\\/").trim(); return words ? `/** ${words} */\n` : ""; };
 const NAMED = "x-named"; // where a resolved schema came from, so that types keep their names
 
-/** The TypeScript type of a schema. A limit that TypeScript cannot express becomes a comment. */
+/** The TypeScript type of a schema. comment() puts the limits of a field into words. */
 function type(schema, top = false) {
   if (!top && schema[NAMED]) return `Schemas.${schema[NAMED]}`;
   if (schema.enum) return union(schema.enum.map((value) => (value !== null && typeof value === "object" ? "unknown" : text(value))));
@@ -41,10 +41,35 @@ function object({ properties = {}, required = [], additionalProperties: more }) 
   return lines.length ? `{\n${indent(lines.join("\n"))}\n}` : "{}";
 }
 
-const comment = (s, extra) => note(extra, s.description, s["x-unit"] && `In ${s["x-unit"]}`, s.format && `Format ${s.format}`, s.deprecated && "Deprecated");
+/** The part of a schema that its type promises, for the check at run time. `use` learns which named schemas are needed. */
+function shape(schema, use, top = false) {
+  if (!top && schema[NAMED]) { use(schema[NAMED]); return { named: schema[NAMED] }; }
+  if (schema.enum) return schema.enum.some((value) => value !== null && typeof value === "object") ? {} : { enum: schema.enum };
+  const inner = (s) => shape(s, use), { properties, additionalProperties: more } = schema, found = {};
+  if (schema.type || properties) found.type = schema.type || "object";
+  if (schema.type === "string" && ["date", "date-time"].includes(schema.format)) found.format = schema.format;
+  if (schema.items) found.items = inner(schema.items);
+  if (found.type === "object") {
+    if (schema.required?.length) found.required = schema.required;
+    if (properties) found.properties = Object.fromEntries(Object.entries(properties).map(([name, s]) => [name, inner(s)]));
+    if (more && more !== true) found.others = inner(more);
+  }
+  const any = schema.oneOf || schema.anyOf;
+  if (any) found.any = any.map(inner);
+  if (schema.allOf || (schema.oneOf && schema.anyOf)) found.all = [...(schema.allOf || []).map(inner), ...(schema.oneOf && schema.anyOf ? [{ any: schema.anyOf.map(inner) }] : [])];
+  return schema.nullable && Object.keys(found).length ? { ...found, nullable: true } : found;
+}
+
+/** Limits that a type cannot hold, in words. */
+function limits(s) {
+  const span = (low, high, unit = "") => (low === undefined && high === undefined ? "" : low === undefined ? `At most ${high}${unit}` : high === undefined ? `At least ${low}${unit}` : `${low} to ${high}${unit}`);
+  const edge = (value, open) => (value !== undefined && open ? `${value} (not included)` : value);
+  return [span(edge(s.minimum, s.exclusiveMinimum), edge(s.maximum, s.exclusiveMaximum)), s.multipleOf && `Multiple of ${s.multipleOf}`, span(s.minLength, s.maxLength, " characters"), s.pattern && `Pattern ${s.pattern}`, span(s.minItems, s.maxItems, " entries"), s.uniqueItems && "No entry twice", span(s.minProperties, s.maxProperties, " fields")];
+}
+const comment = (s, extra) => note(extra, s.description, s["x-unit"] && `In ${s["x-unit"]}`, s.format && `Format ${s.format}`, ...limits(s), s.deprecated && "Deprecated");
 
 /** Everything the client needs to know about one operation, for the runtime and for the types. */
-function describe(op) {
+function describe(op, use) {
   const at = op.key, stop = (why) => { throw new Error(`${at}: ${why}`); }, params = {}, needs = [], fields = [];
   if (!op.id) stop("has no operationId");
   if (op.id === "__proto__") stop("cannot use this operationId");
@@ -72,9 +97,9 @@ function describe(op) {
   for (const [status, response] of Object.entries(op.responses)) {
     if (!STATUS.test(status)) stop(`status ${status} is not supported`);
     if (/^[13]/.test(status)) stop(`status ${status} never reaches a client`);
-    const schema = json(response.content, `the answer ${status}`), kind = !schema ? undefined : schema.type || (schema.properties ? "object" : "any");
+    const schema = json(response.content, `the answer ${status}`);
     const listed = codes(status, response), number = /^\d+$/.test(status) ? status : "number", bodyType = schema ? type(schema) : "undefined";
-    answers[status] = { ...(schema ? { json: { integer: "number" }[kind] || (schema.nullable ? "any" : kind) } : {}), needs: (kind === "object" && !schema.nullable && schema.required) || [], codes: listed, ...(status === "default" && success ? { errors: true } : {}) };
+    answers[status] = { ...(schema ? { body: shape(schema, use) } : {}), codes: listed, ...(status === "default" && success ? { errors: true } : {}) };
     if (status[0] === "2" || (status === "default" && !success)) results.push(`Ok<${number}, ${bodyType}>`);
     if (!/^2/.test(status)) results.push(`Refused<${number}, ${listed.length ? union(listed.map(text)) : schema?.properties?.code ? type(schema.properties.code) : "string | undefined"}, ${bodyType}>`);
   }
@@ -90,18 +115,23 @@ export function generate(source, { global, file = "openapi.yaml" } = {}) {
   if (global !== undefined && !NAME.test(global)) throw new Error(`${global} cannot be the name of a variable`);
   const marked = structuredClone(source), schemas = marked.components?.schemas || {};
   for (const [name, schema] of Object.entries(schemas)) if (!schema.$ref) { if (!NAME.test(name)) throw new Error(`schema ${name} cannot be the name of a type`); schema[NAMED] = name; }
-  const doc = resolve(marked), ops = operations(doc).map((op) => [op, describe(op)]), ids = ops.map(([op]) => op.id);
+  const doc = resolve(marked), used = new Set(), ops = operations(doc).map((op) => [op, describe(op, (name) => used.add(name))]), ids = ops.map(([op]) => op.id);
   const twice = ids.find((id, i) => ids.indexOf(id) !== i);
   if (twice) throw new Error(`operationId ${twice} is used twice`);
   const contract = { title: doc.info.title, version: doc.info.version };
   const head = `${MARK}${global ? ` --global ${global}` : ""} from ${file}, version ${doc.info.version}. Do not edit.\n`;
 
+  // A set visits what is added on the way, so the schemas inside of schemas follow.
+  const shapes = {};
+  for (const name of used) shapes[name] = shape(doc.components.schemas[name], (inner) => used.add(inner), true);
+
   const code = [
     `const CONTRACT = ${text(contract)};`,
     `const SERVER = ${text(doc.servers?.[0]?.url || "")};`,
     `const OPERATIONS = {\n${ops.map(([op, d]) => `  ${text(op.id)}: ${text(d.call)},\n`).join("")}};`,
+    `const SHAPES = {\n${Object.entries(shapes).map(([name, found]) => `  ${text(name)}: ${text(found)},\n`).join("")}};`,
     runtime("runtime.js"),
-    `/** A client with one function for each operation of the contract. */\nconst createClient = (options) => connect(OPERATIONS, SERVER, options);`,
+    `/** A client with one function for each operation of the contract. */\nconst createClient = (options) => connect(OPERATIONS, SHAPES, SERVER, options);`,
   ].join("\n\n");
   const names = "{ CONTRACT, createClient, follow }";
   const types = [

@@ -85,13 +85,43 @@ With a trace table, the tests section gets a board **Missing links**. The same w
 | `about`, `hint` | Text under the contents list, and the search hint |
 | `scope` | Class that carries the product's look, default `.product` |
 | `paper` | Two color tokens, background and text, behind the component boards |
-| `components` | By ID: `demo(state)` returns HTML, with `width`, `states`, `variants`, `tokens`, and `stateOf(element)` to recognize a state on a screen |
+| `components` | By ID: `demo(state, variant, size)` returns HTML, with `width`, `states`, `variants`, `sizes`, `tokens`, `stateOf(element)` to recognize a state on a screen, and `try`. See below |
 | `screens` | By ID: `html()`, with `width` and `dark: true` for a second board in the dark theme |
 | `flow` | Lines between screens: `{ from: "scr-01", on: "<selector>", to: "scr-02", label }` |
 | `tests` | `results()` returns `[{ id, pass }]`, `rerun()` runs them again |
 | `prototype` | Devices, scenarios and an in-page mock. See below |
 
 Mark each drawn component with `data-c="CMP-01"`, so that it can be selected on any screen. Escape data that people type with `Studio.esc()`. Text from the specification files, titles, states and field names are escaped for you. A `lead`, the value of a field and everything returned by `html()` or `demo()` is HTML.
+
+## Components
+
+The table of components in `DESIGN.md` or `COMPONENTS.md` may have the columns **Family**, **Variants**, **Sizes** and **States**, or **Kelompok**, **Varian**, **Ukuran** and **Keadaan**. All are optional. Write several names in one cell with commas, and a dash for none.
+
+- **Family** — Components of one family stand together under its name, on the canvas and in the contents list. A component without one goes under **Not grouped**. If no component has a family, the section stays one list.
+- **Variants, sizes and states** — Each drawn component gets a board with every state of every variant, and a row that compares the sizes. The names in the table and in `views.js` must be the same. The build lists each name that is only in one of the two.
+
+In `views.js`, `states` is a list of names. `variants` and `sizes` are lists of `[key, name]`. The key goes to `demo()`.
+
+**Try it** in the inspector opens one component in a dialog. The boards stay pictures. A reviewer picks a state, variant and size, uses the component with pointer or keyboard, and starts over. The example works on a copy of its own data, so the prototype and the boards do not change.
+
+Every drawn component can be tried without extra work. It takes focus, hover and typing, and the dialog names the action that the product would receive. Add `try` to let it respond. Every part is optional.
+
+| Part of `try` | Meaning |
+|---|---|
+| `make(state)` | Starting data. The studio copies it and adds `state` |
+| `act(data, action, value, later)` | A control with `data-act="action:value"` was pressed, or a button without one. Change `data` or `data.state`. `later(fn)` runs `fn` after a short wait, to show a pending control |
+| `input(data, field, value)` | Someone typed into an element with `data-in="field"` |
+| `html(data, variant, size)` | Markup for the current data. Without it the studio calls `demo(data.state, variant, size)` |
+
+```js
+"CMP-01": {
+  width: 200, states: ["Default", "Disabled", "Busy"], sizes: [["", "Regular"], ["wide", "Full width"]],
+  demo: (state, variant, size) => button({ state, wide: size === "wide" }),
+  try: { act: (data, action, value, later) => { data.state = "Busy"; later(() => { data.state = "Default"; }); } },
+}
+```
+
+Never read the state of the prototype in `try`.
 
 ## Prototype
 
@@ -111,13 +141,13 @@ Requests run one at a time inside the page. Roles and denials are simulated and 
 
 ## Without specification files
 
-A page can pass a full project to `Studio.define()` and leave out `spec.js` and `data.js`. Lereng does so because its files are generated from its own data. The fields are the ones that `fromSpec` returns at the end of `spec.js`. `trace` holds the rows as lists of IDs. `leftOut` maps an ID to the reason, as HTML, and `unknown` maps an undefined ID to the IDs that name it. Both may be missing. A new project should start from specification files.
+A page can pass a full project to `Studio.define()` and leave out `spec.js` and `data.js`. Lereng does so because its files are generated from its own data. The fields are the ones that `fromSpec` returns at the end of `spec.js`. A section holds `rows` of boards, or `groups` of `{ title, rows }` for families. `trace` holds the rows as lists of IDs. `leftOut` maps an ID to the reason, as HTML, and `unknown` maps an undefined ID to the IDs that name it. Both may be missing. A new project should start from specification files.
 
 ## Files
 
 | File | Holds |
 |---|---|
-| `studio.js`, `studio.css` | Canvas, inspector, impact view, token editor and prototype stage |
+| `studio.js`, `studio.css` | Canvas, inspector, impact view, examples to try, token editor and prototype stage |
 | `spec.js` | Readers for Markdown, YAML and tokens, and the boards made from them |
 | `text.js` | Every word of the studio, in English and Indonesian, and the tool's name in `STUDIO_TOOL` |
 | `icons.js`, `fonts/` | Lucide icons and the Geist font |

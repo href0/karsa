@@ -18,11 +18,11 @@ Colors and sizes with their light and dark values are in [tokens.json](tokens.js
 
 ## Components
 
-| ID | Component | States | Use |
-|---|---|---|---|
-| CMP-01 | Meal option | Default, chosen, focus, locked | One row per meal. A mark and a word show the choice, not only the color. Locked after BR-02 |
-| CMP-02 | Button | Default, focus, disabled, busy | One main action per screen. The label names the result |
-| CMP-03 | Refusal message | Closed, not allowed, no answer | Says what happened, what still counts and who can help, for BR-02 and BR-03 |
+| ID | Component | Family | States | Use |
+|---|---|---|---|---|
+| CMP-01 | Meal option | Choice and action | Default, chosen, focus, locked | One row per meal. A mark and a word show the choice, not only the color. Locked after BR-02 |
+| CMP-02 | Button | Choice and action | Default, focus, disabled, busy | One main action per screen. The label names the result |
+| CMP-03 | Refusal message | Message | Closed, not allowed, no answer | Says what happened, what still counts and who can help, for BR-02 and BR-03 |
 
 ## Review
 

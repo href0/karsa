@@ -122,6 +122,30 @@ const journeys = {
   },
 };
 
+// A server that is wrong must not look like a payment. Each answer stands in for the one of settleOrder, and the order stays on credit.
+for (const [title, change] of Object.entries({
+  "unknown payment status": { payment: "REFUNDED" }, "no payment status": { payment: null }, "unknown shipment status": { status: "LOST" }, "no change": { change: null }, "change as text": { change: "35500" }, "change with a fraction": { change: 0.5 },
+  "a time that is none": { paid_at: "today" }, "a due date that is none": { due_date: "soon" }, "still on credit": { payment: "CREDIT", change: 0, due_date: "2027-01-08", paid_by: null, paid_at: null }, "another order": { id: 1050 },
+})) {
+  const send = inPage(SEED), paid = { ...SEED.order, status: "PROCESSING", payment: "PAID", change: 35500, paid_by: "demo-cashier", paid_at: SEED.now };
+  let garbled = false;
+  const raka = openOrder(1049, () => "cashier", { baseUrl: "/api", fetch: async (url, init) => (url.endsWith("/settle") || (garbled && url.endsWith("/1049")) ? Response.json({ ...paid, ...change }) : send(url, init)) });
+  await raka.order.refresh(); await raka.confirm(credit);
+  const outcome = await raka.settle(cash), words = explain(outcome, raka.order.state, "settle", cash);
+  assert.deepEqual([outcome.result, outcome.answer.kind, raka.order.state.record.payment, words.tone], ["open", "unknown", "CREDIT", "warn"], title);
+  assert.match(words.text, /Belum tercatat/, title);
+  if (title === "still on credit") continue; // a good answer to a read
+  garbled = true;
+  const read = await raka.order.refresh();
+  assert.deepEqual([read.result, raka.order.state.record.payment, raka.order.state.fresh, explain(read, raka.order.state).tone], ["failed", "CREDIT", false, "bad"], `${title}, when reading`);
+}
+{
+  const raka = openOrder(1049, () => "cashier", { baseUrl: "/api", fetch: async () => Response.json({ ...SEED.order, status: "PROCESSING", payment: "CREDIT", due_date: "2027-01-08" }) });
+  const outcome = await raka.confirm(cash);
+  assert.equal(outcome.result, "changed", "cash that comes back as credit is not collected");
+  assert.match(explain(outcome, raka.order.state, "confirm", cash).text, /belum tercatat/);
+}
+
 let count = 0;
 for (const [name, open] of Object.entries(sources)) for (const [title, run] of Object.entries(journeys)) {
   const { baseUrl, fetch: send, stop } = await open();
@@ -149,4 +173,4 @@ try {
 
 for (const [typed, amount] of [["200000", 200000], [" 200.000 ", 200000], ["Rp1.000.000.000", 1e9], ["1000000001", null], ["", null], ["200,5", null], ["20.00", null], ["-5", null], ["2e5", null], ["0", 0]]) assert.equal(readRupiah(typed), amount, typed);
 assert.equal(RakaApi.CONTRACT.version, "0.2.0", "the texts and forms were written for contract 0.2.0, review them with the new version");
-console.log(`Raka client: ${count} journeys passed on ${Object.keys(sources).join(", ")}, ${steps.length} requests answered alike`);
+console.log(`Raka client: ${count} journeys passed on ${Object.keys(sources).join(", ")}, ${steps.length} requests answered alike, 11 wrong answers not taken for a payment`);

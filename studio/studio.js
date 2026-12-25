@@ -103,7 +103,9 @@ const Studio = (() => {
     const body = c.variants
       ? `<div class="k-mx" style="--n:${all.length}"><span></span>${all.map((s) => `<b>${esc(s)}</b>`).join("")}${c.variants.map(([v, n]) => `<b>${esc(n)}</b>${all.map((s) => `<div class="${root(" k-cell")}">${c.demo(s, v)}</div>`).join("")}`).join("")}</div>`
       : `<div class="k-cells" style="--cw:${c.width}px">${all.map(cell).join("")}</div>`;
-    return `<div class="k-doc k-kit"><header>${chip(id)}<h2>${esc(c.title)}</h2>${c.lead ? `<p>${c.lead}</p>` : ""}</header>${body}</div>`;
+    // Sizes are compared in the first state. Try shows every other combination.
+    const sized = c.sizes?.length ? `<h3>${T.sizes}</h3><div class="k-cells" style="--cw:${c.width}px">${c.sizes.map(([z, n]) => `<figure><div class="${root(" k-cell")}">${c.demo(all[0], c.variants?.[0][0], z)}</div><figcaption>${esc(n)}</figcaption></figure>`).join("")}</div>` : "";
+    return `<div class="k-doc k-kit"><header>${chip(id)}<h2>${esc(c.title)}</h2>${c.lead ? `<p>${c.lead}</p>` : ""}</header>${body}${sized}</div>`;
   };
 
   /* ---------- Page ---------- */
@@ -137,6 +139,7 @@ const Studio = (() => {
   <aside id="side" aria-label="${T.side}"></aside>
 </main>
 <dialog id="dlg" aria-labelledby="dlgT"></dialog>
+<dialog id="try" aria-labelledby="tryT"><header></header><div id="tryBox" tabindex="-1" autofocus role="group" aria-label="${T.trial.example}"></div><div id="tryUi"></div><p id="tryAct" role="status"></p></dialog>
 <p id="say" role="status"></p>`;
 
   /* Replace content without losing focus, caret position or scroll offsets. */
@@ -186,7 +189,7 @@ const Studio = (() => {
   const isScr = (b) => X.boards[b].kind === "scr";
   const boardName = (b) => { const x = X.boards[b], gap = x.id ? gapOf(x.id) : ""; return (x.kind === "op" ? `<b>${esc(x.title)}</b>` : `${x.id ? `<b>${esc(x.id)}</b> ` : ""}${esc(x.title)}`) + (gap ? ` <em class="${gap}">${T.miss.tag[gap]}</em>` : ""); };
   function buildWorld() {
-    Wd.innerHTML = '<svg id="wires" aria-hidden="true"></svg>' + Object.entries(X.sections).map(([k, s]) => `<div class="k-sec" data-s="${k}"><div class="k-lab s" data-go="${k}"><b>${esc(s.title)}</b>  ${s.skill || ""}</div></div>`).join("") +
+    Wd.innerHTML = '<svg id="wires" aria-hidden="true"></svg>' + Object.entries(X.sections).map(([k, s]) => `<div class="k-sec" data-s="${k}"><div class="k-lab s" data-go="${k}"><b>${esc(s.title)}</b>  ${s.skill || ""}</div></div>`).join("") + families().map((f) => `<div class="k-fam" data-f="${f.key}">${esc(f.title)}</div>`).join("") +
       Object.entries(X.boards).map(([k, b]) => `<div class="k-bw t-${b.kind || "doc"}${b.width < 500 && b.kind === "scr" ? " t-pho" : ""}" data-b="${k}" style="width:${b.width}px"><div class="k-lab" data-go="${k}">${boardName(k)}</div><div class="k-brd"${b.kind === "scr" || b.kind === "cmp" ? ' aria-hidden="true"' : ""}>${b.html()}</div></div>`).join("");
     mute(Wd);
     arrange();
@@ -196,6 +199,8 @@ const Studio = (() => {
     el.querySelectorAll("button,input,select,textarea,a").forEach((n) => (n.tabIndex = -1));
     el.querySelectorAll(".k-id[data-id]").forEach((n) => { const gap = gapOf(n.dataset.id); if (gap) { n.classList.add("gap", gap); n.title = T.miss.tag[gap]; } });
   };
+  /* A section may group its rows. A group with a title, such as a family of components, gets a heading above its first row. */
+  const families = (only) => Object.entries(X.sections).filter(([k, s]) => s.groups && (!only || k === only)).flatMap(([k, s]) => { let row = 0; return s.groups.map((g, i) => { const from = row; row += g.rows.length; return { key: `${k}:${i}`, title: g.title, from, boards: g.rows.flat() }; }); }).filter((f) => f.title);
   const bw = (k) => Wd.querySelector(`.k-bw[data-b="${k}"]`);
   function refreshBoards(keys) { keys.forEach((k) => { const n = bw(k).querySelector(".k-brd"); n.innerHTML = X.boards[k].html(); mute(n); }); if (S.trace) markTrace(); }
   function arrange(gap = 380) {
@@ -204,9 +209,11 @@ const Studio = (() => {
     for (const band of X.bands) {
       let x = 0, tall = 0;
       for (const s of band) {
-        const scrs = isScr(X.sections[s].rows[0][0]), pad = 80, top = 120, gx = scrs ? 280 : 70, gy = scrs ? 230 : 130;
+        const scrs = isScr(X.sections[s].rows[0][0]), pad = 80, top = 120, gx = scrs ? 280 : 70, gy = scrs ? 230 : 130, fams = families(s);
         let yy = y + top, wide = 0;
-        for (const row of X.sections[s].rows) {
+        for (const [n, row] of X.sections[s].rows.entries()) {
+          const fam = fams.find((f) => f.from === n), over = fam ? top : n ? gy : top; // the free space above this row, where the names of its boards go
+          if (fam) { const e = Wd.querySelector(`.k-fam[data-f="${fam.key}"]`); e.style.left = x + pad + "px"; e.style.top = yy - (n ? gy - 120 : 60) + "px"; yy += (n ? 120 - gy : -60) + 60 + top; }
           let xx = x + pad;
           const els = row.map(bw), even = !scrs && row.length > 1;
           if (even) els.forEach((e) => (e.querySelector(".k-brd").style.minHeight = ""));
@@ -215,7 +222,7 @@ const Studio = (() => {
             if (even) { els[i].querySelector(".k-brd").style.minHeight = h + "px"; const d = els[i].querySelector(".k-doc"); if (d) d.style.minHeight = h + "px"; }
             els[i].style.left = xx + "px"; els[i].style.top = yy + "px";
             rect[k] = { x: xx, y: yy, w: X.boards[k].width, h: even ? h : els[i].offsetHeight };
-            labs.push({ el: els[i].querySelector(".k-lab"), w: X.boards[k].width, v: yy === y + top ? top : gy });
+            labs.push({ el: els[i].querySelector(".k-lab"), w: X.boards[k].width, v: over });
             xx += X.boards[k].width + gx;
           });
           wide = Math.max(wide, xx - gx - x + pad);
@@ -224,6 +231,7 @@ const Studio = (() => {
         const el = Wd.querySelector(`.k-sec[data-s="${s}"]`), h = yy - gy + pad - y;
         Object.assign(el.style, { left: x + "px", top: y + "px", width: wide + "px", height: h + "px" });
         rect[s] = { x, y, w: wide, h };
+        for (const f of fams) { const r = union(f.boards); rect[f.key] = { ...r, y: r.y - top - 60, h: r.h + top + 60 }; }
         labs.push({ el: el.querySelector(".k-lab"), w: wide, s: 1 });
         x += wide + 200; tall = Math.max(tall, h);
       }
@@ -378,7 +386,9 @@ const Studio = (() => {
     if (X.components[id]) { const n = Wd.querySelector(`.k-bw.t-scr [data-c="${id}"]`) || Wd.querySelector(`[data-c="${id}"]`), b = n?.closest(".k-bw"); return b ? select({ k: "cmp", id, b: b.dataset.b, i: [...b.querySelectorAll("[data-c]")].indexOf(n) }, opt) : select({ k: "board", id: boardOf[id] }, { to: true }); }
     select({ k: "id", id });
   }
+  const openFam = (key) => { select({ k: "sec", id: key.split(":")[0] }); fly(rect[key]); };
   function hitOf(t) {
+    const f = t.closest(".k-fam"); if (f) return { k: "fam", id: f.dataset.f };
     const l = t.closest(".k-lab"); if (l) return X.sections[l.dataset.go] ? { k: "sec", id: l.dataset.go } : { k: "board", id: l.dataset.go };
     const w = t.closest(".k-bw"); if (!w) return null;
     const b = w.dataset.b, kind = X.boards[b].kind, c = t.closest("[data-c]"), id = t.closest("[data-id]");
@@ -430,9 +440,9 @@ const Studio = (() => {
       if (!t || !V.contains(t)) return;
       const h = hitOf(t), now = performance.now(), twice = now - tap.t < 360 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 14;
       tap = { t: twice ? 0 : now, x: e.clientX, y: e.clientY };
-      if (twice) { const b = h && (h.k === "cmp" ? h.b : ["board", "sec"].includes(h.k) ? h.id : ""); if (b) fly(rect[b]); return; }
+      if (twice) { const b = h && (h.k === "cmp" ? h.b : ["board", "sec", "fam"].includes(h.k) ? h.id : ""); if (b) fly(rect[b]); return; }
       if (S.tool === "h") return;
-      if (!h) S.trace ? unfilter() : select(null); else if (h.k === "go") open(h.id); else if (h.k === "sec") { select(h); fly(rect[h.id]); } else select(h);
+      if (!h) S.trace ? unfilter() : select(null); else if (h.k === "go") open(h.id); else if (h.k === "fam") openFam(h.id); else if (h.k === "sec") { select(h); fly(rect[h.id]); } else select(h);
     };
     V.addEventListener("pointerup", lift); V.addEventListener("pointercancel", lift);
     V.addEventListener("pointerleave", () => { if (hover) { hover = null; boxes(); } });
@@ -440,7 +450,7 @@ const Studio = (() => {
     Wd.addEventListener("click", (e) => e.preventDefault(), true);
     document.addEventListener("keydown", (e) => {
       document.body.classList.add("kbd");
-      if (S.mode !== "canvas" || e.ctrlKey || e.metaKey || e.altKey || $("dlg").open) return;
+      if (S.mode !== "canvas" || e.ctrlKey || e.metaKey || e.altKey || $("dlg").open || $("try").open) return;
       const a = document.activeElement, free = a === document.body || a === V;
       if (e.key === "Escape") { if (document.body.classList.contains("tree")) return tree(false); if (S.trace) return unfilter(); if (free) return select(null); }
       if (!free) return;
@@ -458,7 +468,7 @@ const Studio = (() => {
   /* ---------- Left panel ---------- */
   let INDEX = [], opened = null;
   const buildIndex = () => [
-    ...Object.entries(X.boards).filter(([, b]) => !b.ref).map(([k, b]) => ({ key: k, id: b.id && b.kind !== "op" ? b.id : "", t: b.title })),
+    ...Object.entries(X.boards).filter(([, b]) => !b.ref).map(([k, b]) => ({ key: k, id: b.id && b.kind !== "op" ? b.id : "", t: b.title, q: X.components[b.id]?.family })),
     ...Object.entries(X.items).filter(([id]) => !boardOf[id]).map(([id, x]) => ({ key: id, id, t: x.label || x.title, q: x.search })),
     ...G.lost.map((id) => ({ key: id, id, t: T.miss.tag.lost })),
     ...[...Object.keys(COLOR()), ...Object.keys(DIM())].map((k) => ({ key: "tok:" + k, id: "", t: k })),
@@ -469,7 +479,7 @@ const Studio = (() => {
     if (q) { const r = INDEX.filter((x) => (x.id + " " + x.t + " " + (x.q || "")).toLowerCase().includes(q)).sort((a, b) => (b.id.toLowerCase() === q) - (a.id.toLowerCase() === q)).slice(0, 24); return put($("list"), r.map((x) => row(x.key, x.id, x.t.length > 74 ? x.t.slice(0, 72) + "…" : x.t)).join("") || `<p>${T.noMatch}${X.hint ? " " + esc(X.hint) : ""}</p>`); }
     opened ||= new Set(X.opened || Object.keys(X.sections).slice(0, 1));
     if (sec) opened.add(sec);
-    put($("list"), Object.entries(X.sections).map(([k, s]) => `<details${opened.has(k) ? " open" : ""} data-sec="${k}"><summary data-t="sec:${k}">${ic("chevron-right")}${esc(s.title)}</summary>${s.rows.flat().map((b) => row(b, X.boards[b].kind === "op" ? "" : X.boards[b].id, X.boards[b].title, b === cur)).join("")}</details>`).join(""));
+    put($("list"), Object.entries(X.sections).map(([k, s]) => `<details${opened.has(k) ? " open" : ""} data-sec="${k}"><summary data-t="sec:${k}">${ic("chevron-right")}${esc(s.title)}</summary>${(s.groups || [{ rows: s.rows }]).map((g, i) => (g.title ? `<button type="button" class="k-row k-fm" data-k="fam:${k}:${i}">${esc(g.title)}</button>` : "") + g.rows.flat().map((b) => row(b, X.boards[b].kind === "op" ? "" : X.boards[b].id, X.boards[b].title, b === cur)).join("")).join("")}</details>`).join(""));
   }
   const sectionOf = (b) => Object.keys(X.sections).find((k) => X.sections[k].rows.flat().includes(b));
   const tree = (on) => { if (!slim.matches) { document.body.classList.toggle("notree"); $("tbtn").setAttribute("aria-expanded", !document.body.classList.contains("notree")); return; } document.body.classList.toggle("tree", on); $("tbtn").setAttribute("aria-expanded", on); if (on) $("find").focus(); };
@@ -493,16 +503,17 @@ const Studio = (() => {
   function pTokens() {
     return [T.tokens, `<div class="k-in">${head("", T.tokens, T.tokensLead)}${tokActs()}${Object.keys(DIM()).length ? `<section><h3>${T.sizes}</h3>${Object.keys(DIM()).map(tokRowEd).join("")}</section>` : ""}<section><h3>${T.colors(S.theme)}</h3>${Object.keys(COLOR()).map(tokRowEd).join("")}</section></div>`];
   }
+  const named = (t, l) => (l?.length ? `<section><h3>${t}</h3><p>${l.map(([, n]) => esc(n)).join(", ")}</p></section>` : "");
   function pCmp(id) {
     const c = X.components[id], states = c.states || [], k = Math.min(S.st[id] || 0, Math.max(0, states.length - 1)), s = states[k], tok = c.tokens || [];
     const used = usedAt(id), at = [...new Set(used.map(boardId))].sort();
     const view = (w, st = "") => `<div class="${root(" k-cell")}" style="width:${c.width}px;zoom:${Math.min(1, w / c.width).toFixed(3)};${st}">${c.demo(s)}</div>`;
     const pre = !c.demo ? "" : tok.some(changed) ? `<div class="k-cmp"><div>${view(116, esc(vars(baseVal, S.theme)))}<small>${T.before}</small></div><div>${view(116)}<small>${T.after}</small></div></div>` : view(254);
-    return [`${id} ${c.title}`, `<div class="k-in">${head(id, c.title, c.lead)}<div class="k-act">${impactBtn(id)}</div>${pre ? `<section><div class="k-pre" aria-hidden="true">${pre}</div></section>` : ""}${states.length > 1 ? `<section><h3>${T.states}</h3><div class="k-st">${states.map((x, i) => `<button type="button" class="${i === k ? "on" : ""}" data-k="state:${id}:${i}" aria-pressed="${i === k}">${esc(x)}</button>`).join("")}</div></section>` : ""}${fields(c)}${tok.length ? `<section><h3>${T.tokensUsed}</h3>${tok.map(tokRowEd).join("")}</section>${tokActs()}` : ""}${at.length ? ids(T.usedAt(used.length), at) : ""}${ids(T.boundTo, c.rules || [])}</div>`];
+    return [`${id} ${c.title}`, `<div class="k-in">${head(id, c.title, c.lead)}<div class="k-act">${canTry(id) ? kb(T.trial.open, "play", "try:" + id, "k-pri", { "aria-haspopup": "dialog" }) : ""}${impactBtn(id)}</div>${pre ? `<section><div class="k-pre" aria-hidden="true">${pre}</div></section>` : ""}${states.length > 1 ? `<section><h3>${T.states}</h3><div class="k-st">${states.map((x, i) => `<button type="button" class="${i === k ? "on" : ""}" data-k="state:${id}:${i}" aria-pressed="${i === k}">${esc(x)}</button>`).join("")}</div></section>` : ""}${named(T.variants, c.variants)}${named(T.sizes, c.sizes)}${c.family ? `<section><h3>${T.family}</h3><p>${esc(c.family)}</p></section>` : ""}${fields(c)}${tok.length ? `<section><h3>${T.tokensUsed}</h3>${tok.map(tokRowEd).join("")}</section>${tokActs()}` : ""}${at.length ? ids(T.usedAt(used.length), at) : ""}${ids(T.boundTo, c.rules || [])}</div>`];
   }
   function pScr(k) {
     const id = boardId(k), s = X.items[id], i = impact(id), used = [...new Set([...bw(k).querySelectorAll("[data-c]")].map((n) => n.dataset.c))].filter((c) => X.components[c]).sort();
-    return [`${id} ${s.title}`, `<div class="k-in">${head(id, s.title, s.lead)}<div class="k-act">${X.prototype?.from?.(id) ? kb(T.playHere, "play", "play:" + id, "go") : ""}${impactBtn(id)}</div>${fields(s)}${misses(id)}${ids(T.kinds.op, i.op)}${ids(T.kinds.br, i.br)}${ids(T.kinds.tc, i.tc)}${ids(T.kinds.cmp, used)}</div>`];
+    return [`${id} ${s.title}`, `<div class="k-in">${head(id, s.title, s.lead)}<div class="k-act">${X.prototype?.from?.(id) ? kb(T.playHere, "play", "play:" + id, "k-pri") : ""}${impactBtn(id)}</div>${fields(s)}${misses(id)}${ids(T.kinds.op, i.op)}${ids(T.kinds.br, i.br)}${ids(T.kinds.tc, i.tc)}${ids(T.kinds.cmp, used)}</div>`];
   }
   function pOp(id) {
     const o = X.items[id], n = Math.min(S.ex[id] || 0, Math.max(0, o.examples.length - 1)), r = o.examples[n]?.run(), i = impact(id), bad = r?.status >= 400;
@@ -544,6 +555,48 @@ const Studio = (() => {
     I.addEventListener("change", (e) => { if (e.target.dataset.t) commitTok(); });
   }
 
+  /* ---------- Try a component ----------
+     One component, live, in a dialog. It works on a copy of its own data, so neither the prototype nor a board can change.
+     c.try may hold make(state), html(data, variant, size), act(data, action, value, later) and input(data, field, value).
+     Without them the component still takes focus, hover and typing, and the dialog names the action that the product would get. */
+  let trial = null;
+  const canTry = (id) => !!X.components[id].demo && !X.components[id].todo;
+  function startTrial(id, was = {}) {
+    const c = X.components[id], start = was.start ?? c.states?.[Math.min(S.st[id] || 0, c.states.length - 1)] ?? T.states;
+    trial = { id, start, variant: was.variant ?? c.variants?.[0][0], size: was.size ?? c.sizes?.[0][0], data: { state: start, ...copy(c.try?.make?.(start) || {}) }, last: "" };
+  }
+  const trialHtml = () => { const c = X.components[trial.id], { data, variant, size } = trial; return c.try?.html ? c.try.html(data, variant, size) : c.demo(data.state, variant, size); };
+  function drawTrial(fresh) {
+    const { id, start, variant, size, data } = trial, c = X.components[id], box = $("tryBox"), a = document.activeElement, inside = box.contains(a);
+    const pills = (t, key, l, now) => (l?.length > 1 ? `<section><h3 id="try-${key}">${t}</h3><div class="k-st" role="group" aria-labelledby="try-${key}">${l.map(([v, n], i) => `<button type="button" class="${v === now ? "on" : ""}" data-k="try-${key}:${i}" aria-pressed="${v === now}">${esc(n)}</button>`).join("")}</div></section>` : "");
+    put($("try").querySelector("header"), `<h2 id="tryT">${T.trial.title(esc(id), esc(c.title))}</h2>${kb(S.theme ? T.dark : T.light, S.theme ? "moon" : "sun", "theme", "ln", { title: T.themeTitle })}${kb(T.trial.reset, "rotate-ccw", "try-reset", "ln")}${kb("", "x", "try-close", "", { "aria-label": T.close })}`);
+    put(box, `<div class="${root(" k-cell")}" style="width:min(${c.width}px,100%)">${trialHtml()}</div>`);
+    put($("tryUi"), `${pills(T.states, "state", (c.states || []).map((s) => [s, s]), data.state)}${pills(T.variants, "variant", c.variants, variant)}${pills(T.sizes, "size", c.sizes, size)}<p class="m">${box.querySelector("button,input,select,textarea,a,[tabindex]") ? T.trial.lead : T.trial.still}</p>`);
+    $("tryAct").innerHTML = trial.last;
+    if (fresh) return;
+    // A control that has just been disabled cannot hold focus. The example takes it, so that the next key does not press a neighbor, and gives it back when the control returns.
+    const from = trial.from && box.querySelector(trial.from);
+    if (inside && (from?.disabled || !box.contains(document.activeElement))) box.focus({ preventScroll: true });
+    if (a === box && from && !from.disabled) from.focus({ preventScroll: true });
+  }
+  function bindTrial() {
+    const box = $("tryBox"), later = (fn) => { const now = trial; setTimeout(() => { if (trial === now) { fn(); drawTrial(); } }, LAG); };
+    box.addEventListener("click", (e) => {
+      if (e.target.closest("a")) e.preventDefault();
+      const n = e.target.closest("[data-act]") || e.target.closest("button, a"); if (!n || n.disabled) return;
+      const does = n.dataset.act || "", m = does.match(/^([a-z]+):?(.*)$/s) || ["", "", ""], act = X.components[trial.id].try?.act;
+      trial.last = act ? "" : does ? T.trial.asked(`<code>${esc(does)}</code>`) : T.trial.pressed;
+      if (!act) { $("tryAct").innerHTML = trial.last; return; } // nothing to redraw, so a ticked box stays ticked
+      trial.from = does ? `[data-act="${CSS.escape(does)}"]` : "button";
+      act(trial.data, m[1], m[2], later); drawTrial();
+    });
+    box.addEventListener("input", (e) => { const k = e.target.dataset.in, input = X.components[trial.id].try?.input; if (k && input) { trial.from = ""; input(trial.data, k, e.target.value); drawTrial(); } });
+    box.addEventListener("submit", (e) => e.preventDefault());
+    $("try").addEventListener("close", () => { const back = trial && I.querySelector(`[data-k="try:${CSS.escape(trial.id)}"]`); trial = null; back?.focus({ preventScroll: true }); }); // an answer that is still on its way finds nothing to change
+    $("try").addEventListener("click", (e) => { if (e.target === $("try")) $("try").close(); });
+  }
+  const again = (change = {}) => { startTrial(trial.id, { ...trial, ...change }); drawTrial(); };
+
   /* ---------- Files ---------- */
   function drawFiles() {
     put($("dlg"), `<header><h2 id="dlgT">${T.filesTitle}</h2>${kb(T.copy, "copy", "copyfile", "ln")}${kb("", "x", "closedlg", "", { "aria-label": T.close })}</header><div><nav aria-label="${T.files}">${Object.keys(X.files).map((f) => `<button type="button" class="k-b${f === S.file ? " on" : ""}" data-k="file:${esc(f)}"${f === S.file ? ' aria-current="true"' : ""}>${esc(f)}</button>`).join("")}</nav><pre tabindex="0">${esc(X.files[S.file]())}</pre></div>`);
@@ -557,7 +610,7 @@ const Studio = (() => {
   /* ---------- Controls ---------- */
   function onClick(e) {
     const b = e.target.closest("[data-k]"); if (!b) { if (document.body.classList.contains("tree") && !e.target.closest("#tree, #tbtn")) tree(false); return; }
-    const [, a, x, y] = b.dataset.k.match(/^(state|ex):(.*):(\d+)$/s) || b.dataset.k.match(/^([^:]*)(?::(.+))?$/s);
+    const [, a, x, y] = b.dataset.k.match(/^(state|ex):(.*):(\d+)$/s) || b.dataset.k.match(/^([^:]*)(?::(.+))?$/s), one = trial && X.components[trial.id];
     const run = {
       toolv: () => setTool("v"), toolh: () => setTool("h"), wires: () => { S.wires = !S.wires; wiresOn(); }, in: () => zoomAt(1.25), out: () => zoomAt(0.8), full: () => zoomAt(1 / cam.z), all: () => fly(rect.all),
       fithit: fitSel, untrace: unfilter, sheet: () => { const on = document.body.classList.toggle("sheet"); b.setAttribute("aria-expanded", on); },
@@ -568,11 +621,14 @@ const Studio = (() => {
       copytok: () => flash(b, clip(tokenDiff(), T.tokensCopied)),
       rerun: () => { X.tests.rerun(); refreshBoards(flagged("tests")); drawInsp(); say(`${X.tests.results().filter((r) => r.pass).length} ${T.passCount}`); },
       file: () => { S.file = x; drawFiles(); if (!$("dlg").open) $("dlg").showModal(); $("dlg").querySelector("pre").scrollTop = 0; }, copyfile: () => flash(b, clip(X.files[S.file](), S.file)), closedlg: () => $("dlg").close(),
+      try: () => { startTrial(x); drawTrial(true); $("try").showModal(); $("tryBox").scrollTop = 0; }, "try-reset": () => again(), "try-close": () => $("try").close(), theme: flipTheme, fam: () => { if (slim.matches) tree(false); openFam(x); },
+      "try-state": () => again({ start: one.states[x] }), "try-variant": () => again({ variant: one.variants[x][0] }), "try-size": () => again({ size: one.sizes[x][0] }),
       play: () => begin({ ...X.prototype.from(x)(), sc: "" }), dev: () => { P.dev = x; drawPlay(); }, sc: () => startScene(x), help: () => X.prototype.help[x](), drop: () => { P.drop = !P.drop; drawSide(); },
     }[a] || (X.prototype?.commands?.[a] && (() => X.prototype.commands[a](x)));
     run?.();
   }
   const drawTheme = () => { $("theme").innerHTML = ic(S.theme ? "moon" : "sun") + `<span>${T.product} ${S.theme ? T.darkLow : T.lightLow}</span>`; $("theme").title = T.themeTitle; };
+  function flipTheme() { S.theme = S.theme ? 0 : 1; paintTokens(); drawTheme(); refreshBoards(flagged("tokens")); drawInsp(); if (trial) drawTrial(); }
   let stale = false; // boards need measuring again if fonts finished loading while the canvas was hidden
   function setMode(m) {
     S.mode = m;
@@ -659,7 +715,7 @@ const Studio = (() => {
   }
   function drawSide() {
     const { devices: D, scenes, controls, api } = X.prototype, s = scenes[P.sc]; let going = true;
-    const list = s ? s.steps.map(({ on, text, done, help, label }) => { const ok = going && !!done(P), now = going && !ok; if (!ok) going = false; return `<li class="${ok ? "done" : now ? "now" : ""}"${now ? ' aria-current="step"' : ""}><div>${text}${now && help ? `<br>${kb(label, "", "help:" + help, "go")}` : now && P.dev !== on ? `<br>${kb(D[on].open || D[on].name, D[on].phone ? "smartphone" : "monitor", "dev:" + on, "ln")}` : ""}</div></li>`; }).join("") : "";
+    const list = s ? s.steps.map(({ on, text, done, help, label }) => { const ok = going && !!done(P), now = going && !ok; if (!ok) going = false; return `<li class="${ok ? "done" : now ? "now" : ""}"${now ? ' aria-current="step"' : ""}><div>${text}${now && help ? `<br>${kb(label, "", "help:" + help, "k-pri")}` : now && P.dev !== on ? `<br>${kb(D[on].open || D[on].name, D[on].phone ? "smartphone" : "monitor", "dev:" + on, "ln")}` : ""}</div></li>`; }).join("") : "";
     const menu = Object.entries(scenes).map(([k, x]) => (k === P.sc ? `<div><b>${esc(x.title)}</b><p>${x.text}</p><ol>${list}</ol></div>` : `<button type="button" data-k="sc:${k}">${esc(x.title)}${ic("play")}</button>`)).join("");
     const log = P.log.map((l) => `<details data-n="${l.n}"${openLog.has(l.n) ? " open" : ""}><summary data-t="log:${l.n}"><span class="k-res${l.status >= 400 || !l.status ? " bad" : ""}">${l.status || T.lost}</span><b>${esc(l.op)}</b><small>${D[l.dev].log?.(l) || D[l.dev].name.toLowerCase()}</small></summary><div><p>${l.method} ${esc(l.path)}</p>${l.req && Object.keys(l.req).length ? code(l.req) : ""}<p>${l.status ? T.answer : `${T.lostTo} ${D[l.dev].name.toLowerCase()}`}</p>${code(l.res)}</div></details>`).join("");
     const lose = api ? `<label><div class="k-line"><span>${T.drop}</span><span class="k-tg"><input type="checkbox" data-k="drop"${P.drop ? " checked" : ""}></span></div></label>` : "";
@@ -679,6 +735,7 @@ const Studio = (() => {
     X = { items: {}, trace: [], leftOut: {}, unknown: {}, components: {}, boards: {}, sections: {}, files: {}, ...project };
     T = STUDIO_TEXT[X.lang] || STUDIO_TEXT.en;
     G = gaps();
+    for (const s of Object.values(X.sections)) if (s.groups) s.rows = s.groups.flatMap((g) => g.rows);
     boardOf = {};
     for (const [k, b] of Object.entries(X.boards)) if (b.id && !b.ref) boardOf[b.id] = k;
     X.bands ||= [Object.keys(X.sections)];
@@ -693,10 +750,10 @@ const Studio = (() => {
     document.body.insertAdjacentHTML("afterbegin", shell());
     V = $("cv"); Wd = $("world"); I = $("insp"); stage = $("stage"); calm = matchMedia("(prefers-reduced-motion: reduce)"); slim = matchMedia("(max-width: 1040px)");
     INDEX = buildIndex();
-    bindCanvas(); bindTree(); bindInsp(); bindStage();
+    bindCanvas(); bindTree(); bindInsp(); bindStage(); bindTrial();
     document.addEventListener("click", onClick);
     $("dlg").addEventListener("click", (e) => { if (e.target === $("dlg")) $("dlg").close(); });
-    $("theme").onclick = () => { S.theme = S.theme ? 0 : 1; paintTokens(); drawTheme(); refreshBoards(flagged("tokens")); drawInsp(); };
+    $("theme").onclick = flipTheme;
     $("mCanvas").onclick = () => setMode("canvas"); $("mPlay").onclick = () => setMode("play");
     paintTokens(); drawTheme(); drawDock(); buildWorld();
     setMode(S.mode); wiresOn();

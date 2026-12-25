@@ -122,8 +122,12 @@ const tests = {
     const { createClient } = await load(generate(contract())), ask = (name, input, answer, timeout) => createClient({ timeout, fetch: async (url, init) => answer(init) })[name](input);
     const id = { id: "a" }, unexpected = (status) => ({ kind: "unknown", reason: "unexpected", status });
     assert.deepEqual(await ask("readBook", id, () => json(200, { ...book, extra: 1 })), { kind: "ok", status: 200, body: { ...book, extra: 1 } }, "an unknown field is no reason to refuse an answer");
-    for (const body of ["<html>", "", "null", "[]", "1", { id: "a" }]) assert.deepEqual(await ask("readBook", id, () => json(200, body)), unexpected(200), JSON.stringify(body));
+    const wrong = (change) => ({ ...book, ...change });
+    for (const body of ["<html>", "", "null", "[]", "1", { id: "a" }, wrong({ id: 1 }), wrong({ id: null }), wrong({ price: "1" }), wrong({ price: 1.5 }), wrong({ due: "tomorrow" }), wrong({ due: "2027-13-01" }), wrong({ due: 5 }), wrong({ tags: null }), wrong({ tags: ["lost"] }), wrong({ tags: "new" }), wrong({ notes: { x: 1 } }), wrong({ notes: [] }), wrong({ "odd-name": "1" })]) assert.deepEqual(await ask("readBook", id, () => json(200, body)), unexpected(200), JSON.stringify(body));
     assert.deepEqual(await ask("listBooks", undefined, () => json(200, {})), unexpected(200));
+    assert.deepEqual(await ask("listBooks", undefined, () => json(200, [book, wrong({ price: null })])), unexpected(200), "every entry of a list counts");
+    const full = { ...book, due: "2027-01-08", tags: ["new", "old"], notes: { x: "y" }, "odd-name": 1.5 };
+    assert.deepEqual((await ask("readBook", id, () => json(200, full))).body, full);
     assert.deepEqual(await ask("readBook", id, () => json(404, { code: "GONE" })), { kind: "refused", status: 404, code: "GONE", body: { code: "GONE" } });
     assert.deepEqual(await ask("readBook", id, () => json(404, { code: "TAKEN" })), unexpected(404), "a code of another status");
     assert.deepEqual(await ask("readBook", id, () => json(500, { code: "BROKEN" })), { kind: "refused", status: 500, code: "BROKEN", body: { code: "BROKEN" } }, "default covers it");
@@ -138,13 +142,65 @@ const tests = {
     clearTimeout(keep);
   },
 
+  async "one of, all of, null and free fields are checked as the types say"() {
+    const one = (schema) => load(generate(contract((d) => { d.paths["/books"].get.responses[200] = media(schema); })));
+    const time = { type: "string", format: "date-time" }, paper = { kind: "PAPER", pages: 1 };
+    for (const [schema, good, bad] of [
+      [{ oneOf: [{ $ref: "#/components/schemas/Paper" }, { type: "string" }] }, [paper, "x"], [1, { kind: "PAPER" }, { ...paper, kind: "TAPE" }]],
+      [{ $ref: "#/components/schemas/Loan" }, [{ ...paper, due: "2027-01-08" }], [paper, { due: "2027-01-08" }]],
+      [{ type: "object", nullable: true, required: ["at"], properties: { at: time } }, [null, { at: "2026-12-25T15:30:00+07:00" }, { at: "2026-12-25T08:30:00.5Z" }], [{ at: "2026-12-25" }, { at: "2026-12-25T15:30:00" }, {}]],
+      [{ type: "object", required: ["n"], properties: { n: { type: "integer" } }, additionalProperties: { type: "string" } }, [{ n: 1, x: "y" }], [{ n: 1, x: 2 }]],
+      [{ type: "string", nullable: true, enum: ["a", null] }, ["a", null], ["b"]],
+      [{}, [null, 1, "x", [], {}], []],
+    ]) {
+      const { createClient } = await one(schema), kind = async (body) => (await createClient({ fetch: async () => json(200, JSON.stringify(body)) }).listBooks()).kind;
+      for (const body of good) assert.equal(await kind(body), "ok", JSON.stringify([schema, body]));
+      for (const body of bad) assert.equal(await kind(body), "unknown", JSON.stringify([schema, body]));
+    }
+  },
+
+  async "a redirect is no answer, and nothing is sent to the other address"() {
+    const { createClient } = await load(generate(contract())), seen = [];
+    const server = createServer((req, res) => { seen.push(`${req.method} ${req.url}`); req.resume(); if (req.url === "/books") res.writeHead(307, { Location: "/elsewhere" }).end(); else res.writeHead(201).end(JSON.stringify(book)); });
+    await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+    try {
+      const answer = await createClient({ baseUrl: `http://127.0.0.1:${server.address().port}` }).addBook({ body: { kind: "PAPER", pages: 1 } });
+      assert.deepEqual([answer.kind, seen], ["unknown", ["POST /books"]]);
+    } finally { server.close(); server.closeAllConnections(); }
+  },
+
+  async "a success that the record does not show is no success"() {
+    const { follow } = await load(generate(contract())), ok = (body) => ({ kind: "ok", status: 200, body });
+    let stored = { id: 1, paid: false };
+    const open = (r) => !r.paid, make = (options) => follow(async () => ok({ ...stored }), options);
+    for (const [returned, options] of [[{ id: 1, paid: false }, { returns: true }], [{ id: 2, paid: true }, { returns: true, is: (r) => r.id === 1 }], [undefined, {}]]) {
+      const record = make(options); await record.refresh();
+      const outcome = await record.send("pay", async () => ok(returned), { open });
+      assert.deepEqual([outcome.result, outcome.answer.kind, record.state.record, record.state.doubt], ["open", "unknown", stored, null], JSON.stringify(returned));
+    }
+    const picky = make({ returns: true });
+    assert.equal((await picky.send("pay", async () => ok({ id: 1, paid: true, by: "check" }), { open, done: (r) => r.by === "cash" })).result, "open");
+    stored = { id: 1, paid: true };
+    const record = make({ returns: true });
+    assert.equal((await record.send("pay", async () => ok({ id: 1, paid: false }), { open })).result, "changed", "stored after all");
+    assert.equal((await record.send("pay", async () => ok({ id: 1, paid: true }), { open })).result, "done");
+    const other = make({ is: (r) => r.id === 2 }), read = await other.refresh();
+    assert.deepEqual([read.result, read.answer.kind, other.state.record], ["failed", "unknown", undefined]);
+  },
+
+  "limits are written next to their field"() {
+    const types = generate(contract((d) => Object.assign(d.components.schemas.Book.properties, { price: { type: "integer", minimum: 0, maximum: 10 }, id: { type: "string", minLength: 2, pattern: "^a*/" } })))["api.d.ts"];
+    assert.match(types, /\/\*\* 0 to 10 \*\/\n\s+price: number/);
+    assert.match(types, /\/\*\* At least 2 characters\. Pattern \^a\*\\\/ \*\/\n\s+id: string/);
+  },
+
   async "follow() reads again when commands return something else, and tells its listeners"() {
     const { follow } = await load(generate(contract()));
     let stored = { n: 1 }, reads = 0;
     const record = follow(async () => { reads++; return { kind: "ok", status: 200, body: { ...stored } }; }), seen = [];
     const stop = record.subscribe((s) => seen.push([s.busy, s.record?.n]));
     await record.refresh();
-    const outcome = await record.send("raise", async () => { stored = { n: 2 }; return { kind: "ok", status: 204, body: undefined }; }, { open: () => true });
+    const outcome = await record.send("raise", async () => { stored = { n: 2 }; return { kind: "ok", status: 204, body: undefined }; }, { open: (r) => r.n === 1 });
     assert.deepEqual([outcome.result, record.state.record, reads], ["done", { n: 2 }, 2]);
     assert.deepEqual(seen, [["read", undefined], ["read", 1], [null, 1], ["raise", 1], ["raise", 2], [null, 2]]);
     stop(); await record.refresh(); assert.equal(seen.length, 6);

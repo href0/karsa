@@ -6,14 +6,19 @@ const CONTRACT = {"title":"Raka POS order lifecycle","version":"0.2.0"};
 const SERVER = "http://127.0.0.1:4010";
 
 const OPERATIONS = {
-  "getOrder": {"method":"GET","path":"/orders/{id}","params":{"id":"path","X-Demo-Role":"header"},"needs":["id"],"body":false,"answers":{"200":{"json":"object","needs":["id","customer_id","status","payment","total","change","due_date","paid_by","paid_at"],"codes":[]},"401":{"json":"object","needs":["code"],"codes":["UNAUTHENTICATED"]},"403":{"json":"object","needs":["code"],"codes":["FORBIDDEN"]},"404":{"json":"object","needs":["code"],"codes":["NOT_FOUND"]}}},
-  "confirmOrder": {"method":"POST","path":"/orders/{id}/confirm","params":{"id":"path","X-Demo-Role":"header"},"needs":["id","body"],"body":true,"answers":{"200":{"json":"object","needs":["id","customer_id","status","payment","total","change","due_date","paid_by","paid_at"],"codes":[]},"400":{"json":"object","needs":["code"],"codes":["INVALID_REQUEST"]},"401":{"json":"object","needs":["code"],"codes":["UNAUTHENTICATED"]},"403":{"json":"object","needs":["code"],"codes":["FORBIDDEN"]},"404":{"json":"object","needs":["code"],"codes":["NOT_FOUND"]},"409":{"json":"object","needs":["code"],"codes":["INVALID_STATE"]},"422":{"json":"object","needs":["code"],"codes":["INVALID_PAYMENT"]}}},
-  "shipOrder": {"method":"POST","path":"/orders/{id}/ship","params":{"id":"path","X-Demo-Role":"header"},"needs":["id"],"body":false,"answers":{"200":{"json":"object","needs":["id","customer_id","status","payment","total","change","due_date","paid_by","paid_at"],"codes":[]},"400":{"json":"object","needs":["code"],"codes":["INVALID_REQUEST"]},"401":{"json":"object","needs":["code"],"codes":["UNAUTHENTICATED"]},"403":{"json":"object","needs":["code"],"codes":["FORBIDDEN"]},"404":{"json":"object","needs":["code"],"codes":["NOT_FOUND"]},"409":{"json":"object","needs":["code"],"codes":["INVALID_STATE"]}}},
-  "settleOrder": {"method":"POST","path":"/orders/{id}/settle","params":{"id":"path","X-Demo-Role":"header"},"needs":["id","body"],"body":true,"answers":{"200":{"json":"object","needs":["id","customer_id","status","payment","total","change","due_date","paid_by","paid_at"],"codes":[]},"400":{"json":"object","needs":["code"],"codes":["INVALID_REQUEST"]},"401":{"json":"object","needs":["code"],"codes":["UNAUTHENTICATED"]},"403":{"json":"object","needs":["code"],"codes":["FORBIDDEN"]},"404":{"json":"object","needs":["code"],"codes":["NOT_FOUND"]},"409":{"json":"object","needs":["code"],"codes":["INVALID_STATE"]},"422":{"json":"object","needs":["code"],"codes":["INVALID_PAYMENT"]}}},
+  "getOrder": {"method":"GET","path":"/orders/{id}","params":{"id":"path","X-Demo-Role":"header"},"needs":["id"],"body":false,"answers":{"200":{"body":{"named":"Order"},"codes":[]},"401":{"body":{"named":"Error"},"codes":["UNAUTHENTICATED"]},"403":{"body":{"named":"Error"},"codes":["FORBIDDEN"]},"404":{"body":{"named":"Error"},"codes":["NOT_FOUND"]}}},
+  "confirmOrder": {"method":"POST","path":"/orders/{id}/confirm","params":{"id":"path","X-Demo-Role":"header"},"needs":["id","body"],"body":true,"answers":{"200":{"body":{"named":"Order"},"codes":[]},"400":{"body":{"named":"Error"},"codes":["INVALID_REQUEST"]},"401":{"body":{"named":"Error"},"codes":["UNAUTHENTICATED"]},"403":{"body":{"named":"Error"},"codes":["FORBIDDEN"]},"404":{"body":{"named":"Error"},"codes":["NOT_FOUND"]},"409":{"body":{"named":"Error"},"codes":["INVALID_STATE"]},"422":{"body":{"named":"Error"},"codes":["INVALID_PAYMENT"]}}},
+  "shipOrder": {"method":"POST","path":"/orders/{id}/ship","params":{"id":"path","X-Demo-Role":"header"},"needs":["id"],"body":false,"answers":{"200":{"body":{"named":"Order"},"codes":[]},"400":{"body":{"named":"Error"},"codes":["INVALID_REQUEST"]},"401":{"body":{"named":"Error"},"codes":["UNAUTHENTICATED"]},"403":{"body":{"named":"Error"},"codes":["FORBIDDEN"]},"404":{"body":{"named":"Error"},"codes":["NOT_FOUND"]},"409":{"body":{"named":"Error"},"codes":["INVALID_STATE"]}}},
+  "settleOrder": {"method":"POST","path":"/orders/{id}/settle","params":{"id":"path","X-Demo-Role":"header"},"needs":["id","body"],"body":true,"answers":{"200":{"body":{"named":"Order"},"codes":[]},"400":{"body":{"named":"Error"},"codes":["INVALID_REQUEST"]},"401":{"body":{"named":"Error"},"codes":["UNAUTHENTICATED"]},"403":{"body":{"named":"Error"},"codes":["FORBIDDEN"]},"404":{"body":{"named":"Error"},"codes":["NOT_FOUND"]},"409":{"body":{"named":"Error"},"codes":["INVALID_STATE"]},"422":{"body":{"named":"Error"},"codes":["INVALID_PAYMENT"]}}},
+};
+
+const SHAPES = {
+  "Order": {"type":"object","required":["id","customer_id","status","payment","total","change","due_date","paid_by","paid_at"],"properties":{"id":{"type":"integer"},"customer_id":{"type":"string","nullable":true},"status":{"enum":["DRAFT","PROCESSING","SHIPPED"]},"payment":{"enum":["UNPAID","CREDIT","PAID"]},"total":{"type":"integer"},"change":{"type":"integer"},"due_date":{"type":"string","format":"date","nullable":true},"paid_by":{"type":"string","nullable":true},"paid_at":{"type":"string","format":"date-time","nullable":true}}},
+  "Error": {"type":"object","required":["code"],"properties":{"code":{"enum":["INVALID_REQUEST","UNAUTHENTICATED","FORBIDDEN","NOT_FOUND","INVALID_STATE","INVALID_PAYMENT"]}}},
 };
 
 /** Call the operations of a contract. A wrong call throws. Everything a server or the network can do is an answer. */
-function connect(operations, server, options = {}) {
+function connect(operations, shapes, server, options = {}) {
   const { baseUrl = server, headers, timeout = 10000, fetch: send = (url, init) => fetch(url, init) } = options;
 
   async function call(name, op, request = {}) {
@@ -45,14 +50,33 @@ function connect(operations, server, options = {}) {
     const known = op.answers[status] || op.answers[`${Math.floor(status / 100)}XX`] || op.answers.default, unknown = { kind: "unknown", reason: "unexpected", status };
     if (!known || (known.errors && status < 400)) return unknown;
     let body;
-    if (known.json) {
+    if (known.body) {
       try { body = JSON.parse(raw); } catch { return unknown; }
-      if (known.json !== "any" && (Array.isArray(body) ? "array" : body === null ? "null" : typeof body) !== known.json) return unknown;
-      if (known.needs.some((key) => !Object.hasOwn(body, key))) return unknown;
+      if (!fits(known.body, body)) return unknown;
     }
     if (status < 400) return { kind: "ok", status, body };
     const code = typeof body?.code === "string" ? body.code : undefined;
     return known.codes.length && !known.codes.includes(code) ? unknown : { kind: "refused", status, code, body };
+  }
+
+  const DATES = { date: /^\d{4}-\d\d-\d\d$/, "date-time": /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)$/i };
+  /** Whether a value is what its type in api.d.ts promises, with whole numbers and dates that can be read. Fields that the contract does not know are fine. */
+  function fits(shape, value) {
+    if (shape.named) return fits(shapes[shape.named], value);
+    if (shape.enum) return shape.enum.includes(value);
+    if (value === null) return !!shape.nullable || !Object.keys(shape).length;
+    const kind = Array.isArray(value) ? "array" : typeof value;
+    if (shape.type && (shape.type === "integer" ? !Number.isInteger(value) : shape.type !== kind)) return false;
+    if (kind === "string" && shape.format && !(DATES[shape.format].test(value) && !Number.isNaN(Date.parse(value)))) return false;
+    if (kind === "array" && shape.items && !value.every((item) => fits(shape.items, item))) return false;
+    if (kind === "object") {
+      if (shape.required?.some((key) => !Object.hasOwn(value, key))) return false;
+      for (const [key, field] of Object.entries(value)) {
+        const wanted = shape.properties && Object.hasOwn(shape.properties, key) ? shape.properties[key] : shape.others;
+        if (wanted && !fits(wanted, field)) return false;
+      }
+    }
+    return (!shape.any || shape.any.some((s) => fits(s, value))) && (!shape.all || shape.all.every((s) => fits(s, value)));
   }
 
   return Object.fromEntries(Object.entries(operations).map(([name, op]) => [name, (request) => call(name, op, request)]));
@@ -62,14 +86,18 @@ function connect(operations, server, options = {}) {
  * Keep one record in step with the server and send its commands one at a time.
  * After a lost answer it reads the record before anything is sent again, so that nobody pays twice.
  */
-function follow(read, { returns = false } = {}) {
+function follow(read, { returns = false, is = () => true } = {}) {
   let state = { record: undefined, fresh: false, busy: null, doubt: null };
   const listeners = new Set();
   const set = (change) => { state = { ...state, ...change }; for (const listener of [...listeners]) listener(state); };
 
+  /** An answer about another record says nothing about this one. */
+  const own = (answer) => (answer.kind === "ok" && !is(answer.body) ? strange(answer) : answer);
+  const strange = ({ status }) => ({ kind: "unknown", reason: "unexpected", status });
+
   /** Read the record. If the result of a command was in doubt, the record decides whether the command may be sent again. */
   async function look() {
-    const answer = await read(), { doubt } = state;
+    const answer = own(await read()), { doubt } = state;
     if (answer.kind !== "ok") { set({ fresh: false }); return { result: doubt ? "unknown" : "failed", answer }; }
     set({ record: answer.body, fresh: true, doubt: null });
     return { result: !doubt ? "read" : doubt.open(answer.body) ? "open" : "changed", answer };
@@ -84,17 +112,20 @@ function follow(read, { returns = false } = {}) {
     get state() { return state; },
     subscribe(listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
     refresh: () => alone("read", look),
-    send(name, command, { open }) {
+    send(name, command, { open, done = (record) => !open(record) }) {
       if (typeof open !== "function") throw new TypeError(`${name}: say when this command may be sent with { open: (record) => … }`);
       if (state.doubt) return Promise.resolve({ result: "unknown" });
       return alone(name, async () => {
-        const answer = await command();
+        let answer = await command();
+        // A success whose record does not show the command is no proof, so the record is read.
+        if (answer.kind === "ok" && returns) { answer = own(answer); if (answer.kind === "ok" && !done(answer.body)) answer = strange(answer); }
         if (answer.kind === "unknown") { set({ fresh: false, doubt: { name, open } }); return { ...(await look()), answer }; }
         if (answer.kind === "refused") {
           if (answer.status === 409 || answer.status === 412) await look();
           return { result: "refused", answer };
         }
-        if (returns) set({ record: answer.body, fresh: true }); else await look();
+        if (returns) set({ record: answer.body, fresh: true });
+        else if ((await look()).result === "read" && open(state.record)) return { result: "open", answer: strange(answer) };
         return { result: "done", answer };
       });
     },
@@ -102,7 +133,7 @@ function follow(read, { returns = false } = {}) {
 }
 
 /** A client with one function for each operation of the contract. */
-const createClient = (options) => connect(OPERATIONS, SERVER, options);
+const createClient = (options) => connect(OPERATIONS, SHAPES, SERVER, options);
 
 return { CONTRACT, createClient, follow };
 })();
