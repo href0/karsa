@@ -15,7 +15,7 @@ button.row { cursor: pointer; }
 .how { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; } .how p { flex: 1 0 100%; color: var(--text-default); }
 .mark { display: inline-flex; align-items: center; gap: 6px; font-weight: 650; font-size: 15px; } .mark svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .mark.waiting { color: var(--state-waiting); } .mark.approved { color: var(--state-approved); } .mark.rejected { color: var(--state-rejected); }
-.slip { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; padding: 16px 0; border-block: 2px dashed var(--surface-sunken); } .slip > :is(:first-child, .wide) { grid-column: 1 / -1; }
+.ex .slip { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; padding: 16px 0; border-block: 2px dashed var(--border-control); } .slip > :is(:first-child, .wide) { grid-column: 1 / -1; }
 .slip .sum { font-size: 38px; line-height: 1.15; letter-spacing: -1px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; } .slip dd { font-weight: 600; }
 .ex footer { margin-top: auto; padding-top: 8px; display: grid; gap: 10px; }
 .bt { font: inherit; font-weight: 650; width: 100%; min-height: 50px; padding: 0 14px; border: 0; border-radius: var(--radius-control); background: var(--action-primary); color: var(--action-on); cursor: pointer; }

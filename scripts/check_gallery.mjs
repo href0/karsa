@@ -51,7 +51,8 @@ for (const x of g.GALLERY) {
 
   const row = readme.split("\n").find((l) => l.startsWith(`| [${x.name}](${x.folder}/README.md) |`)); is(row, "examples/README.md has no row for it");
   assert.deepEqual(row.split("|").slice(2, 4).map((c) => c.trim()), [x.domain, g.LEVELS[x.maturity][0]], `${x.name}: examples/README.md gives another domain or level`);
-  const card = g.cardOf(x); for (const [, link] of card.matchAll(/(?:href|src)="([^"]+)"/g)) is(existsSync(join(EXAMPLES, link)), `${link} is missing`);
+  const card = g.cardOf(x); for (const [, link] of card.matchAll(/(?:href|src)="([^"]+)"/g)) is(existsSync(join(EXAMPLES, link.split("#")[0])), `${link} is missing`);
+  if (project?.prototype) { const proto = project.prototype; is(proto.scenes[proto.first], "the prototype has no first scenario"); is(card.includes(`${x.entry}#prototype"`), "the card does not lead to the prototype"); }
   for (const s of x.simulated) is(card.includes(s), "the card hides what is simulated");
 }
 for (const [, [name, meaning]] of Object.entries(g.LEVELS)) assert.ok(readme.includes(`| ${name} | ${meaning} |`), `examples/README.md explains the level ${name} in other words`);

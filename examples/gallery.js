@@ -11,7 +11,8 @@ const LEVELS = {
 
 /* folder    also the anchor on the page
    roles     [name here, name in the role matrix or table of operations if it differs]
-   refused   one request that an example refuses: what someone tries, the code of the contract, and what happens next
+   refused   one request that an example refuses: what someone tries, the code of the contract, and what happens next.
+             A blueprint starts its prototype with it, because the card links there
    files     what the folder holds, see FILES in the check
    simulated what a visitor could take for real */
 const GALLERY = [
@@ -89,12 +90,15 @@ const toHash = (asked) => new URLSearchParams(Object.entries(asked).filter(([, v
 const fromHash = (hash) => { const given = new URLSearchParams(hash.replace(/^#/, "")), asked = { q: (given.get("q") || "").slice(0, 60) }; for (const f of Object.keys(FILTERS)) asked[f] = choices(f).includes(given.get(f)) ? given.get(f) : ""; return asked; };
 
 /* ----- One card ----- */
-const cardOf = (x) => `<article id="${x.folder}" aria-labelledby="${x.folder}-name">
+const cardOf = (x) => `<article id="${x.folder}"${x.image ? ' class="wide"' : ""} aria-labelledby="${x.folder}-name">
   ${x.image ? `<img src="${x.folder}/${x.image[0]}" width="1440" height="900" alt="${x.image[1]}">` : ""}
+  <div class="say">
   <header><h2 id="${x.folder}-name">${x.name}</h2><p class="kind">${x.domain}. Interface in ${x.language}.</p></header>
   <p>${x.text}</p>
   <dl class="moment"><div><dt>Someone tries</dt><dd>${x.refused.tries}</dd></div><div><dt>The answer</dt><dd><code>${x.refused.code}</code></dd></div><div><dt>And then</dt><dd>${x.refused.next}</dd></div></dl>
+  ${x.files.includes("Prototype") ? `<p class="play"><a href="${x.folder}/${x.entry}#prototype">Play this in ${x.name}</a></p>` : ""}
   <p class="go"><a class="main" href="${x.folder}/${x.entry}">Open ${x.name}</a><a href="${x.folder}/README.md">Read about ${x.name}</a></p>
+  </div>
   <dl class="facts"><div><dt>Level</dt><dd><b>${LEVELS[x.maturity][0]}.</b> ${LEVELS[x.maturity][1]}</dd></div><div><dt>Roles</dt><dd>${x.roles.map(([name]) => name).join(", ")}</dd></div><div><dt>Shows</dt><dd>${x.shows.join(", ")}</dd></div><div><dt>Holds</dt><dd>${x.files.join(", ")}</dd></div><div><dt>Start over</dt><dd>${x.reset}</dd></div>
   <div><dt>Simulated</dt><dd><ul>${x.simulated.map((s) => `<li>${s}</li>`).join("")}</ul></dd></div></dl>
 </article>`;
