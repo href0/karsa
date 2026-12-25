@@ -1,0 +1,253 @@
+// Tests of the client generator, its runtime and the development server: node tools/client/test.mjs
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { createServer, request } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { generate } from "./client.mjs";
+import { serve } from "./serve.mjs";
+
+const ROOT = fileURLToPath(new URL("../..", import.meta.url)), base = mkdtempSync(join(tmpdir(), "client test "));
+const cli = (...args) => { const r = spawnSync(process.execPath, [join(ROOT, "tools/client/client.mjs"), ...args], { encoding: "utf8", cwd: ROOT }); return { code: r.status, all: r.stdout + r.stderr }; };
+const put = (path, text) => { mkdirSync(join(base, path, ".."), { recursive: true }); writeFileSync(join(base, path), text); return join(base, path); };
+const load = async (files) => import(`data:text/javascript,${encodeURIComponent(files["api.js"])}`);
+
+const error = { type: "object", required: ["code"], properties: { code: { type: "string", enum: ["GONE", "TAKEN", "BROKEN"] } } };
+const media = (schema, extra) => ({ content: { "application/json": { schema, ...extra } } });
+/** A contract with most of what the generator understands. `change` edits the copy. */
+const contract = (change = () => {}) => {
+  const doc = {
+    openapi: "3.0.3", info: { title: "Shelf */ test", version: "1.2.3" }, servers: [{ url: "http://shelf.test/v1" }],
+    paths: {
+      "/books/{id}": {
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        get: {
+          operationId: "readBook", summary: "Ends a comment */ early",
+          parameters: [{ name: "tag", in: "query", schema: { type: "array", items: { type: "string" } } }, { name: "full", in: "query", schema: { type: "boolean" } }, { name: "X-Shop", in: "header", required: true, schema: { type: "string" } }],
+          responses: { 200: media({ $ref: "#/components/schemas/Book" }), 404: { description: "GONE", ...media({ $ref: "#/components/schemas/Problem" }) }, default: media({ $ref: "#/components/schemas/Problem" }) },
+        },
+        delete: { operationId: "drop-book", responses: { 204: { description: "Gone" }, "4XX": { description: "GONE, TAKEN", ...media({ $ref: "#/components/schemas/Problem" }) } } },
+      },
+      "/books": {
+        get: { operationId: "listBooks", responses: { 200: media({ type: "array", items: { $ref: "#/components/schemas/Book" } }) } },
+        post: { operationId: "addBook", requestBody: { required: true, ...media({ oneOf: [{ $ref: "#/components/schemas/Paper" }, { $ref: "#/components/schemas/Loan" }] }) }, responses: { 201: media({ $ref: "#/components/schemas/Book" }), 409: { description: "TAKEN", ...media({ $ref: "#/components/schemas/Problem" }) } } },
+      },
+    },
+    components: { schemas: {
+      Book: { type: "object", required: ["id", "price", "due", "tags"], properties: { id: { type: "string" }, price: { type: "integer", "x-unit": "IDR", description: "Whole rupiah." }, due: { type: "string", format: "date", nullable: true }, tags: { type: "array", items: { type: "string", enum: ["new", "old"] } }, "odd-name": { type: "number" }, notes: { type: "object", additionalProperties: { type: "string" } } } },
+      Paper: { type: "object", required: ["kind", "pages"], properties: { kind: { type: "string", enum: ["PAPER"] }, pages: { type: "integer" } } },
+      Loan: { allOf: [{ $ref: "#/components/schemas/Paper" }, { type: "object", required: ["due"], properties: { due: { type: "string", format: "date" } } }] },
+      Problem: error,
+    } },
+  };
+  change(doc);
+  return doc;
+};
+const book = { id: "a", price: 1, due: null, tags: [] };
+const json = (status, body) => new Response(typeof body === "string" ? body : JSON.stringify(body), { status });
+
+const tests = {
+  "the same contract gives the same files, and --check notices a difference"() {
+    const spec = join(ROOT, "examples/clinic-booking"), out = join(base, "twice");
+    assert.equal(cli(spec, out, "--check").code, 1, "a missing client is not up to date");
+    assert.equal(existsSync(out), false, "--check writes nothing");
+    assert.equal(cli(spec, out).code, 0);
+    const first = ["api.js", "api.d.ts"].map((f) => readFileSync(join(out, f), "utf8"));
+    assert.match(cli(spec, out).all, /nothing to change/);
+    assert.equal(cli(spec, out, "--check").code, 0);
+    writeFileSync(join(out, "api.js"), first[0].replace(/\n/g, "\r\n"));
+    assert.equal(cli(spec, out, "--check").code, 0, "line endings of a checkout do not count");
+    writeFileSync(join(out, "api.js"), first[0].replace("POST", "PUT"));
+    assert.match(cli(spec, out, "--check").all, /api\.js does not match/);
+    assert.equal(cli(spec, out).code, 0);
+    assert.deepEqual(["api.js", "api.d.ts"].map((f) => readFileSync(join(out, f), "utf8")), first);
+    assert.equal(cli(spec, out, "--check", "--global", "Clinic").code, 1, "another form is another client");
+  },
+
+  "the accepted contract wins over a proposal"() {
+    const spec = join(base, "proposal"), out = join(base, "proposal/client");
+    cpSync(join(ROOT, "examples/raka-pos/openapi.accepted.yaml"), join(spec, "openapi.accepted.yaml"));
+    put("proposal/openapi.yaml", readFileSync(join(spec, "openapi.accepted.yaml"), "utf8").replace("version: 0.2.0", "version: 0.3.0").replaceAll("settleOrder", "collectDebt"));
+    assert.match(cli(spec, out).all, /openapi\.accepted\.yaml/);
+    assert.match(readFileSync(join(out, "api.js"), "utf8"), /"settleOrder"/);
+    assert.equal(cli(join(spec, "openapi.yaml"), out).code, 0, "a file can be named to try a proposal");
+    assert.match(readFileSync(join(out, "api.js"), "utf8"), /"collectDebt"/);
+  },
+
+  "a file that someone else wrote is never replaced"() {
+    const file = put("mine/api.js", "my own\n");
+    const r = cli(join(ROOT, "examples/clinic-booking"), join(base, "mine"));
+    assert.deepEqual([r.code, readFileSync(file, "utf8"), readdirSync(join(base, "mine"))], [2, "my own\n", ["api.js"]], r.all);
+  },
+
+  "what cannot be generated stops with its reason"() {
+    const read = (d) => d.paths["/books/{id}"].get;
+    for (const [says, change] of [
+      [/cookie session is not supported/, (d) => read(d).parameters.push({ name: "session", in: "cookie", schema: { type: "string" } })],
+      [/the way tag is written/, (d) => { read(d).parameters[0].explode = false; }],
+      [/the way full is written/, (d) => { read(d).parameters[1].schema = { type: "object" }; }],
+      [/two inputs would be called id/, (d) => read(d).parameters.push({ name: "id", in: "query", schema: { type: "string" } })],
+      [/two inputs would be called body/, (d) => read(d).parameters.push({ name: "body", in: "query", schema: { type: "string" } })],
+      [/the answer 200 is not JSON/, (d) => { read(d).responses[200] = { content: { "text/csv": {} } }; }],
+      [/status 302 never reaches/, (d) => { read(d).responses[302] = { description: "Elsewhere" }; }],
+      [/operationId readBook is used twice/, (d) => { d.paths["/books"].get.operationId = "readBook"; }],
+      [/has no operationId/, (d) => { delete read(d).operationId; }],
+      [/schema odd-name cannot/, (d) => { d.components.schemas["odd-name"] = { type: "string" }; }],
+      [/recursive schema/, (d) => { d.components.schemas.Book.properties.next = { $ref: "#/components/schemas/Book" }; }],
+    ]) assert.throws(() => generate(contract(change)), says);
+    assert.throws(() => generate(contract(), { global: "not a name" }), /cannot be the name/);
+    assert.equal(cli("nowhere", base).code, 2); assert.equal(cli("--wrong").code, 2);
+  },
+
+  async "requests are written as the contract says"() {
+    const sent = [], { createClient, CONTRACT } = await load(generate(contract()));
+    assert.deepEqual(CONTRACT, { title: "Shelf */ test", version: "1.2.3" });
+    let token = "one";
+    const api = createClient({ headers: async () => ({ Authorization: token, "x-shop": "south" }), fetch: async (url, init) => { sent.push([init.method, url, Object.fromEntries(init.headers), init.body, init.cache]); return json(200, url.endsWith("/books") && init.method === "GET" ? [] : book); } });
+    await api.readBook({ id: "a/b ?", tag: ["x&y", "z"], full: false, "X-Shop": "north" });
+    token = "two"; await api.listBooks(); await api.addBook({ body: { kind: "PAPER", pages: 3 } });
+    assert.deepEqual(sent, [
+      ["GET", "http://shelf.test/v1/books/a%2Fb%20%3F?tag=x%26y&tag=z&full=false", { accept: "application/json", authorization: "one", "x-shop": "north" }, undefined, "no-store"],
+      ["GET", "http://shelf.test/v1/books", { accept: "application/json", authorization: "two", "x-shop": "south" }, undefined, "no-store"],
+      ["POST", "http://shelf.test/v1/books", { accept: "application/json", authorization: "two", "content-type": "application/json", "x-shop": "south" }, '{"kind":"PAPER","pages":3}', "no-store"],
+    ]);
+    for (const wrong of [{}, { id: "a", tags: [] }, { id: ".." }, { id: "" }, { id: null }, { id: "a", body: {} }]) await assert.rejects(api.readBook(wrong), TypeError);
+    await assert.rejects(api.addBook({}), /addBook: needs body/);
+    assert.equal(sent.length, 3, "a wrong call sends nothing");
+  },
+
+  async "only an answer that the contract knows counts"() {
+    const { createClient } = await load(generate(contract())), ask = (name, input, answer, timeout) => createClient({ timeout, fetch: async (url, init) => answer(init) })[name](input);
+    const id = { id: "a" }, unexpected = (status) => ({ kind: "unknown", reason: "unexpected", status });
+    assert.deepEqual(await ask("readBook", id, () => json(200, { ...book, extra: 1 })), { kind: "ok", status: 200, body: { ...book, extra: 1 } }, "an unknown field is no reason to refuse an answer");
+    for (const body of ["<html>", "", "null", "[]", "1", { id: "a" }]) assert.deepEqual(await ask("readBook", id, () => json(200, body)), unexpected(200), JSON.stringify(body));
+    assert.deepEqual(await ask("listBooks", undefined, () => json(200, {})), unexpected(200));
+    assert.deepEqual(await ask("readBook", id, () => json(404, { code: "GONE" })), { kind: "refused", status: 404, code: "GONE", body: { code: "GONE" } });
+    assert.deepEqual(await ask("readBook", id, () => json(404, { code: "TAKEN" })), unexpected(404), "a code of another status");
+    assert.deepEqual(await ask("readBook", id, () => json(500, { code: "BROKEN" })), { kind: "refused", status: 500, code: "BROKEN", body: { code: "BROKEN" } }, "default covers it");
+    assert.deepEqual(await ask("readBook", id, () => json(202, { code: "GONE" })), unexpected(202), "default stands for errors, not for another success");
+    assert.deepEqual(await ask("drop-book", id, () => new Response(null, { status: 204 })), { kind: "ok", status: 204, body: undefined });
+    assert.equal((await ask("drop-book", id, () => json(410, { code: "GONE" }))).kind, "refused", "4XX covers it");
+    assert.deepEqual(await ask("drop-book", id, () => new Response(null, { status: 502 })), unexpected(502));
+    assert.deepEqual(await ask("listBooks", undefined, () => { throw new TypeError("offline"); }), { kind: "unknown", reason: "network", status: undefined });
+    const never = ({ signal }) => new Promise((_, no) => signal.addEventListener("abort", () => no(signal.reason)));
+    const keep = setTimeout(() => {}, 5000); // the timer of a signal does not keep Node awake
+    assert.equal((await ask("listBooks", undefined, never, 20)).reason, "timeout");
+    clearTimeout(keep);
+  },
+
+  async "follow() reads again when commands return something else, and tells its listeners"() {
+    const { follow } = await load(generate(contract()));
+    let stored = { n: 1 }, reads = 0;
+    const record = follow(async () => { reads++; return { kind: "ok", status: 200, body: { ...stored } }; }), seen = [];
+    const stop = record.subscribe((s) => seen.push([s.busy, s.record?.n]));
+    await record.refresh();
+    const outcome = await record.send("raise", async () => { stored = { n: 2 }; return { kind: "ok", status: 204, body: undefined }; }, { open: () => true });
+    assert.deepEqual([outcome.result, record.state.record, reads], ["done", { n: 2 }, 2]);
+    assert.deepEqual(seen, [["read", undefined], ["read", 1], [null, 1], ["raise", 1], ["raise", 2], [null, 2]]);
+    stop(); await record.refresh(); assert.equal(seen.length, 6);
+    assert.throws(() => record.send("raise", async () => ({ kind: "ok" }), {}), /say when this command may be sent/);
+    await assert.rejects(record.send("raise", async () => { throw new TypeError("wrong call"); }, { open: () => true }), /wrong call/);
+    assert.equal(record.state.busy, null, "a wrong call does not block the next one");
+  },
+
+  "the global form is a plain script with the same content"() {
+    const code = generate(contract(), { global: "Shelf" })["api.js"];
+    assert.deepEqual(Object.keys(new Function(`${code};return Shelf`)()), ["CONTRACT", "createClient", "follow"]);
+    assert.doesNotMatch(code, /^(export|import)\b/m);
+  },
+
+  "the types are right, and wrong use is refused"() {
+    const tsc = join(ROOT, "tools/typescript/node_modules/typescript"), pin = JSON.parse(readFileSync(join(ROOT, "tools/typescript/package.json"))).dependencies.typescript;
+    const found = existsSync(tsc) ? JSON.parse(readFileSync(join(tsc, "package.json"))).version : "nothing";
+    assert.equal(found, pin, "Install TypeScript for this check from the repository root: npm ci --prefix tools/typescript --ignore-scripts");
+    const compile = (dir) => { const r = spawnSync(process.execPath, [join(tsc, "bin/tsc"), "-p", dir], { encoding: "utf8" }); return r.stdout + r.stderr; };
+    for (const [name, text] of Object.entries(generate(contract()))) put(`types/${name}`, text);
+    put("types/tsconfig.json", JSON.stringify({ compilerOptions: { strict: true, noEmit: true, target: "es2022", module: "es2022", moduleResolution: "bundler", lib: ["es2022", "dom"], types: [] }, include: ["*.ts"] }));
+    // Each line below @ts-expect-error has to be an error, or the compiler reports the comment itself.
+    put("types/use.ts", `import { createClient, follow, type Schemas } from "./api.js";
+const api = createClient({ baseUrl: "/api" });
+export async function use() {
+  const a = await api.readBook({ id: "a", tag: ["x"] });
+  if (a.kind === "ok") { const due: string | null = a.body.due; const tags: ("new" | "old")[] = a.body.tags; const odd: number | undefined = a.body["odd-name"]; const note: string | undefined = a.body.notes?.x; void [due, tags, odd, note]; }
+  if (a.kind === "refused" && a.status === 404) { const code: "GONE" | "TAKEN" | "BROKEN" = a.code; void code; }
+  if (a.kind === "unknown") { const why: "timeout" | "network" | "unexpected" = a.reason; void why; }
+  // @ts-expect-error an unknown result has no body
+  if (a.kind === "unknown") a.body;
+  // @ts-expect-error the body needs a check first
+  a.body.price;
+  // @ts-expect-error id is needed
+  api.readBook({});
+  // @ts-expect-error misspelled
+  api.readBook({ id: "a", tags: ["x"] });
+  // @ts-expect-error pages is a number
+  api.addBook({ body: { kind: "PAPER", pages: "3" } });
+  // @ts-expect-error no such kind
+  api.addBook({ body: { kind: "TAPE", pages: 3 } });
+  api.addBook({ body: { kind: "PAPER", pages: 3, due: "2027-01-08" } });
+  const added = await api.addBook({ body: { kind: "PAPER", pages: 3 } });
+  if (added.kind === "refused") { const code: "TAKEN" = added.code; const status: 409 = added.status; void [code, status]; }
+  await api.listBooks();
+  const gone = await api["drop-book"]({ id: "a" });
+  if (gone.kind === "ok") { const nothing: undefined = gone.body; void nothing; }
+  const shelf = follow(() => api.readBook({ id: "a" }));
+  const book: Schemas.Book | undefined = shelf.state.record;
+  const sent = await shelf.send("drop", () => api["drop-book"]({ id: "a" }), { open: (b) => b.price > 0 });
+  if (sent.result === "refused") { const code: "GONE" | "TAKEN" = sent.answer.code; void code; }
+  // @ts-expect-error a command has to say when it may be sent
+  shelf.send("drop", () => api["drop-book"]({ id: "a" }), {});
+  // @ts-expect-error price is no text
+  shelf.send("drop", () => api["drop-book"]({ id: "a" }), { open: (b) => b.price === "0" });
+  return book;
+}
+`);
+    assert.equal(compile(join(base, "types")), "");
+    // The clients of all examples, and the page that uses Raka's.
+    const config = readFileSync(join(base, "types/tsconfig.json"), "utf8");
+    for (const spec of ["examples/clinic-booking", "examples/lereng/spec", "examples/rantang/spec", "templates"]) {
+      const dir = join(base, "all", spec.replace(/\W/g, "-"));
+      assert.equal(cli(join(ROOT, spec), dir).code, 0); writeFileSync(join(dir, "tsconfig.json"), config);
+      assert.equal(compile(dir), "", spec);
+    }
+    assert.equal(compile(join(ROOT, "examples/raka-pos/client")), "");
+  },
+
+  async "the development server gives out its folder, passes /api on and answers no other site"() {
+    put("site/index.html", "<p>home"); put("site/sub/index.html", "<p>sub"); put("site/.env", "secret"); put("outside.txt", "secret");
+    symlinkSync(join(base, "outside.txt"), join(base, "site/link.txt"));
+    const seen = [];
+    const behind = createServer((req, res) => { let body = ""; req.on("data", (d) => { body += d; }).on("end", () => { seen.push([req.method, req.url, req.headers["x-demo-role"], req.headers.origin, body]); if (req.url === "/v1/slow") return setTimeout(() => { seen.push("slow finished"); res.end("late"); }, 120); res.writeHead(409, { "Content-Type": "application/json" }).end('{"code":"TAKEN"}'); }); });
+    await new Promise((ok) => behind.listen(0, "127.0.0.1", ok));
+    const front = serve(join(base, "site"), `http://127.0.0.1:${behind.address().port}/v1`);
+    await new Promise((ok) => front.listen(0, "127.0.0.1", ok));
+    const { port } = front.address(), own = `127.0.0.1:${port}`;
+    const get = (path, { method = "GET", headers = {}, body, giveUp } = {}) => new Promise((ok, no) => {
+      const r = request({ host: "127.0.0.1", port, path, method, headers: { host: own, ...headers } }, (res) => { let text = ""; res.on("data", (d) => { text += d; }).on("end", () => ok({ status: res.statusCode, text, headers: res.headers })); }).on("error", giveUp ? () => ok("gave up") : no);
+      if (giveUp) setTimeout(() => r.destroy(), giveUp);
+      r.end(body);
+    });
+    try {
+      assert.deepEqual([(await get("/")).text, (await get("/sub/")).text, (await get("/sub")).headers.location], ["<p>home", "<p>sub", "/sub/"]);
+      assert.equal((await get("/index.html", { method: "HEAD" })).headers["content-type"], "text/html; charset=utf-8");
+      for (const path of ["/.env", "/link.txt", "/../outside.txt", "/%2e%2e/outside.txt", "/..%2foutside.txt", "/nothing", "/%00"]) assert.equal((await get(path)).status, 404, path);
+      assert.equal((await get("/%")).status, 400);
+      assert.equal((await get("/", { method: "POST" })).status, 405);
+      const passed = await get("/api/orders/1?x=1", { method: "POST", body: "{}", headers: { "X-Demo-Role": "owner", Origin: `http://${own}` } });
+      assert.deepEqual([passed.status, passed.text, seen.pop()], [409, '{"code":"TAKEN"}', ["POST", "/v1/orders/1?x=1", "owner", undefined, "{}"]]);
+      for (const headers of [{ host: "evil.test" }, { host: `evil.test:${port}` }, { Origin: "https://evil.test" }, { Origin: "null" }]) for (const path of ["/", "/api/orders/1"]) assert.equal((await get(path, { headers })).status, 403, JSON.stringify(headers));
+      assert.equal(seen.length, 0, "nothing of another site reached the server behind");
+      assert.equal(await get("/api/slow", { method: "POST", body: "{}", giveUp: 40 }), "gave up");
+      await new Promise((ok) => setTimeout(ok, 200));
+      assert.equal(seen.pop(), "slow finished", "a page that stops waiting does not stop the server");
+      assert.equal((await get("/")).status, 200);
+      behind.close(); behind.closeAllConnections();
+      const down = await get("/api/orders/1");
+      assert.deepEqual([down.status, down.text], [502, ""]);
+    } finally { front.close(); front.closeAllConnections(); behind.close(); }
+  },
+};
+
+try { for (const [name, run] of Object.entries(tests)) try { await run(); } catch (e) { e.message = `${name}: ${e.message}`; throw e; } } finally { rmSync(base, { recursive: true, force: true }); }
+console.log(`Client generator: ${Object.keys(tests).length} groups of cases passed`);
