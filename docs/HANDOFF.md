@@ -9,7 +9,7 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 - **Revised since** — The checks that made the specialists score higher moved into [karsa-product](../skills/karsa-product/SKILL.md) and [karsa-showcase](../skills/karsa-showcase/SKILL.md) in e7ca9e1. The [v4 test](trials/v4/RESULTS.md) on new cases found karsa-product improved (+2.1 of 18) and karsa-showcase not shown (+0.2, little room). After the revision neither specialist added a visible gain.
 - **Decision** — The owner removed the Oracle and Invoker entry points from #33 on 2026-12-25. The evidence in docs/trials and the [role notes](SPECIALISTS.md) stay. The revised direct skills stay.
 - **Still open** — Native Claude Code and native Codex are untested, and the owner chose hosted runs only. The visual procedure has no offline exception for its npm version check. No browser evidence. No merge or rebrand.
-- **Next** — Update the #33 description, which still presents the two pilots, and record the v4 checkpoint in #31. Both need the owner's approval. Then review #33. [Native steps](trials/v3/NATIVE.md) stay available.
+- **Next** — Review #33. Its description and the v4 checkpoint in #31 are up to date as of 933491a. Merging is the owner's step. [Native steps](trials/v3/NATIVE.md) stay available.
 
 ## Blueprint and specialist pilots · 2026-12-25
 
