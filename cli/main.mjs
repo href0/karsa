@@ -75,7 +75,7 @@ function check(path) {
   if (has("openapi.yaml")) {
     const data = fixtures(root);
     if (data) say(words.fixtures(data, ready));
-    if (data && !data.compared) open = true;
+    if (data && !data.compared && !data.answers) open = true;
   }
   const { lanes, gaps } = handoff(root), started = left.some((p) => p.path === "spec/HANDOFF.md");
   say(words.check(words.checks.handoff, words.result[gaps.length ? "open" : started ? "unfilled" : "ok"]));

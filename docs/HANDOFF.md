@@ -18,7 +18,8 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 
 - **Done** — What stopped a fresh agent in the first cold trial. The mock of the prototype also answers over HTTP, so its rules are written once. The client leaves out an operation that it cannot do, and [the contract rules](CONTRACTS.md#photos-and-other-files) say how to handle files. Provider cases can create a record. Tokens reach the product as a style sheet. The [toolkit guide](../cli/toolkit/README.md) has a short path. See ADR-022 in the [decision log](DECISIONS.md).
 - **Checked** — `scripts/check_mock.mjs` sets up a new project and plays its starter. On a copy of the trial project one mock of 66 lines replaced a second one of 204 and passed the same 14 cases.
-- **Still open** — The new starter prototype has not been seen in a real browser.
+- **Second trial** — A fresh agent reached work packages by the short path, without examples. It had to read `studio.js` for the format of `views.js`, so the starter now shows a screen, a command and a refusal. The other findings became corrections in the guides and in `check`.
+- **Still open** — The new starter prototype has not been seen in a real browser. No fresh agent has used the new starter yet, because the owner tests with other agents later.
 
 ## Shared studio · #27, #25 · 2026-12-25
 

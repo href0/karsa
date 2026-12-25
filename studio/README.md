@@ -156,7 +156,7 @@ Never read the state of the prototype in `try`.
 |---|---|
 | `api(db, { method, path, role, body, key })` | The mock, from `blueprint/mock.js`. Changes `db` and returns `{ status, body, op }`. `op` is the name in the request log |
 | `devices` | By name: `{ width, height, phone, name, user(state), html(state) }` |
-| `scenes` | By name: `{ title, text, make(), steps }`. `make()` returns a fresh state: `db`, and one object per device under its name, such as `{ db: seed(), phone: {} }`. A step is `{ on, text, done(state), help, label }` |
+| `scenes` | By name: `{ title, text, make(), steps }`. `make()` returns a fresh state: `db`, and one object per device under its name, such as `{ db: seed(), phone: {} }`. A step is `{ on, text, done(state) }`, with `on` a device. Once true, `done` has to stay true, because the first step that is not done leaves all later ones open. Ask the records or `state.log`, never what a screen shows at the moment |
 | `first` | Scenario to start with |
 | `begin(state)` | Receives the state of the scenario that starts |
 | `act(device, action, value)` | Someone pressed an element with `data-act="action:value"`. The action has lowercase letters only |
@@ -164,13 +164,16 @@ Never read the state of the prototype in `try`.
 | `escape(device)` | Someone pressed Escape on the device |
 | `then` | By name: what to do with an answer. `Studio.send(device, request, "saved")` calls `then.saved(answer, request)` and draws again. A lost answer has status 0 and the code `OFFLINE` |
 | `from(id)` | Returns a function that makes a state for "play from this screen", or nothing |
-| `controls(state)`, `commands`, `help` | Extra controls in the side panel, such as moving the clock |
+| `controls(state)`, `commands` | What the product has no button for, such as moving the clock or a second person. `controls` returns HTML for the side panel, such as `Studio.kb("Next day", "", "skip:1", "ln")`. Pressing that calls `commands.skip("1")`, which changes the state and ends with `Studio.draw()` |
+| `help` | By name, a function that does a step for the reader. A step with `help: "name"` and a `label` gets a button for it |
+
+The starter `views.js` uses every field that most projects need, for one screen, one command and one refusal.
 
 **State.** Everything that a device shows lives in `state[device]`. Set its `busy` before `Studio.send()`, to draw the pending control. The studio clears `busy` when the answer arrives. It also adds `log`, the requests with the newest first, which a step can read in `done(state)`.
 
-**Helpers.** `Studio.draw()` draws the devices again after a change without a request. `Studio.attr({ disabled: true, "data-act": "save" })` writes attributes and leaves out empty ones. `Studio.kb(text, icon, "name", "ln")` makes a button in the look of the studio for `controls`, and pressing it calls `commands.name`.
+**Helpers.** `Studio.draw()` draws the devices again after a change without a request. `Studio.attr({ disabled: true, "data-act": "save" })` writes attributes and leaves out empty ones.
 
-Requests run one at a time inside the page. Roles and denials are simulated and protect nothing. The request log can lose the next answer on purpose, so a scenario can show a safe retry.
+Requests run one at a time inside the page. `Studio.send()` sets `key` itself, also over one that you pass, and keeps it for the same request until an answer arrives. Roles and denials are simulated and protect nothing. The request log can lose the next answer on purpose, so a scenario can show a safe retry.
 
 ### One mock, in the page and over HTTP
 
@@ -180,8 +183,9 @@ Write the rules once, in `blueprint/mock.js`, and the records once, in `spec/fix
 node studio/mock.mjs . --port 4010
 ```
 
-- It starts with the records of the scenario in `first`. `POST /test/reset` with JSON replaces them. A seed therefore looks like `db`. Lists of records, as a service would read them, serve both.
-- `role` comes from the header `X-Demo-Role` and `key` from `Idempotency-Key`. `path` includes the query. `size` is the number of bytes of the body. The page does not send it.
+- It starts with the records of the scenario in `first`. `POST /test/reset` with JSON replaces them. A seed therefore looks like `db`: lists of records as a service stores them. `api()` adds what is only worked out for an answer, such as a total.
+- `role` comes from the header `X-Demo-Role` and `key` from `Idempotency-Key`. Send the name of a person, such as `ana`, and let the mock look up the role in its records. A rule such as “only your own” needs the person.
+- `path` includes the query. `size` is the number of bytes of the body. The page does not send it.
 - `body` is the parsed JSON. Text that cannot be parsed arrives as a string, so check that it is an object. Any other content type, such as `image/jpeg`, arrives as `{ type, size }` without the bytes.
 - To answer with something else than JSON, such as a sample photo, return a text `body` and its `type`.
 

@@ -254,7 +254,7 @@ try {
   rmSync(join(fresh, "spec/blueprint"), { recursive: true });
   cpSync(at("studio"), join(fresh, "studio"), { recursive: true });
   const first = build(fresh), boards = Object.keys(first.Studio.project().boards);
-  for (const key of ["scr-01", "cmp-01", "tokens", "op-gethealth"]) assert.ok(boards.includes(key), `a new project has no ${key} board`);
+  for (const key of ["scr-01", "cmp-01", "tokens", "op-listitems"]) assert.ok(boards.includes(key), `a new project has no ${key} board`);
   assert.ok(first.open.every((x) => /is not linked in TRACEABILITY\.md$/.test(x)), `a new project starts with ${first.open.join(", ")}`);
 
   // The palette names the target of every pair, and measures every background that a color is used on.
@@ -271,7 +271,7 @@ try {
   const views = join(fresh, "blueprint/views.js"), art = readFileSync(views, "utf8"), breaks = (text) => { writeFileSync(views, text); try { return build(fresh).open.join("\n"); } catch (e) { return e.message; } finally { writeFileSync(views, art); } };
   assert.match(breaks(`${art}\nmissing();`), /^views\.js line \d+: missing is not defined/);
   assert.match(breaks(`${art}\nconst = 1;`), /^views\.js line \d+: /);
-  assert.match(breaks(art.replace("html: () => first(", "html: () => absent + first(")), /board scr-01 cannot be drawn, views\.js line \d+: absent is not defined/);
+  assert.match(breaks(art.replace("html: () => list(", "html: () => absent + list(")), /board scr-01 cannot be drawn, views\.js line \d+: absent is not defined/);
   const flow = art.replace("  screens: {", '  flow: [{ from: "scr-01", on: "button", to: "scr-99", label: "x" }],\n  screens: {');
   assert.match(breaks(flow), /the flow points to unknown board scr-99/);
   writeFileSync(views, flow); build(fresh);

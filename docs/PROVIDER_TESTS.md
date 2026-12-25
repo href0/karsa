@@ -64,7 +64,7 @@ The file lies next to openapi.yaml. Test IDs are defined in TESTS.md and linked 
 
 | Field | Meaning |
 |---|---|
-| `identities` | Headers for each test identity. An empty object sends none |
+| `identities` | Headers for each test identity. An empty object sends none. The mock wants the name of a person in `X-Demo-Role`. A step that needs one more header, such as its own `Idempotency-Key`, uses an identity of its own: `"ana, key 1": {"X-Demo-Role": "ana", "Idempotency-Key": "key-1"}` |
 | `path` | Values for the path of every operation. A step can replace them |
 | `read` | Requests that show the stored state, each with a name. They run before and after every step of every case. Status 404 means that the record is not there, and counts as null |
 | `returns` | The entry of `read` that a successful command answers with. Leave it out if commands answer with something else. A step can name another entry, or null for none |

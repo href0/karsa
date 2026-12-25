@@ -38,7 +38,7 @@ Any other prefix, such as `STU-01`, is not checked.
 TRACEABILITY.md is the only place that decides which IDs belong together. All other files hold the meaning.
 
 - A row links **exactly one requirement** to the rules, screens, operations, fixtures and tests that serve it. Everything in one row counts as linked. Use a second row when a rule touches fewer things than the rest.
-- A cell holds IDs separated by commas, a range such as `TC-01 to TC-03`, or – when nothing applies. Text belongs in other columns, such as Owner or Evidence.
+- A cell holds IDs separated by commas, a range such as `TC-01 to TC-03`, or – when nothing applies. A cell whose IDs do not exist yet holds only a prompt, such as `<TC>`. Text belongs in other columns, such as Owner or Evidence.
 - The tool recognizes columns by the IDs in them, so headers may be in any language. Two depend on their header: Operation, or a word that starts with the same three letters, and Fixture.
 - A fixture is a path inside the specification. After `#` comes a JSON pointer for a .json file, or a text that must occur in any other file, such as `fixtures.json#/order` or `fixtures.js#A-0930`. A project on the [studio](../studio/README.md) keeps its mock beside `spec/`. Name its records as `../blueprint/mock.js#C-204`.
 - A second table lists IDs that are **left out on purpose**, each with a reason.

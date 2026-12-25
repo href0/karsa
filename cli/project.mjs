@@ -241,13 +241,13 @@ export function inspect(root) {
 /** Code in Markdown, blanked out so that every line keeps its number. No starter prompt stands in code. */
 const withoutCode = (text) => text.replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[`~]*[ \t]*$|(`+)(?!`)[^\n]*?[^`\n]\2(?!`)/gm, (code) => code.replace(/[^\n]/g, " "));
 
-/** Starter prompts such as <role> that are still in the specification, by file. Only the exact words of the starter files count. */
+/** Starter prompts such as <role> that are still in AGENTS.md or the specification, by file. Only the exact words of the starter files count. */
 export function prompts(root) {
   const found = [];
-  for (const name of readdirSync(join(root, "spec")).filter((f) => /\.(md|yaml)$/.test(f)).sort()) {
-    const all = (text) => [...text.matchAll(/<[^<>\n]+>/g)], starter = new Set(all(textOf(root, `${HOME}/templates/${name}`)).map((m) => m[0]));
-    const text = withoutCode(textOf(root, `spec/${name}`)), left = all(text).filter((m) => starter.has(m[0]));
-    if (left.length) found.push({ path: `spec/${name}`, count: left.length, first: left[0][0], line: text.slice(0, left[0].index).split("\n").length });
+  for (const [path, from] of [["AGENTS.md", "project/AGENTS.md"], ...readdirSync(join(root, "spec")).filter((f) => /\.(md|yaml)$/.test(f)).sort().map((f) => [`spec/${f}`, f])]) {
+    const all = (text) => [...text.matchAll(/<[^<>\n]+>/g)], starter = new Set(all(textOf(root, `${HOME}/templates/${from}`)).map((m) => m[0]));
+    const text = withoutCode(textOf(root, path)), left = all(text).filter((m) => starter.has(m[0]));
+    if (left.length) found.push({ path, count: left.length, first: left[0][0], line: text.slice(0, left[0].index).split("\n").length });
   }
   return found;
 }
@@ -269,7 +269,7 @@ export function handoff(root) {
   return { lanes: lanes.map(([name]) => name), gaps };
 }
 
-/** Which records of spec/fixtures.json the contract check compares, by the entries under `valid` in contract-cases.json. Null without such a file. */
+/** Which records of spec/fixtures.json the contract check compares, by the entries under `valid` in contract-cases.json, and whether provider cases start from them. Null without such a file. */
 export function fixtures(root) {
   if (!look(join(root, "spec/fixtures.json"))) return null;
   const parse = (name) => { try { return JSON.parse(textOf(root, `spec/${name}`)); } catch { return undefined; } };
@@ -277,5 +277,5 @@ export function fixtures(root) {
   if (data === undefined) return { unreadable: true };
   const compared = (Array.isArray(valid) ? valid : []).filter((c) => c?.file === "fixtures.json").map((c) => c.at || "");
   const left = (value, at) => (compared.includes(at) ? [] : compared.some((c) => c.startsWith(`${at}/`)) ? Object.entries(value ?? {}).flatMap(([key, v]) => left(v, `${at}/${key.replace(/~/g, "~0").replace(/\//g, "~1")}`)) : [at]);
-  return { compared: compared.length, left: compared.length ? left(data, "") : [] };
+  return { compared: compared.length, answers: /"\$from"\s*:\s*"fixtures\.json/.test(textOf(root, "spec/provider-cases.json")), left: compared.length ? left(data, "") : [] };
 }

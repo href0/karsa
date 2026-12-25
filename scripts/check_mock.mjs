@@ -25,12 +25,14 @@ try {
   // The starter scenario reaches its end.
   const page = openPage(join(root, "blueprint/index.html")), { prototype } = page.Studio.project();
   let state; const begin = prototype.begin; prototype.begin = (s) => begin((state = s));
-  page.press("sc:start"); prototype.act("phone", "check"); page.settle();
+  page.press("sc:start"); page.settle(); prototype.act("phone", "take", "I-1"); page.settle(); page.press("ben:I-2"); prototype.act("phone", "take", "I-2"); page.settle();
   assert.ok(prototype.scenes.start.steps.every((step) => step.done(state)));
-  assert.match(prototype.devices.phone.html(state), /The service says ok/);
+  assert.match(prototype.devices.phone.html(state), /Somebody else was first\.[^]*You have it[^]*ben has it/);
 
   // The same rules and records, over HTTP and against the contract.
-  put("spec/provider-cases.json", { reset: "/test/reset", identities: { anyone: {} }, seeds: { start: { $from: "fixtures.json#/start" } }, cases: [{ id: "TC-01", name: "Healthy", seed: "start", steps: [{ call: "getHealth", as: "anyone", status: 200, match: { status: "ok" } }] }] });
+  put("spec/provider-cases.json", { reset: "/test/reset", identities: { ana: { "X-Demo-Role": "ana" }, ben: { "X-Demo-Role": "ben" }, nobody: {} }, read: { items: { call: "listItems", as: "ana" } }, seeds: { start: { $from: "fixtures.json#/start" } }, cases: [{ id: "TC-01", name: "One item, two people", seed: "start", steps: [
+    { call: "takeItem", as: "ben", path: { id: "I-1" }, status: 200, match: { taken_by: "ben" } }, { call: "takeItem", as: "ana", path: { id: "I-1" }, status: 409, code: "TAKEN" }, { call: "listItems", as: "nobody", status: 401, code: "UNAUTHENTICATED" },
+  ] }] });
   await running(async (url) => { const r = await node(join(ROOT, "tools/provider/provider.mjs"), "spec", "--url", url); assert.equal(r.code, 0, r.all); });
 
   // What api() learns about a request.

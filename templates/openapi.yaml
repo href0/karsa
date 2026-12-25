@@ -2,25 +2,74 @@ openapi: 3.0.3
 info:
   title: <Product> API
   version: 0.1.0
+# The operations below are a sample. Replace them, and the records, mock and screen that go with them.
+# Quote a text with a comma inside { }: {type: string, description: 'Due date, or null'}. Without quotes the comma starts a new field.
 # Photos and other files need a decision first: docs/CONTRACTS.md, "Photos and other files".
 paths:
-  /health:
+  /items:
     get:
-      operationId: getHealth
+      operationId: listItems
       responses:
         '200':
-          description: Service is responsive
+          description: Every item
           content:
             application/json:
-              schema:
-                $ref: '#/components/schemas/Health'
-              example: {status: ok}
+              schema: {$ref: '#/components/schemas/ItemList'}
+              example:
+                items:
+                  - {id: I-1, name: Ladder, taken_by: null}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+  /items/{id}/take:
+    post:
+      operationId: takeItem
+      description: Taking it again as the same person returns the stored item.
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}, example: I-1}
+      responses:
+        '200':
+          description: The item as it is stored now
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Item'}
+              example: {id: I-1, name: Ladder, taken_by: ana}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Taken'}
 components:
+  responses:
+    Unauthenticated:
+      description: Nobody is signed in
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {code: UNAUTHENTICATED}
+    NotFound:
+      description: No such item
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {code: NOT_FOUND}
+    Taken:
+      description: Somebody else was first
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {code: TAKEN}
   schemas:
-    Health:
+    Item:
       type: object
-      required: [status]
+      required: [id, name, taken_by]
       properties:
-        status:
-          type: string
-          enum: [ok]
+        id: {type: string}
+        name: {type: string}
+        taken_by: {type: string, nullable: true}
+    ItemList:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Item'}}
+    Error:
+      type: object
+      required: [code]
+      properties:
+        code: {type: string, enum: [UNAUTHENTICATED, NOT_FOUND, TAKEN]}
