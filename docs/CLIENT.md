@@ -98,6 +98,8 @@ node tools/client/serve.mjs path/to/your/pages --api http://127.0.0.1:4011 --por
 
 Open the printed address and use `/api` as `baseUrl`. It listens on this computer only, refuses requests that come from other sites, hides files that start with a dot and does not follow links out of the folder. If the server behind it is down it answers 502, which the client treats as unknown. In production, serve both from one origin or agree on the allowed origins with the backend.
 
+To show that a screen behaves the same on the mock and on the service, let [journeys](JOURNEYS.md) follow it on both.
+
 ## License of the output
 
 The runtime inside `api.js` comes from [templates/client/](../templates/client/), which is under [MIT-0](../templates/LICENSE) like all templates. A client in your project needs no notice.

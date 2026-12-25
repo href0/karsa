@@ -6,10 +6,12 @@ python3 examples/raka-pos/service/server.py --db orders.db  keeps its orders, us
 import argparse
 import json
 import re
+import signal
 import sqlite3
+import sys
 import tempfile
 import traceback
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, nullcontext
 from datetime import date, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -217,7 +219,7 @@ class Server(ThreadingHTTPServer):
 @contextmanager
 def server(port=4011, path=None, kind=Orders):
     """A server on loopback. Without a path it works on a temporary database that can be reset."""
-    with tempfile.TemporaryDirectory() as folder, Server(("127.0.0.1", port), Handler) as app:
+    with nullcontext() if path else tempfile.TemporaryDirectory() as folder, Server(("127.0.0.1", port), Handler) as app:
         app.orders, app.resettable = kind(path or Path(folder) / "orders.db"), path is None
         if app.resettable:
             app.orders.reset(SEED)
@@ -229,6 +231,7 @@ if __name__ == "__main__":
     options.add_argument("--port", type=int, default=4011)
     options.add_argument("--db", metavar="FILE", help="keep the orders in this file. Without it they are gone when the service stops")
     chosen = options.parse_args()
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit())  # a stopped service still removes its temporary database
     fresh = chosen.db and not Path(chosen.db).exists()
     with server(chosen.port, chosen.db) as app:
         if fresh:
