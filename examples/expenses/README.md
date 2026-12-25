@@ -9,6 +9,32 @@ People in an invented team claim back what they paid. A manager approves or reje
 | Read claims | Their own | The team's |
 | Approve or reject a waiting claim | No | Yes, except their own |
 
+## What it looks like
+
+**The prototype, with both phones.** Ari claims, Lia decides. Lia's own claim stands apart, for another manager.
+
+![Team expenses prototype with a claimant's phone that lists three claims, a manager's phone with two claims to decide and the scenario on the right](pictures/prototype.webp)
+
+**From claim to decision.**
+
+| 1. Ari's claims | 2. Lia decides | 3. Reject with a reason |
+|---|---|---|
+| ![Phone of Ari with one waiting, one rejected and one approved claim](pictures/claims.webp) | ![Phone of Lia with a train ticket of Rp325.000 and buttons to approve or reject](pictures/claim.webp) | ![Phone of Lia with the field for the reason of a rejection](pictures/reason.webp) |
+| A rejection always says why. | The button names the amount. | Nadia will read this sentence. |
+
+**When it is refused or uncertain.**
+
+| Your own claim | Someone was faster | The answer got lost |
+|---|---|---|
+| ![Phone of Lia that says that nobody can decide their own claim](pictures/own.webp) | ![Phone of Lia that says that Bayu rejected the claim first](pictures/decided-first.webp) | ![Phone of Lia that says that no answer came and offers to send the approval again](pictures/lost.webp) |
+| The screen offers no button, and the server refuses a request that goes around it. | The first stored decision is final. | Sending again counts once. |
+
+**All screens on the canvas,** with two of them in the dark theme.
+
+![Team expenses studio with eight phone screens on the canvas and arrows between them](pictures/canvas.webp)
+
+The pictures were taken on 25 December 2026 in hosted Chromium, from commit [`f199bb8`](https://github.com/href0/karsa/tree/f199bb8/examples/expenses). They show invented people and amounts and do not change when the example does. Select one to see it in full size.
+
 ## Try it
 
 Open [the prototype](blueprint/index.html) from disk or from the [gallery](../README.md), inside a full checkout. No installation or network access is needed. Switch to **Prototype**.

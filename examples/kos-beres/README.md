@@ -23,6 +23,35 @@ What to know before you judge it:
 
 For this folder the links to the toolkit were changed, the setup files of the agents were left out, and the prototype starts with the changed estimate. This page and `check.mjs` are new. Nothing else was edited.
 
+## What it looks like
+
+**An approval that no longer fits.** Wati pressed **Setujui Rp750.000** after Sari had raised the estimate. The mock answers 409, and Wati reads the new amount before deciding again.
+
+![Kos Beres prototype with four phones. The owner reads that the report has just changed and that the estimate is Rp900.000 now](pictures/changed-estimate.webp)
+
+**One repair, four people.**
+
+| 1. Rani reports | 2. Sari picks a technician | 3. Wati decides |
+|---|---|---|
+| ![Tenant phone with a photo of a dripping tap and the text of the report](pictures/report.webp) | ![Manager phone with two technicians, Anton chosen, and an estimate of Rp750.000](pictures/technician.webp) | ![Owner phone with the report, the estimate of Rp750.000 and buttons to approve or refuse](pictures/cost.webp) |
+| A photo and one sentence. | Above Rp500.000 the owner has to agree. | Refusing needs a reason. |
+
+| 4. Anton repairs | 5. Rani confirms | The answer got lost |
+|---|---|---|
+| ![Technician phone with the report and a field for what was done](pictures/work.webp) | ![Tenant phone that asks whether the repair is good](pictures/confirm.webp) | ![Tenant phone that says that no answer came and offers to send the report again](pictures/lost.webp) |
+| Anton says what was done. | Only the tenant can say that it is fixed. | Sending again does not make a second report. |
+
+| Sari's list | Dark theme |
+|---|---|
+| ![Manager phone with three reports, two of them waiting for a technician](pictures/list.webp) | ![The list of the manager in the dark theme](pictures/list-dark.webp) |
+| What waits for Sari stands on top. The third drawing is wrong: it shows the tap for a cupboard door. | Same tokens, second theme. |
+
+**All screens on the canvas,** as the agent placed them.
+
+![Kos Beres studio with nine phone screens on the canvas and arrows between them](pictures/canvas.webp)
+
+The pictures were taken on 25 December 2026 in hosted Chromium, from commit [`f199bb8`](https://github.com/href0/karsa/tree/f199bb8/examples/kos-beres). They show revision 1 with invented people, houses and amounts and do not change when the example does. Select one to see it in full size.
+
 ## Try it
 
 Open `blueprint/index.html` from disk and switch to **Prototipe**. No installation or network access is needed.
