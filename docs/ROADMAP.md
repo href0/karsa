@@ -10,7 +10,7 @@
 | 0.4 Contracts | Generated clients, schema validation and version checks | One client runs against mock and provider |
 | 0.5 Traceability | Impact report, orphan detection and portable agent setup | An intentionally broken link fails review |
 | 0.6 Handoff | Independent work packages | Two agents integrate a feature from the same revision |
-| 0.8 Gallery | More reference applications, component states and accessibility of the Raka studio | Searchable examples with reproducible scenarios |
+| 0.8 Gallery | More reference applications, component states and accessibility of the shared studio | Searchable examples with reproducible scenarios |
 | 0.9 Hardening | Compatibility and regression suite | Documented upgrade rehearsal |
 | 1.0 Stable | Versioned interfaces and contributor support | Reviewed release checklist |
 
