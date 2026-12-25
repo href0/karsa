@@ -16,20 +16,20 @@ Arah terpilih (sementara): papan jadwal. Pembanding: daftar pesanan.
 
 ## Komponen
 
-| ID | Nama | Keadaan | Aturan pakai |
-|---|---|---|---|
-| CMP-01 | Tombol | Normal, Diarahkan, Fokus, Ditekan, Nonaktif, Memproses | Satu tombol utama per layar. Teksnya menyebut hasil, bukan sekadar “OK”. |
-| CMP-02 | Kolom isian | Normal, Diarahkan, Fokus, Salah, Nonaktif | Label selalu terlihat. Kesalahan ditulis di bawah kolomnya beserta selisihnya. |
-| CMP-03 | Penambah jumlah | Normal, Di batas bawah, Di batas atas | Berhenti di sisa unit untuk tanggal terpilih, jadi permintaan mustahil tidak bisa disusun. |
-| CMP-04 | Kalender dua minggu | Rentang terpilih, Menunggu hari kembali, Kosong | Ketuk hari ambil, lalu hari kembali. Hari yang lewat dicoret dan tidak bisa dipilih. |
-| CMP-05 | Baris alat | Tersedia, Sisa 1, Habis | Sisa unit ditulis dengan kata, bukan hanya warna. Alat yang habis tetap terlihat. |
-| CMP-06 | Batang sewa | Belum bayar, Dipesan, Dibawa, Terlambat, Kembali, Menunggu cek jaminan | Satu batang per unit. Bentuk, garis, dan nama membedakan status, tidak hanya warnanya. |
-| CMP-07 | Lencana status | Dipesan, Dibawa, Terlambat, Kembali, Belum bayar, Jaminan ditahan, Jaminan selesai | Alat memakai ikon paket, uang memakai ikon perisai. Keduanya selalu tampil terpisah. |
-| CMP-08 | Rincian biaya | Sebelum dibayar, Setelah potongan | Setiap potongan punya barisnya sendiri. Angka terakhir adalah yang berpindah tangan. |
-| CMP-09 | Daftar periksa unit | Belum dicek, Diarahkan, Sudah dicek, Terkunci | Dicentang per unit fisik. Kelengkapan yang harus dilihat ditulis di barisnya. |
-| CMP-10 | Pesan pemulihan | Ditolak, Koneksi putus, Bentrok, Kosong | Menyebut apa yang terjadi, apa yang tidak berubah, dan langkah berikutnya. |
-| CMP-11 | Tiket ambil | Normal | Kode, tanggal, dan jumlah uang terbaca dari seberang meja konter. |
-| CMP-12 | Baris pekerjaan | Normal, Diarahkan, Terpilih | Diurutkan menurut hari. Yang terlambat selalu paling atas. |
+| ID | Nama | Kelompok | Varian | Ukuran | Keadaan | Aturan pakai |
+|---|---|---|---|---|---|---|
+| CMP-01 | Tombol | Aksi dan isian | Utama, Kedua, Teks | Biasa, Selebar panel | Normal, Diarahkan, Fokus, Ditekan, Nonaktif, Memproses | Satu tombol utama per layar. Teksnya menyebut hasil, bukan sekadar “OK”. |
+| CMP-02 | Kolom isian | Aksi dan isian | – | – | Normal, Diarahkan, Fokus, Salah, Nonaktif | Label selalu terlihat. Kesalahan ditulis di bawah kolomnya beserta selisihnya. |
+| CMP-03 | Penambah jumlah | Aksi dan isian | – | Konter, Ponsel | Normal, Di batas bawah, Di batas atas | Berhenti di sisa unit untuk tanggal terpilih, jadi permintaan mustahil tidak bisa disusun. |
+| CMP-04 | Kalender dua minggu | Aksi dan isian | – | – | Rentang terpilih, Menunggu hari kembali, Kosong | Ketuk hari ambil, lalu hari kembali. Hari yang lewat dicoret dan tidak bisa dipilih. |
+| CMP-05 | Baris alat | Alat dan pesanan | – | Biasa, Ringkas | Tersedia, Sisa 1, Habis | Sisa unit ditulis dengan kata, bukan hanya warna. Alat yang habis tetap terlihat. |
+| CMP-06 | Batang sewa | Alat dan pesanan | – | – | Belum bayar, Dipesan, Dibawa, Terlambat, Kembali, Menunggu cek jaminan | Satu batang per unit. Bentuk, garis, dan nama membedakan status, tidak hanya warnanya. |
+| CMP-07 | Lencana status | Status dan pesan | – | – | Dipesan, Dibawa, Terlambat, Kembali, Belum bayar, Jaminan ditahan, Jaminan selesai | Alat memakai ikon paket, uang memakai ikon perisai. Keduanya selalu tampil terpisah. |
+| CMP-08 | Rincian biaya | Uang dan tiket | – | Besar, Ringkas | Sebelum dibayar, Setelah potongan | Setiap potongan punya barisnya sendiri. Angka terakhir adalah yang berpindah tangan. |
+| CMP-09 | Daftar periksa unit | Alat dan pesanan | – | – | Belum dicek, Diarahkan, Sudah dicek, Terkunci | Dicentang per unit fisik. Kelengkapan yang harus dilihat ditulis di barisnya. |
+| CMP-10 | Pesan pemulihan | Status dan pesan | – | – | Ditolak, Koneksi putus, Bentrok, Kosong | Menyebut apa yang terjadi, apa yang tidak berubah, dan langkah berikutnya. |
+| CMP-11 | Tiket ambil | Uang dan tiket | – | – | Normal | Kode, tanggal, dan jumlah uang terbaca dari seberang meja konter. |
+| CMP-12 | Baris pekerjaan | Alat dan pesanan | – | – | Normal, Diarahkan, Terpilih | Diurutkan menurut hari. Yang terlambat selalu paling atas. |
 
 Nilai warna dan ukuran ada di tokens.json.
 

@@ -10,7 +10,9 @@ const STUDIO_TEXT = {
     tokens: "Token desain", tokensLead: "Ubah satu nilai, dan semua layar di kanvas ikut berubah. Klik komponen untuk melihat tokennya saja.", sizes: "Ukuran", colors: (dark) => `Warna, tema ${dark ? "gelap" : "terang"}`,
     colorOf: "Warna", codeOf: "Kode warna", decimal: ",", weak: (min) => `, kurang dari ${min}`, clear: ", terbaca", enough: (min) => `, memenuhi ${min}`, undo: "Urungkan", reset: "Kembalikan", copyTokens: "Salin JSON", tokensCopied: "Token yang berubah",
     light: "Terang", dark: "Gelap", pair: "Pasangan warna", pairOf: (a, b) => `${a} dengan ${b}`, target: "Target", result: "Hasil", ratiosLow: (n, all) => `${n} dari ${all} pasangan warna di bawah targetnya.`, ratiosOk: (n) => `Semua ${n} pasangan warna memenuhi targetnya masing-masing.`,
-    before: "Sebelum", after: "Sesudah", states: "Keadaan", tokensUsed: "Token yang dipakai", usedAt: (n) => `Dipakai ${n} kali di`, boundTo: "Terikat aturan",
+    before: "Sebelum", after: "Sesudah", states: "Keadaan", variants: "Varian", family: "Kelompok", noFamily: "Belum dikelompokkan",
+    trial: { open: "Coba", title: (id, t) => `Coba ${id} ${t}`, example: "Contoh yang bisa dicoba", reset: "Ulangi dari awal", lead: "Contoh ini memakai data sendiri. Prototipe dan papan di kanvas tidak berubah.", still: "Komponen ini hanya menampilkan informasi. Pilih keadaan lain untuk membandingkan.", asked: (x) => `Di produk, tombol ini meminta ${x}. Di sini tidak ada yang dijalankan.`, pressed: "Ditekan. Di sini tidak ada yang dijalankan." },
+    tokensUsed: "Token yang dipakai", usedAt: (n) => `Dipakai ${n} kali di`, boundTo: "Terikat aturan",
     playHere: "Putar dari sini", impact: "Lihat dampak", impactOf: "Dampak", impactAll: "Tampilkan semua yang terdampak", impactClose: "Tutup dan kembali ke tampilan semula",
     miss: {
       title: "Hubungan yang hilang", head: "Tidak terhubung", why: "Alasan", nothing: "tidak ada yang terhubung", more: (n) => `${n} alasan lain ada di inspektor.`,
@@ -38,7 +40,9 @@ const STUDIO_TEXT = {
     tokens: "Design tokens", tokensLead: "Change one value and every screen on the canvas follows. Click a component to see only its tokens.", sizes: "Sizes", colors: (dark) => `Colors, ${dark ? "dark" : "light"} theme`,
     colorOf: "Color", codeOf: "Color code", decimal: ".", weak: (min) => `, below ${min}`, clear: ", readable", enough: (min) => `, meets ${min}`, undo: "Undo", reset: "Reset", copyTokens: "Copy JSON", tokensCopied: "Changed tokens",
     light: "Light", dark: "Dark", pair: "Color pair", pairOf: (a, b) => `${a} with ${b}`, target: "Target", result: "Result", ratiosLow: (n, all) => `${n} of ${all} color pairs ${n === 1 ? "is" : "are"} below target.`, ratiosOk: (n) => `${n === 1 ? "The only color pair meets its" : `All ${n} color pairs meet their own`} target.`,
-    before: "Before", after: "After", states: "States", tokensUsed: "Tokens used", usedAt: (n) => `Used ${n} times in`, boundTo: "Bound to rules",
+    before: "Before", after: "After", states: "States", variants: "Variants", family: "Family", noFamily: "Not grouped",
+    trial: { open: "Try it", title: (id, t) => `Try ${id} ${t}`, example: "Example to try", reset: "Start over", lead: "This example has its own data. The prototype and the boards on the canvas do not change.", still: "This component only shows information. Choose another state to compare.", asked: (x) => `In the product this control asks for ${x}. Nothing runs here.`, pressed: "Pressed. Nothing runs here." },
+    tokensUsed: "Tokens used", usedAt: (n) => `Used ${n} times in`, boundTo: "Bound to rules",
     playHere: "Play from here", impact: "Show impact", impactOf: "Impact of", impactAll: "Show everything affected", impactClose: "Close and return to the previous view",
     miss: {
       title: "Missing links", head: "Not linked", why: "Reason", nothing: "nothing is linked", more: (n) => `The inspector gives ${n} more ${n === 1 ? "reason" : "reasons"}.`,

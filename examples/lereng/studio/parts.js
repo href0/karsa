@@ -28,6 +28,8 @@ function cal({ today, from, to, on = "" }) {
   });
   return `<div class="cal ${on}" data-c="CMP-04"><div class="ch" aria-hidden="true">${[1, 2, 3, 4, 5, 6, 0].map((w) => `<span>${DAYS[w]}</span>`).join("")}</div><div class="cg">${cells.join("")}</div></div>`;
 }
+/* The first day starts a range, the next later day ends it. */
+function pickRange(s, d) { if (!s.from || s.to || day(d) <= day(s.from)) { s.from = d; s.to = null; } else s.to = d; }
 const left = (n) => (n === 0 ? '<span class="lf none">Habis</span>' : n === 1 ? '<span class="lf one">Sisa 1</span>' : `<span class="lf">Sisa ${n}</span>`);
 const TINT = { T4: "t1", T2: "t2", CR: "t3", SB: "t2", SM: "t1", LK: "t3" };
 const thumb = (id) => `<span class="th ${TINT[id]}">${art(id)}</span>`;
