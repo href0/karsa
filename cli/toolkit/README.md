@@ -17,6 +17,17 @@ Start with a hero. [Oracle](../../skills/karsa-oracle/SKILL.md) scopes an idea a
 3. Before changing a rule, list what it touches. Keep IDs stable.
 4. Run the checks below and report what they say.
 
+### Without skill discovery
+
+For any other agent, a chat with access to the files, or an agent that does not know the skill names:
+
+1. Ask it to read `AGENTS.md`, then this file.
+2. Name the file instead of the skill: "Read `skills/karsa-oracle/SKILL.md` and follow it. Scope a booking tool for two rooms." Links in that file start at its own folder.
+3. Go on with the skill for the next file. [The starter pack](../../templates/README.md#who-writes-what) lists which skill writes which file.
+4. End with `skills/karsa-handoff/SKILL.md`, and start the next session with the same file and the words "resume from `spec/HANDOFF.md`".
+
+You can do the same steps yourself. They are plain Markdown. [Agent support](../../docs/AGENT_SUPPORT.md) lists what was tested with which agent.
+
 ## Commands
 
 Run them from the project folder. Node 20 or later is needed, and the last two need the packages of the second line.
@@ -41,7 +52,7 @@ Visual work can use UI UX Pro Max, which is not part of this copy. `python3 scri
 
 Run `init` again from a newer Karsa checkout. It replaces files here that nobody changed and leaves your own files alone. `manifest.json` records the version and a hash of every file. Commit it with the rest.
 
-To remove Karsa, delete this folder and the `karsa-*` folders in `.claude/skills/` and `.agents/skills/`. The canvas in `blueprint/` needs this folder.
+To take Karsa out, run `remove` from a Karsa checkout, first with `--dry-run`: `node <checkout>/cli remove .` It deletes only files that the manifest lists and nobody changed. Your own files and skills stay. The canvas in `blueprint/` needs this folder and stops working. Do not delete `karsa-*` folders by pattern, because a skill of your own can have such a name. See [the command line](../../docs/CLI.md#remove).
 
 ## License
 

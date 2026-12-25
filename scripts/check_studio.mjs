@@ -120,6 +120,42 @@ for (const [name, index] of [["lereng", at("examples/lereng/studio/index.html")]
   p.press("try:CMP-10"); p.use("tryBox", { act: "retry" }); assert.match(p.markup("tryAct"), /<code>retry<\/code>/);
 }
 
+// Token edits: a copy of the changes, put into the project's own tokens, draws what the preview showed. A value that is no color changes nothing, and undo and reset go back.
+{
+  const same = (a, b) => assert.equal(a.toLowerCase(), b.toLowerCase()), rantang = readFiles(at("examples/rantang")), source = readFileSync(at("examples/lereng/studio/tokens.js"), "utf8");
+  const merge = (all, changes) => { const out = structuredClone(all); for (const g of ["color", "dimension"]) for (const [k, v] of Object.entries(changes[g] || {})) out[g][k] = { ...out[g][k], ...v }; return out; };
+  const projects = [
+    ["lereng", at("examples/lereng/studio/index.html"), "accent.now", "accent.on", (x) => ({ "tokens.js": `const TOKENS = ${JSON.stringify(merge(new Function(`${source};return TOKENS`)(), x))};` })],
+    ["rantang", at("examples/rantang/blueprint/index.html"), "action.primary", "action.on", (x) => ({ "data.js": dataFile({ ...rantang, "tokens.json": JSON.stringify(merge(JSON.parse(rantang["tokens.json"]), x)) }) })],
+  ];
+  for (const [name, index, color, on, apply] of projects) {
+    const p = openPage(index), type = (t, value, kind = "text") => { p.use("insp", { t, value, kind }, "input"); p.use("insp", { t, value, kind }, "change"); p.settle(); }, look = () => p.text("tok"), start = look();
+    p.press(`open:tok:${color}`);
+    const own = JSON.parse(p.Studio.project().files["tokens.json"]()), copyNow = async () => { p.press("copytok"); await new Promise(setImmediate); return JSON.parse(p.copied.at(-1)); };
+    for (const bad of ["", "red", "#12345", "#1234567", "#GG0000", "<b>", "url(x)"]) { type(`hex:${color}`, bad); assert.equal(look(), start, `${name}: ${JSON.stringify(bad)} is taken as a color`); }
+    assert.deepEqual(plain(p.Studio.tokenChanges()), {});
+    type(`hex:${color}`, "#0a7a3c"); const one = look(); assert.notEqual(one, start);
+    type("radius.control", "3", "range"); type("hex:surface.page", "#fffbea");
+    const doc = await copyNow(), dark = own.color[color].dark;
+    assert.deepEqual(doc.color[color], { ...own.color[color], light: "#0A7A3C", dark }, `${name}: the copy is not an entry of tokens.json`);
+    assert.deepEqual(doc.dimension, { "radius.control": { ...own.dimension["radius.control"], value: 3 } });
+    assert.deepEqual(Object.keys(doc.color).sort(), [color, "surface.page"].sort(), `${name}: the copy holds more than what changed`);
+    same(openPage(index, apply(doc)).text("tok"), look());
+    type("radius.control", "999", "range"); assert.ok(!p.Studio.tokenChanges().dimension, `${name}: the copy holds a size outside its limits`); p.press("undo");
+    p.press("undo"); p.press("undo"); assert.equal(look(), one, `${name}: undo does not go back`);
+    p.press("reset"); assert.equal(look(), start, `${name}: reset does not restore the tokens`); assert.deepEqual(plain(p.Studio.tokenChanges()), {});
+    p.press("undo"); assert.equal(look(), one, `${name}: a reset cannot be undone`);
+
+    // A pair below its target is named in the copy, for the theme that was edited.
+    p.press("reset"); type(`hex:${color}`, own.color[on].light); const low = await copyNow();
+    assert.ok(low.belowTarget.some((x) => x.pair.join() === (name === "lereng" ? [color, on] : [on, color]).join() && x.theme === "light" && x.ratio === 1 && x.target === 4.5), `${name}: the copy hides a pair below its target`);
+    assert.ok(low.belowTarget.every((x) => x.theme === "light")); assert.match(p.text("say"), /belowTarget/); assert.match(p.markup("insp"), /class="k-low"/);
+    if (name === "rantang") assert.equal(openPage(index, apply(low)).Studio.project().problems.length, low.belowTarget.length, "the build and the copy disagree about pairs below their target");
+    p.refuse(); p.press("copytok"); await new Promise(setImmediate); assert.match(p.markup("dlg"), /&quot;belowTarget&quot;/, `${name}: a refused copy shows nothing`);
+    p.press("file:PRD.md"); assert.doesNotMatch(p.markup("dlg"), /&quot;belowTarget&quot;/);
+  }
+}
+
 // Families, variants and sizes come from the component table. A project without them keeps one plain list, and a table that promises more than is drawn is an open point.
 {
   const scripts = Object.fromEntries(["icons", "text", "studio", "spec"].map((f) => [`../studio/${f}.js`, text("studio", `${f}.js`)]));
@@ -198,4 +234,4 @@ try {
   assert.ok(Object.values(next.Studio.project().boards).some((b) => b.html().includes('to <span class="k-id" data-id="BR-01">BR-01</span> and')), "an ID in backticks is not linked");
   assert.ok(!build(fresh, { check: true }).open.some((x) => /out of date/.test(x)));
 } finally { rmSync(fresh, { recursive: true, force: true }); }
-console.log(`Studio: ${compared} IDs of ${Object.keys(pages).length} examples linked as in trace.mjs, ${code.length} files, ${shape(words.en).length} words in two languages and a new project verified, ${tried} examples tried without changing a scenario`);
+console.log(`Studio: ${compared} IDs of ${Object.keys(pages).length} examples linked as in trace.mjs, ${code.length} files, ${shape(words.en).length} words in two languages and a new project verified, token edits of 2 examples copied and applied, ${tried} examples tried without changing a scenario`);

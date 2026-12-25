@@ -14,12 +14,15 @@ export const TOOL = new Function(`${read("studio/text.js")};return STUDIO_TOOL`)
 export const VERSION = JSON.parse(read("cli/package.json")).version;
 export const HOME = TOOL.prefix; // folder of the toolkit inside a project
 export const MANIFEST = `${HOME}/manifest.json`;
+/** An expected reason to stop. `code` names a sentence in text.mjs. */
+export class Stop extends Error { constructor(code, detail = "") { super(`${code} ${detail}`); this.code = code; this.detail = detail; } }
+
 const ONLINE = "https://github.com/href0/karsa";
 
 const COPIED = ["LICENSE", "docs/CLIENT.md", "docs/CONTRACTS.md", "docs/DESIGN_INTELLIGENCE.md", "docs/PROVIDER_TESTS.md", "docs/TRACEABILITY.md", "docs/UPSTREAM.md", "licenses/ui-ux-pro-max-MIT.txt", "rules", "scripts/check_agent_links.py", "scripts/uipro.py", "skills", "studio", "templates", "tools/client", "tools/contract", "tools/provider", "tools/trace", "tools/uipro"];
 const SKIPPED = /^(\..*|node_modules|__pycache__|test\.mjs)$/;
 const NOT_A_STARTER = ["README.md", "LICENSE", "COMPONENTS.md"]; // COMPONENTS.md is for an interface that exists already, and repeats the IDs of DESIGN.md. client/ is the runtime that tools/client writes into a client
-const AGENTS = [".agents/skills", ".claude/skills"];
+export const AGENTS = [".agents/skills", ".claude/skills"];
 
 /** Hash of a file. Line endings do not count, because Git may change them in a checkout. */
 export function digest(data) {
@@ -29,16 +32,19 @@ export function digest(data) {
 
 /**
  * What Git knows about this checkout, or null for a copy without its own history, such as a downloaded archive.
+ * A checkout that Git cannot or will not read stops the run, because nothing would tell its ignored files apart.
  * `files` leaves out what Git ignores. `changes` are files that the commit does not hold, whatever the user's settings hide.
  */
 function history() {
+  if (!existsSync(join(ROOT, ".git"))) return null;
   const { GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE, ...env } = process.env; // set inside a Git hook, for another repository
-  const git = (...args) => execFileSync("git", ["-C", ROOT, ...args], { encoding: "utf8", env, maxBuffer: 1e8, stdio: ["ignore", "pipe", "ignore"] }), list = (...args) => git(...args, "--", "cli", ...COPIED).split("\0").filter(Boolean);
+  const git = (...args) => execFileSync("git", ["-C", ROOT, ...args], { encoding: "utf8", env, maxBuffer: 1e8, stdio: ["ignore", "pipe", "pipe"] }), list = (...args) => git(...args, "--", "cli", ...COPIED).split("\0").filter(Boolean);
   try {
-    if (realpathSync(git("rev-parse", "--show-toplevel").trim()) !== ROOT) return null;
+    const top = realpathSync(git("rev-parse", "--show-toplevel").trim());
+    if (top !== ROOT) throw new Error(`It reads ${top} instead.`);
     const changes = list("status", "--porcelain", "-z", "--no-renames", "--untracked-files=all").map((line) => line.slice(3)).sort();
     return { files: new Set(list("ls-files", "-z", "-co", "--exclude-standard")), changes, revision: git("rev-parse", "HEAD").trim() + (changes.length ? "-dirty" : "") };
-  } catch { return null; }
+  } catch (e) { throw new Stop("noGit", (e.stderr || e.message).trim()); }
 }
 
 /** Files below a path of the checkout, without generated ones, without what Git ignores and without skills of others. */
@@ -48,7 +54,7 @@ function walk(path, known) {
     if (/[\\\p{Cc}]/u.test(path)) throw new Error(`${JSON.stringify(path)} has a name that not every system can store`);
     return [path];
   }
-  return readdirSync(join(ROOT, path), { withFileTypes: true }).filter((e) => !SKIPPED.test(e.name) && !(path === "skills" && e.isDirectory() && !e.name.startsWith(`${TOOL.prefix}-`)))
+  return readdirSync(join(ROOT, path), { withFileTypes: true }).filter((e) => !SKIPPED.test(e.name) && !(known && e.isSymbolicLink() && !known.has(`${path}/${e.name}`)) && !(path === "skills" && e.isDirectory() && !e.name.startsWith(`${TOOL.prefix}-`)))
     .flatMap((e) => { if (e.isSymbolicLink()) throw new Error(`${path}/${e.name} is a link and cannot be copied`); return walk(`${path}/${e.name}`, known); }).sort();
 }
 
