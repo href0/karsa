@@ -41,6 +41,10 @@
       outline: var(--focus-width) solid var(--focus-ring);
       outline-offset: var(--focus-offset);
     }
+    ::placeholder {
+      color: var(--text-muted);
+      opacity: 1;
+    }
     /* Studio controls take the studio roles, so product colors never reach them. */
     header,
     .dock,
@@ -301,6 +305,10 @@
     h2,
     p {
       margin: 0;
+    }
+    h1,
+    h2 {
+      font-weight: var(--weight-strong);
     }
     h1 {
       font-size: var(--type-title);
@@ -569,11 +577,11 @@
     }
     .swatch {
       flex: 1;
+      align-self: start;
       font-size: var(--type-caption);
-      overflow-wrap: anywhere;
     }
     .swatch div {
-      height: 48px;
+      height: 40px;
       margin-bottom: var(--space-inline);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-control);
@@ -1138,8 +1146,9 @@ ${role === 0 && o.s === 1 ? "<small>Staf gudang atau pemilik dapat menandai pesa
                 btn("panels-top-left", "Coba dialog", "sample()"),
             ) +
             panel("Item keranjang", lines([1, 2, 0, 0, 0, 0]))
-          : panel(
-              "Warna · tema " + themeNames[theme],
+          : '<div class="panel stack"><div class="row"><h2>Warna · tema ' +
+            themeNames[theme] +
+            `</h2>${gap}<button id="reset" onclick="setTheme()">${ic("rotate-ccw")}Tema bawaan</button></div>` +
               [
                 ["surface.page", "text.default", "border.control", "action.primary", "selected.bg", "focus.ring"],
                 ["studio.canvas", "studio.text", "studio.border", "studio.accent", "studio.accent.soft", "studio.focus"],
@@ -1149,14 +1158,13 @@ ${role === 0 && o.s === 1 ? "<small>Staf gudang atau pemilik dapat menandai pesa
                     roles
                       .map(
                         (n) =>
-                          `<div class="swatch"><div style="background:var(--${n.replaceAll(".", "-")})"></div>${n}<br>${TOKENS.colors[n][theme]}</div>`,
+                          `<div class="swatch"><div style="background:var(--${n.replaceAll(".", "-")})"></div>${n.replaceAll(".", ".<wbr>")}<br>${TOKENS.colors[n][theme]}</div>`,
                       )
                       .join(""),
                   ),
                 )
                 .join("") +
-                `<button id="reset" onclick="setTheme()">${ic("rotate-ccw")}Kembalikan tema bawaan</button>`,
-            ) +
+            "</div>" +
             panel(
               "Tipografi · " + TOKENS.font.family,
               Object.entries(TOKENS.font.size)
