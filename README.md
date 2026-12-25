@@ -10,7 +10,7 @@ Karsa is a repository of instructions, reusable specifications and worked exampl
 
 Karsa builds on [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) by **Next Level Builder** for visual direction, typography, color and interaction guidance. Karsa adds component review, interactive prototypes and a shared specification for frontend, backend and QA. Read the [vision](docs/VISION.md), [references](docs/REFERENCES.md) and [decisions](docs/DECISIONS.md).
 
-UI UX Pro Max is distributed under the [MIT license](licenses/ui-ux-pro-max-MIT.txt), copyright (c) 2024 Next Level Builder. See [third-party notices](THIRD_PARTY_NOTICES.md) for attribution and licensing boundaries. Karsa's own license is pending an owner decision.
+UI UX Pro Max is distributed under the [MIT license](licenses/ui-ux-pro-max-MIT.txt), copyright (c) 2024 Next Level Builder. See [third-party notices](THIRD_PARTY_NOTICES.md) for attribution and licensing boundaries.
 
 ## Codex and Claude Code
 
@@ -71,4 +71,8 @@ In another shell run `curl -H 'X-Demo-Role: cashier' http://127.0.0.1:4010/order
 
 [Product requirements](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) · [Design principles](docs/DESIGN.md) · [Review rules](rules/README.md) · [Session handoff](docs/HANDOFF.md)
 
-Third-party notices for the embedded font and icons live alongside the [studio](examples/raka-pos/studio/).
+## License
+
+Karsa is released under the [MIT license](LICENSE). Files in [templates](templates/) use [MIT-0](templates/LICENSE), so you can copy and change them without keeping a notice. Karsa's license puts no conditions on what you write with the skills, unless you copy a substantial part of Karsa's own MIT files into it.
+
+Bundled fonts and icons keep their own licenses. See [third-party notices](THIRD_PARTY_NOTICES.md) and [what each license covers](docs/LICENSING.md).
