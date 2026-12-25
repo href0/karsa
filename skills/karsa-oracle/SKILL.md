@@ -1,9 +1,13 @@
 ---
 name: karsa-oracle
-description: Use when explicitly asked for the Oracle specialist to explore product uncertainty or revise a blueprint requirement. Use direct discovery or product skills for ordinary requests.
+description: Start here to scope a product idea or to write or revise requirements and business rules. Oracle picks karsa-discovery or karsa-product and follows it.
 ---
 
 # Oracle · Product decisions
+
+## Role
+
+In the [Dota 2 story](https://www.dota2.com/workshop/requirements/oracle) a king demands a promise of victory. Oracle says it could go either way. The king hears low risk and marches. This role exists so that nobody does the same with a product decision. Lay out what each open choice leads to, say what is not settled and leave the choice to its owner.
 
 ## Inputs
 

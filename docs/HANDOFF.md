@@ -5,22 +5,22 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 ## Specialist evaluation v3 · 2026-12-25
 
 - **Done** — [v3 protocol](trials/v3/PROTOCOL.md), key, inputs and harness pre-registered in 4753286. The [hosted Claude Code round](trials/v3/8b123bf/claude-code-hosted/README.md) ran 40 runs, five pairs per case, with eight blind reviewers.
-- **Result for that client only** — Oracle is at revise (O3 +1.8, O4 −0.3). Invoker is pending (I3 +1.4, I4 +0.2). There were no critical errors and no token overhead. Direct skills stay the defaults. Do not compare with [v2](trials/v2/8b123bf/README.md), because the cases and the model changed.
+- **Result for that client only** — Oracle is at revise (O3 +1.8, O4 −0.3). Invoker is pending (I3 +1.4, I4 +0.2). There were no critical errors and no token overhead. Do not compare with [v2](trials/v2/8b123bf/README.md), because the cases and the model changed.
 - **Revised since** — The checks that made the specialists score higher moved into [karsa-product](../skills/karsa-product/SKILL.md) and [karsa-showcase](../skills/karsa-showcase/SKILL.md) in e7ca9e1. The [v4 test](trials/v4/RESULTS.md) on new cases found karsa-product improved (+2.1 of 18) and karsa-showcase not shown (+0.2, little room). After the revision neither specialist added a visible gain.
-- **Decision** — #33 removed the Oracle and Invoker entry points on 2026-12-25. The owner then clarified that lore-based roles are the product concept, so both are restored as optional entry points. See ADR-009 in the [decision log](DECISIONS.md). The evidence in docs/trials and the revised direct skills stay.
+- **Decision** — #33 removed Oracle and Invoker on 2026-12-25. The owner then clarified that lore-based roles are the product concept. Both are restored in #35 and are the entry points for discovery, product, design-system and showcase work, with those four skills behind them. See ADR-009 in the [decision log](DECISIONS.md).
 - **Still open** — Native Claude Code and native Codex are untested, and the owner chose hosted runs only. The visual procedure has no offline exception for its npm version check. No browser evidence. No merge or rebrand.
-- **Next** — #33 is merged. Continue the studio track with #2. [Native steps](trials/v3/NATIVE.md) stay available.
+- **Next** — The other eight heroes in the [ownership map](SPECIALISTS.md) stay a map until the owner asks for one. [Native steps](trials/v3/NATIVE.md) stay available.
 
 ## Blueprint and specialist pilots · 2026-12-25
 
-Karsa remains the working name. Branding exploration is paused and does not block delivery. See [role pilots](https://github.com/href0/karsa/issues/24) for the optional specialist work. Keep the direct functional skills available. The blueprint ends at a reviewed handoff for parallel client and service work.
+Karsa remains the working name. Branding exploration is paused and does not block delivery. See [role pilots](https://github.com/href0/karsa/issues/24) for the role work. Keep the functional skills callable by name. The blueprint ends at a reviewed handoff for parallel client and service work.
 
 ## Target blueprint checkpoint · 2026-12-25
 
 - **Done** — [Lereng](../examples/lereng/README.md) is stored as the approved target with its own specification and check. See ADR-007 and ADR-008 in the [decision log](DECISIONS.md).
 - **Design source** — UI UX Pro Max 2.15.0 matched npm latest. The comparison is recorded in [the Lereng design notes](../examples/lereng/spec/DESIGN.md).
 - **Still open** — Screen readers, real touch devices, Safari and Firefox. See [the plan](PLAN.md) for the two reusable studio follow-ups.
-- **Next** — See the studio inventory below. For specialist work start with #26.
+- **Next** — See the studio inventory below. Role work is tracked in #24.
 
 ## Studio canvas · #5 · 2026-12-25
 
