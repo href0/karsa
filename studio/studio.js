@@ -316,6 +316,8 @@ const Studio = (() => {
     $("ov").innerHTML = out.join("");
   }
   const boardId = (k) => X.boards[k].ref || X.boards[k].id;
+  /* Components follow rules, so they light up for a rule and for a requirement with that rule. */
+  const boundTo = (id) => (["req", "br"].includes(kindOf(id)) ? Object.keys(X.components).filter((c) => (X.components[c].rules || []).some((b) => impact(id).br.includes(b))).sort() : []);
   const usedAt = (id) => [...Wd.querySelectorAll(`.k-bw.t-scr [data-c="${id}"]`)].map((n) => n.closest(".k-bw").dataset.b).filter((b) => !X.boards[b].ref);
   const words = (html) => html.replace(/<[^>]+>/g, ""); // the text of trusted markup, still escaped
   /* A filter remembers where the reader was: the middle of the view, zoom, selection and focused control. */
@@ -324,7 +326,12 @@ const Studio = (() => {
     const a = document.activeElement, box = a?.closest?.("#tree, #insp");
     S.back = { x: (V.clientWidth / 2 - cam.x) / cam.z, y: (V.clientHeight / 2 - cam.y) / cam.z, z: cam.z, sel: S.sel, key: a?.id === "find" ? "#find" : box && a.dataset.k ? `#${box.id} [data-k="${CSS.escape(a.dataset.k)}"]` : "" };
   }
-  function filter(id) { remember(); S.trace = id; markTrace(); drawInsp(); say($("imp").textContent); }
+  function filter(id) { remember(); S.trace = id; markTrace(); drawInsp(); say($("imp").textContent); reach(); }
+  /* Bring what is lit into view, but only if none of it is there yet. */
+  function reach() {
+    const lit = Object.keys(X.boards).filter((k) => !X.boards[k].trace && bw(k).classList.contains("hit")), x0 = -cam.x / cam.z, y0 = -cam.y / cam.z, w = V.clientWidth / cam.z, h = V.clientHeight / cam.z;
+    if (lit.length && !lit.some((k) => { const r = rect[k]; return r.x < x0 + w && r.x + r.w > x0 && r.y < y0 + h && r.y + r.h > y0; })) fitSel();
+  }
   function unfilter() {
     const b = S.back;
     select(b?.sel || null);
@@ -339,8 +346,7 @@ const Studio = (() => {
     Wd.classList.toggle("tr", on);
     $("imp").hidden = !on;
     if (!on) return boxes();
-    const id = S.trace, kind = kindOf(id), i = impact(id), set = new Set([...Object.values(i).flat(), ...near(id), ...(X.items[id]?.about || []), id]), br = ["req", "br"].includes(kind) ? i.br : [];
-    Object.keys(X.components).filter((c) => (X.components[c].rules || []).some((b) => br.includes(b))).forEach((c) => set.add(c));
+    const id = S.trace, kind = kindOf(id), set = new Set([...Object.values(impact(id)).flat(), ...near(id), ...(X.items[id]?.about || []), ...boundTo(id), id]);
     if (kind === "cmp") [...(X.components[id].rules || []), ...usedAt(id).map(boardId)].forEach((o) => set.add(o));
     Wd.querySelectorAll(".k-doc [data-id]").forEach((n) => n.classList.toggle("hit", set.has(n.dataset.id)));
     Object.entries(X.boards).forEach(([k, b]) => bw(k).classList.toggle("hit", set.has(boardId(k)) || (!b.kind && !!bw(k).querySelector("[data-id].hit")) || !!b.trace));
@@ -358,6 +364,7 @@ const Studio = (() => {
     const b = s?.k === "board" ? s.id : s?.k === "cmp" ? s.b : "";
     if (b) bw(b).classList.add("on");
     drawTree(); drawInsp(); boxes();
+    if (tr) reach();
     if (to && b) fly(rect[b]);
     if (s?.k === "board") try { history.replaceState(null, "", "#" + s.id); } catch (e) { /* some viewers forbid changing the address */ }
   }
@@ -508,7 +515,7 @@ const Studio = (() => {
     const i = impact(id), res = x.kind === "tc" && X.tests ? X.tests.results().find((r) => r.id === id) : null, title = x.label ? T.kinds[x.kind] || id : x.title;
     const tried = res ? `<section><h3>${T.lastResult}</h3><p>${res.pass ? T.passed : T.failed}</p></section>${kb(T.rerun, "rotate-ccw", "rerun", "ln")}` : "";
     const wait = (X.decisions || []).filter((o) => o.affects.includes(id)).map((o) => `<section><h3>${T.undecided}</h3><p>${o.question}</p>${o.until ? `<p class="m">${T.meanwhile}: ${o.until}</p>` : ""}</section>`).join("");
-    return [`${id} ${x.label ? "" : title}`.trim(), `<div class="k-in">${head(id, title, x.lead)}${fields(x)}${tried}${wait}${misses(id)}${related({ ...i, ...about(x) }, [x.kind])}${ids(T.kinds.oq, x.links || [])}</div>`];
+    return [`${id} ${x.label ? "" : title}`.trim(), `<div class="k-in">${head(id, title, x.lead)}${fields(x)}${tried}${wait}${misses(id)}${related({ ...i, ...about(x) }, [x.kind])}${ids(T.kinds.cmp, boundTo(id))}${ids(T.kinds.oq, x.links || [])}</div>`];
   }
   function pSec(k) {
     const s = X.sections[k];
