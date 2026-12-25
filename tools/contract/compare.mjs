@@ -2,8 +2,9 @@
 import { isDeepStrictEqual as same } from "node:util";
 
 const METHODS = ["get", "put", "post", "delete", "options", "head", "patch", "trace"];
-const TEXT = ["description", "summary", "title", "example", "examples", "externalDocs", "tags", "deprecated"];
-const NAMED = ["properties", "responses", "content", "headers", "schemas", "examples", "paths"]; // the keys below these are names, not keywords
+const TEXT = ["description", "summary", "title", "example", "examples", "externalDocs", "tags"];
+const SAFE = (key) => key === "deprecated" || (key.startsWith("x-") && key !== "x-unit"); // a change worth a version, never a break by itself
+const NAMED = ["properties", "responses", "content", "headers", "schemas", "examples", "paths", "parameters", "callbacks", "links", "variables", "encoding", "mapping", "scopes", "securitySchemes"]; // the keys below these are names, not keywords
 const DATA = ["example", "value", "enum", "default"]; // plain values, never schemas
 const LOWER = { minimum: -Infinity, minLength: 0, minItems: 0, minProperties: 0 };
 const UPPER = { maximum: Infinity, maxLength: Infinity, maxItems: Infinity, maxProperties: Infinity };
@@ -33,14 +34,35 @@ export function pointer(root, path) {
   }, root);
 }
 
-/** Every operation of a resolved contract with its inherited parameters and security. */
+/** Every operation of a resolved contract with everything it inherits from its path and the document. */
 export function operations(doc) {
   return Object.entries(doc.paths).flatMap(([path, item]) => METHODS.filter((method) => item[method]).map((method) => {
     const op = item[method];
     const parameters = {};
     for (const p of [...(item.parameters || []), ...(op.parameters || [])]) parameters[`${p.in} ${p.in === "header" ? p.name.toLowerCase() : p.name}`] = p;
-    return { key: `${method.toUpperCase()} ${path}`, id: op.operationId, parameters, body: op.requestBody, responses: op.responses, security: op.security ?? doc.security ?? [] };
+    const { operationId, requestBody, responses, security, servers, ...rest } = op;
+    return {
+      key: `${method.toUpperCase()} ${path}`, id: operationId, parameters, body: requestBody, responses,
+      security: signIn(security ?? doc.security ?? [], doc.components?.securitySchemes || {}),
+      servers: servers ?? item.servers ?? doc.servers ?? [{ url: "/" }],
+      rest: { ...Object.fromEntries(Object.entries(item).filter(([key]) => key.startsWith("x-"))), ...rest, parameters: undefined },
+    };
   }));
+}
+
+/** The accepted ways to sign in. Each is a list of schemes that are needed together, with the scheme itself instead of its name. */
+function signIn(requirements, schemes) {
+  return (requirements.length ? requirements : [{}]).map((ways) => Object.entries(ways).map(([name, scopes]) => {
+    const scheme = structuredClone(withoutText(schemes[name] ?? { undefined: name })), offered = {};
+    for (const [flow, f] of Object.entries(scheme.flows || {})) { offered[flow] = Object.keys(f.scopes || {}); delete f.scopes; }
+    return { scheme, scopes, offered };
+  }));
+}
+
+/** The path in front of every operation. The host is a deployment setting that a client configures. */
+function basePath({ url, variables = {} }) {
+  const filled = url.replace(/\{(\w+)\}/g, (all, name) => variables[name]?.default ?? all);
+  try { return new URL(filled, "http://host/").pathname.replace(/\/$/, "") || "/"; } catch { return filled; }
 }
 
 /** The error codes a 4xx, 5xx or default response documents: those of its examples and the schema's codes named in its description. */
@@ -55,30 +77,37 @@ function codes(status, response) {
   return [...found];
 }
 
+const extensions = (doc) => Object.fromEntries(Object.entries(doc).filter(([key]) => key.startsWith("x-")));
 const withoutText = (node, names = false) => {
   if (Array.isArray(node)) return node.map((item) => withoutText(item));
   if (!node || typeof node !== "object") return node;
   return Object.fromEntries(Object.entries(node).filter(([key]) => names || !TEXT.includes(key))
     .map(([key, value]) => [key, !names && DATA.includes(key) ? value : withoutText(value, !names && NAMED.includes(key))]));
 };
-const surface = (doc) => operations(doc).map((op) => [op.key, { ...withoutText(op), parameters: withoutText(op.parameters, true) }, Object.entries(op.responses).map(([status, r]) => [status, codes(status, r).sort()])]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+const surface = (doc) => operations(doc).map((op) => [op.key, { ...withoutText(op), parameters: withoutText(op.parameters, true) }, extensions(doc), Object.entries(op.responses).map(([status, r]) => [status, codes(status, r).sort()])]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
 
 /** Returns every change that can break a client written against `before`, and whether anything but text changed. */
 export function compare(before, after) {
   const breaking = [];
   const add = (rule, at, text) => breaking.push({ rule, at, text });
+  const others = (old, now, judged, at) => unjudged(old, now, judged, at, add);
   const next = new Map(operations(after).map((op) => [op.key, op]));
   for (const old of operations(before)) {
     const now = next.get(old.key);
     if (!now) { add("operation", old.key, "operation removed"); continue; }
     if (old.id !== now.id) add("operation", old.key, `operationId changed from ${old.id} to ${now.id}`);
-    if (!same(old.security, now.security)) add("operation", old.key, "security changed");
+    // What a client already sends must still be enough for one of the ways to sign in.
+    const enough = (way, had) => way.every((need) => had.some((h) => same(h.scheme, need.scheme) && need.scopes.every((scope) => h.scopes.includes(scope))));
+    if (!old.security.every((had) => now.security.some((way) => enough(way, had)))) add("operation", old.key, "sign-in changed");
+    const paths = now.servers.map(basePath);
+    for (const path of new Set(old.servers.map(basePath))) if (!paths.includes(path)) add("server", old.key, `server path changed from ${path} to ${paths.join(", ")}`);
+    others(old.rest, now.rest, [], old.key);
     for (const [name, p] of Object.entries(old.parameters)) {
       const q = now.parameters[name];
       if (!q) add("property", `${old.key} ${name}`, "parameter removed");
       else {
         if (q.required && !p.required) add("required", `${old.key} ${name}`, "parameter became required");
-        if (!same(withoutText({ ...p, schema: 0, required: 0, name: 0 }), withoutText({ ...q, schema: 0, required: 0, name: 0 }))) add("other", `${old.key} ${name}`, "serialization changed");
+        others(p, q, ["schema", "required", "name"], `${old.key} ${name}`);
         schema(p.schema || {}, q.schema || {}, "request", `${old.key} ${name}`, add);
       }
     }
@@ -94,8 +123,11 @@ export function compare(before, after) {
       for (const [name, h] of Object.entries(r.headers || {})) {
         const g = s.headers?.[name];
         if (!g || (h.required && !g.required)) add("property", `${at} header ${name}`, "header no longer guaranteed");
-        if (g) schema(h.schema || {}, g.schema || {}, "response", `${at} header ${name}`, add);
+        if (!g) continue;
+        others(h, g, ["schema", "required"], `${at} header ${name}`);
+        schema(h.schema || {}, g.schema || {}, "response", `${at} header ${name}`, add);
       }
+      others(r, s, ["headers", "content"], at);
       const listed = codes(status, r).length && codes(status, s).length; // then the documented codes decide, not the enum that all errors share
       content(listed ? withoutCodeEnum(r) : r, listed ? withoutCodeEnum(s) : s, "response", at, add);
     }
@@ -111,16 +143,25 @@ function withoutCodeEnum(response) {
   return copy;
 }
 
+/** Any difference that no rule judges is reported, so that a person decides. */
+function unjudged(old, now, judged, at, add) {
+  const [a, b] = [withoutText(old), withoutText(now)];
+  for (const key of new Set([...Object.keys(a), ...Object.keys(b)]))
+    if (!judged.includes(key) && !SAFE(key) && !same(a[key], b[key])) add("other", at, `${key} changed`);
+}
+
 function content(old, now, side, at, add) {
   for (const [type, media] of Object.entries(old.content || {})) {
-    if (!now.content?.[type]) add("type", at, `${type} removed`);
-    else schema(media.schema || {}, now.content[type].schema || {}, side, at, add);
+    if (!now.content?.[type]) { add("type", at, `${type} removed`); continue; }
+    unjudged(media, now.content[type], ["schema"], at, add);
+    schema(media.schema || {}, now.content[type].schema || {}, side, at, add);
   }
 }
 
 // A request may only become more permissive. A response may only promise the same or more.
-function schema(old, now, side, at, add) {
-  if (same(withoutText(old), withoutText(now))) return;
+function schema(before, after, side, at, add) {
+  const [old, now] = [withoutText(before), withoutText(after)];
+  if (same(old, now)) return;
   const request = side === "request";
   if (old.oneOf || old.anyOf || now.oneOf || now.anyOf) return variants(old, now, side, at, add);
   if (old.type !== now.type) return add("type", at, `type changed from ${old.type} to ${now.type}`);
@@ -137,8 +178,7 @@ function schema(old, now, side, at, add) {
     if (request ? change > 0 : change < 0) add("range", at, `${key} changed from ${old[key]} to ${now[key]}`);
   }
   for (const key of LIMITS) if (!same(old[key], now[key]) && (request ? key in now : key in old)) add("other", at, `${key} changed`);
-  for (const key of new Set([...Object.keys(old), ...Object.keys(now)]))
-    if (!HANDLED.includes(key) && !TEXT.includes(key) && !key.startsWith("x-") && !same(old[key], now[key])) add("other", at, `${key} changed`);
+  unjudged(old, now, HANDLED, at, add);
 
   const [a, b] = [old.properties || {}, now.properties || {}];
   const [had, has] = [old.required || [], now.required || []];

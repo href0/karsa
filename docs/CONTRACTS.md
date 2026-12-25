@@ -56,14 +56,23 @@ A request may only become more permissive. A response may only promise the same 
 | `date` | Breaking: a date becomes a timestamp, or the reverse | Same |
 | `type`, `range` | Breaking: another type or a tighter limit | Breaking: another type or a looser limit |
 | `error` | – | Breaking: an operation gets a new status or a status gets a new code. Dropping an error is safe |
-| `operation` | Breaking: path, method, operationId, sign-in or success status changes | Same |
-| `other` | A keyword the tool cannot judge, such as pattern or allOf, was added or changed. Treat it as breaking until someone has reviewed it | Same |
+| `operation` | Breaking: path, method or operationId changes, or the sign-in a client uses today is no longer enough. The scheme itself is compared, not its name. Another way to sign in, or none, is safe | Breaking: a success status is removed |
+| `server` | Breaking: the path in the server address changes, such as /v1 to /v2 | – |
+| `other` | Every remaining difference, such as pattern, allOf, a default, the way a parameter is written, callbacks and links. Treat it as breaking until someone has reviewed it | Same |
+
+These changes are never breaking by themselves, but they need a new version: another host in the server address, `deprecated`, extensions other than `x-unit`, and an additional optional parameter, media type or response header. The path belongs to the contract because a client adds it to every call. The host is a setting that each installation chooses, for example a local mock. Announce a move of a production host separately.
 
 - **Missing and null are different.** Prefer a required field that may be null over an optional one, and say in its description what null means.
 - **Money** is an integer in the smallest unit the business uses. Name it in `x-unit`, for example IDR for whole rupiah. Never change the unit of an existing field. Add a new field.
 - **Dates** use `format: date` for a calendar day and `format: date-time` with an offset for a moment. Say who decides the business day.
 - **Errors** carry a stable code. Text for people belongs to the client. Name every code a status can return in its description or show it in an example, because the comparison reads them there. State the order of the checks, so that two servers give the same answer.
 - **`additionalProperties: false`** in a response catches mistakes in examples and fixtures. A running client must still ignore unknown fields.
+
+The tool never stays silent about a difference it does not know. It reports it as `other` or asks for a new version. Only these are left out, and `compare` says so when they are all that differs:
+
+- Text: description, summary, title, tags, externalDocs, the info section and the description of a sign-in right.
+- Examples, except for new error codes in them.
+- Components that no operation uses, and the OpenAPI patch version.
 
 The tool compares structure. It cannot see a changed meaning behind the same schema, such as a new rounding rule, a different order of checks or a business rule in a description. Treat such a change as breaking and raise the version by hand.
 

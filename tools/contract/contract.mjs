@@ -3,6 +3,7 @@
 //   node tools/contract/contract.mjs compare <accepted.yaml> <proposed.yaml>
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { compare, operations, pointer, resolve, versionProblem } from "./compare.mjs";
 
 const INSTALL = "npm ci --prefix tools/contract --ignore-scripts";
@@ -137,7 +138,7 @@ if (command === "check" && args.length) {
   try {
     const [a, b] = args.map((file) => resolve(load(file))), result = compare(a, b), wrong = versionProblem(a.info.version, b.info.version, result);
     for (const f of result.breaking) console.log(`breaking · ${line(f)}`);
-    console.log(`${a.info.version} → ${b.info.version}: ${result.breaking.length ? `${result.breaking.length} breaking changes` : result.changed ? "compatible changes" : "no contract change"}`);
+    console.log(`${a.info.version} → ${b.info.version}: ${result.breaking.length ? `${result.breaking.length} breaking changes` : result.changed ? "compatible changes" : isDeepStrictEqual(a, b) ? "identical" : "only text, examples or unused parts differ"}`);
     if (wrong) stop(wrong);
   } catch (e) { stop(e.message); }
 } else stop("Usage: contract.mjs check <directory or openapi.yaml>... | compare <accepted.yaml> <proposed.yaml>");

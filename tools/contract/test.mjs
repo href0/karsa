@@ -5,10 +5,12 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import { compare, resolve, versionProblem } from "./compare.mjs";
 
 const contract = () => ({
   openapi: "3.0.3", info: { title: "Parcels", version: "1.0.0" },
+  servers: [{ url: "https://{region}.example/v1", variables: { region: { default: "id", enum: ["id", "sg"] } } }], security: [{ session: [] }],
   paths: { "/parcels": { post: {
     operationId: "sendParcel",
     parameters: [{ name: "X-Trace", in: "header", schema: { type: "string" } }],
@@ -18,7 +20,10 @@ const contract = () => ({
       409: { description: "INVALID_STATE", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" }, example: { code: "INVALID_STATE" } } } },
     },
   } } },
-  components: { schemas: {
+  components: { securitySchemes: {
+    session: { type: "http", scheme: "bearer" },
+    account: { type: "oauth2", flows: { clientCredentials: { tokenUrl: "https://id.example/token", scopes: { send: "Send", read: "Read" } } } },
+  }, schemas: {
     Input: { type: "object", additionalProperties: false, required: ["size"], properties: { size: { type: "string", enum: ["S", "L"] }, weight: { type: "integer", minimum: 1, multipleOf: 1, nullable: true } } },
     Parcel: { type: "object", additionalProperties: false, required: ["code", "state", "fee", "day", "note"], properties: { code: { type: "string" }, state: { type: "string", enum: ["SENT", "LOST"] }, fee: { type: "integer", minimum: 0, "x-unit": "IDR" }, day: { type: "string", format: "date" }, note: { type: "string", pattern: "^.", nullable: true }, via: { oneOf: [{ type: "string" }, { type: "integer" }] } } },
     Error: { type: "object", required: ["code"], properties: { code: { type: "string", enum: ["INVALID_STATE", "NOT_FOUND"] } } },
@@ -62,7 +67,27 @@ const cases = [
   ["operation removed", (c) => { c.paths = {}; }, "operation"],
   ["operation renamed", (c, s, op) => { op.operationId = "postParcel"; }, "operation"],
   ["operation added", (c, s, op) => { c.paths["/other"] = { get: { operationId: "other", responses: { 200: { description: "ok" } } } }; }, null],
-  ["sign-in becomes necessary", (c) => { c.security = [{ session: [] }]; }, "operation"],
+  ["session token becomes an API key under the same name", (c) => { c.components.securitySchemes.session = { type: "apiKey", in: "header", name: "X-Key" }; }, "operation"],
+  ["another scheme for one operation", (c, s, op) => { op.security = [{ account: ["send"] }]; }, "operation"],
+  ["second scheme needed as well", (c) => { c.security = [{ session: [], account: [] }]; }, "operation"],
+  ["second way to sign in", (c) => { c.security.push({ account: ["send"] }); }, null],
+  ["sign-in no longer needed", (c, s, op) => { op.security = []; }, null],
+  ["server path changes", (c) => { c.servers[0].url = "https://{region}.example/v2"; }, "server"],
+  ["one operation moves to another path", (c, s, op) => { op.servers = [{ url: "/v2" }]; }, "server"],
+  ["server path disappears", (c) => { delete c.servers; }, "server"],
+  ["server host changes", (c) => { c.servers = [{ url: "http://127.0.0.1:4010/v1/" }]; }, null],
+  ["second server path", (c) => { c.servers.push({ url: "/v2" }); }, null],
+  ["operation is deprecated", (c, s, op) => { op.deprecated = true; }, null],
+  ["callback added", (c, s, op) => { op.callbacks = { left: { "{$request.body#/url}": { post: { responses: { 200: { description: "ok" } } } } } }; }, "other"],
+  ["response link added", (c, s, op) => { op.responses[200].links = { next: { operationId: "other" } }; }, "other"],
+  ["parts are encoded differently", (c, s, op) => { op.requestBody.content["application/json"].encoding = { size: { contentType: "text/csv" } }; }, "other"],
+  ["header is written differently", (c, s, op) => { op.responses[200].headers["X-Left"].explode = true; }, "other"],
+  ["optional parameter added", (c, s, op) => op.parameters.push({ name: "page", in: "query", schema: { type: "integer" } }), null],
+  ["parameter moves from header to query", (c, s, op) => { op.parameters[0].in = "query"; }, "property"],
+  ["request type added", (c, s, op) => { op.requestBody.content["text/csv"] = { schema: { type: "string" } }; }, null],
+  ["request type replaced", (c, s, op) => { op.requestBody.content = { "text/csv": { schema: { type: "string" } } }; }, "type"],
+  ["default for a response field", (c, s) => { s.Parcel.properties.state.default = "SENT"; }, "other"],
+  ["extension the tool does not know", (c, s) => { s.Parcel.properties.state["x-color"] = "red"; }, null],
   ["optional header becomes required", (c, s, op) => { op.parameters[0].required = true; }, "required"],
   ["parameter removed", (c, s, op) => { op.parameters = []; }, "property"],
   ["parameter is written differently", (c, s, op) => { op.parameters[0].explode = true; }, "other"],
@@ -88,13 +113,16 @@ for (const [name, edit, rule] of cases) {
   assert.deepEqual([...new Set(result.breaking.map((f) => f.rule))], rule ? [rule] : [], name);
   assert.ok(result.changed, `${name}: not seen as a change`);
 }
-// The base has no optional body and no open request, so these two start from another contract.
-for (const [name, start, rule] of [
+// The base has no public operation, optional body or open request, so these start from another contract.
+for (const [name, start, rule, edit = () => {}] of [
+  ["sign-in becomes necessary", (c) => { delete c.security; }, "operation"],
+  ["more rights needed", (c) => { c.security = [{ account: ["read"] }]; }, "operation", (c) => { c.security = [{ account: ["read", "send"] }]; }],
   ["request body becomes required", (c, op) => { op.requestBody.required = false; }, "required"],
   ["request refuses unknown fields", (c) => { delete c.components.schemas.Input.additionalProperties; }, "other"],
 ]) {
   const [first, second] = [contract(), contract()];
   start(first, first.paths["/parcels"].post);
+  edit(second);
   assert.deepEqual(compare(resolve(first), resolve(second)).breaking.map((f) => f.rule), [rule], name);
 }
 const text = contract();
@@ -103,6 +131,39 @@ text.paths["/parcels"].post.responses[200].content["application/json"].example.c
 text.components.schemas.Parcel.properties.fee.description = "Whole rupiah";
 text.components.schemas.Parcel.properties.fee.example = 7;
 assert.deepEqual(compare(base, resolve(text)), { breaking: [], changed: false });
+
+// Nothing may go unnoticed: replace or remove every single entry of a contract that uses the whole format.
+const rich = contract(), richOp = rich.paths["/parcels"].post;
+Object.assign(richOp, { security: [{ account: ["send"] }], deprecated: false, "x-rate": 5, callbacks: { left: { "{$request.body#/url}": { post: { responses: { 200: { description: "ok" } } } } } } });
+Object.assign(rich, { "x-owner": "team" });
+Object.assign(rich.paths["/parcels"], { "x-area": "yard", parameters: [{ name: "lang", in: "query", style: "form", explode: true, schema: { type: "string", default: "id" } }], servers: [{ url: "/v1" }] });
+richOp.requestBody.content["application/json"].encoding = { size: { contentType: "text/plain" } };
+richOp.responses[200].links = { next: { operationId: "sendParcel", parameters: { size: "$response.body#/state" } } };
+Object.assign(rich.components.schemas.Parcel.properties.via, { discriminator: { propertyName: "kind", mapping: { a: "A" } } });
+Object.assign(rich.components.schemas.Input, { minProperties: 1, not: { required: ["gift"] }, allOf: [{ maxProperties: 9 }] });
+const WORDS = ["description", "summary", "title", "example", "info", "openapi"]; // text, examples and the version itself
+const places = (node, path = []) => (node && typeof node === "object" ? Object.keys(node).flatMap((key) => [[...path, key], ...places(node[key], [...path, key])]) : []);
+// Not reachable from any operation, or replaced by a nearer definition.
+const unused = (path) => ["session", "servers", "security"].includes(path[0] === "components" ? path[2] : path[0]);
+const remove = (o, k) => { if (Array.isArray(o)) o.splice(k, 1); else delete o[k]; };
+const replace = (o, k) => { if (typeof o[k] !== "object") o[k] = typeof o[k] === "string" ? `${o[k]}z` : 77; };
+const start = resolve(rich);
+let edits = 0, stopped = 0;
+const missed = [];
+for (const path of places(rich)) {
+  if (path.some((key) => WORDS.includes(key)) || unused(path)) continue;
+  for (const change of path.at(-2) === "scopes" ? [remove] : [remove, replace]) { // the value of a scope is its description
+    const next = structuredClone(rich);
+    change(path.slice(0, -1).reduce((node, key) => node[key], next), path.at(-1));
+    if (isDeepStrictEqual(next, rich)) continue;
+    let noticed;
+    try { noticed = compare(start, resolve(next)).changed; } catch { stopped++; continue; } // not a valid document any more
+    edits++;
+    if (!noticed) missed.push(path.join(" / "));
+  }
+}
+assert.deepEqual(missed, []);
+assert.ok(edits > 200 && stopped < 30, `${edits} edits, ${stopped} stopped`);
 
 const [none, small, big] = [[0, false], [0, true], [1, true]].map(([n, changed]) => ({ breaking: Array(n), changed }));
 for (const [from, to, change, ok] of [
@@ -147,4 +208,4 @@ for (const [files, status, expected] of [
   assert.equal(code, status, output);
   assert.match(output, expected);
 }
-console.log(`Contract rules: ${cases.length + 2} changes and 12 version steps judged, 17 command runs as expected`);
+console.log(`Contract rules: ${cases.length + 4} changes and 12 version steps judged, ${edits} single edits noticed, 17 command runs as expected`);
