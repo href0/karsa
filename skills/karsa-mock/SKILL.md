@@ -20,7 +20,7 @@ openapi.yaml, synthetic fixtures and the lifecycles in DOMAIN.md.
 
 ## Deliverables
 
-Write or update mock.py, fixtures.json in the target project. Use the relevant [starter files](../../templates/) when available. List the paths changed and any unresolved decisions.
+Write or update mock.py, fixtures.json in the target project. When a prototype on the [shared studio](../../studio/README.md) runs without a server, keep the same rules and records in blueprint/mock.js. Use the relevant [starter files](../../templates/) when available. List the paths changed and any unresolved decisions.
 
 ## Completion check
 

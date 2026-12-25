@@ -7,13 +7,13 @@
   body { font: 15px/1.5 system-ui, sans-serif; margin: 20px; max-width: 900px; } pre { white-space: pre-wrap; } iframe { border: 1px solid #888; display: block; margin-top: 20px; }
 </style>
 <h1>Studio interaction regression</h1>
-<p>Serve the repository (<code>python3 -m http.server</code>) and open <code>/scripts/studio_regression.html</code>. Add <code>?size=360</code> or <code>?project=rantang</code> to run a part. The page works through Lereng and Rantang in frames of a fixed size. It moves focus and sends the same events as a keyboard or a finger, but the browser marks them as scripted: the Tab key itself, a real finger and a screen reader need a person.</p>
+<p>Serve the repository (<code>python3 -m http.server</code>) and open <code>/scripts/studio_regression.html</code>. Add <code>?size=360</code> or <code>?project=rantang</code> to run a part. The page works through Lereng, Rantang and the team expenses in frames of a fixed size. It moves focus and sends the same events as a keyboard or a finger, but the browser marks them as scripted: the Tab key itself, a real finger and a screen reader need a person.</p>
 <button type="button" id="go">Start</button>
-<pre id="out" role="status">Press Start and keep this window in front. All sizes take about two minutes.</pre>
+<pre id="out" role="status">Press Start and keep this window in front. All sizes take about three minutes.</pre>
 <div id="room"></div>
 <script>
 const SIZES = { 360: [360, 740], 390: [390, 844], 768: [768, 1024], 1440: [1440, 900], "1440 at 200%": [720, 450] }; // zoom halves the page's own pixels, so half a window gives the same layout
-const PROJECTS = { lereng: "../examples/lereng/studio/index.html", rantang: "../examples/rantang/blueprint/index.html" };
+const PROJECTS = { lereng: "../examples/lereng/studio/index.html", rantang: "../examples/rantang/blueprint/index.html", expenses: "../examples/expenses/blueprint/index.html" };
 const ask = new URLSearchParams(location.search), results = [], notes = new Set();
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const CONTROL = "button, input, select, textarea, summary, a[href], [tabindex]";
@@ -60,6 +60,8 @@ async function run(project, size, label) {
     const n = $(target), bad = usable(n); if (bad) return ok(false, `type into ${target}`, bad);
     n.focus(); n.value = value; n.dispatchEvent(new win.Event("input", { bubbles: true })); if (end) n.dispatchEvent(new win.Event("change", { bubbles: true })); await wait(60);
   }
+  /* One letter at a time, where the caret stands, with a new drawing after each. */
+  async function letters(text) { for (const c of text) { doc.execCommand("insertText", false, c); await step(); } }
   /* No sideways scrolling, and nothing smaller than 24 px to hit. */
   function fits(view, only = "body") {
     const wide = doc.documentElement.scrollWidth; ok(wide <= win.innerWidth, `${view}: no sideways scrolling`, `${wide} px wide`);
@@ -139,6 +141,26 @@ async function run(project, size, label) {
     await twice("save", "lunch"); at("lunch: focus stays on the phone after the answer", inDevice);
     await press(act("pick:gudeg")); await pressSide("close"); at("lunch: the clock keeps focus in the panel", (n) => !!n?.closest("#side")); await shut();
     await twice("save", "late lunch"); at("late lunch: focus moves to the refusal", '[role="alert"]'); ok($(act("pick:soto")).disabled, "late lunch: the list is closed");
+    return;
+  }
+
+  if (project === "expenses") {
+    const title = (n) => inDevice(n) && n.matches("h1"), field = '.k-dev.on [data-in="reason"]';
+    await pressSide("sc:reason"); await shut(); await press(act("open:C-205")); at("claim: focus moves to its title", title);
+    await press(act("write")); at("reason: focus moves into the panel", '[data-panel="reject"] h2'); await press(act("cancel")); at("reason: Cancel returns to Reject", act("write"));
+    await press(act("write")); await key("Escape"); at("reason: Escape returns to Reject", act("write")); await press(act("write"));
+    $(field).focus(); await letters("Order here"); ok($(field).value === "Order here", "reason: letters stand in the order they are typed", $(field).value);
+    $(field).setSelectionRange(5, 5); await letters(" it"); ok($(field).value === "Order it here", "reason: letters go in where the caret stands", $(field).value);
+    await type(field, "x".repeat(203)); at("reason: focus stays in the field", field); ok($(field).getAttribute("aria-invalid") === "true" && /^Too long. Remove 3/.test(said()), "reason: a text that is too long is read out", said()); ok($(act("reject")).disabled, "reason: a text that is too long cannot be sent");
+    await type(field, "Order this at the office"); ok(!$(field).hasAttribute("aria-invalid") && said() === "" && !$(act("reject")).disabled, "reason: the correction clears the message", said());
+    await twice("reject", "rejection"); at("rejection: focus stays on the phone", inDevice); ok(/Rejected by you/.test($(".k-dev.m").textContent), "rejection: the phone shows the stored decision");
+    await pressSide("sc:own"); await shut(); await press(act("open:C-206")); await pressSide("help:past"); await answer(); await shut(); ok(/cannot decide your own claim/.test($(".k-dev.on").textContent) && !$(act("approve")), "own claim: the refusal is shown and no button to approve");
+    await pressSide("sc:faster"); await shut(); await press(act("open:C-204")); await pressSide("help:faster"); await shut();
+    await twice("approve", "late approval"); at("late approval: focus moves to the refusal", '.k-dev.on [role="alert"]'); ok(/Rejected by Bayu/.test(on().textContent), "late approval: the refusal names the stored decision");
+    await pressSide("sc:lost"); await shut(); await press(act("open:C-204")); await twice("approve", "lost answer"); at("lost answer: focus moves to the message", '.k-dev.on [role="alert"]');
+    await twice("approve", "repeat"); at("repeat: focus stays on the phone", inDevice); ok(/Approved by you/.test($(".k-dev.m").textContent), "repeat: the approval is stored");
+    if ($(".k-tabs").checkVisibility()) await press('.k-tabs [data-k="dev:a"]'); else await press('.k-sw[data-k="dev:a"]'); await glide();
+    await press(act("reload")); at("claimant: focus stays on the button", act("reload")); ok(/Approved\s*by Lia, 28 Dec at 09:12/.test($(".k-dev.a").textContent), "claimant: the list shows one approval with the first time");
     return;
   }
 
