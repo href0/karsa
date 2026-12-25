@@ -11,7 +11,7 @@ node tools/trace/trace.mjs check path/to/your/spec
 node tools/trace/trace.mjs impact BR-02 path/to/your/spec
 ```
 
-`check` takes directories and treats every directory below them that holds TRACEABILITY.md or PRD.md as one specification. `impact` takes any ID or operationId and one specification. `python3 scripts/check.py` runs the check for the examples here, together with [the tests of the rules](../tools/trace/test.mjs).
+`check` takes directories and treats every directory below them that holds TRACEABILITY.md or PRD.md as one specification. `impact` takes any ID or operationId and one specification. In the Karsa repository `python3 scripts/check.py` runs the check for the examples, together with [the tests of the rules](../tools/trace/test.mjs).
 
 ## One home for each ID
 

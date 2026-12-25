@@ -6,7 +6,7 @@ Two examples in the source repository run on it: [Rantang](https://github.com/hr
 
 ## Fill it for a new project
 
-1. Copy the files of `templates/` that the project needs into `spec/`, `templates/blueprint/` into `blueprint/`, and this folder into `studio/`.
+1. Let [the command line](https://github.com/href0/karsa/blob/main/docs/CLI.md) set up the project, or copy the files of `templates/` that the project needs into `spec/`, `templates/blueprint/` into `blueprint/`, and this folder into `studio/`.
 
    ```text
    my-project/
@@ -27,7 +27,7 @@ Two examples in the source repository run on it: [Rantang](https://github.com/hr
 
 Use `node studio/build.mjs . --check` in the project's own checks. It writes nothing and fails on stale data or an open point.
 
-`blueprint/index.html` expects the folder at `../studio`. If it lives elsewhere, change the paths there.
+`blueprint/index.html` loads this folder by relative paths. If it lives elsewhere, change the paths there. The command line does so.
 
 ## What it reads
 

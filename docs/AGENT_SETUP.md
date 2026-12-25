@@ -39,4 +39,4 @@ An earlier check after a sync with 2.15.0 also listed UI UX Pro Max in both clie
 
 ## Reuse in another project
 
-Keep the skills, rules and templates in their relative layout when reusing them. Inspect the target project's existing instructions and links before configuring it. Karsa's own AGENTS.md refers to its own tracker. Adapt those references for the destination. To remove the integration in a downstream checkout, unlink only the aliases you installed after verifying them with readlink. Keep the canonical files. Removing a tracked link in Karsa itself will fail the repository check.
+Use [the command line](CLI.md). It keeps skills, rules and templates in their relative layout inside one folder, gives both tools a small file per skill and leaves existing instructions alone. Karsa's own AGENTS.md refers to its own tracker, so a project gets a different one. To remove the integration in a downstream checkout, unlink only the aliases you installed after verifying them with readlink. Keep the canonical files. Removing a tracked link in Karsa itself will fail the repository check.

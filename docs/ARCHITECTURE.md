@@ -25,6 +25,7 @@ flowchart TD
 | templates | Copyable starter files | Stable section names and identifiers |
 | studio | Canvas, inspector, prototype stage and the readers for specification files | Template file names and identifiers, nothing from a product |
 | examples | Product-specific decisions and runnable demonstrations | Explicitly versioned contracts |
+| cli | Setup, update and check of another project | studio, templates, skills, rules and tools as they are here, see [the command line](CLI.md) |
 | scripts | Local example validation and simulation | Python standard library and Node syntax checks |
 | tools/contract | Generic validation and comparison of API contracts | Pinned npm packages, see [the contract rules](CONTRACTS.md) |
 | tools/trace | Generic check of links between IDs, and the impact of one change | tools/contract, see [the trace rules](TRACEABILITY.md) |

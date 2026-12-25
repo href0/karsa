@@ -32,7 +32,7 @@ This is a dependency map. GitHub issues and PRs carry live status. Version numbe
 | 0.6 | [#17](https://github.com/href0/karsa/issues/17) Test session recovery with stale and interrupted work | P0 | #16 |
 | 0.8 | [#4](https://github.com/href0/karsa/issues/4) Render the interactive component and state showcase | P0 | #2, #3 |
 | 0.8 | [#6](https://github.com/href0/karsa/issues/6) Inspect component properties and preview token edits | P1 | #3, #4, #5 |
-| 0.8 | [#7](https://github.com/href0/karsa/issues/7) Fix keyboard, dialog and responsive behavior across the POS flow | P0 | #4, #5 |
+| 0.8 | [#7](https://github.com/href0/karsa/issues/7) Fix keyboard, dialog and responsive behavior in the shared studio | P0 | #4, #5 |
 | 0.8 | [#20](https://github.com/href0/karsa/issues/20) Build a searchable gallery and complete the expense example | P1 | #7, #9, #14 |
 | 0.9 | [#21](https://github.com/href0/karsa/issues/21) Automate regression checks and rehearse upgrades | P0 | #6, #7, #15, #19, #20 |
 | 1.0 | [#22](https://github.com/href0/karsa/issues/22) Decide licensing and document contribution boundaries | P0 | — |
@@ -40,7 +40,7 @@ This is a dependency map. GitHub issues and PRs carry live status. Version numbe
 
 ## Target reference
 
-[Lereng](../examples/lereng/README.md) shows the intended result of this plan as one working page. Use it to judge direction. It delivers none of the items below, because they concern reusable tooling and the Raka studio.
+[Lereng](../examples/lereng/README.md) shows the intended result of this plan as one working page. Use it to judge direction. It does not deliver the items below by itself, because they concern reusable tooling. #4, #6 and #7 are built in the shared [studio](../studio/README.md) and shown on Lereng.
 
 | Shown in Lereng | Related work |
 |---|---|
@@ -57,7 +57,7 @@ This is a dependency map. GitHub issues and PRs carry live status. Version numbe
 The owner stated on 25 December 2026 that the toolkit comes first and Raka is an example. The owner agreed to this order on the same day.
 
 - #27 and #18 are in 0.3. A new project needs the templates, the [studio](../studio/README.md) and a command that copies them. #18 also needs #10, which is delivered. It no longer waits for session recovery (#17). It does not wait for the rest of #27, because the studio folder it copies is already there.
-- #4, #6 and #7 are in 0.8 with their old dependencies, because they improve the Raka studio only. Decide first whether Raka moves to the shared studio.
+- #4, #6 and #7 are in 0.8 with their old dependencies. A new project can start without them. They improve the shared studio, with Lereng as the reference and Rantang as the second project. The owner moved them there on the same day. Before that they were about the older Raka studio, which stays as it is.
 - #19 follows the CLI in 0.5. There is no 0.7 stage any more.
 
 ## Parallel delivery

@@ -63,6 +63,10 @@ def check_traces():
     assert written == run, ("Raka tests differ between TESTS.md and check.py", sorted(written ^ run))
 
 
+def check_cli():
+    subprocess.run(["node", str(ROOT / "cli/test.mjs")], check=True)
+
+
 def check_orders():
     with server(0) as app:
         worker = Thread(target=app.serve_forever, daemon=True)
@@ -148,4 +152,5 @@ if __name__ == "__main__":
     check_examples()
     check_contracts()
     check_traces()
+    check_cli()
     check_orders()

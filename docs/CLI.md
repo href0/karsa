@@ -1,0 +1,69 @@
+# Command line
+
+One command sets up Karsa in a project of your own, and runs again later to update it. It needs Node 20 or later and a checkout of this repository. Nothing is installed globally, downloaded or published. See [ADR-013](DECISIONS.md#adr-013--the-command-line-runs-from-a-checkout-and-copies-one-folder).
+
+```sh
+git clone https://github.com/href0/karsa.git
+node karsa/cli init my-project --dry-run
+node karsa/cli init my-project
+node karsa/cli check my-project
+```
+
+`my-project` may be new, empty or in use. Keep the checkout outside it. The commands print plain sentences. `--plain` asks for them by name, so a script stays the same when another voice is added.
+
+## What a project receives
+
+| Path | Holds | Belongs to |
+|---|---|---|
+| `karsa/` | Skills, review rules, starter files, the [studio](../studio/README.md), the [contract](CONTRACTS.md) and [trace](TRACEABILITY.md) checks and the design adapter | Karsa. Never edit it |
+| `.claude/skills/karsa-*`, `.agents/skills/karsa-*` | One small file per skill, which leads to the steps in `karsa/skills/` | Karsa |
+| `spec/` | The [starter pack](../templates/README.md) without COMPONENTS.md, which is for an interface that already exists | The project |
+| `blueprint/` | The canvas page and its drawings | The project |
+| `AGENTS.md`, `CLAUDE.md` | A short start for agents. If you already have these files, the command shows the line to add | The project |
+
+Skills are read from `skills/`, so a new hero is included without a change to the command. Links and commands inside the copied files are adapted to their new place.
+
+## What it never does
+
+- **Overwrite your files.** A file that belongs to the project is created once. After that it is kept, whatever it holds. One that you delete stays deleted.
+- **Overwrite a change.** A file of Karsa is replaced only while it is exactly what the last run wrote. Anything else is a conflict.
+- **Write half a setup.** One conflict stops the run before the first write, and every conflict is listed.
+- **Leave the project.** A folder on the way may be a link, but only to a folder of the same project. Each place is checked again right before it is written.
+- **Delete.** Files from an earlier version that are no longer used are marked `leftover`.
+
+To solve a conflict, move or rename what is in the way. If you changed a file of Karsa, delete it and run `init` again to get the original back. If a run is interrupted, repeat it.
+
+## Exit codes
+
+| Code | `init` | `check` |
+|---|---|---|
+| 0 | Done, or nothing to do. With `--dry-run`: it would work | Setup and specification are in order |
+| 1 | A conflict. Nothing was written | A file of Karsa is missing or changed |
+| 2 | Could not run or finish: wrong arguments, no such folder, unreadable manifest, no permission | Same |
+| 3 | – | The setup is in order. The specification has open points, or a check could not run |
+
+A new project gives code 3 until its starter prompts are filled in. `check` runs three commands from the project's own copy, and you can run each by itself: the canvas build with `--check`, the trace check and the contract check. The last two need `npm ci --prefix karsa/tools/contract --ignore-scripts` once per clone. The canvas build runs the scripts of `blueprint/`, so use `check` on projects you trust. It writes nothing.
+
+## The manifest
+
+`karsa/manifest.json` describes the setup. Commit it with the project.
+
+| Field | Meaning |
+|---|---|
+| `format` | Version of this file, now 1. A higher one is refused |
+| `tool`, `version`, `revision` | Name, version and commit of the checkout. `-dirty` marks a checkout with local changes, null one without Git history |
+| `skills` | Version of each skill: the first 12 digits of a hash over its files, so it changes exactly when the skill does |
+| `studio` | The same for the studio |
+| `files` | SHA-256 of each file as it was written, and its `kind`: `toolkit`, `project` or `leftover`. Line endings do not count |
+
+## Update
+
+Pull or check out the version you want in the checkout, then run `init --dry-run` and `init` on the project again. The starter files of the project are not updated. Compare them with `karsa/templates/` when a new version matters to you. An older checkout also replaces files, without a warning.
+
+## Limits
+
+- Tested on Linux with Node 20.20 and 22.24. macOS and Windows are untested.
+- Claude Code 2.1.358 and Codex CLI 0.180.0 list all 16 skills of a new project. That was checked on Linux without a sign-in. Whether an agent follows them well is untested.
+- `spec/`, `blueprint/` and `karsa/` have fixed names. If `spec/` already holds something else, such as Ruby tests, use a subfolder as the project. Agents then have to start there.
+- Formatters and linters of the project may need to skip `karsa/`, because a reformatted file counts as changed.
+- The check of the design source, `python3 karsa/scripts/uipro.py`, needs Python 3.10 and npm. Its pins in `karsa/tools/uipro/` belong to the project, because `sync` updates them.

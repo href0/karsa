@@ -1,0 +1,92 @@
+// What this checkout copies into a project, and under which path. Reads the checkout, knows no target.
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
+import { join, posix } from "node:path";
+import { fileURLToPath } from "node:url";
+import { READS, dataFile } from "../studio/build.mjs";
+
+export const ROOT = realpathSync(fileURLToPath(new URL("..", import.meta.url)));
+const read = (path) => readFileSync(join(ROOT, path));
+
+/** Name and prefix of the toolkit. studio/text.js is the only place that stores them. */
+export const TOOL = new Function(`${read("studio/text.js")};return STUDIO_TOOL`)();
+export const VERSION = JSON.parse(read("cli/package.json")).version;
+export const HOME = TOOL.prefix; // folder of the toolkit inside a project
+export const MANIFEST = `${HOME}/manifest.json`;
+const ONLINE = "https://github.com/href0/karsa";
+
+const COPIED = ["LICENSE", "docs/CONTRACTS.md", "docs/DESIGN_INTELLIGENCE.md", "docs/TRACEABILITY.md", "docs/UPSTREAM.md", "licenses/ui-ux-pro-max-MIT.txt", "rules", "scripts/check_agent_links.py", "scripts/uipro.py", "skills", "studio", "templates", "tools/contract", "tools/trace", "tools/uipro"];
+const SKIPPED = /^(\..*|node_modules|__pycache__|test\.mjs)$/;
+const NOT_A_STARTER = ["README.md", "LICENSE", "COMPONENTS.md"]; // COMPONENTS.md is for an interface that exists already, and repeats the IDs of DESIGN.md
+const AGENTS = [".agents/skills", ".claude/skills"];
+
+/** Hash of a file. Line endings do not count, because Git may change them in a checkout. */
+export function digest(data) {
+  const bytes = Buffer.from(data), text = bytes.includes(0) ? bytes : Buffer.from(bytes.toString("latin1").replace(/\r\n/g, "\n"), "latin1");
+  return createHash("sha256").update(text).digest("hex");
+}
+
+/** Files below a path of the checkout, without generated ones and without skills of others. */
+function walk(path) {
+  if (statSync(join(ROOT, path)).isFile()) return [path];
+  return readdirSync(join(ROOT, path), { withFileTypes: true }).filter((e) => !SKIPPED.test(e.name) && !(path === "skills" && e.isDirectory() && !e.name.startsWith(`${TOOL.prefix}-`)))
+    .flatMap((e) => { if (e.isSymbolicLink()) throw new Error(`${path}/${e.name} is a link and cannot be copied`); return walk(`${path}/${e.name}`); }).sort();
+}
+
+/** Paths in a copied text still point to the right file: links, page scripts, and commands written from the root. `toolkit` and `starters` map a path here to its path in a project. */
+function adapt(text, from, to, toolkit, starters) {
+  const own = !to.startsWith(`${HOME}/`), has = (path) => toolkit.has(path) || [...toolkit.keys()].some((f) => f.startsWith(`${path}/`));
+  const link = (target) => {
+    const [, path, rest] = target.match(/^([^#?]*)(.*)$/);
+    if (!path || /^([a-z]+:|\/)/i.test(path)) return target;
+    const source = posix.join(posix.dirname(from), path).replace(/\/$/, ""), slash = path.endsWith("/") ? "/" : "";
+    const place = (own && starters.get(source)) || toolkit.get(source) || (has(source) && `${HOME}/${source}`);
+    if (place) return posix.relative(posix.dirname(to), place) + slash + rest;
+    return existsSync(join(ROOT, source)) ? `${ONLINE}/${statSync(join(ROOT, source)).isDirectory() ? "tree" : "blob"}/main/${source}${rest}` : target;
+  };
+  if (from.endsWith(".md")) text = text.replace(/\]\(([^)\s]+)\)/g, (_, target) => `](${link(target)})`);
+  // The page in templates/blueprint/ is written for its place in a project, where studio/ would be next to it.
+  if (from.endsWith(".html")) text = text.replace(/(src|href)="\.\.\/([^"]+)"/g, (all, name, path) => (has(path) ? `${name}="../${HOME}/${path}"` : all));
+  return text.replace(/(^|[ `])((?:docs|licenses|rules|scripts|skills|studio|templates|tools)\/(?:[\w./-]*[\w/])?)/gm, (all, before, path) => (path.startsWith("skills/") || has(path.replace(/\/$/, "")) ? `${before}${HOME}/${path}` : all));
+}
+
+/** Everything a project receives, by its path there. `kind` is "toolkit" for files nobody edits and "project" for files that belong to the project from then on. */
+export function collect() {
+  const sources = COPIED.flatMap(walk), files = new Map();
+  const toolkit = new Map([...sources.map((f) => [f, `${HOME}/${f}`]), ["cli/toolkit/README.md", `${HOME}/README.md`], ["cli/toolkit/gitignore", `${HOME}/.gitignore`]]);
+  const starters = new Map(sources.filter((f) => f.startsWith("templates/")).flatMap((f) => {
+    const name = f.slice("templates/".length);
+    if (name.startsWith("project/")) return [[f, name.slice("project/".length)]];
+    if (name.startsWith("blueprint/")) return [[f, name]];
+    return NOT_A_STARTER.includes(name) ? [] : [[f, `spec/${name}`]];
+  }));
+  const add = (from, to, kind) => {
+    const raw = read(from);
+    files.set(to, { kind, data: raw.includes(0) ? raw : Buffer.from(adapt(raw.toString("utf8").replace(/\r\n/g, "\n"), from, to, toolkit, starters)) });
+  };
+  for (const [from, to] of toolkit) add(from, to, from.startsWith("tools/uipro/") ? "project" : "toolkit"); // `uipro.py sync` updates its pins
+  for (const [from, to] of starters) add(from, to, "project");
+
+  const spec = [...files].filter(([to]) => to.startsWith("spec/") && READS.test(to.slice(5))).map(([to, f]) => [to.slice(5), f.data.toString("utf8")]).sort(([a], [b]) => (a < b ? -1 : 1));
+  // The first line names the script that a project runs from its own copy.
+  const page = dataFile(Object.fromEntries(spec)).replace(/^.*/, (line) => adapt(line, "studio/build.mjs", "blueprint/data.js", toolkit, starters));
+  files.set("blueprint/data.js", { kind: "project", data: Buffer.from(page) });
+
+  // An agent finds a skill by a small file in its own folder. The steps stay in one place, and no symbolic link is needed.
+  const skills = {}, version = (folder) => digest([...files].filter(([to]) => to.startsWith(`${HOME}/${folder}/`)).map(([to, f]) => `${to} ${digest(f.data)}\n`).join("")).slice(0, 12);
+  for (const file of sources.filter((f) => /^skills\/[^/]+\/SKILL\.md$/.test(f))) {
+    const name = file.split("/")[1], head = read(file).toString("utf8").replace(/\r\n/g, "\n").match(/^---\n[\s\S]*?\n---\n/)?.[0];
+    if (!head) throw new Error(`${file} has no name and description`);
+    skills[name] = version(`skills/${name}`);
+    for (const folder of AGENTS) files.set(`${folder}/${name}/SKILL.md`, { kind: "toolkit", data: Buffer.from(`${head}\nRead \`${HOME}/${file}\` from the root of this project and follow it. Links in that file start at its own folder.\n`) });
+  }
+  for (const f of files.values()) f.sha256 = digest(f.data);
+  return { files, skills, studio: version("studio"), revision: revision() };
+}
+
+/** Commit of the checkout, with -dirty after a local change, or null for a copy without history. */
+function revision() {
+  const git = (...args) => execFileSync("git", ["-C", ROOT, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  try { return realpathSync(git("rev-parse", "--show-toplevel")) === ROOT ? git("describe", "--always", "--dirty", "--abbrev=40", "--exclude=*") : null; } catch { return null; }
+}
