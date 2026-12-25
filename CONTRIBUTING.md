@@ -7,3 +7,5 @@ For a new skill include a short trigger, prerequisites, numbered procedure, outp
 Before a pull request run `python3 scripts/check.py`. When changing the API also validate the OpenAPI document and update the examples. For visible changes record browser, viewport and interaction results. Include compatibility notes and any checks you could not run.
 
 Keep generated code separate from editorial changes. Do not introduce a new dependency without describing its purpose and how to reproduce the checks. The project owner has yet to select a project-wide license.
+
+When changing the [upstream adapter](docs/UPSTREAM.md), verify both targets from a clean checkout, review the exact npm pins and preserve [third-party notices](THIRD_PARTY_NOTICES.md). Exclude generated skill files from commits.

@@ -24,12 +24,16 @@ python3 scripts/check.py
 
 All four index entries should begin with 120000. If Git materialized a link as one line of text, keep your changes safe and use a fresh checkout on a filesystem that supports symlinks. On Windows, enable Developer Mode or the appropriate privilege and clone with `git clone -c core.symlinks=true https://github.com/href0/karsa.git`. If symlinks are unavailable, ask the agent to read the three canonical paths directly.
 
+## Design integration
+
+[The adapter](UPSTREAM.md) adds one generated upstream skill alongside the tracked Karsa skills. Run `python3 scripts/uipro.py sync` before using upstream recommendations. Both agents share the result. Edit integration behavior in scripts/uipro.py and skills/karsa-upstream/, never in generated assets.
+
 ## Try a skill
 
-| Tool | Local invocation | Discovery verified on Linux |
+| Tool | Local invocation | Linux discovery after sync with 2.15.0 |
 |---|---|---|
-| Codex CLI | `$karsa-discovery` | 0.172.0-alpha.2 · 13 project skills via skills/list |
-| Claude Code | `/karsa-discovery` | 2.1.358 · 13 project skills via initialization |
+| Codex CLI | `$karsa-discovery` | 0.172.0-alpha.2 · 14 Karsa skills and UI UX Pro Max via skills/list |
+| Claude Code | `/karsa-discovery` | 2.1.358 · 14 Karsa skills and UI UX Pro Max via initialization |
 
 Try a short brief such as “Identify the booking conflict rules and open decisions for a two-room clinic.” Then run the corresponding karsa-handoff skill and verify the next action reflects the decisions. Discovery checks verify registration. They do not evaluate model output. For a browser-based session without a filesystem checkout, read the canonical files through GitHub. See [Project instructions](PROJECT_INSTRUCTIONS.md).
 

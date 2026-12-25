@@ -7,3 +7,7 @@ __pycache__/
 *.pyc
 .venv/
 coverage/
+
+# Generated from the pinned npm release. Both agents share this directory.
+/skills/ui-ux-pro-max
+/.uipro-stage-*/

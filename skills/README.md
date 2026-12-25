@@ -2,6 +2,7 @@
 
 Read the relevant SKILL.md alongside the repository rules. These are project instructions. Select by task and use only the steps needed for that task. Copy the matching starter files from [templates](../templates/) to the target project. Keep handoffs in the project rather than in the skill directory.
 
+- [karsa-upstream](karsa-upstream/SKILL.md) — Verify and synchronize UI UX Pro Max for Codex and Claude Code.
 - [karsa-discovery](karsa-discovery/SKILL.md) — Turn a product idea into a scoped brief when the actor, problem or constraints are unclear.
 - [karsa-product](karsa-product/SKILL.md) — Write or revise requirements, business rules and acceptance criteria for an agreed feature.
 - [karsa-domain](karsa-domain/SKILL.md) — Model entities, independent state machines and permissions for workflows with multiple roles.

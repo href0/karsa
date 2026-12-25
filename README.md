@@ -6,9 +6,26 @@ Karsa is a repository of instructions, reusable specifications and worked exampl
 
 **0.1.0 · Foundation preview**  |  [Gallery](examples/README.md)  ·  [Skills](skills/README.md)  ·  [Roadmap](docs/ROADMAP.md)  ·  [Contribute](CONTRIBUTING.md)
 
+## Design upstream and credit
+
+Karsa builds on [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) by **Next Level Builder** for visual direction, typography, color and interaction guidance. Karsa adds component review, interactive prototypes and a shared specification for frontend, backend and QA. Read the [vision](docs/VISION.md), [references](docs/REFERENCES.md) and [decisions](docs/DECISIONS.md).
+
+UI UX Pro Max is distributed under the [MIT license](licenses/ui-ux-pro-max-MIT.txt), copyright (c) 2024 Next Level Builder. See [third-party notices](THIRD_PARTY_NOTICES.md) for attribution and licensing boundaries. Karsa's own license is pending an owner decision.
+
 ## Codex and Claude Code
 
 Both tools use the same [skills](skills/README.md), [review rules](rules/README.md) and [instructions](AGENTS.md) through repository symlinks. Start in a Git checkout with symlink support. See [setup, verification and usage](docs/AGENT_SETUP.md).
+
+### Set up design recommendations
+
+From the repository root, with Python 3.10+, Node 20+ and npm, run
+
+```sh
+python3 scripts/uipro.py sync
+python3 scripts/uipro.py check
+```
+
+The [adapter](docs/UPSTREAM.md) checks the official ui-ux-pro-max-cli npm release, stages both agent templates and installs one shared copy of the core skill. Use `python3 scripts/uipro.py install` to reproduce the pinned release. Run `$karsa-upstream` in Codex or `/karsa-upstream` in Claude Code. Restart an active session to refresh native discovery. Gallery review and local checks work without installation.
 
 ## Resume development
 
@@ -33,7 +50,7 @@ Open [the local gallery](http://127.0.0.1:8000/). Select Raka POS, choose **Simp
 3. Walk through a realistic failure as well as the happy path. Review design, permissions and API examples together.
 4. Record the agreed revision in the handoff. Split work using the [parallel delivery guide](docs/WORKFLOW.md).
 
-Skills are Markdown instructions read by an agent. There is no CLI to install in this preview.
+Skills are Markdown instructions read by an agent. Karsa has no standalone CLI yet. Its design adapter uses the upstream CLI in an isolated directory.
 
 ## Verify the example
 

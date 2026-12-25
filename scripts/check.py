@@ -13,11 +13,13 @@ POS = ROOT / "examples/raka-pos"
 
 def check_docs():
     for path in ROOT.rglob("*.md"):
+        if path.is_relative_to(ROOT / "skills/ui-ux-pro-max") or "node_modules" in path.parts:
+            continue
         text = path.read_text()
         for link in re.findall(r"\]\(([^)]+)\)", text):
             if "://" not in link:
                 assert (path.parent / link.split("#")[0]).exists(), (path, link)
-    skills = list((ROOT / "skills").glob("*/SKILL.md"))
+    skills = list((ROOT / "skills").glob("karsa-*/SKILL.md"))
     assert skills
     for path in skills:
         content = path.read_text()
@@ -100,5 +102,6 @@ if __name__ == "__main__":
     import sys
     subprocess.run([sys.executable, str(ROOT / "scripts/next.py")], check=True)
     subprocess.run([sys.executable, str(ROOT / "scripts/check_agent_links.py")], check=True)
+    subprocess.run([sys.executable, str(ROOT / "scripts/test_uipro.py")], check=True)
     check_docs()
     check_orders()

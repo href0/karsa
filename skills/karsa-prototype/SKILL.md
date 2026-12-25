@@ -7,6 +7,8 @@ description: Create an interactive screen flow for review before production impl
 
 Use the current project brief and [review rules](../../rules/README.md). Treat unconfirmed details as assumptions. Preserve earlier decisions unless current evidence changes them.
 
+For visual work, first follow [karsa-upstream](../karsa-upstream/SKILL.md) once per task. Apply the [design review procedure](../../docs/DESIGN_INTELLIGENCE.md) and preserve approved decisions.
+
 ## Inputs
 
 Screen inventory, fixtures, role matrix and design rules.

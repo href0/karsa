@@ -15,6 +15,10 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 
 Project-local links expose the same skills and rules in both CLIs. See [agent setup](AGENT_SETUP.md) for checks. This targeted change leaves #2 as the next general roadmap candidate. Distribution via the future CLI and a full discovery-to-handoff exercise remain open.
 
+## Design source checkpoint
+
+The [upstream adapter](UPSTREAM.md) and [decision log](DECISIONS.md) record the original UI UX Pro Max reference and the two-agent setup. The initial pin is 2.15.0. Verify the live registry before recommending changes. Fresh clones contain the adapter and lock. Use the setup instructions to generate the shared skill locally. Keep #2 as the next general candidate. The upstream MIT notice does not settle #22.
+
 ## Cold start
 
 Use the GitHub connector to read main, the selected issue, its newest comments and linked PRs. With a local checkout and authenticated GitHub CLI, the equivalent checks include

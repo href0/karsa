@@ -12,3 +12,9 @@
 
 ## Review
 <Keyboard order, focus return, narrow layout, localization, prototype URL and reset>
+
+## Design source record
+
+| Source and version | Checked UTC / freshness | Query | Options and rationale | Rejected guidance | Reviewer / status | Affected IDs |
+|---|---|---|---|---|---|---|
+| UI UX Pro Max · <release> | <time and evidence> | <synthetic context> | <choice and tradeoff> | <reason> | <provisional or reviewed> | <screens and tokens> |

@@ -14,6 +14,10 @@ Read [the review rules](rules/README.md) before editing unless already loaded. U
 
 Edit only `AGENTS.md`, `rules/` and `skills/` for shared guidance. Keep `CLAUDE.md`, `.claude/rules`, `.claude/skills` and `.agents/skills` as relative symlinks. Never replace them with copies. See [agent setup](docs/AGENT_SETUP.md).
 
+## Visual work
+
+Read [the vision](docs/VISION.md) and run [karsa-upstream](skills/karsa-upstream/SKILL.md) once before design recommendations, component showcase, prototyping or UI audit work. Use the official npm release for Codex and Claude Code. Preserve approved decisions. Record source and freshness. Skip this step for unrelated work.
+
 ## Delivery rules
 
 - Write repository guidance in English. Preserve the language of the target interface.

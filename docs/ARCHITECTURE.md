@@ -35,3 +35,5 @@ Product rules own intent. The API owns serialized types and operation names. Des
 - ADR-003 · Scope the mock to one order lifecycle. It stores state in process memory and binds to loopback. Restarting resets it. No external services, persistent customer records or production credentials are involved.
 
 A new example owns its own contract and data. Keep shared validation independent of its product vocabulary. Extract shared code when a second real use case demonstrates the need.
+
+The [decision log](DECISIONS.md) extends this record with upstream distribution, shared agent discovery and licensing.
