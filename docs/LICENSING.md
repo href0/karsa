@@ -58,6 +58,7 @@ Everything else was written for this repository by the owner or by coding agents
 | `docs/trials/` | Prompts, scores and model output from the role evaluations |
 | Gear drawings in Lereng, product drawings in Raka, the marks of both studios | Inline SVG written in the source. None of its fixed paths matches a path in Lucide or Simple Icons. See gaps 1 and 2 |
 | `examples/lereng/preview.jpg` | Screenshot of the Lereng studio. It shows the fonts and icons listed above |
+| `examples/*/pictures/`, `examples/kos-beres/preview.jpg` | Screenshots of the examples. They show the fonts, icons and drawings listed above |
 
 ## What a redistributor must keep
 

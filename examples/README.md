@@ -13,31 +13,31 @@ Open [index.html](index.html) from disk or start the local server in the [quicks
 
 ## What they look like
 
-The pictures were taken on 25 December 2026 in hosted Chromium, 1440 × 900 px, from commit [`6697a3a`](https://github.com/href0/karsa/tree/6697a3a1154bf84a83addf150a0ffdd5be5cd5fb/examples). They are smaller here, and the Raka and clinic pictures are cropped. They do not change when an example does.
+One picture each. The page of an example has the rest: its main screens in order, what happens when a request is refused or an answer gets lost, and the dark theme. The pictures were taken on 25 December 2026 in hosted Chromium, from commit [`f199bb8`](https://github.com/href0/karsa/tree/f199bb8/examples), and do not change when an example does.
 
-**[Lereng](lereng/README.md).** The renter is about to order the last tent while the counter prepares it for someone else.
+**[Lereng](lereng/README.md#what-it-looks-like).** The counter sees which tent, bag or stove is where for two weeks. Dimas is one day late.
 
-![Lereng prototype with an order on the renter's phone, the rental board of the counter beside it and the steps of the scenario on the right](lereng/prototype.jpg)
+[![Rental board of Lereng with two weeks, sixteen units in rows and coloured bars for each booking](lereng/pictures/board.webp)](lereng/README.md#what-it-looks-like)
 
-**[Team expenses](expenses/README.md).** The manager Lia sees two claims to decide. Lia's own claim stands apart, for another manager.
+**[Kos Beres](kos-beres/README.md#what-it-looks-like).** The owner Wati approved Rp750.000 just after the manager had raised the estimate. The approval is refused, and Wati reads the new amount first.
 
-![Team expenses prototype with a claimant's phone that lists three claims and a manager's phone with two claims to decide](expenses/preview.jpg)
+[![Kos Beres prototype with the phones of a tenant, a manager, an owner and a technician, and the steps of the scenario on the right](kos-beres/pictures/changed-estimate.webp)](kos-beres/README.md#what-it-looks-like)
 
-**[Rantang](rantang/README.md).** Dewi has chosen soto and can change it until 10:00.
+**[Team expenses](expenses/README.md#what-it-looks-like).** The manager Lia has two claims to decide. Lia's own claim stands apart, for another manager.
 
-![Rantang prototype with one phone that offers three meals, soto ayam chosen, and the scenario on the right](rantang/preview.jpg)
+[![Team expenses prototype with a claimant's phone that lists three claims and a manager's phone with two claims to decide](expenses/pictures/prototype.webp)](expenses/README.md#what-it-looks-like)
 
-**[Clinic booking](clinic-booking/README.md).** Ayu got the last seat at 09:30. Bima reads that nothing was booked and gets the nearest open times.
+**[Rantang](rantang/README.md#what-it-looks-like).** Four screens are the whole product. The arrow is the change that came too late.
 
-![Clinic booking page with a green confirmation for Ayu, a refusal with three other times for Bima and the bookings at the front desk](clinic-booking/preview.jpg)
+[![Rantang studio with four phone screens on the canvas and an arrow for the refused change](rantang/pictures/canvas.webp)](rantang/README.md#what-it-looks-like)
 
-**[Raka POS](raka-pos/README.md).** The cashier's catalogue with a filled cart.
+**[Clinic booking](clinic-booking/README.md#what-it-looks-like).** Ayu got the last seat at 09:30. Bima reads that nothing was booked and gets the nearest open times.
 
-![Raka POS cashier screen in the dark theme with six products and a cart of three products for Rp164.500](raka-pos/preview.jpg)
+[![Clinic booking page with a confirmation for Ayu, a refusal with three other times for Bima and the bookings at the front desk](clinic-booking/pictures/last-seat.webp)](clinic-booking/README.md#what-it-looks-like)
 
-**[Kos Beres](kos-beres/README.md).** The owner Wati still reads Rp750.000 while the manager Sari is about to raise the estimate. Taken on the same day from the same files, before they came here.
+**[Raka POS](raka-pos/README.md#what-it-looks-like).** The cashier's catalogue with a filled cart.
 
-![Kos Beres prototype with the phones of a tenant, a manager, an owner and a technician, and the steps of the scenario on the right](kos-beres/preview.jpg)
+[![Raka POS cashier screen in the dark theme with six products and a cart of three products for Rp164.500](raka-pos/pictures/cashier.webp)](raka-pos/README.md#what-it-looks-like)
 
 ## Levels
 
