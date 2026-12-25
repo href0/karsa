@@ -202,3 +202,21 @@ UI UX Pro Max 2.15.0, equal to npm latest on 2026-12-25 at 12:18 UTC, was asked 
 - Not tested: screen readers, a real touch screen, browser zoom itself, Safari, Firefox and forced colors.
 
 **Reconsider** when the studio stops redrawing whole devices.
+
+## ADR-021 · The files decide how mature an example is
+
+[#20](https://github.com/href0/karsa/issues/20) asks for a gallery that people can search, with labels that match the files, and for a complete expense example.
+
+| Choice | Reason | Alternative left out |
+|---|---|---|
+| One description per example in `examples/gallery.js`, a plain script | The page opens from disk, where a browser may not read JSON files. The check reads the same file | JSON, which needs a server. Attributes in the HTML, which a check reads less easily |
+| `scripts/check_gallery.mjs` works out the level and the listed files from the folder, and compares roles, error code, language and reset with the example | A label that somebody types goes stale. Raka is the only example that may be called a tested service, because it is the only one with a mock over HTTP, a service and a client | A review by hand. Levels such as “alpha”, which say nothing about the files |
+| Role means a role of the product, such as Cashier | People look for an example that is like their own product | The reader's job, such as backend. Every example would carry all of them |
+| An empty result names each condition that can be dropped and how many examples that brings back | It is always a way out that works | A plain “no results” |
+| What an example only simulates stays out of the search | “Service” would find every card that says “no service” | Searching all text |
+| The expense project was set up with the command line, like a user's project, and then moved here | It shows whether the toolkit works for permissions, outside retail. [Its README](../examples/expenses/README.md#where-the-toolkit-did-not-fit) lists what did not fit | Copying Rantang |
+| The trace table may name a file of `blueprint/` as a fixture when the specification lies in `spec/` | A project on the studio keeps its records in the mock of its prototype | A copy of the records in `spec/`, which would drift |
+
+UI UX Pro Max 2.15.0, equal to npm latest on 2026-12-25 at 13:03 UTC, was asked for "filter search results empty state clear filters". Its advice to offer a next step in an empty result is followed.
+
+**Reconsider** when there are so many examples that a card needs to be shorter than the facts it holds.
