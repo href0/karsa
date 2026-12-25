@@ -6,8 +6,8 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 
 - **Done** — [`studio/`](../studio/README.md) shows any project's specification, screens, contract, tests and work packages on one canvas. Lereng runs on it. [Rantang](../examples/rantang/README.md) is a second project in another domain. See ADR-011 in the [decision log](DECISIONS.md).
 - **Still open** — #27 also asks for restoring the prior view after a filter, and for a check on Raka, whose files can be read but have no blueprint page. Real touch devices, screen readers, Safari and Firefox are untested.
-- **Plan** — A new order that brings the CLI forward is [proposed in the plan](PLAN.md#proposed-order-after-the-shared-studio). It takes effect only after the owner agrees and the issues are edited.
-- **Next** — Review the branch, then start the CLI (#18). It can copy `studio/` and `templates/blueprint/`, then call `build` from `studio/build.mjs`.
+- **Plan** — The owner agreed to bring the CLI forward and move the Raka studio work back. See [the reasons](PLAN.md#why-the-cli-comes-before-later-stages).
+- **Next** — Start the CLI (#18). It can copy `studio/` and `templates/blueprint/`, then call `build` from `studio/build.mjs`.
 
 ## Specialist evaluation v3 · 2026-12-25
 

@@ -16,22 +16,23 @@ This is a dependency map. GitHub issues and PRs carry live status. Version numbe
 |---|---|---|---|
 | 0.2 | [#2](https://github.com/href0/karsa/issues/2) Define the studio component inventory and state matrix | P0 | — |
 | 0.2 | [#3](https://github.com/href0/karsa/issues/3) Make semantic tokens the source for studio themes | P0 | #2 |
-| 0.2 | [#4](https://github.com/href0/karsa/issues/4) Render the interactive component and state showcase | P0 | #2, #3 |
 | 0.2 | [#5](https://github.com/href0/karsa/issues/5) Show multiple artboards on a navigable canvas | P0 | #2 |
-| 0.2 | [#6](https://github.com/href0/karsa/issues/6) Inspect component properties and preview token edits | P1 | #3, #4, #5 |
-| 0.2 | [#7](https://github.com/href0/karsa/issues/7) Fix keyboard, dialog and responsive behavior across the POS flow | P0 | #4, #5 |
 | 0.3 | [#8](https://github.com/href0/karsa/issues/8) Complete the product, domain and architecture starter pack | P0 | #2 |
 | 0.3 | [#9](https://github.com/href0/karsa/issues/9) Promote clinic booking into a second worked specification | P1 | #8 |
+| 0.3 | [#18](https://github.com/href0/karsa/issues/18) Scaffold a project safely with a minimal CLI | P0 | #8, #10 |
+| 0.3 | [#27](https://github.com/href0/karsa/issues/27) Connect product rules, screens, contracts and tests on one canvas | P0 | #8 |
 | 0.4 | [#10](https://github.com/href0/karsa/issues/10) Version and validate API contracts and fixtures | P0 | #8 |
 | 0.4 | [#11](https://github.com/href0/karsa/issues/11) Create a reference service and shared provider tests | P0 | #10 |
 | 0.4 | [#12](https://github.com/href0/karsa/issues/12) Generate a typed client and connect a frontend adapter to the mock | P0 | #10 |
 | 0.4 | [#13](https://github.com/href0/karsa/issues/13) Run the same checkout journey against mock and provider | P0 | #11, #12 |
 | 0.5 | [#14](https://github.com/href0/karsa/issues/14) Validate traceability and report change impact | P0 | #9, #10 |
 | 0.5 | [#15](https://github.com/href0/karsa/issues/15) Rehearse a breaking requirement change from brief to review | P1 | #13, #14 |
+| 0.5 | [#19](https://github.com/href0/karsa/issues/19) Document and test portable coding-agent integrations | P1 | #18 |
 | 0.6 | [#16](https://github.com/href0/karsa/issues/16) Package independent frontend, backend and QA assignments | P0 | #13, #14 |
 | 0.6 | [#17](https://github.com/href0/karsa/issues/17) Test session recovery with stale and interrupted work | P0 | #16 |
-| 0.7 | [#18](https://github.com/href0/karsa/issues/18) Scaffold a project safely with a minimal CLI | P0 | #8, #10, #17 |
-| 0.7 | [#19](https://github.com/href0/karsa/issues/19) Document and test portable coding-agent integrations | P1 | #18 |
+| 0.8 | [#4](https://github.com/href0/karsa/issues/4) Render the interactive component and state showcase | P0 | #2, #3 |
+| 0.8 | [#6](https://github.com/href0/karsa/issues/6) Inspect component properties and preview token edits | P1 | #3, #4, #5 |
+| 0.8 | [#7](https://github.com/href0/karsa/issues/7) Fix keyboard, dialog and responsive behavior across the POS flow | P0 | #4, #5 |
 | 0.8 | [#20](https://github.com/href0/karsa/issues/20) Build a searchable gallery and complete the expense example | P1 | #7, #9, #14 |
 | 0.9 | [#21](https://github.com/href0/karsa/issues/21) Automate regression checks and rehearse upgrades | P0 | #6, #7, #15, #19, #20 |
 | 1.0 | [#22](https://github.com/href0/karsa/issues/22) Decide licensing and document contribution boundaries | P0 | — |
@@ -51,20 +52,13 @@ This is a dependency map. GitHub issues and PRs carry live status. Version numbe
 | Brief, rules, contract and tests on the same canvas | [#27](https://github.com/href0/karsa/issues/27), see [`studio/`](../studio/README.md) |
 | Two clients sharing one in-page mock | [#25](https://github.com/href0/karsa/issues/25), see [ADR-008](DECISIONS.md) |
 
-## Proposed order after the shared studio
+## Why the CLI comes before later stages
 
-The table above is still in force. It places the CLI (#18) behind the reference service, typed client, traceability and session recovery, and most of stage 0.2 improves the Raka studio only. The owner stated on 25 December 2026 that the toolkit comes first and Raka is an example. This is the change to make once the owner agrees to edit the issues.
+The owner stated on 25 December 2026 that the toolkit comes first and Raka is an example. The owner agreed to this order on the same day.
 
-| Item | Now | Proposed | Reason |
-|---|---|---|---|
-| [#27](https://github.com/href0/karsa/issues/27) Shared canvas | Outside the table | 0.4, P0, needs #8 | Delivered in part by [`studio/`](../studio/README.md). The CLI copies it |
-| #18 Minimal CLI | 0.7, needs #8, #10, #17 | 0.4, P0, needs #8, #10, #27 | Copying templates and the studio does not depend on session recovery |
-| #19 Agent integrations | 0.7 | 0.5, still needs #18 | Follows the CLI |
-| #14 Traceability check | 0.5 | Unchanged | The studio already lists unknown and unlinked IDs. #14 adds change impact and runs without a canvas |
-| #4, #6, #7 Raka studio | 0.2 | 0.8, with the same dependencies | They improve one example. Decide first whether Raka moves to the shared studio |
-| #17 Session recovery | 0.6 | Unchanged | No longer holds the CLI |
-
-Edits needed together: [plan.json](plan.json), the table above, the title, priority and dependency line of #18 and #27, the title of #4, #6, #7 and #19, and the checklist in #1. Until then `python3 scripts/next.py --live` reports the table above.
+- #27 and #18 are in 0.3. A new project needs the templates, the [studio](../studio/README.md) and a command that copies them. #18 also needs #10, which is delivered. It no longer waits for session recovery (#17). It does not wait for the rest of #27, because the studio folder it copies is already there.
+- #4, #6 and #7 are in 0.8 with their old dependencies, because they improve the Raka studio only. Decide first whether Raka moves to the shared studio.
+- #19 follows the CLI in 0.5. There is no 0.7 stage any more.
 
 ## Parallel delivery
 
