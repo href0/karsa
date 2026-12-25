@@ -38,6 +38,8 @@ export function openPage(index, swap) {
     key(name) { onDocument.keydown.forEach((run) => run({ key: name, preventDefault: none })); },
     /** Press a control of the studio by its data-k value. */
     press(key) { const button = new Element(); button.dataset.k = key; onDocument.click.forEach((run) => run({ target: { closest: (s) => (s === "[data-k]" ? button : null) } })); },
+    /** Press or type into a control that a project drew, such as { act: "more:SB" }, inside the element with this id. */
+    use(id, { value = "", ...data }, type = "click") { const n = new Element(); Object.assign(n.dataset, data); n.value = value; n.closest = (s) => ("act" in data && s === "[data-act]") || /\bbutton\b/.test(s) ? n : null; byId.get(id).on[type].forEach((run) => run({ target: n, preventDefault: none })); },
     find(words) { const field = byId.get("find"); field.value = words; field.on.input.forEach((run) => run({ target: field })); },
     /** Let every waiting answer arrive. */
     settle() { while (later.length) later.shift()(); },

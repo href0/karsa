@@ -233,15 +233,27 @@ Object.assign(Studio, (() => {
     page("base", "DESIGN.md");
 
     /* Components: the files name them, views.js draws them */
-    const drawn = views.components || {}, components = {};
+    const drawn = views.components || {}, components = {}, column = (x, name) => x.fields.find(([k]) => name.test(k)), kin = Object.create(null);
+    const FAMILY = /^(family|group|keluarga|kelompok)$/i, DRAWN = [[/^(states?|keadaan)$/i, "state", (v) => v.states], [/^(variants?|varian)$/i, "variant", (v) => v.variants?.map((l) => l[1])], [/^(sizes?|ukuran)$/i, "size", (v) => v.sizes?.map((l) => l[1])]];
     for (const [id, x] of Object.entries(items)) if (x.kind === "cmp") {
-      const v = drawn[id] || {}, about = x.fields.filter(([k]) => !(v.states && k === "States")).map(([k, t]) => [k, link(t)]); // the inspector already lists drawn states
-      components[id] = { ...v, title: v.title || x.title, lead: v.lead || "", width: v.width || 320, fields: about, rules: v.rules || spec.said(id).filter((o) => items[o]?.kind === "br") };
-      if (!v.demo) components[id].demo = () => `<p class="k-todo">${T.notDrawn}</p>`;
+      const v = drawn[id] || {}, family = bare(column(x, FAMILY)?.[1] || "");
+      const about = x.fields.filter(([k]) => !FAMILY.test(k) && !DRAWN.some(([name, , list]) => name.test(k) && list(v))).map(([k, t]) => [k, link(t)]); // the inspector lists the family and what is drawn by itself
+      // What the files promise and what is drawn must be the same list. A placeholder such as <states> promises nothing yet.
+      if (v.demo) for (const [name, word, list] of DRAWN) {
+        const said = column(x, name)?.[1], has = list(v) || [], low = (l) => l.map((t) => t.toLowerCase());
+        if (!said || /[<>]/.test(said)) continue;
+        const wanted = bare(said).split(/\s*[,;]\s*/).filter(Boolean), miss = wanted.filter((t) => !low(has).includes(t.toLowerCase())), more = has.filter((t) => !low(wanted).includes(t.toLowerCase()));
+        for (const t of miss) problems.push(`${id} lists the ${word} ${t} in ${x.file}, which views.js does not draw`);
+        for (const t of more) problems.push(`${id} draws the ${word} ${t}, which ${x.file} does not list`);
+      }
+      components[id] = { ...v, family, title: v.title || x.title, lead: v.lead || "", width: v.width || 320, fields: about, rules: v.rules || spec.said(id).filter((o) => items[o]?.kind === "br") };
+      if (!v.demo) Object.assign(components[id], { todo: true, demo: () => `<p class="k-todo">${T.notDrawn}</p>` });
       const n = components[id].states?.length || 1;
-      put("parts", id.toLowerCase(), { id, title: components[id].title, width: Math.max(440, Math.min(1180, 68 + n * components[id].width + (n - 1) * 30)), kind: "cmp", html: () => Studio.kit(id) });
+      (kin[family] ||= []).push(put("parts", id.toLowerCase(), { id, title: components[id].title, width: Math.max(440, Math.min(1180, 68 + n * components[id].width + (n - 1) * 30)), kind: "cmp", html: () => Studio.kit(id) }));
     }
     page("parts", "COMPONENTS.md");
+    const { "": alone = [], ...named } = kin, pages = rows.parts.filter((k) => !boards[k].kind);
+    const families = Object.keys(named).length ? [...Object.entries(named), [T.noFamily, alone], ["", pages]].filter(([, keys]) => keys.length) : null; // without a single family the section stays one list
 
     /* Screens */
     const art = views.screens || {};
@@ -268,7 +280,7 @@ Object.assign(Studio, (() => {
     const from = { brief: ["PRD.md", skill("discovery", "product")], rules: ["DOMAIN.md", skill("domain", "architecture")], base: ["DESIGN.md", skill("design-system")], parts: ["DESIGN.md", skill("showcase")], screens: ["DESIGN.md", skill("prototype")], contract: ["openapi.yaml", skill("contract", "mock")], tests: ["TRACEABILITY.md", skill("testing", "audit")], work: ["HANDOFF.md", skill("planning", "handoff")] };
     const pack = (keys, max) => keys.reduce((out, k) => { const row = out.at(-1), w = row?.reduce((s, x) => s + boards[x].width + 70, 0); if (row && w + boards[k].width <= max) row.push(k); else out.push([k]); return out; }, []);
     const sections = {};
-    for (const [k, keys] of Object.entries(rows)) if (keys.length) sections[k] = { title: T.sections[k], skill: from[k][1], file: files[from[k][0]] ? from[k][0] : "", rows: pack(keys, k === "screens" ? 2400 : 2700) };
+    for (const [k, keys] of Object.entries(rows)) if (keys.length) sections[k] = { title: T.sections[k], skill: from[k][1], file: files[from[k][0]] ? from[k][0] : "", ...(k === "parts" && families ? { groups: families.map(([title, l]) => ({ title, rows: pack(l, 2700) })) } : { rows: pack(keys, k === "screens" ? 2400 : 2700) }) };
     const bands = [["brief", "rules", "base", "parts"], ["screens"], ["contract", "tests", "work"]].map((b) => b.filter((k) => sections[k])).filter((b) => b.length);
 
     const listed = Object.fromEntries(Object.entries(items).filter(([, x]) => x.kind !== "cmp").map(([id, x]) => {

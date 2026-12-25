@@ -42,7 +42,10 @@ export function review(Studio) {
   const x = Studio.project(), open = [...(x.problems || [])];
   const drawn = (what, draw) => { try { if (/undefined|NaN|\[object /.test(draw())) open.push(`${what} shows a missing value`); } catch (e) { open.push(`${what} cannot be drawn, ${place(e)}: ${e.message}`); } };
   for (const [key, board] of Object.entries(x.boards)) drawn(`board ${key}`, board.html);
-  for (const [id, c] of Object.entries(x.components)) for (const s of c.states || []) drawn(`${id} in state ${s}`, () => c.demo(s));
+  for (const [id, c] of Object.entries(x.components)) for (const s of c.states || []) {
+    for (const [v] of c.variants || [[]]) for (const [z] of c.sizes || [[]]) drawn(`${id} in state ${[s, v, z].filter(Boolean).join(", ")}`, () => c.demo(s, v, z));
+    if (c.try) drawn(`the example to try of ${id} in state ${s}`, () => { const data = { state: s, ...c.try.make?.(s) }; return c.try.html ? c.try.html(data, c.variants?.[0][0], c.sizes?.[0][0]) : c.demo(s); });
+  }
   for (const { id, pass } of x.tests?.results() || []) if (!pass) open.push(`${id} fails against the mock`);
   for (const [key, scene] of Object.entries(x.prototype?.scenes || {})) if (!scene.make()) open.push(`scenario ${key} has no starting state`);
   return open;
