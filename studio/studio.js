@@ -628,7 +628,11 @@ const Studio = (() => {
   async function clip(text, what) {
     try { await navigator.clipboard.writeText(text); say(`${what} ${T.copied}`); return true; } catch (e) { say(T.noCopy); return false; }
   }
-  const flash = async (b, p) => { const ok = await p, s = b.querySelector("span"), was = s.textContent; s.textContent = ok ? T.copyDone : T.copyFail; setTimeout(() => { s.textContent = was; }, 1400); };
+  const flash = async (b, p) => {
+    const ok = await p; await new Promise(whenFree); // the panel may be drawn again in between
+    const s = (b.isConnected ? b : document.querySelector(`[data-k="${b.dataset.k}"]`))?.querySelector("span"); if (!s) return;
+    const was = (s.dataset.was ||= s.textContent); s.textContent = ok ? T.copyDone : T.copyFail; setTimeout(() => { s.textContent = was; }, 1400);
+  };
   /* Copy the changed tokens. If the browser refuses, show them selected, so that the keyboard can copy them. */
   async function copyTokens() {
     const text = JSON.stringify(tokenChanges(), null, 2), ok = await clip(text, T.tokensCopied);
