@@ -276,6 +276,7 @@ const tests = {
       [good.replace(/^### QA$/m, "### Somebody else"), "has no heading with a list of tasks for QA"],
     ]) { put(root, handoff, text); says(3, "Handoff: open points", ...lines.map((line) => `  - ${handoff} ${line}`)); }
     rmSync(join(root, handoff)); says(3, "Handoff: open points");
+    put(root, handoff, good.replace(/^\| Frontend \|/m, "| **Frontend** |").replace(/^\| Backend \|/m, "| [Backend](#backend) |").replace(/^### QA$/m, "### `QA`\n\n#### Tasks\n")); says(0, "Handoff: in order");
     put(root, handoff, good.replace(/^(- Next action:).*$/m, "$1\n  - build the first screen").replace(/^- Checks:.*$/m, "- **Checks:** `npm test`").replace(/\n## Lanes[^]*?(?=\n## Waiting)/, "").replace(/\n## Integration[^]*$/, "\n")); says(0, "no work packages");
     put(root, handoff, good);
 

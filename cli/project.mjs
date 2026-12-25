@@ -259,10 +259,12 @@ export function handoff(root) {
   for (const [, label] of starter.split(/^## /m)[0].matchAll(/^- ([^:\n]+):/gm)) if (!new RegExp(`^[-*] \\**${literal(label)}\\**:\\**[ \\t]*(?:\\S|\\n[ \\t]+\\S)`, "m").test(text)) gaps.push({ what: "label", name: label });
   const lines = text.split(/\r?\n/), head = lines.findIndex((line) => /^\|\s*Lane\s*\|/.test(line)), end = lines.findIndex((line, i) => i > head && !line.startsWith("|"));
   const lanes = head < 0 ? [] : lines.slice(head + 2, end < 0 ? undefined : end).map(cells), columns = head < 0 ? [] : cells(lines[head]);
-  const sections = text.split(/^#{2,6} /m).slice(1).map((part) => [part.split("\n")[0].toLowerCase(), part.slice(part.indexOf("\n") + 1)]);
+  const plain = (words) => words.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*`]/g, "").trim().toLowerCase();
+  // A section reaches to the next heading of its own level, so a lane may have headings of its own.
+  const sections = [...text.matchAll(/^(#{2,6}) (.*)$/gm)].map(({ 0: all, 1: level, 2: title, index }) => [plain(title), text.slice(index + all.length).split(new RegExp(`^#{1,${level.length}} `, "m"))[0]]);
   for (const [name, ...rest] of lanes) {
     columns.slice(1).forEach((column, i) => { if (!rest[i]) gaps.push({ what: "cell", name, column }); });
-    if (!sections.some(([title, body]) => title.includes(name.toLowerCase()) && /^\s*(?:\d+[.)]|[-*]) \S/m.test(body))) gaps.push({ what: "tasks", name });
+    if (!sections.some(([title, body]) => title.includes(plain(name)) && /^\s*(?:\d+[.)]|[-*]) \S/m.test(body))) gaps.push({ what: "tasks", name });
   }
   return { lanes: lanes.map(([name]) => name), gaps };
 }

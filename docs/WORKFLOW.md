@@ -20,15 +20,7 @@ How several people or agents build one feature at the same time from the same fi
 | Backend | OpenAPI, data constraints, permissions | Storage, transactions, authorization and provider tests |
 | QA | Trace table, examples | Repeatable fixtures, negative cases and end-to-end checks |
 
-A lane is ready to hand out when someone who sees only the repository can answer these from HANDOFF.md:
-
-- **What do I run first?** One command that works before any code is written, with its result.
-- **What do I have to read?** Every file, also the rules, the records and the guide of a tool.
-- **Which files are mine?** Paths that stand in no other row. When a lane needs one file inside another lane's folder, name it on both sides.
-- **What do I build first, and how do I see that it is done?**
-- **What stands in for the lanes that are not finished?** A mock, people without sign-in, a test mode, a way to reset the records and to lose an answer.
-- **When am I finished?** A flow, a case or a stored record, never "works". Say what counts when a tool is missing, such as a browser.
-- **Where does my report go,** and who takes the result over into the specification?
+A lane is ready to hand out when someone who sees only the repository can name, from HANDOFF.md, the first command, every file to read, the files they own, the first task and the end. The starter has a field for each. When a lane needs one file inside another lane's folder, name it on both sides.
 
 ## Shared files
 
@@ -55,7 +47,7 @@ A lane that finds a fault in a frozen file does not repair it and does not work 
 4. **Change in one step.** List what it touches with `node tools/trace/trace.mjs impact <ID> <spec directory>`. The editor updates the contract, the fixtures, the mock, the tests and the trace table together, with a new version by [the contract rules](CONTRACTS.md#version-numbers).
 5. **Tell every lane.** Record the new version, what changed and which lanes have to act in "Frozen for every lane" in HANDOFF.md, and name them in the review. A lane moves to the new revision before it hands in, and runs its first check again.
 
-For a proposed deposit on credit orders, identify the affected payment enum, balance invariant, cashier screen, report, schema and tests. Record the compatibility impact before editing. New required fields, removed values and changed unit semantics need a migration plan. Preserve old fixtures until consumers move.
+New required fields, removed values and changed unit semantics need a migration plan. Preserve old fixtures until consumers move.
 
 ## Merge order
 

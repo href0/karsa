@@ -35,13 +35,13 @@ Each lane writes its result, open questions and proposed changes to <pull reques
 ### Frontend
 
 - Stands in for the other lanes: <mock and its start, and where role and name of the person come from without sign-in>
-- To test: <how the records are reset, how one answer gets lost, and what proves it without a browser>
+- To test: <how the records are reset, how one answer gets lost, in which browser, and what counts without one>
 1. <first screen or flow, its operations and the files to create>. Done when <what can be run or seen>
 2. <next task>. Done when <evidence>
 
 ### Backend
 
-- Test mode: <how the service starts for tests, with its port, reset and synthetic people, and that all of it is off otherwise>
+- Test mode: <how the service starts for tests, with its port, data file, reset and synthetic people, and that all of it is off otherwise>
 1. <storage and constraints of the first operation>. Done when <evidence>
 2. <next task>. Done when <evidence>
 
