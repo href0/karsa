@@ -18,10 +18,11 @@ Requirements in PRD.md, examples in openapi.yaml and contract-cases.json, and th
 3. Check response schema and resulting state separately. Confirm rejected writes leave no side effects.
 4. Define each test in TESTS.md and link it to one requirement per row in TRACEABILITY.md. Run `node tools/trace/trace.mjs check <spec directory>` and judge its notes on rules without a test. Identify gaps that require a real service.
 5. Write scenarios that go over HTTP in provider-cases.json and replay them with `node tools/provider/provider.mjs <spec directory> --url <address>` on the mock and on each service. For requests at the same time, prove that the test can fail. See [provider tests](../../docs/PROVIDER_TESTS.md).
+6. When a client and a second server exist, write what a person does as journeys in journeys.json and run `node tools/journey/journey.mjs <spec directory>`. Record a difference between the servers only with a reason and an owner, and break a copy of one server to see that it is noticed. See [journeys](../../docs/JOURNEYS.md).
 
 ## Deliverables
 
-Write or update TESTS.md, provider-cases.json, TRACEABILITY.md in the target project. Use the relevant [starter files](../../templates/) when available. List the paths changed and any unresolved decisions.
+Write or update TESTS.md, provider-cases.json, journeys.json, TRACEABILITY.md in the target project. Use the relevant [starter files](../../templates/) when available. List the paths changed and any unresolved decisions.
 
 ## Completion check
 

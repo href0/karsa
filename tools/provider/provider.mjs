@@ -1,8 +1,9 @@
 // Replay the cases of a specification against any server of its contract. See docs/PROVIDER_TESTS.md.
 //   node tools/provider/provider.mjs <specification directory> [--url http://127.0.0.1:4010] [--only TC-01] [--show] [--json]
 // Exit code 0: every case passed. 1: a case failed. 2: the cases could not run.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { isAbsolute, join, relative, resolve as absolute } from "node:path";
+import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual as same } from "node:util";
 import { codes, operations, pointer, resolve } from "../contract/compare.mjs";
 import { errors, reader } from "../contract/read.mjs";
@@ -27,7 +28,7 @@ function differences(wanted, found, at = "") {
 }
 
 /** Read and check the case file completely before the first request. A misspelled field would otherwise be an expectation nobody tests. */
-function readCases(dir, api) {
+export function readCases(dir, api) {
   if (!existsSync(join(dir, CASES))) throw new Error(`${dir} has no ${CASES}`);
   const file = JSON.parse(readFileSync(join(dir, CASES), "utf8")), loaded = new Map();
   const wrong = (at, message) => { throw new Error(`${CASES}, ${at}: ${message}`); };
@@ -99,32 +100,37 @@ function readCases(dir, api) {
   return { reset: file.reset, read, returns: file.returns, seeds, cases };
 }
 
-const responseOf = (op, status) => op.responses[status] || op.responses[`${String(status)[0]}XX`] || op.responses.default;
+export const responseOf = (op, status) => op.responses[status] || op.responses[`${String(status)[0]}XX`] || op.responses.default;
 
 /** Operations by ID, with a compiled schema for every JSON response. */
-function readContract(doc, compiler) {
+export function readContract(doc, compiler) {
   const compile = compiler();
   return new Map(operations(doc).map((op) => {
     const [method, path] = [op.key.slice(0, op.key.indexOf(" ")), op.key.slice(op.key.indexOf(" ") + 1)];
     const responses = Object.fromEntries(Object.entries(op.responses).map(([status, r]) => {
       const media = Object.entries(r.content || {}).find(([type]) => /[/+]json\b/.test(type))?.[1];
-      return [status, { validate: media && compile(media.schema || {}), codes: codes(status, r) }];
+      return [status, { schema: media?.schema, validate: media && compile(media.schema || {}), codes: codes(status, r) }];
     }));
     return [op.id, { id: op.id, method, path, responses }];
   }));
 }
 
 /** Send one request and hold the answer against the contract, whatever the case expects. */
-async function send(base, { op, as, headers, path, body }) {
+export async function send(base, { op, as, headers, path, body }) {
   let response, raw;
   try {
     response = await fetch(base + path, { method: op.method, body, redirect: "error", signal: AbortSignal.timeout(10000), headers: { ...(body === undefined ? {} : { "Content-Type": "application/json" }), ...headers } });
     raw = await response.text();
   } catch (e) { return { op, as, problem: `no answer, ${e.cause?.code || e.cause?.message || e.message}` }; }
-  const { status } = response, known = responseOf(op, status), answer = { op, as, status, body: raw };
+  return { op, as, ...judge(op, response, raw) };
+}
+
+/** Status and body of an answer, and what the contract does not allow about it. */
+export function judge(op, { status, headers }, raw) {
+  const known = responseOf(op, status), answer = { status, body: raw };
   if (!known) return { ...answer, problem: `status ${status} is not in the contract` };
   if (!known.validate) return raw ? { ...answer, problem: `the contract has no JSON body for ${status}` } : { ...answer, body: undefined };
-  if (!/[/+]json\b/.test(response.headers.get("content-type") || "")) return { ...answer, problem: "the answer is not marked as JSON" };
+  if (!/[/+]json\b/.test(headers.get("content-type") || "")) return { ...answer, problem: "the answer is not marked as JSON" };
   try { answer.body = JSON.parse(raw); } catch { return { ...answer, problem: "the answer is not readable JSON" }; }
   const found = errors(known.validate, answer.body), code = answer.body?.code;
   if (found.length) return { ...answer, problem: `the answer fails the contract: ${found.join(", ")}` };
@@ -153,7 +159,7 @@ async function snapshot(base, read, step) {
   return state;
 }
 
-async function reset(base, path, seed) {
+export async function reset(base, path, seed) {
   let response;
   try { response = await fetch(base + path, { method: "POST", body: text(seed), redirect: "error", signal: AbortSignal.timeout(10000), headers: { "Content-Type": "application/json" } }); await response.text(); }
   catch (e) { throw new Error(`No answer from ${base}${path}: ${e.cause?.code || e.cause?.message || e.message}`); }
@@ -225,5 +231,7 @@ async function main(args) {
   return failed.length ? 1 : 0;
 }
 
-const args = process.argv.slice(2), json = args.includes("--json");
-process.exitCode = await main(args).catch((e) => { if (json) console.log(JSON.stringify({ ok: false, error: e.message })); else console.error(e.message); return 2; });
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+  const args = process.argv.slice(2), json = args.includes("--json");
+  process.exitCode = await main(args).catch((e) => { if (json) console.log(JSON.stringify({ ok: false, error: e.message })); else console.error(e.message); return 2; });
+}

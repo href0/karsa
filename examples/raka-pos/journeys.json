@@ -1,0 +1,17 @@
+{
+  "journeys": "client/journeys.mjs",
+  "servers": {
+    "mock": {"start": ["python3", "../../scripts/mock.py", "--port", "{port}"]},
+    "service": {"start": ["python3", "service/server.py", "--port", "{port}"]}
+  },
+  "differences": [
+    {
+      "journey": "TC-23",
+      "field": "paid_at",
+      "between": ["mock", "service"],
+      "values": ["2026-12-25T17:30:00+00:00", "2026-12-26T00:30:00+07:00"],
+      "reason": "The same moment. The mock repeats its test clock as it was set, the service writes shop time. The contract asks for any UTC offset, and the page shows shop time for both.",
+      "owner": "Backend"
+    }
+  ]
+}

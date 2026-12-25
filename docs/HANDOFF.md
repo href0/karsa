@@ -25,7 +25,7 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 - **Baseline** — Raka contract 0.2.0, unchanged. The client is written from the accepted file.
 - **Needs once per clone** — `npm ci --prefix tools/typescript --ignore-scripts`.
 - **Still open** — The page has not been seen in a browser with a server behind it. Its journeys over HTTP run in Node, on the mock and the reference service. Safari, Firefox, touch and screen readers are untested.
-- **Next** — #13 can build on `examples/raka-pos/client/test.mjs`, which already runs the same journeys on the mock and the service. The prototype stage of the shared studio needs a mock that may answer later before its screens can use a client.
+- **Next** — See the journeys below. The prototype stage of the shared studio needs a mock that may answer later before its screens can use a client.
 
 ## Specialist evaluation v3 · 2026-12-25
 
@@ -125,7 +125,14 @@ The [upstream adapter](UPSTREAM.md) and [decision log](DECISIONS.md) record the 
 - **Done** — [Provider tests](PROVIDER_TESTS.md) replay the cases of a specification on any server, with a generic runner in `tools/provider/`. Raka has a [reference service](../examples/raka-pos/service/server.py) that passes the same 16 cases as the mock. See ADR-016 in the [decision log](DECISIONS.md).
 - **Baseline** — Raka contract 0.2.0, unchanged. The service test fails if another version is accepted.
 - **Still open** — Real sign-in, loss of power, load and other operating systems.
-- **Next** — #13 can point the [typed client](#typed-client--12--2026-12-25) at port 4011 and use the same reset. The mock and the service allow no other browser origin, so a page goes through the development server.
+- **Next** — See the journeys below. The mock and the service allow no other browser origin, so a page goes through the development server.
+
+## The same journey on mock and service · #13 · 2026-12-25
+
+- **Done** — [Journeys](JOURNEYS.md): `tools/journey/` starts the servers named in a project's `journeys.json`, follows the same journeys through the project's own client on each and compares every answer, what the client told and the stored records. [Raka's nine journeys](../examples/raka-pos/README.md#the-same-journey-on-both) pass on the mock and the reference service. See ADR-020 in the [decision log](DECISIONS.md).
+- **Baseline** — Raka contract 0.2.0, unchanged. One accepted difference, the offset in which a payment time is written.
+- **Still open** — The page with a server behind it in a real browser, macOS, Windows, and a client that a project other than Raka wrote.
+- **Next** — #15 can keep its proposal in a separate folder with its own openapi.yaml, seeds and journeys.json. With `openapi.accepted.yaml` beside it, answers of the proposal are held against the old contract and fail. Without it they are judged by the proposal itself. `$from` cannot leave the folder, so it needs its own fixtures.json, while `journeys` may name a module elsewhere. #16 can give `client/` to the frontend, `service/` to the backend, and `journeys.json`, `client/journeys.mjs` and `provider-cases.json` to QA.
 
 ## Cold start
 

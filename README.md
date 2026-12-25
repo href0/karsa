@@ -93,7 +93,7 @@ python3 scripts/check.py
 python3 scripts/mock.py
 ```
 
-In another shell run `curl -H 'X-Demo-Role: cashier' http://127.0.0.1:4010/orders/1049`. See [contract exercises](examples/raka-pos/README.md) for write operations and for the reference service that passes the same tests as the mock. Use [the contract rules](docs/CONTRACTS.md) to validate your own API and [provider tests](docs/PROVIDER_TESTS.md) to check any server of it. [The typed client](docs/CLIENT.md) connects screens to it before a service exists. [The trace rules](docs/TRACEABILITY.md) show how to list what one changed rule touches.
+In another shell run `curl -H 'X-Demo-Role: cashier' http://127.0.0.1:4010/orders/1049`. See [contract exercises](examples/raka-pos/README.md) for write operations and for the reference service that passes the same tests as the mock. Use [the contract rules](docs/CONTRACTS.md) to validate your own API and [provider tests](docs/PROVIDER_TESTS.md) to check any server of it. [The typed client](docs/CLIENT.md) connects screens to it before a service exists, and [journeys](docs/JOURNEYS.md) compare the same screens on the mock and the service. [The trace rules](docs/TRACEABILITY.md) show how to list what one changed rule touches.
 
 [Product requirements](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) · [Design principles](docs/DESIGN.md) · [Review rules](rules/README.md) · [Session handoff](docs/HANDOFF.md)
 

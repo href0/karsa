@@ -1,4 +1,4 @@
-"""Replay the shared cases on the mock and the service, and prove that they notice a service that is broken on purpose."""
+"""Replay the shared cases and the journeys on the mock and the service, and prove that they notice a server that is broken on purpose."""
 import json
 import re
 import subprocess
@@ -8,7 +8,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, contextmanager
 from pathlib import Path
-from threading import Thread
+from threading import Event, Thread, Timer
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -58,18 +58,72 @@ class WholeOrder(NoLock):
             db.execute("update orders set payment = :payment, change = :change, due_date = :due_date where id = :id", order)
 
 
-def replay(app, *options):
-    """Run the shared cases against a server and return their results by ID."""
+class WrongChange(service.Orders):
+    """Broken: gives 500 rupiah too much."""
+
+    def store(self, db, action, order, body, staff, now):
+        super().store(db, action, order, body, staff, now)
+        if body.get("method") == "CASH":
+            db.execute("update orders set change = change + 500 where id = ?", (order["id"],))
+
+
+class PaysTwice(service.Orders):
+    """Broken: a second payment replaces the first one."""
+
+    def check(self, action, order, body, today):
+        super().check(action, dict(order, payment="CREDIT") if action == "settle" else order, body, today)
+
+    def record(self, db, number, received, by, at):
+        db.execute("delete from payments where order_id = ?", (number,))
+        super().record(db, number, received, by, at)
+
+
+class PaymentShips(service.Orders):
+    """Broken: a settlement also marks the order as shipped. No journey says anything about that."""
+
+    def store(self, db, action, order, body, staff, now):
+        super().store(db, action, order, body, staff, now)
+        if action == "settle":
+            db.execute("update orders set status = 'SHIPPED' where id = ?", (order["id"],))
+
+
+class OtherRefusal(mock.Handler):
+    """Broken: a mock that answers a conflict like a wrong amount."""
+
+    def reject(self, status, code):
+        super().reject(*((422, "INVALID_PAYMENT") if status == 409 else (status, code)))
+
+
+@contextmanager
+def serving(app):
+    """The address of a server while it answers."""
     worker = Thread(target=app.serve_forever, daemon=True)
     worker.start()
     try:
-        done = subprocess.run(["node", str(ROOT / "tools/provider/provider.mjs"), str(HERE.parent), "--json", "--url", f"http://127.0.0.1:{app.server_port}", *options], capture_output=True, text=True)
-        result = json.loads(done.stdout or "{}")
-        assert done.returncode in (0, 1) and "cases" in result, (done.returncode, result, done.stderr)
-        return {case["id"]: case for case in result["cases"]}
+        yield f"http://127.0.0.1:{app.server_port}"
     finally:
         app.shutdown()
         worker.join()
+
+
+def replay(app, *options):
+    """Run the shared cases against a server and return their results by ID."""
+    with serving(app) as url:
+        done = subprocess.run(["node", str(ROOT / "tools/provider/provider.mjs"), str(HERE.parent), "--json", "--url", url, *options], capture_output=True, text=True)
+        result = json.loads(done.stdout or "{}")
+        assert done.returncode in (0, 1) and "cases" in result, (done.returncode, result, done.stderr)
+        return {case["id"]: case for case in result["cases"]}
+
+
+def travel(handler=mock.Handler, kind=service.Orders):
+    """Follow the journeys of the client page on a mock and a service. Returns what failed and which fields differ without being recorded."""
+    with mock.server(0) as one, service.server(0, kind=kind) as two:
+        one.RequestHandlerClass = handler
+        with serving(one) as first, serving(two) as second:
+            done = subprocess.run(["node", str(ROOT / "tools/journey/journey.mjs"), str(HERE.parent), "--json", "--server", f"mock={first}", "--server", f"service={second}"], capture_output=True, text=True)
+    result = json.loads(done.stdout or "{}")
+    assert done.returncode == (0 if result.get("ok") else 1) and "servers" in result, (done.returncode, done.stdout[-500:], done.stderr)
+    return {(f["server"], f["journey"]) for f in result["failures"]}, {(d["journey"], d["field"]) for d in result["differences"] if "recorded" not in d}
 
 
 def failures(results):
@@ -120,6 +174,29 @@ def check_restart():
             process.communicate()
 
 
+def check_stop():
+    """A service that is stopped while it stores a payment finishes that first and leaves no database behind."""
+    entered, go = Event(), Event()
+
+    class Held(service.Orders):
+        def store(self, *args):
+            entered.set()
+            assert go.wait(10)
+            super().store(*args)
+
+    with ThreadPoolExecutor() as pool:
+        with service.server(0, kind=Held) as app:
+            folder = Path(app.orders.path).parent
+            Thread(target=app.serve_forever, daemon=True).start()
+            answer = pool.submit(call, f"http://127.0.0.1:{app.server_port}/orders/1049/confirm", "owner", service.FIXTURE["cash"])
+            assert entered.wait(10)
+            app.shutdown()
+            Timer(0.3, go.set).start()
+        assert go.is_set(), "the service did not wait for the request"
+        assert not folder.exists(), "the temporary database is still there"
+        assert answer.result()[0] == 200
+
+
 def check_storage():
     # TC-16
     order = service.FIXTURE["order"]
@@ -157,8 +234,9 @@ assert not untested, f"No case for {sorted(untested)}"
 
 with ThreadPoolExecutor() as pool:
     jobs = [pool.submit(*job) for job in ((on_mock,), (on, service.Orders), (on, Slow), (on, NoLock), (on, NoLockNoKey), (on, WholeOrder),
-                                          (on, Slow, "--only", "TC-09"), (on, NoLockNoKey, "--only", "TC-09"), (check_restart,), (check_storage,))]
-    mocked, (served, _), (slow, _), (no_lock, _), (no_key, _), (whole, _), (_, once), (_, twice), _, _ = (job.result() for job in jobs)
+                                          (on, Slow, "--only", "TC-09"), (on, NoLockNoKey, "--only", "TC-09"), (check_restart,), (check_storage,), (check_stop,),
+                                          (travel,), (travel, mock.Handler, WrongChange), (travel, mock.Handler, PaysTwice), (travel, mock.Handler, PaymentShips), (travel, OtherRefusal))]
+    mocked, (served, _), (slow, _), (no_lock, _), (no_key, _), (whole, _), (_, once), (_, twice), _, _, _, sound, wrong_change, pays_twice, payment_ships, other_refusal = (job.result() for job in jobs)
 
 for name, results in (("mock", mocked), ("service", served), ("service with a pause", slow)):
     assert not failures(results), (name, failures(results))
@@ -175,3 +253,16 @@ for name, results in broken.items():
 assert len(once) == 1 and len(twice) == 2, (once, twice)
 print("Broken on purpose: " + ", ".join(f"{name} fails {' '.join(sorted(expected[name]))}" for name in broken))
 print("Two collections at once leave 1 payment, or 2 without lock and key. TC-15 and TC-16 passed on the service")
+
+assert sound == (set(), set()), sound
+for name, (failed, differs), where, field in (
+    ("500 rupiah too much", wrong_change, "service", "body.change"),
+    ("a second payment", pays_twice, "service", "status"),
+    ("a mock with another refusal", other_refusal, "mock", "body.code"),
+):
+    assert (where, "TC-22") in failed and ("TC-22", field) in differs, (name, failed, differs)
+    assert {server for server, _ in failed} == {where}, (name, failed)
+# No journey says that a payment leaves the shipment alone. Only the comparison notices it.
+failed, differs = payment_ships
+assert not failed and {("TC-20", "body.status"), ("TC-20", "stored.order.status")} <= differs, payment_ships
+print("The journeys of the client page notice 500 rupiah too much, a second payment, a mock with another refusal, and a payment that also ships")
