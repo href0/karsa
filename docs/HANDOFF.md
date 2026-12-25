@@ -11,6 +11,10 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 - **Decisions** — English repository guidance, Indonesian POS copy, separate shipment and payment status, offline studio and isolated HTTP mock. Raka is the full reference. Booking and expenses are interaction studies.
 - **Open decisions** — License selection requires the owner. Agent support and compatibility policy need evidence. The optional adapter must preserve offline use.
 
+## Shared agent setup · partial progress on [#19](https://github.com/href0/karsa/issues/19)
+
+Project-local links expose the same skills and rules in both CLIs. See [agent setup](AGENT_SETUP.md) for checks. This targeted change leaves #2 as the next general roadmap candidate. Distribution via the future CLI and a full discovery-to-handoff exercise remain open.
+
 ## Cold start
 
 Use the GitHub connector to read main, the selected issue, its newest comments and linked PRs. With a local checkout and authenticated GitHub CLI, the equivalent checks include

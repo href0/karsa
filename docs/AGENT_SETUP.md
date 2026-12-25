@@ -1,0 +1,38 @@
+# Shared Codex and Claude Code setup
+
+Use a Git checkout with symbolic links enabled. Start either tool at the repository root. This configuration is scoped to Karsa and does not change personal settings.
+
+## Edit once
+
+| Edit this source | Codex entry | Claude Code entry |
+|---|---|---|
+| [AGENTS.md](../AGENTS.md) | AGENTS.md | CLAUDE.md → AGENTS.md |
+| [skills/](../skills/) | .agents/skills → ../skills | .claude/skills → ../skills |
+| [rules/](../rules/) | Read through AGENTS.md | .claude/rules → ../rules |
+
+The four links use relative targets and Git mode 120000. Codex receives the review rules through the explicit reading instruction in AGENTS.md. The Markdown rules are project guidance, separate from shell execution policy. Only put shared review instructions under rules/.
+
+Add a skill by creating one directory under skills/ with a SKILL.md whose name matches the directory. New skills are visible through both directory links. Edit the canonical files directly. Some editors replace a symlink when saving a file. Start a new session after changing guidance.
+
+## Verify
+
+```sh
+python3 scripts/check_agent_links.py
+git ls-files --stage -- CLAUDE.md .agents/skills .claude/skills .claude/rules
+python3 scripts/check.py
+```
+
+All four index entries should begin with 120000. If Git materialized a link as one line of text, keep your changes safe and use a fresh checkout on a filesystem that supports symlinks. On Windows, enable Developer Mode or the appropriate privilege and clone with `git clone -c core.symlinks=true https://github.com/href0/karsa.git`. If symlinks are unavailable, ask the agent to read the three canonical paths directly.
+
+## Try a skill
+
+| Tool | Local invocation | Discovery verified on Linux |
+|---|---|---|
+| Codex CLI | `$karsa-discovery` | 0.172.0-alpha.2 · 13 project skills via skills/list |
+| Claude Code | `/karsa-discovery` | 2.1.358 · 13 project skills via initialization |
+
+Try a short brief such as “Identify the booking conflict rules and open decisions for a two-room clinic.” Then run the corresponding karsa-handoff skill and verify the next action reflects the decisions. Discovery checks verify registration. They do not evaluate model output. For a browser-based session without a filesystem checkout, read the canonical files through GitHub. See [Project instructions](PROJECT_INSTRUCTIONS.md).
+
+## Reuse in another project
+
+Keep the skills, rules and templates in their relative layout when reusing them. Inspect the target project's existing instructions and links before configuring it. Karsa's own AGENTS.md refers to its own tracker. Adapt those references for the destination. To remove the integration in a downstream checkout, unlink only the aliases you installed after verifying them with readlink. Keep the canonical files. Removing a tracked link in Karsa itself will fail the repository check.

@@ -6,6 +6,10 @@ Karsa is a repository of instructions, reusable specifications and worked exampl
 
 **0.1.0 · Foundation preview**  |  [Gallery](examples/README.md)  ·  [Skills](skills/README.md)  ·  [Roadmap](docs/ROADMAP.md)  ·  [Contribute](CONTRIBUTING.md)
 
+## Codex and Claude Code
+
+Both tools use the same [skills](skills/README.md), [review rules](rules/README.md) and [instructions](AGENTS.md) through repository symlinks. Start in a Git checkout with symlink support. See [setup, verification and usage](docs/AGENT_SETUP.md).
+
 ## Resume development
 
 Start with [agent instructions](AGENTS.md), [the current checkpoint](docs/HANDOFF.md) and [tracking issue #1](https://github.com/href0/karsa/issues/1). The [delivery plan](docs/PLAN.md) maps dependencies and verification. [Project instructions](docs/PROJECT_INSTRUCTIONS.md) provide a short prompt for a fresh session.

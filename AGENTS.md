@@ -8,6 +8,12 @@
 4. Select one actionable issue using [the delivery plan](docs/PLAN.md). State its number, intended result, affected files and verification. Read the matching skill and only the linked product, design and contract material. Avoid loading the full backlog.
 5. Before editing, check overlapping changes and the current branch owner. Do not duplicate an active PR. If a contract changed upstream, compare the affected operations and tests before proceeding.
 
+## Shared instructions, rules and skills
+
+Read [the review rules](rules/README.md) before editing unless already loaded. Use the relevant [skill](skills/README.md) from the repository root. Resolve skill references from the canonical `skills/karsa-*/SKILL.md` location.
+
+Edit only `AGENTS.md`, `rules/` and `skills/` for shared guidance. Keep `CLAUDE.md`, `.claude/rules`, `.claude/skills` and `.agents/skills` as relative symlinks. Never replace them with copies. See [agent setup](docs/AGENT_SETUP.md).
+
 ## Delivery rules
 
 - Write repository guidance in English. Preserve the language of the target interface.
