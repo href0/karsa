@@ -518,7 +518,7 @@ const Studio = (() => {
     document.addEventListener("keydown", (e) => {
       document.body.classList.add("kbd");
       const low = e.key === "Escape" && document.body.classList.contains("sheet") && document.activeElement?.closest?.("#insp, #side");
-      if (low) { document.body.classList.remove("sheet"); const grab = low.querySelector("#grab"); grab.setAttribute("aria-expanded", "false"); return grab.focus(); }
+      if (low) { document.body.classList.remove("sheet"); const grab = low.querySelector("#grab"); grab.setAttribute("aria-expanded", "false"); return; }
       if (e.defaultPrevented || S.mode !== "canvas" || e.ctrlKey || e.metaKey || e.altKey || $("dlg").open || $("try").open) return;
       const a = document.activeElement, free = a === document.body || a === V;
       if (e.key === "Escape") { if (document.body.classList.contains("tree")) return tree(false); if (S.trace) return unfilter(); if (free) return select(S.sel?.k === "cmp" ? { k: "board", id: S.sel.b } : null); }
