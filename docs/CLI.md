@@ -71,7 +71,15 @@ The canvas build runs the scripts of `blueprint/`, so use `check` on projects yo
 
 ## Update
 
-Pull or check out the version you want in the checkout, then run `init --dry-run` and `init` on the project again. The starter files of the project are not updated. Compare them with `karsa/templates/` when a new version matters to you. A starter file that the project never had is added, but nothing uses it yet. For example, `blueprint/mock.js` counts only once your `blueprint/index.html` loads it before `views.js`. An older checkout also replaces files, without a warning.
+Pull or check out the version you want in the checkout, then run `init --dry-run` and `init` on the project again. The starter files of the project are not updated. A starter file that the project never had is added, but nothing uses it yet. For example, `blueprint/mock.js` counts only once your `blueprint/index.html` loads it before `views.js`. An older checkout also replaces files, without a warning.
+
+1. Commit the project first, including `karsa/`. That commit is the way back.
+2. Run `init --dry-run`, then `init`. If a file of Karsa was changed, both stop with code 1 and nothing is written. Move your copy out of `karsa/`, for example with `mv karsa/rules/README.md docs/our-rules.md`, and run `init` again.
+3. Run `node karsa/studio/build.mjs .`, then `check`. If `karsa/tools/contract/package-lock.json` changed, run its `npm ci` again first.
+4. `git diff karsa/templates` shows what is new in the starter files. Take over what helps you.
+5. To go back, revert the commit of the update, or run `git restore .` and delete the new files in `karsa/` if you have not committed it. An older checkout with `init` also works, but marks the newer files as `leftover`.
+
+**Rehearsed on 25 December 2026** from 58c9fc0, the first version of the command, to ad4c363. The project held the files of [Rantang](../examples/rantang/README.md) with a changed requirement, style sheet and `AGENTS.md`, a skill and code of its own, starter files that it had deleted, and an edit in `karsa/rules/README.md`. The edit stopped the first run. After step 2 the update wrote 45 files, and every file of the project was the same byte for byte. `check` passed before and after, and reverting the commit gave the old project back.
 
 ## Remove
 

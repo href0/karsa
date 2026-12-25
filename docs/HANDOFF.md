@@ -8,6 +8,12 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 - **Cold trial** — [One run](trials/new-project/README.md) went from a brief to three packages, and fresh frontend, backend and QA agents worked from them without questions. Their branches merged without a conflict or a repair. Its findings on work packages, on `check` and on flows changed the [handoff starter](../templates/HANDOFF.md), [parallel delivery](WORKFLOW.md) and [the command line](CLI.md).
 - **Next** — Judge [#16](https://github.com/href0/karsa/issues/16) with this record. #15 and #17 follow on the same trial project and are the first use of the new starter files by a fresh agent. Sections below record finished work. Where their status differs from GitHub, GitHub counts.
 
+## Automatic checks · #21 · 2026-12-25
+
+- **Done** — [A workflow](../.github/workflows/check.yml) runs `scripts/check.py` and both regression pages on pull requests. See [what runs where](../CONTRIBUTING.md). An update of an older project was [rehearsed](CLI.md#update).
+- **Still open** — Chrome is not pinned. A failed check does not block a merge until the owner requires it in the repository settings.
+- **Next** — #23 can repeat the rehearsal with the release candidate.
+
 ## A new project without detours · 2026-12-25
 
 - **Done** — What stopped a fresh agent in the first cold trial. The mock of the prototype also answers over HTTP, so its rules are written once. The client leaves out an operation that it cannot do, and [the contract rules](CONTRACTS.md#photos-and-other-files) say how to handle files. Provider cases can create a record. Tokens reach the product as a style sheet. The [toolkit guide](../cli/toolkit/README.md) has a short path. See ADR-022 in the [decision log](DECISIONS.md).

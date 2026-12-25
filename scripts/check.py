@@ -85,17 +85,20 @@ def check_providers():
     subprocess.run([sys.executable, str(POS / "service/test.py")], check=True)
 
 
+def check_scripts():
+    for name in ("next.py", "check_agent_links.py", "check_skills.py", "test_uipro.py"):
+        subprocess.run([sys.executable, str(ROOT / "scripts" / name)], check=True)
+
+
 if __name__ == "__main__":
-    subprocess.run([sys.executable, str(ROOT / "scripts/next.py")], check=True)
-    subprocess.run([sys.executable, str(ROOT / "scripts/check_agent_links.py")], check=True)
-    subprocess.run([sys.executable, str(ROOT / "scripts/check_skills.py")], check=True)
-    subprocess.run([sys.executable, str(ROOT / "scripts/test_uipro.py")], check=True)
-    check_docs()
-    check_examples()
-    check_contracts()
-    check_traces()
-    check_client()
-    check_journeys()
-    check_cli()
-    check_providers()
-    print("NOT RUN: the interaction test of the studio needs a browser. After a change to studio/ or a prototype, run `python3 -m http.server` in the root and open /scripts/studio_regression.html")
+    # A failed part does not hide the next one.
+    failed = []
+    for part in (check_scripts, check_docs, check_examples, check_contracts, check_traces, check_client, check_journeys, check_cli, check_providers):
+        try:
+            part()
+        except (AssertionError, SystemExit, subprocess.CalledProcessError) as error:
+            failed.append(f"{part.__name__}: {error}")
+        sys.stdout.flush()
+    print("NOT RUN: the interaction test of the studio needs a browser. Pull requests run it. After a change to studio/ or a prototype, run `python3 -m http.server` in the root and open /scripts/studio_regression.html")
+    if failed:
+        raise SystemExit("\nFAILED\n" + "\n".join(failed))
