@@ -55,7 +55,7 @@ Each problem names the affected IDs and every file and line where they appear.
 | `duplicate` | One ID is defined twice or in two files |
 | `mismatch` | A home file links two IDs that the trace table does not link, or an ID is both linked and left out |
 | `unreadable` | A cell holds something else than IDs, or the contract cannot be read |
-| `unfilled` | Not wrong, but not done. The trace table still holds a starter prompt, or an ID has no link yet while the table or its own entry holds one. The sample contract counts as an entry until its title is changed |
+| `unfilled` | Not wrong, but not done. The trace table still holds a starter prompt, or an ID has no link yet while the table or its own entry holds one. The sample contract counts as an entry until its title is changed. A prompt is words in angle brackets, such as `<role>`. Comparisons such as `< 5`, addresses, HTML tags and text in backticks are not |
 
 A specification with only `unfilled` entries is still being written, for example during discovery. The check names every place and ends with its own exit code, never with 0. As soon as one other problem exists, the check fails as before, and a finished table turns each missing link into `orphan`.
 

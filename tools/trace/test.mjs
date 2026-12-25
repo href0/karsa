@@ -7,6 +7,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { dataFile } from "../../studio/build.mjs";
 import { find } from "../contract/read.mjs";
+import { PROMPT } from "./spec.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url)), TOOL = fileURLToPath(new URL("trace.mjs", import.meta.url));
 const run = (...args) => new Promise((done) => execFile(process.execPath, [TOOL, ...args], (error, out, err) => done({ status: error ? error.code : 0, text: out + err, out })));
@@ -117,6 +118,8 @@ const cases = [
   ["starter prompt next to a real problem", both(change("TRACEABILITY.md", "| returnBook |", "| <operationId> |"), change("TRACEABILITY.md", "TC-01, TC-02", "TC-01, TC-02, TC-09")), 1, [/failed, 3 problems/, /missing · TC-09/, /unfilled · returnBook/]],
   ["entry that is a starter prompt itself", change("DESIGN.md", "| SCR-02 Shelf", "| SCR-03 <screen name> | <action> | CMP-01 | – |\n| SCR-02 Shelf"), 3, [/unfilled · SCR-03/]],
   ["written entry that no row links", change("DESIGN.md", "| SCR-02 Shelf", "| SCR-03 Report | <b>Read</b> at `/reports/<name>` | CMP-01 | – |\n| SCR-02 Shelf"), 1, [/orphan · SCR-03/]],
+  ...["Stock < 5 or > 10", "Stock <5 or >10", "x <5, y>3", "a<b, c>d", "List<Item>", "<https://example.org/a>", "<me@example.org>", '<span class="x">Stock</span>', "<u>Stock</u>", "Press <kbd>Enter</kbd>"].map((text) => [`written entry with ${text}`, change("DESIGN.md", "| SCR-02 Shelf", `| SCR-03 Report | ${text} | CMP-01 | – |\n| SCR-02 Shelf`), 1, [/orphan · SCR-03/]]),
+  ["comparison in an ID column", change("TRACEABILITY.md", "| TC-03 |", "| < 5 and > 3 |"), 1, [/unreadable · "< 5 > 3" does not belong/, /orphan · TC-03/]],
   ["operation of the sample contract", (f) => { f["openapi.yaml"] = f["openapi.yaml"].replace("title: Library", "title: <Product> API"); change("TRACEABILITY.md", "| returnBook |", "| – |")(f); }, 3, [/unfilled · returnBook/]],
   ["left out with a starter prompt as reason", both(change("DESIGN.md", "| SCR-02 Shelf", "| SCR-03 Report | Read | CMP-01 | – |\n| SCR-02 Shelf"), (f) => { f["TRACEABILITY.md"] += REASONS + "| SCR-03 | <why> |\n"; }), 3, [/unfilled · SCR-03 · gives no reason/]],
   ["a range of tests", change("TRACEABILITY.md", "TC-01, TC-02", "TC-01 to TC-02"), 0, [/3 tests/]],
@@ -178,6 +181,19 @@ await within(async (dir) => {
   for (const args of [[], ["check"], ["check", join(dir, "nowhere")], ["check", dir, "--fix"], ["impact", "BR-01"], ["impact", "BR-01", empty], ["impact", "BR-01", join(ROOT, "examples")], ["check", empty], ["check", join(dir, "PRD.md")]]) assert.equal((await run(...args)).status, 2, args.join(" "));
   assert.equal(JSON.parse((await run("check", join(dir, "nowhere"), "--json")).out).ok, false);
 });
+
+// Every prompt of the starter pack is recognized where it stands.
+{
+  const all = new RegExp(PROMPT.source, "gi");
+  let count = 0;
+  for (const file of readdirSync(join(ROOT, "templates")).filter((f) => /\.(md|yaml)$/.test(f))) {
+    const text = readFileSync(join(ROOT, "templates", file), "utf8");
+    const written = text.match(/<[^<>]+>/g) || [];
+    assert.deepEqual(text.match(all) || [], written, `${file}: a starter prompt is not recognized`);
+    count += written.length;
+  }
+  assert.ok(count > 100);
+}
 
 // The starter pack, filled in, must pass. A new interface keeps its components in DESIGN.md.
 await within(async (dir) => {
