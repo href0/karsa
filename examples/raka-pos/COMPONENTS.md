@@ -188,9 +188,9 @@ Every step can be completed with either input. The keyboard pass needed extra Ta
 | CF-12 | CMP-12, CMP-01 | Hover hides the selected fill on Tempo, and disabled primary buttons still react to hover | P | Selected and disabled states win over hover | Low | Resolved by [#3](https://github.com/href0/karsa/issues/3), see below |
 | CF-13 | All controls | The control border has 1.25:1 contrast on white and no focus token exists | S | Define border and focus tokens | Medium | Resolved by [#3](https://github.com/href0/karsa/issues/3), see below |
 | CF-14 | CMP-26, STU-02 | The page shows no hover, focus, pressed or empty samples. Its only busy sample is static, its error field has no label and the success notice is stretched | P | Show each state from this matrix | Medium | [#4](https://github.com/href0/karsa/issues/4) |
-| CF-15 | CMP-23, CMP-24 | Opening Piutang as warehouse changes the role to owner without a notice. [The design](DESIGN.md) describes this | P | Say that the role changed | Low | [#5](https://github.com/href0/karsa/issues/5) |
-| CF-16 | CMP-22, CMP-25 | Panning works only with a pointer and the zoom resets on every page change | K, S | Keyboard panning and a kept zoom level | Low | [#5](https://github.com/href0/karsa/issues/5) |
-| CF-17 | CMP-24, CMP-11 | The picker opens over a dialog, Tab skips it and Escape closes both | K, P | One layer at a time | Low | [#5](https://github.com/href0/karsa/issues/5) |
+| CF-15 | CMP-23, CMP-24 | Opening Piutang as warehouse changes the role to owner without a notice. [The design](DESIGN.md) describes this | P | Say that the role changed | Low | Resolved by [#5](https://github.com/href0/karsa/issues/5), see below |
+| CF-16 | CMP-22, CMP-25 | Panning works only with a pointer and the zoom resets on every page change | K, S | Keyboard panning and a kept zoom level | Low | Resolved by [#5](https://github.com/href0/karsa/issues/5), see below |
+| CF-17 | CMP-24, CMP-11 | The picker opens over a dialog, Tab skips it and Escape closes both | K, P | One layer at a time | Low | Resolved by [#5](https://github.com/href0/karsa/issues/5), see below |
 | CF-18 | CMP-01, SCR-04 | Settling from Piutang ends on Pesanan | K, P | Return to the screen where the action started, or confirm the move is wanted | Low | Product decision |
 
 ## Token change for #3
@@ -205,7 +205,31 @@ Checked on 72a71b4 in the same hosted browser on 2026-12-25, at 1440 × 900 in b
 | CMP-07 | Ring cut at the grid edge | Ring drawn inside the card and fully visible | K |
 | Board size label | 3.80:1 on the canvas | 5.23:1 | S |
 
+## Canvas change for #5
+
+Checked on 53b6e0b and 8449812 in the same hosted browser on 2026-12-25, at 1366 × 768 in both themes and at 500 × 844, where the canvas was seen in the dark theme only. The tables above still describe the studio before this change. T marks a scripted check in jsdom, a simulated DOM, at 1366 × 768 and 390 × 844. The [design](DESIGN.md) lists the canvas controls.
+
+| Finding | Before | After | Evidence |
+|---|---|---|---|
+| CF-15 | Opening Piutang as warehouse made the reviewer an owner without a notice | The role stays. The screen remains a preview with a note and Ganti peran ke Pemilik | P |
+| CF-16 | Panning needed a pointer and every page change reset the zoom | Arrow keys pan, 0, 1 and 2 reset the view, and the zoom stays while moving between artboards. A view fitted to one artboard fits the next one | K |
+| CF-17 | The picker opened over a dialog, Tab skipped it and Escape closed both | Tab enters the picker from its trigger. Escape closes the picker first and the dialog next | K |
+| CF-03, CMP-20 and CMP-22 to CMP-25 | Studio controls lost focus when pressed | They stay in place and keep focus. The POS controls in CF-03 still lose it, see [#7](https://github.com/href0/karsa/issues/7) | K for the picker, S for the rest |
+| CF-08, CMP-20 and CMP-22 | Color was the only sign of the current tab and tool | The current and pressed states are exposed as well | S |
+| Prototype mode | A sideways scrollbar appeared once the page scrolled | The page fits the width | P |
+
+| Check | Result | Evidence |
+|---|---|---|
+| Six artboards, no overlap, all visible after fitting | Pass | P, T |
+| Small targets, a 9 px Tambah at 31%, Bayar at 126% and a product at 38% | The intended control answers | P |
+| Zoom keeps the point under the pointer | Pass | T only. The browser tool cannot turn a wheel |
+| Clicks and double clicks on previews | They select the artboard and change no order | P, T |
+| No repeated ID, also with a dialog open | Pass. `check.mjs` also rejects a repeated ID in the source | T |
+| Draft, credit, shipment and settlement across both modes | #1049 ends as Dikirim and Lunas, change Rp35.500 | P |
+
 ## Untested
+
+- The canvas at 390 px in a real browser, a real mouse wheel or trackpad, and touch. Pinch zoom is not built, so touch zooms with the buttons.
 
 - Widths below 500 px, including 360 and 390 px. The hosted browser stops at 500 px. #7 asks for 360, 768 and 1440 px.
 - 200% browser zoom and text-only zoom.

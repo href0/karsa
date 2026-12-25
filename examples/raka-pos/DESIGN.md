@@ -1,6 +1,6 @@
 # Raka interface
 
-Use the Indonesian labels below in the studio. The role selector simulates access. In canvas review, opening an unavailable screen can select the owner role automatically. Use Prototipe for a fixed role until explicitly changed.
+Use the Indonesian labels below in the studio. The role selector simulates access. The role changes only when the reviewer changes it, on the canvas and in Prototipe.
 
 | Screen | Visible action | Role | Recovery |
 |---|---|---|---|
@@ -30,6 +30,29 @@ The studio opens straight from disk. Keep the studio folder together when copyin
 
 Keep quantities beside the product. Show total and change in rupiah. Display shipment and payment as separate labels. The overlapping states Dikirim and Tempo are valid together.
 
+## Studio canvas
+
+The studio shows the four POS screens, Komponen and Fondasi as artboards on one canvas. It opens with all of them in view.
+
+- **One live artboard** — Only the outlined artboard responds. The others are previews drawn from the same data. They take no focus, hold no handlers and cannot change an order. A click on a preview makes it the live one and does nothing else.
+- **What survives a move** — The role, the cart, an open dialog with its typed amount, filters and search stay when the reviewer moves to another artboard or opens Prototipe and returns. The navigation inside the POS still resets filters and closes dialogs.
+- **Screens without access** — A screen that the current role cannot open stays a preview, drawn as the owner sees it. A note explains this and offers Ganti peran ke Pemilik.
+- **Order logic stays apart** — Zoom and position belong to the canvas camera. Order functions never read them.
+
+| Input | Result |
+|---|---|
+| Drag on the canvas or on a preview, or anywhere with the hand tool | Pan |
+| Mouse wheel | Zoom at the pointer, from 5% to 200%. A sideways wheel pans |
+| Double click on an artboard | Bring it into view |
+| Arrow keys, faster with Shift | Pan |
+| + and − | Zoom |
+| 0, 1, 2 | Actual size, all artboards, active artboard |
+| Page Up, Page Down | Previous or next artboard |
+| V, H | Select tool, hand tool |
+| Escape | Close the picker, then the dialog, then leave the hand tool, then return focus to the canvas |
+
+The keys rest while focus is inside the live artboard or a field, except Escape.
+
 ## Design source record
 
 | Source and version | Checked UTC / freshness | Query | Options and rationale | Rejected guidance | Reviewer / status | Affected IDs |
@@ -38,4 +61,4 @@ Keep quantities beside the product. Show total and change in rupiah. Display shi
 
 ## Manual review
 
-Try the keyboard from product search through checkout, test narrow prototype mode, and inspect focus after closing a modal. Browser accessibility coverage and provider failures remain open. The cart, role selector and success dialogs are local simulations. The [component inventory](COMPONENTS.md) holds the last recorded review and its open findings.
+Pan, zoom and fit the canvas, then check that a small button still answers at a low zoom. Try the keyboard from product search through checkout, test narrow prototype mode, and inspect focus after closing a modal. Browser accessibility coverage and provider failures remain open. The cart, role selector and success dialogs are local simulations. The [component inventory](COMPONENTS.md) holds the last recorded review and its open findings.
