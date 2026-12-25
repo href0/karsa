@@ -13,14 +13,15 @@ const same = (a, b, what) => assert.deepEqual([...a].sort(), [...b].sort(), what
 const folders = readdirSync(EXAMPLES, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
 same(g.GALLERY.map((x) => x.folder), folders, "examples/gallery.js and the folders in examples/ differ");
 
-// What a folder holds, read from its files. HTTP mock: scripts/mock.py serves the records of that folder.
+// What a folder holds, read from its files. HTTP mock: scripts/mock.py serves the records of that folder, or the project brings its own spec/mock.py.
+// A project keeps its service and its client in the folders that its own architecture names, such as api/ and web/client/.
 const SPEC = { Requirements: "PRD.md", Rules: "DOMAIN.md", Architecture: "ARCHITECTURE.md", Design: "DESIGN.md", Contract: "openapi.yaml", Tests: "TESTS.md", "Trace table": "TRACEABILITY.md", Handoff: "HANDOFF.md" };
 function holds(folder) {
   const at = (...p) => join(EXAMPLES, folder, ...p), spec = existsSync(at("spec")) ? at("spec") : at(), found = Object.keys(SPEC).filter((k) => existsSync(join(spec, SPEC[k])));
   const canvas = ["blueprint/index.html", "studio/index.html"].map((p) => at(p)).find((p) => existsSync(p) && /\/studio\/studio\.js"/.test(readFileSync(p, "utf8"))), project = canvas && loadPage(canvas).project();
   if (project) found.push("Canvas"); if (project?.prototype) found.push("Prototype");
-  if (text("scripts/mock.py").includes(`"examples/${folder}/`)) found.push("HTTP mock");
-  if (existsSync(at("service"))) found.push("Reference service"); if (existsSync(at("client/api.js"))) found.push("Typed client");
+  if (text("scripts/mock.py").includes(`"examples/${folder}/`) || existsSync(join(spec, "mock.py"))) found.push("HTTP mock");
+  if (["service", "api/server.py"].some((p) => existsSync(at(p)))) found.push("Reference service"); if (["client/api.js", "web/client/api.js"].some((p) => existsSync(at(p)))) found.push("Typed client");
   return { found, spec, project };
 }
 const needs = { study: [], specification: ["Requirements", "Rules", "Design", "Contract", "Tests", "Trace table"], get blueprint() { return [...this.specification, "Canvas", "Prototype"]; }, get service() { return [...this.specification, "HTTP mock", "Reference service", "Typed client"]; } };
@@ -45,7 +46,7 @@ for (const x of g.GALLERY) {
   // Roles are named in the rules or the design, and are exactly those of the role matrix where there is one. The refused request ends with a code of the contract.
   const roles = own("DOMAIN.md") + own("DESIGN.md"); for (const [name, there = name] of x.roles) is(new RegExp(`\\b${there}\\b`, "i").test(roles), `DOMAIN.md and DESIGN.md do not name the role ${there}`);
   const matrix = own("DOMAIN.md").match(/## Role matrix[^|]*\|([^\n]*)/)?.[1].split("|").map((c) => c.trim()).filter(Boolean).slice(2, -1);
-  if (matrix) same(x.roles.map(([name]) => name), matrix, `${x.name}: the roles differ from the role matrix`);
+  if (matrix) same(x.roles.map(([name, there = name]) => there), matrix, `${x.name}: the roles differ from the role matrix`);
   is(own("openapi.yaml").includes(x.refused.code), `the contract has no ${x.refused.code}`);
   is(x.simulated.length >= 3 && x.shows.length >= 3, "say at least three things that are simulated and three that it shows");
 
@@ -62,7 +63,7 @@ const names = (asked) => g.search(asked).map((x) => x.folder);
 assert.equal(names({}).length, folders.length);
 for (const f of Object.keys(g.FILTERS)) { assert.ok(page.includes(`<select id="${f}">`), `the page has no filter ${f}`); for (const v of g.choices(f)) same(names({ [f]: v }), g.GALLERY.filter((x) => g.valuesOf[f](x).includes(v)).map((x) => x.folder)); }
 for (const x of g.GALLERY) for (const q of [x.name, x.domain, x.refused.code, ...x.shows, ...x.files, ...x.roles.map(([n]) => n)]) assert.ok(names({ q }).includes(x.folder), `“${q}” does not find ${x.name}`);
-assert.deepEqual(names({ q: "  LOST   answer " }), names({ q: "answer lost" })); assert.deepEqual(names({ q: "service" }), ["raka-pos"]); // a card that says “no service” is no match
+assert.deepEqual(names({ q: "  LOST   answer " }), names({ q: "answer lost" })); assert.deepEqual(names({ q: "service" }), ["kos-beres", "raka-pos"]); // a card that says “no service” is no match
 assert.deepEqual([names({ q: "hotel" }), g.waysOut({ q: "hotel" })], [[], []]); assert.deepEqual(names({ q: "<b>" }), []);
 let empty = 0;
 for (const domain of ["", ...g.choices("domain")]) for (const role of ["", ...g.choices("role")]) for (const maturity of ["", ...g.choices("maturity")]) for (const q of ["", "lost answer", "hotel"]) {
