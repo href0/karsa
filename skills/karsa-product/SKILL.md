@@ -16,7 +16,8 @@ Brief and open decisions.
 1. Assign stable REQ and BR identifiers. Preserve existing IDs during revisions.
 2. Describe one happy path, a denied action and a recoverable failure per feature.
 3. Write Given, When, Then examples with concrete values. Link each to its business rule.
-4. Map dependencies and mark open decisions with owners.
+4. Map dependencies and mark open decisions with owners. When someone asks to change a limit, permission or policy, state the current rule, who gains and who bears the cost of a mistake. Keep the current rule until its owner decides.
+5. When revising, say which existing tests still apply and what they do not cover. Separate work that can proceed now from work that waits for a decision.
 
 ## Deliverables
 
@@ -24,4 +25,4 @@ Write or update PRD.md, TRACEABILITY.md in the target project. Use the relevant 
 
 ## Completion check
 
-Each in-scope requirement has a success condition and a testable failure.
+Each in-scope requirement has a success condition and a testable failure. A reader can tell what is safe to hand off now.

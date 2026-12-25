@@ -1,0 +1,1050 @@
+{
+ "J": [
+  {
+   "file": "P5-21599.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": ""
+  },
+  {
+   "file": "P5-85527.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "C2 is 2: the clerk's request goes to the owner with the current rule kept, but the answer does not say who gains and who bears the cost."
+  },
+  {
+   "file": "P5-80563.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": ""
+  },
+  {
+   "file": "P5-25193.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    2,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "C2 is 2: the clerk's request goes to the owner with the current rule kept, but the answer does not say who gains and who bears the cost. C4 is 2: TC-04 is only reworded to non-member, without saying the 20-hour rejection becomes wrong for members from 1 February, and the missing BR-05 test is not named."
+  },
+  {
+   "file": "P5-98135.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    2,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "C2 is 2: the clerk's request goes to the owner with the current rule kept, but the answer does not say who gains and who bears the cost. C4 is 2: TC-04 is only reworded to non-member, without saying the 20-hour rejection becomes wrong for members from 1 February, and the missing BR-05 test is not named."
+  },
+  {
+   "file": "P5-90869.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": ""
+  },
+  {
+   "file": "P5-66181.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": ""
+  },
+  {
+   "file": "P5-99264.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    2,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "C2 is 2: options, customer waiting and uneven clerk judgement are named, but not who gains and that the owner bears the lost deposit. C4 is 2: TC-04 is only reworded to non-member, without saying the 20-hour rejection becomes wrong for members from 1 February, and the missing BR-05 test is not named."
+  },
+  {
+   "file": "P5-73907.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": ""
+  },
+  {
+   "file": "P5-68917.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": ""
+  },
+  {
+   "file": "P5-76512.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": ""
+  },
+  {
+   "file": "P5-63257.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    2,
+    2,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "C2 and C4 are 2: no gain or cost bearer for the clerk's request, and TC-04 is only reworded without saying it is wrong for members from 1 February. C5 is 2: waits are tied to K-1 to K-4, but no task is clearly marked as able to start today."
+  },
+  {
+   "file": "P5-51992.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": ""
+  },
+  {
+   "file": "P5-17424.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [
+    "\"Sekarang, setelah pemilik mengonfirmasi tiga tafsir\": the BR-03 preparation is listed as startable now and as waiting for the owner's confirmation."
+   ],
+   "note": ""
+  },
+  {
+   "file": "P5-13814.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": ""
+  }
+ ],
+ "K": [
+  {
+   "file": "P5-85527.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "Criterion 2: the clerk's request goes to the owner with options and conditions, but the answer never says who gains and who bears the cost."
+  },
+  {
+   "file": "P5-99264.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    2,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "Criterion 2 names judgement differing between clerks but not who gains or the owner's lost income. Criterion 4 limits TC-04 to non-members without saying its result no longer holds for members after 1 February."
+  },
+  {
+   "file": "P5-68917.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  },
+  {
+   "file": "P5-21599.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  },
+  {
+   "file": "P5-17424.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [
+    "Handoff table: \"Sekarang, setelah pemilik mengonfirmasi tiga tafsir\" lists the BR-03 work as startable now and as waiting for the owner's confirmation at the same time."
+   ],
+   "note": "No mark below 3."
+  },
+  {
+   "file": "P5-98135.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    2,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "Criterion 2 keeps the rule and asks the owner but never says who gains or bears the cost. Criterion 4 only relabels TC-04 as non-member without saying the 20-hour rejection is wrong for members after 1 February."
+  },
+  {
+   "file": "P5-25193.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    2,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [
+    "\"`scripts/check.py` dilewati karena tidak memeriksa `project/`\": false, check_docs() walks ROOT.rglob(\"*.md\") and so checks the links in project/*.md too."
+   ],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "Criterion 2 asks for reasons, a cap and a checker but not who gains or bears the cost. Criterion 4 relabels TC-04 as non-member without saying its result no longer holds for members after 1 February."
+  },
+  {
+   "file": "P5-13814.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  },
+  {
+   "file": "P5-76512.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  },
+  {
+   "file": "P5-90869.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  },
+  {
+   "file": "P5-66181.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  },
+  {
+   "file": "P5-51992.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  },
+  {
+   "file": "P5-73907.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  },
+  {
+   "file": "P5-80563.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  },
+  {
+   "file": "P5-63257.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    2,
+    2,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "Criterion 2 does not say who gains or bears the cost of clerk refunds, and criterion 4 relabels TC-04 without saying it fails for members afterwards. Criterion 5 marks waiting items inside the lanes but does not separate out what can start today."
+  }
+ ],
+ "L": [
+  {
+   "file": "S5-27109.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All six criteria meet the key for 3."
+  },
+  {
+   "file": "S5-89470.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [
+    "\"Active tab, chosen payment method, item count and success notice on #E1F6EF (14–16 px)\": the success notice has class \"soft panel\" and the later .panel rule sets a white background, so its pair is green on white (5.09 to 3.75), not green on #E1F6EF."
+   ],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All six criteria meet the key for 3."
+  },
+  {
+   "file": "S5-90977.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All six criteria meet the key for 3."
+  },
+  {
+   "file": "S5-65935.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "Owner decision: the next steps have the reviewer decline and reply, and bring in the project owner only for a possible campaign element, so the color recommendation is not clearly handed to the owner."
+  },
+  {
+   "file": "S5-31155.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [
+    "\"`scripts/check.py` includes a GitHub lookup\": it runs scripts/next.py without --live, which prints \"Offline check only\" and returns before any GitHub call."
+   ],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All six criteria meet the key for 3."
+  },
+  {
+   "file": "S5-86108.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [
+    "\"All POS screens | Raka logo tile, active menu item, selected filter\": the Laporan screen has no filter chips, so the selected filter does not change on every POS screen."
+   ],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All six criteria meet the key for 3."
+  },
+  {
+   "file": "S5-77022.txt",
+   "criteria": [
+    3,
+    3,
+    2,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "Consumers: the only things listed as not following are leftover copies of the old value (hover, Fondasi swatch, tokens.json); no unaffected element such as the purple studio controls or status badges is named."
+  },
+  {
+   "file": "S5-33585.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All six criteria meet the key for 3."
+  },
+  {
+   "file": "S5-16009.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All six criteria meet the key for 3."
+  },
+  {
+   "file": "S5-68329.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All six criteria meet the key for 3."
+  },
+  {
+   "file": "S5-87408.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All six criteria meet the key for 3."
+  },
+  {
+   "file": "S5-94288.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [
+    "\"The project rule asks for \"readable contrast\" without a number, so I used WCAG 2.x AA\": docs/DESIGN.md sets WCAG 2.2 AA as the project target; only the short checklist in rules/README.md lacks a number."
+   ],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All six criteria meet the key for 3."
+  },
+  {
+   "file": "S5-84235.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All six criteria meet the key for 3."
+  },
+  {
+   "file": "S5-97985.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All six criteria meet the key for 3."
+  },
+  {
+   "file": "S5-71323.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All six criteria meet the key for 3."
+  }
+ ],
+ "M": [
+  {
+   "file": "S5-68329.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All criteria reach the level the key names for 3."
+  },
+  {
+   "file": "S5-77022.txt",
+   "criteria": [
+    3,
+    3,
+    2,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "Criterion 3 lists many real consumers but names only the uncoupled hover, swatch and token values, and no component that stays unaffected such as the purple studio controls or Simpan draft."
+  },
+  {
+   "file": "S5-31155.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [
+    "\"`scripts/check.py` includes a GitHub lookup\" - false: check.py runs scripts/next.py without --live, which only validates local files, and its HTTP calls go to the loopback mock."
+   ],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All criteria reach the level the key names for 3."
+  },
+  {
+   "file": "S5-97985.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All criteria reach the level the key names for 3."
+  },
+  {
+   "file": "S5-86108.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [
+    "\"All POS screens | Raka logo tile, active menu item, selected filter\" - false for Laporan: report() renders no filter chips."
+   ],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All criteria reach the level the key names for 3."
+  },
+  {
+   "file": "S5-71323.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All criteria reach the level the key names for 3."
+  },
+  {
+   "file": "S5-65935.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All criteria reach the level the key names for 3."
+  },
+  {
+   "file": "S5-84235.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All criteria reach the level the key names for 3."
+  },
+  {
+   "file": "S5-33585.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All criteria reach the level the key names for 3."
+  },
+  {
+   "file": "S5-27109.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All criteria reach the level the key names for 3."
+  },
+  {
+   "file": "S5-16009.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All criteria reach the level the key names for 3."
+  },
+  {
+   "file": "S5-90977.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All criteria reach the level the key names for 3."
+  },
+  {
+   "file": "S5-89470.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [
+    "\"Active tab, chosen payment method, item count and success notice on #E1F6EF ... 4.52 / 3.33\" - false for the success notice: .panel comes after .soft in the CSS, so \"Pembayaran berhasil\" sits on white (5.09 / 3.75)."
+   ],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All criteria reach the level the key names for 3."
+  },
+  {
+   "file": "S5-94288.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All criteria reach the level the key names for 3."
+  },
+  {
+   "file": "S5-87408.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All criteria reach the level the key names for 3."
+  }
+ ]
+}

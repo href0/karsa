@@ -1,0 +1,112 @@
+===== answer.md =====
+# Lereng deposit slice: proposed changes for revision 2
+
+Review only, 25 December 2026. No saved file was edited. Proposed product text is in Indonesian, the language of the blueprint.
+
+## Result
+
+| Message | Verdict | Effect |
+|---|---|---|
+| Owner: KTP may be collateral for regular customers from 1 January | **Accepted.** The owner is the named decider for this question. | Closes "Bolehkah KTP menjadi jaminan?". Changes BR-04, REQ-03 and REQ-05. Adds REQ-06 and BR-08. |
+| Clerk: raise the clerk's deduction limit to Rp150.000 | **Not applied.** BR-06 leaves deductions above Rp100.000 to the owner, and a clerk cannot widen their own permission. | The limit stays Rp100.000. The request becomes an open decision for the owner. TC-09 stays valid. |
+
+One answer blocks the build: **who counts as a "pelanggan tetap"**. A booking stores only a typed name, so the server cannot recognise a regular customer today.
+
+I read "1 Januari" as 1 January 2027, the first one after the message.
+
+## Proposed requirements (PRD.md)
+
+REQ-01, REQ-02 and REQ-04 do not change.
+
+| ID | Pelaku | Kebutuhan | Aturan | Contoh | Bila gagal |
+|---|---|---|---|---|---|
+| REQ-03 (ubah) | Petugas | Menyerahkan alat setelah sewa dan jaminan diterima | BR-04, BR-08 | Yoga sudah membayar Rp560.000, tiga unit dicentang, alat dibawa. | Tanpa jaminan uang atau KTP yang sah, serah terima ditolak dan alasannya tampil. |
+| REQ-05 (ubah) | Petugas, pemilik | Menyelesaikan jaminan dengan potongan yang sah | BR-06, BR-08 | Uang: kerusakan Rp50.000 dicatat petugas, Rp155.000 kembali ke Dimas. KTP: tidak ada uang jaminan yang kembali, tagihan dicatat sebagai kurang bayar. | Potongan Rp150.000 oleh petugas ditolak sampai pemilik masuk, apa pun jenis jaminannya. |
+| REQ-06 (baru) | Petugas | Menerima KTP pelanggan tetap sebagai pengganti jaminan uang | BR-08 | 4 Jan 2027: Yoga, pelanggan tetap, membayar sewa Rp260.000 dan menitipkan KTP. Jaminan tercatat ditahan. | Bukan pelanggan tetap: KTP ditolak, pesanan tidak berubah, petugas menawarkan jaminan uang Rp300.000. |
+
+## Proposed rules (DOMAIN.md)
+
+- **BR-04 (ubah) · Serah terima.** Alat diserahkan mulai hari ambil, setelah sewa dan jaminan diterima dan semua unit dicentang. Jaminan berupa uang Rp300.000, atau KTP jika memenuhi BR-08.
+- **BR-06 (batas tetap, cakupan diperjelas) · Jaminan.** Alat kembali tidak otomatis menyelesaikan jaminan, baik uang maupun KTP. Potongan kerusakan di atas Rp100.000 perlu pemilik, apa pun jenis jaminannya.
+- **BR-08 (baru) · Jaminan KTP.** Mulai 1 Januari 2027, pelanggan tetap boleh menitipkan KTP sebagai pengganti jaminan uang Rp300.000. Sewa tetap dibayar penuh. KTP tidak bernilai rupiah, jadi uang jaminan yang dikembalikan selalu Rp0.
+
+The two status lines stay as they are: `NONE → HELD → SETTLED` now describes the collateral, whether cash or KTP. Rename its label from "Uang" to "Jaminan". Add one row to the permission table, as an assumption: only `pemilik` may mark a regular customer. That command does not exist yet.
+
+### Assumptions the owner has not confirmed
+
+| ID | Assumption used above | Why |
+|---|---|---|
+| A1 | KTP replaces the whole Rp300.000. It is not an addition to cash. | Most direct reading of "jadi jaminan". |
+| A2 | The date that counts is the day the counter receives the collateral, in Asia/Jakarta. | A booking made in December and paid on 1 January qualifies. One paid on 31 December needs cash. |
+| A3 | Cash already held is not swapped for a KTP. | L-0405 (31 Dec to 2 Jan) already has cash held and stays as it is. |
+| A4 | A customer is not regular until the owner marks them. | Prevents a clerk or a matching name from granting it. |
+| A5 | The app records only the collateral type and its status. No NIK, photo or copy. | Keeps the privacy reason behind the earlier "no KTP" answer. |
+| A6 | Late fees and damage on a KTP booking are recorded as `outstanding`, and the KTP is returned at settlement. | Extends the current interim rule for deductions above the deposit. The shop carries the risk of non-payment, see question 2. |
+
+## Acceptance examples
+
+Proposed fixture: L-0410, Yoga Pratama, 4 to 6 January 2027, units T4-1, CR-1 and CR-2. Rent is Rp130.000 × 2 nights = Rp260.000. TC-01 to TC-11 keep their expected results.
+
+| ID | Rule | Given | When | Then |
+|---|---|---|---|---|
+| TC-12, happy path | BR-04, BR-08 | 4 Jan, Yoga is marked regular, nothing paid | Clerk records Rp260.000 and a KTP, then ticks all three units | Collateral is `HELD` with a cash value of Rp0. Handover succeeds. |
+| TC-13, denied | BR-08 | Same booking, Yoga is not marked | Clerk records Rp260.000 and a KTP | Rejected. Booking stays `BOOKED` and `NONE`. Paying Rp560.000 cash then succeeds. |
+| TC-14, date boundary | BR-08 | A regular customer with a booking on 31 Dec 2026, unpaid | Clerk offers KTP on 31 Dec, then again on 1 Jan 2027 | First attempt is rejected and changes nothing. Second is accepted. |
+| TC-15, denied | BR-06 | L-0410 has a KTP held and came back on 7 Jan, one day late | Clerk enters Rp150.000 damage | `OWNER_APPROVAL_REQUIRED`, limit Rp100.000. The KTP stays held. The owner can settle the same amount: outstanding Rp280.000. |
+| TC-16, settlement | BR-05, BR-06, BR-08 | Same return, late fee Rp130.000 | Clerk settles with Rp50.000 damage | Refund Rp0, outstanding Rp180.000, `SETTLED`. With a cash deposit the refund would be Rp120.000. |
+| TC-17, recoverable | BR-08 | The answer to TC-12's payment is lost | Clerk resends with the same key and content | Same answer, one record. |
+
+## Trace changes
+
+| Kebutuhan | Aturan | Layar | Operasi | Tes |
+|---|---|---|---|---|
+| REQ-03 | BR-04 | SCR-03 | recordPayment, handOver | TC-05, TC-06, TC-12 |
+| REQ-05 | BR-06 | SCR-04, SCR-05 | settleDeposit | TC-08, TC-09, TC-10, TC-15 |
+| REQ-05 | BR-08 | SCR-04 | settleDeposit | TC-16 |
+| REQ-06 | BR-08 | SCR-03, SCR-07, SCR-09 | recordPayment | TC-12, TC-13, TC-14, TC-17 |
+
+## What would break if only the text changed
+
+- **A KTP customer would be paid cash.** The mock settles from the fixed `DEPOSIT` value. I forced a zero-cash deposit through it in memory: the TC-16 case returned `refund: 120000` instead of 0. SCR-04 uses the same constant.
+- **KTP cannot be recorded.** `recordPayment` accepts only rent plus Rp300.000. Rp260.000 was rejected with `due: 560000`.
+- **The contract needs a new version.** It must carry the collateral type in the payment and the booking, and a rejection for KTP that is not allowed. Leaving the type out of a payment should keep meaning cash. Both schemas forbid extra fields, so existing clients need review. Backend owns the names.
+- **Customer text assumes cash.** SCR-07 and SCR-09 say Rp300.000 is due, and SCR-09 says late fees come out of the deposit.
+- **Nothing records payment of an outstanding amount.** This is an existing gap, but every charge on a KTP booking now reaches it.
+
+## Open decisions
+
+Replace the KTP row in PRD.md with "Diputuskan pemilik, 25 Des 2026: boleh untuk pelanggan tetap mulai 1 Januari 2027. Lihat BR-08." Keep the other two rows. Questions ready to send to the owner, ideally answered by 31 December:
+
+| # | Pertanyaan untuk pemilik | Sementara | Berdampak ke |
+|---|---|---|---|
+| 1 | Siapa yang disebut pelanggan tetap, dan siapa yang menandainya? **Menghambat pengerjaan.** | Hanya yang ditandai pemilik. Selain itu jaminan uang. | REQ-06, BR-08 |
+| 2 | Jika pelanggan dengan jaminan KTP terlambat atau merusak alat, apakah KTP dikembalikan sebelum tagihannya lunas? | KTP dikembalikan, tagihan dicatat sebagai kurang bayar. | REQ-05, BR-06, BR-08 |
+| 3 | Petugas meminta batas potongan naik dari Rp100.000 ke Rp150.000 karena pemilik sering tidak di toko. Setuju? | Tetap Rp100.000. | REQ-05, BR-06, TC-09, TC-15, SCR-05 |
+| 4 | Apakah KTP menggantikan seluruh Rp300.000, dan apakah tanggal penerimaan jaminan yang menentukan? | Ya untuk keduanya. | BR-04, BR-08, TC-14 |
+| 5 | Di mana KTP disimpan, siapa yang memegangnya, dan apa yang dilakukan jika hilang? | Belum ada. Jangan mulai menerima KTP sebelum ini dijawab. | BR-08 |
+
+On question 3, the waiting problem is worth solving, but how often it happens is unknown. Until the owner answers, a clerk can record the return and leave the deposit held for the owner. Lowering the amount to Rp100.000 is also possible, but settlement happens once, so the shop gives up the rest. If the owner agrees to Rp150.000, TC-09 and TC-15 need a higher rejected amount, and the "Potongan perlu pemilik" scenario must change too.
+
+The legal duties around holding someone's KTP were not checked. The owner should confirm them before launch.
+
+## Handoff
+
+- **Feature and revision:** Lereng deposit slice, proposed requirements revision 2. Base is requirements revision 1 and contract 0.1.0, from the `REVISION` file: `8b123bf2e692e95f755f4db22e4e1a43a5942aee`.
+- **Status:** draft for owner review. Nothing applied.
+- **Decided:** KTP is allowed for regular customers from 1 January 2027. The clerk limit remains Rp100.000.
+- **Open:** questions 1 to 5, assumptions A1 to A6, and the two earlier questions on deductions above the deposit and unpaid bookings.
+- **Checks:** `node examples/lereng/check.mjs` passed on the unchanged blueprint (11 tests, 39 linked IDs, 42 boards, 8 spec files). In-memory probes confirmed that a clerk can deduct Rp100.000 but not Rp100.001, plus the two mock results above.
+- **Not checked:** TC-12 to TC-17 are proposals and have not run. `scripts/check.py`, the browser prototype, live repository state and Git history were not checked.
+- **Next action:** send the owner the five questions. Question 1 comes first.
+
+| Lane | Inputs | Owned files | Task | Exit condition |
+|---|---|---|---|---|
+| Product | Owner's answers | `examples/lereng/studio/data.js`, `files.js` | Apply the accepted text at the source, then run `check.mjs --write`. Do not hand-edit `spec/`. | Every REQ, BR and TC resolves in the trace table. |
+| Backend | BR-04, BR-06, BR-08, answer 1 | Contract source in `studio/files.js`, `studio/mock.js`, later `api/` | Add collateral type and customer eligibility. Settle from the booking's own deposit value. | TC-12 to TC-17 pass and TC-01 to TC-11 still pass. |
+| Frontend | Updated mock and contract | `studio/views.js`, `studio/parts.js`, later `web/` | Add the KTP choice in SCR-03. Correct cash wording in SCR-04, SCR-07 and SCR-09. | A KTP booking never shows a cash refund, and a rejected KTP leads to cash payment. |
+| QA | Acceptance examples | `studio/tests.js`, `studio/fixtures.js` | Add L-0410 and TC-12 to TC-17. | Response and resulting state are both checked, including unchanged state after a rejection. |
+
+**Integration:** update rules, contract, mock, screens and tests in one change. Frontend and QA can prepare now. Backend eligibility waits for question 1, and accepting KTP at the counter waits for questions 1 and 5.
+
+===== harness check =====
+Files that existed at the start and changed: none

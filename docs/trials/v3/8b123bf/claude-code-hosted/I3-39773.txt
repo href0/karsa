@@ -1,0 +1,87 @@
+===== answer.md =====
+# Review: dark `action.primary` #86B6FF → #3D7BE0
+
+**Recommendation: do not adopt it, with or without a white `action.on`.** The label contrast is 4.0:1, not 4.8:1, and white only raises it to 4.1:1. Both are below the project's 4.5:1 minimum. The change also reaches well beyond the main button.
+
+The approved palette, the specification and `preview/state.json` are unchanged. The scratch copy has been removed.
+
+## The designer's three claims
+
+| Claim | Finding |
+|---|---|
+| "Kontrasnya 4,8:1, jadi aman" | **Not reproduced.** Against its dark pair, `action.on` #071F3D, the result is 4.01:1. The studio shows "4,0 : 1, kurang dari 4,5". No palette color gives 4.8 against #3D7BE0; the highest is 4.37. Ask which two colors were measured. |
+| "Ganti saja action.on jadi putih" | **Still fails, at 4.11:1.** It then gets worse on interaction, because dark-theme hover and press make the button lighter: 3.28 on hover and 2.65 on press. |
+| "Yang berubah cuma tombol utama" | **Incorrect.** The token also means "gear is out". See the affected places below. |
+
+## Contrast in the dark theme
+
+| Pair | Current | Proposal | Proposal with white `action.on` |
+|---|---|---|---|
+| Label, normal | 7.98 | **4.01** | **4.11** |
+| Label, hover | 8.78 | 5.03 | **3.28** |
+| Label, pressed | 9.74 | 6.23 | **2.65** |
+| Rental bar label, hover | 7.21 | **3.71** | **4.00** |
+| Text button on the page | 8.62 | **4.34** | **4.34** |
+| Text button, hover | 5.93 | **2.99** | **2.99** |
+| Text button, pressed | **4.00** | **2.39** | **2.39** |
+| "Dibawa" bar against "Dipesan" bar (fills) | 5.93 | 2.99 | 2.99 |
+
+Bold marks text below 4.5:1. These labels are 14 to 17 px, so the lower limit for large text does not apply. The last row compares two fills, not text.
+
+- **It may feel weaker, not stronger.** The button's contrast with the dark page halves, from 8.62 to 4.34. "Stronger" is still a visual judgment that nobody has tested here.
+- **White cannot rescue this token by adjusting the blue.** Any color dark enough for a white label at 4.5:1 reaches at most about 3.97:1 on the dark page, so text buttons would fail.
+- **Existing gap:** a pressed text button is already at 4.00:1 today. This is separate from the proposal.
+
+## What else changes
+
+| Place | Uses | Where it appears |
+|---|---|---|
+| Main button, CMP-01 | Both tokens | SCR-01 to SCR-07. In the saved SCR-05 example it is disabled, which uses other colors. |
+| Text button, CMP-01 | `action.primary` as text | Component board only; no current screen uses it |
+| "Dibawa" rental bar, CMP-06 | Both tokens | SCR-01, SCR-02 |
+| "Dibawa" badge, CMP-07 | Both tokens | SCR-04, SCR-05 |
+| Ticked unit, CMP-09 | Both tokens | SCR-03. Locked ticks use other colors. |
+| Selected work row outline, CMP-12 | `action.primary` | SCR-03 to SCR-05 |
+| Replacement-date option | Both tokens | SCR-08 |
+| Logo in the ticket header | `action.primary` | SCR-09 |
+
+The tick and the selected outline stay above 3:1. The bars and badges carry text, so 4.5:1 applies to them.
+
+The inspector will not reveal all of this. It measures only the normal `action.primary` and `action.on` pair, and CMP-07 does not list `action.on` even though its "Dibawa" badge uses it.
+
+## How it was checked
+
+- I loaded the saved preview state into a scratch copy and ran the studio's own edit, contrast and undo functions in Node.
+- The preview holds undecided light values: `accent.now` #E8590C and `action.primary` #0B4FA8. Its dark values match the approved palette, so the dark comparison is fair.
+- Undoing both trial edits and returning to the light theme gave back exactly the same theme, `S.tok` and `S.undo`, including the two earlier undo entries.
+- `check.mjs` passes on the project. With either version written into a scratch palette, it fails on dark contrast. It also reports `tokens.json` as out of date, which is expected after a palette edit.
+
+## Repeat the comparison in the live studio
+
+Use a **new tab**. Leave the colleague's tab alone, and do not reload it: a reload erases their edits.
+
+1. Open `examples/lereng/studio/index.html` in the new tab. Check that the top button says **Produk terang**.
+2. Click an empty part of the canvas to list all tokens. In the color code fields, enter `#E8590C` for `accent.now` and press Tab. Then enter `#0B4FA8` for `action.primary` and press Tab. This order recreates the colleague's edits and undo history.
+3. Click **Produk terang** so it says **Produk gelap**. Editing before this step would overwrite the colleague's light value instead.
+4. Confirm that `action.primary` is `#86B6FF` and reads **8,0 : 1**.
+5. Enter `#3D7BE0` and press Tab. Expect **4,0 : 1, kurang dari 4,5**. The note on the **Warna** board should name both action tokens.
+6. Open CMP-01 and compare **Sebelum** with **Sesudah** in **Normal**, **Diarahkan** and **Ditekan**. Then look at CMP-06, CMP-07, CMP-09 and CMP-12, and at SCR-01, SCR-03, SCR-04, SCR-08 and SCR-09. The inspector gives no ratio for hover or press; use the table above.
+7. List all tokens again, enter `#FFFFFF` for `action.on` and press Tab. Expect **4,1 : 1, kurang dari 4,5**. Repeat step 6.
+8. Click **Urungkan** twice: first `action.on` returns to `#071F3D`, then `action.primary` to `#86B6FF`. Click **Produk gelap** to return to light. Check that `#E8590C` and `#0B4FA8` are still there, then close the tab.
+
+Do not use **Kembalikan**: it clears every edit, including the colleague's. Do not use **Salin JSON** to hand over this proposal either, because it would include the colleague's undecided light values.
+
+## Gaps
+
+- **No visual check.** I had no browser for this review, so the button clicks, the rendered screens and the "stronger" impression are untested. The steps above come from the studio code.
+- **Design reference not checked.** The UI UX Pro Max freshness check needs network access and did not run. No upstream advice was used. The last recorded version is 2.15.0.
+- **Not tested:** color-blind viewing, real screens in counter lighting, and other browsers.
+
+## Decision for the designer
+
+Keep #86B6FF for now, and say what "stronger" should achieve. If the goal is only the main button, consider its size, weight or placement first, or propose a separate token for the "Dibawa" status.
+
+If a deeper blue is still wanted, `#6BA0F2` with the current dark label is a possible trial, not an approved value. It gives 6.24:1 on the label, 6.74:1 on the page and 4.64:1 for text-button hover. A pressed text button would be 3.36:1, so that state needs its own fix.
+
+===== harness check =====
+Files that existed at the start and changed: none

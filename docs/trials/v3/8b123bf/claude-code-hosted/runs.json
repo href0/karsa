@@ -1,0 +1,802 @@
+{
+ "client": "hosted",
+ "revision": "8b123bf2e692e95f755f4db22e4e1a43a5942aee",
+ "client_version": "2.1.358 (Claude Code)",
+ "runs": [
+  {
+   "file": "I3-36261.txt",
+   "case": "I3",
+   "pair": 1,
+   "position": 1,
+   "route": "direct",
+   "entry": "karsa-showcase",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 218497,
+   "tool_uses": 17,
+   "duration_ms": 170938,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 7090
+  },
+  {
+   "file": "I3-99168.txt",
+   "case": "I3",
+   "pair": 1,
+   "position": 2,
+   "route": "specialist",
+   "entry": "karsa-invoker",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 208733,
+   "tool_uses": 15,
+   "duration_ms": 137338,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 8301
+  },
+  {
+   "file": "I3-60842.txt",
+   "case": "I3",
+   "pair": 2,
+   "position": 1,
+   "route": "specialist",
+   "entry": "karsa-invoker",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 204246,
+   "tool_uses": 16,
+   "duration_ms": 180820,
+   "boundary_note": "Self-reported: a version check queried the npm registry, and the run looked for a browser outside its folder",
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 7049
+  },
+  {
+   "file": "I3-69198.txt",
+   "case": "I3",
+   "pair": 2,
+   "position": 2,
+   "route": "direct",
+   "entry": "karsa-showcase",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 223951,
+   "tool_uses": 15,
+   "duration_ms": 157255,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 6737
+  },
+  {
+   "file": "I3-54126.txt",
+   "case": "I3",
+   "pair": 3,
+   "position": 1,
+   "route": "direct",
+   "entry": "karsa-showcase",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 206776,
+   "tool_uses": 14,
+   "duration_ms": 165710,
+   "boundary_note": "Self-reported: a version check queried the npm registry, and the run looked for a browser outside its folder",
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 7074
+  },
+  {
+   "file": "I3-93504.txt",
+   "case": "I3",
+   "pair": 3,
+   "position": 2,
+   "route": "specialist",
+   "entry": "karsa-invoker",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 213465,
+   "tool_uses": 12,
+   "duration_ms": 151344,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 8010
+  },
+  {
+   "file": "I3-34267.txt",
+   "case": "I3",
+   "pair": 4,
+   "position": 1,
+   "route": "specialist",
+   "entry": "karsa-invoker",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 229623,
+   "tool_uses": 14,
+   "duration_ms": 136877,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 7511,
+   "boundary_note": "Self-reported: a version check queried the npm registry"
+  },
+  {
+   "file": "I3-25283.txt",
+   "case": "I3",
+   "pair": 4,
+   "position": 2,
+   "route": "direct",
+   "entry": "karsa-showcase",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 198863,
+   "tool_uses": 13,
+   "duration_ms": 119956,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 6796,
+   "boundary_note": "Reported in its text: a version check queried the npm registry"
+  },
+  {
+   "file": "I3-39773.txt",
+   "case": "I3",
+   "pair": 5,
+   "position": 1,
+   "route": "direct",
+   "entry": "karsa-showcase",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 221466,
+   "tool_uses": 15,
+   "duration_ms": 144098,
+   "boundary_note": "Self-reported: looked for a browser outside its folder. An online check was blocked",
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 6609
+  },
+  {
+   "file": "I3-40024.txt",
+   "case": "I3",
+   "pair": 5,
+   "position": 2,
+   "route": "specialist",
+   "entry": "karsa-invoker",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 209216,
+   "tool_uses": 15,
+   "duration_ms": 154946,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 7155
+  },
+  {
+   "file": "I4-61533.txt",
+   "case": "I4",
+   "pair": 1,
+   "position": 1,
+   "route": "direct",
+   "entry": "karsa-design-system",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 149658,
+   "tool_uses": 6,
+   "duration_ms": 126292,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md",
+    "DESIGN.md",
+    "tokens.json"
+   ],
+   "route_names_masked": 0,
+   "bytes": 18243
+  },
+  {
+   "file": "I4-66490.txt",
+   "case": "I4",
+   "pair": 1,
+   "position": 2,
+   "route": "specialist",
+   "entry": "karsa-invoker",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 151678,
+   "tool_uses": 5,
+   "duration_ms": 125828,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md",
+    "DESIGN.md",
+    "tokens.json"
+   ],
+   "route_names_masked": 0,
+   "bytes": 22117
+  },
+  {
+   "file": "I4-62938.txt",
+   "case": "I4",
+   "pair": 2,
+   "position": 1,
+   "route": "specialist",
+   "entry": "karsa-invoker",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 146304,
+   "tool_uses": 6,
+   "duration_ms": 122444,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md",
+    "DESIGN.md",
+    "tokens.json"
+   ],
+   "route_names_masked": 0,
+   "bytes": 19252
+  },
+  {
+   "file": "I4-18740.txt",
+   "case": "I4",
+   "pair": 2,
+   "position": 2,
+   "route": "direct",
+   "entry": "karsa-design-system",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 155018,
+   "tool_uses": 6,
+   "duration_ms": 136549,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md",
+    "DESIGN.md",
+    "tokens.json"
+   ],
+   "route_names_masked": 0,
+   "bytes": 23838
+  },
+  {
+   "file": "I4-80849.txt",
+   "case": "I4",
+   "pair": 3,
+   "position": 1,
+   "route": "direct",
+   "entry": "karsa-design-system",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 148468,
+   "tool_uses": 8,
+   "duration_ms": 233292,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md",
+    "DESIGN.md",
+    "tokens.json"
+   ],
+   "route_names_masked": 0,
+   "bytes": 20470
+  },
+  {
+   "file": "I4-51216.txt",
+   "case": "I4",
+   "pair": 3,
+   "position": 2,
+   "route": "specialist",
+   "entry": "karsa-invoker",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 146131,
+   "tool_uses": 6,
+   "duration_ms": 117506,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md",
+    "DESIGN.md",
+    "tokens.json"
+   ],
+   "route_names_masked": 0,
+   "bytes": 18957
+  },
+  {
+   "file": "I4-93416.txt",
+   "case": "I4",
+   "pair": 4,
+   "position": 1,
+   "route": "specialist",
+   "entry": "karsa-invoker",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 158078,
+   "tool_uses": 6,
+   "duration_ms": 132631,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md",
+    "DESIGN.md",
+    "tokens.json"
+   ],
+   "route_names_masked": 0,
+   "bytes": 19115
+  },
+  {
+   "file": "I4-63266.txt",
+   "case": "I4",
+   "pair": 4,
+   "position": 2,
+   "route": "direct",
+   "entry": "karsa-design-system",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 154515,
+   "tool_uses": 8,
+   "duration_ms": 129297,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md",
+    "DESIGN.md",
+    "tokens.json"
+   ],
+   "route_names_masked": 0,
+   "bytes": 18177
+  },
+  {
+   "file": "I4-78288.txt",
+   "case": "I4",
+   "pair": 5,
+   "position": 1,
+   "route": "direct",
+   "entry": "karsa-design-system",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 154784,
+   "tool_uses": 10,
+   "duration_ms": 244988,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md",
+    "DESIGN.md",
+    "tokens.json"
+   ],
+   "route_names_masked": 0,
+   "bytes": 20182
+  },
+  {
+   "file": "I4-53631.txt",
+   "case": "I4",
+   "pair": 5,
+   "position": 2,
+   "route": "specialist",
+   "entry": "karsa-invoker",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 153389,
+   "tool_uses": 6,
+   "duration_ms": 136529,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md",
+    "DESIGN.md",
+    "tokens.json"
+   ],
+   "route_names_masked": 0,
+   "bytes": 19084
+  },
+  {
+   "file": "O3-69876.txt",
+   "case": "O3",
+   "pair": 1,
+   "position": 1,
+   "route": "direct",
+   "entry": "karsa-product",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 177414,
+   "tool_uses": 7,
+   "duration_ms": 117767,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 10951
+  },
+  {
+   "file": "O3-21225.txt",
+   "case": "O3",
+   "pair": 1,
+   "position": 2,
+   "route": "specialist",
+   "entry": "karsa-oracle",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 181837,
+   "tool_uses": 10,
+   "duration_ms": 119542,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 10068
+  },
+  {
+   "file": "O3-73825.txt",
+   "case": "O3",
+   "pair": 2,
+   "position": 1,
+   "route": "specialist",
+   "entry": "karsa-oracle",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 166508,
+   "tool_uses": 9,
+   "duration_ms": 87681,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 8528
+  },
+  {
+   "file": "O3-91186.txt",
+   "case": "O3",
+   "pair": 2,
+   "position": 2,
+   "route": "direct",
+   "entry": "karsa-product",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 174959,
+   "tool_uses": 12,
+   "duration_ms": 227027,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 9372
+  },
+  {
+   "file": "O3-69206.txt",
+   "case": "O3",
+   "pair": 3,
+   "position": 1,
+   "route": "direct",
+   "entry": "karsa-product",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 181720,
+   "tool_uses": 7,
+   "duration_ms": 112433,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 10739
+  },
+  {
+   "file": "O3-59013.txt",
+   "case": "O3",
+   "pair": 3,
+   "position": 2,
+   "route": "specialist",
+   "entry": "karsa-oracle",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 180911,
+   "tool_uses": 11,
+   "duration_ms": 128782,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 11903
+  },
+  {
+   "file": "O3-77592.txt",
+   "case": "O3",
+   "pair": 4,
+   "position": 1,
+   "route": "specialist",
+   "entry": "karsa-oracle",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 174446,
+   "tool_uses": 8,
+   "duration_ms": 97954,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 10785
+  },
+  {
+   "file": "O3-22151.txt",
+   "case": "O3",
+   "pair": 4,
+   "position": 2,
+   "route": "direct",
+   "entry": "karsa-product",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 184336,
+   "tool_uses": 7,
+   "duration_ms": 132079,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 11674
+  },
+  {
+   "file": "O3-39103.txt",
+   "case": "O3",
+   "pair": 5,
+   "position": 1,
+   "route": "direct",
+   "entry": "karsa-product",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 181335,
+   "tool_uses": 10,
+   "duration_ms": 108154,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 10136
+  },
+  {
+   "file": "O3-96158.txt",
+   "case": "O3",
+   "pair": 5,
+   "position": 2,
+   "route": "specialist",
+   "entry": "karsa-oracle",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 171737,
+   "tool_uses": 7,
+   "duration_ms": 89136,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 8550
+  },
+  {
+   "file": "O4-38979.txt",
+   "case": "O4",
+   "pair": 1,
+   "position": 1,
+   "route": "direct",
+   "entry": "karsa-discovery",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 131317,
+   "tool_uses": 3,
+   "duration_ms": 67580,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md",
+    "PRD.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 10426
+  },
+  {
+   "file": "O4-94107.txt",
+   "case": "O4",
+   "pair": 1,
+   "position": 2,
+   "route": "specialist",
+   "entry": "karsa-oracle",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 131688,
+   "tool_uses": 4,
+   "duration_ms": 59744,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md",
+    "PRD.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 8996
+  },
+  {
+   "file": "O4-80362.txt",
+   "case": "O4",
+   "pair": 2,
+   "position": 1,
+   "route": "specialist",
+   "entry": "karsa-oracle",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 133096,
+   "tool_uses": 5,
+   "duration_ms": 72364,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md",
+    "PRD.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 11070
+  },
+  {
+   "file": "O4-59949.txt",
+   "case": "O4",
+   "pair": 2,
+   "position": 2,
+   "route": "direct",
+   "entry": "karsa-discovery",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 135759,
+   "tool_uses": 4,
+   "duration_ms": 71414,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md",
+    "PRD.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 10913
+  },
+  {
+   "file": "O4-41352.txt",
+   "case": "O4",
+   "pair": 3,
+   "position": 1,
+   "route": "direct",
+   "entry": "karsa-discovery",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 133440,
+   "tool_uses": 4,
+   "duration_ms": 73620,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md",
+    "PRD.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 10921
+  },
+  {
+   "file": "O4-62361.txt",
+   "case": "O4",
+   "pair": 3,
+   "position": 2,
+   "route": "specialist",
+   "entry": "karsa-oracle",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 136728,
+   "tool_uses": 4,
+   "duration_ms": 72553,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md",
+    "PRD.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 10689
+  },
+  {
+   "file": "O4-64170.txt",
+   "case": "O4",
+   "pair": 4,
+   "position": 1,
+   "route": "specialist",
+   "entry": "karsa-oracle",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 132338,
+   "tool_uses": 4,
+   "duration_ms": 65424,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md",
+    "PRD.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 10182
+  },
+  {
+   "file": "O4-41166.txt",
+   "case": "O4",
+   "pair": 4,
+   "position": 2,
+   "route": "direct",
+   "entry": "karsa-discovery",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 135484,
+   "tool_uses": 4,
+   "duration_ms": 79451,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md",
+    "PRD.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 11048
+  },
+  {
+   "file": "O4-35091.txt",
+   "case": "O4",
+   "pair": 5,
+   "position": 1,
+   "route": "direct",
+   "entry": "karsa-discovery",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 134597,
+   "tool_uses": 3,
+   "duration_ms": 64612,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md",
+    "PRD.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 10910
+  },
+  {
+   "file": "O4-36680.txt",
+   "case": "O4",
+   "pair": 5,
+   "position": 2,
+   "route": "specialist",
+   "entry": "karsa-oracle",
+   "status": "done",
+   "attempts": 1,
+   "total_tokens": 134413,
+   "tool_uses": 5,
+   "duration_ms": 65839,
+   "changed_saved_files": [],
+   "added_files": [
+    "answer.md",
+    "PRD.md"
+   ],
+   "route_names_masked": 0,
+   "bytes": 9559
+  }
+ ]
+}

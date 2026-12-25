@@ -1,0 +1,141 @@
+===== answer.md =====
+# Lereng · usulan perubahan bagian jaminan
+
+Tinjauan terhadap PRD revisi 1 (`8b123bf`), 25 Desember 2026. Tidak ada berkas tersimpan yang diubah.
+
+## Kesimpulan
+
+| Pesan | Status | Akibat |
+|---|---|---|
+| Pemilik: KTP boleh jadi jaminan untuk pelanggan tetap mulai 1 Januari | **Disetujui**, karena pertanyaan ini memang milik pemilik di PRD | Jawaban lama "Tidak, hanya uang" diganti. Belum bisa dibangun sampai tiga hal di bawah dijawab |
+| Petugas: batas potongan naik jadi Rp150.000 | **Belum disetujui**. Petugas tidak berwenang menaikkan batasnya sendiri | BR-06 tetap Rp100.000. Permintaan masuk daftar keputusan pemilik |
+
+Sampai pemilik menjawab, semua pelanggan tetap memakai jaminan uang Rp300.000. Jika jawaban belum ada pada 1 Januari 2027, sistem belum bisa menerima KTP pada tanggal itu.
+
+## Yang perlu dijawab pemilik
+
+Siap dikirim:
+
+> 1. Siapa yang disebut pelanggan tetap, dan siapa yang boleh menandainya: Bapak/Ibu saja atau petugas juga?
+> 2. Untuk KTP, apakah cukup kartunya disimpan lalu dikembalikan, tanpa difoto dan tanpa mencatat NIK? Kami menganggap KTP menggantikan seluruh jaminan Rp300.000. Betul?
+> 3. Kalau pelanggan ber-KTP kena denda atau kerusakan, apakah harus dibayar tunai dulu sebelum KTP kembali? Kalau belum bisa bayar, atau potongannya menunggu persetujuan Bapak/Ibu, apakah KTP tetap ditahan?
+> 4. Petugas meminta batas potongan kerusakan naik dari Rp100.000 ke Rp150.000 karena Bapak/Ibu sering tidak di toko. Setuju, atau tetap Rp100.000?
+
+Saran kami:
+
+1. **Pelanggan tetap:** hanya pemilik yang menandai. Pesanan sekarang hanya menyimpan nama bebas, jadi sistem belum bisa mengenali pelanggan yang sama.
+2. **KTP:** pegang kartu fisiknya saja. Alasan lama di PRD, yaitu tidak menyimpan data pribadi, masih berlaku.
+3. **Potongan:** dibayar tunai sebelum KTP kembali. Pemilik boleh melepas KTP lebih dulu dan mencatat kurang bayar.
+4. **Batas petugas:** tetap Rp100.000 sampai ada angka. Selama dua minggu, catat berapa potongan di atas Rp100.000 dan berapa lama pelanggan menunggu.
+
+## Mengapa pertanyaan 3 dan 4 penting
+
+Contoh yang sama untuk semua pilihan: tenda 4 orang dan carrier, 4–5 Januari 2027. Sewa Rp95.000, kembali terlambat 1 hari, jadi denda Rp95.000.
+
+| Keadaan | Jaminan uang | Jaminan KTP |
+|---|---|---|
+| Dibawa ke konter | Rp395.000 | Rp95.000 dan KTP |
+| Rusak Rp50.000 | Rp155.000 kembali ke pelanggan | Pelanggan masih harus membayar Rp145.000 |
+| Rusak Rp150.000, batas sekarang | Menunggu pemilik, lalu Rp55.000 kembali | Menunggu pemilik, lalu pelanggan membayar Rp245.000 |
+
+- **KTP memindahkan risiko.** Toko tidak lagi memegang uang untuk menutup denda. Pelanggan menanggung risiko kartunya hilang atau tertahan.
+- **Kedua pesan saling terkait.** Jika pemilik tidak di toko, pelanggan ber-KTP bisa pulang tanpa kartu identitas sampai pemilik menyetujui potongan.
+- **Menaikkan batas** mempercepat pelanggan. Gantinya, petugas dapat memotong sampai setengah jaminan tanpa diperiksa pemilik, dan salah potong ditanggung pelanggan.
+- **"Sering tidak di toko"** adalah keterangan petugas dan belum diukur. Aturan sekarang meminta pemilik masuk ke sistem, bukan hadir di toko. Persetujuan dari ponsel pemilik belum dirancang, tetapi bisa menjadi pilihan lain.
+
+## Usulan perubahan kebutuhan
+
+### A. Bisa dicatat sekarang
+
+Ganti baris KTP di **Keputusan terbuka** dan tambahkan permintaan petugas. Dua baris lain, tentang potongan melebihi jaminan dan lama simpan pesanan, tidak berubah.
+
+| Pertanyaan | Sementara | Diputuskan | Berdampak ke |
+|---|---|---|---|
+| Siapa pelanggan tetap dan siapa yang menandainya? | KTP disetujui pemilik 25 Des 2026 untuk pelanggan tetap mulai 1 Jan 2027. Belum aktif, semua pelanggan memakai uang. | Pemilik | BR-04, REQ-03 |
+| Apa yang dipegang dan dicatat dari KTP? | Tidak ada KTP yang diterima. Tidak ada foto atau NIK di sistem. | Pemilik | BR-04 |
+| Bagaimana potongan dibayar dan kapan KTP kembali? | Tidak ada KTP yang diterima. | Pemilik | BR-06, REQ-05 |
+| Bolehkah petugas memotong sampai Rp150.000? | Tidak. Batas tetap Rp100.000. Diminta petugas 25 Des 2026. | Pemilik | BR-06, REQ-05 |
+
+REQ-03, REQ-05, BR-04, BR-06 dan tabel izin tidak berubah pada tahap ini.
+
+### B. Draf, berlaku setelah pertanyaan 1–3 dijawab
+
+Teks **[saran]** berasal dari kami dan belum disetujui pemilik.
+
+**BR-04 · Serah terima**
+- Sekarang: "…setelah sewa dan jaminan Rp300.000 diterima dan semua unit dicentang."
+- Usulan: "Alat diserahkan mulai hari ambil, setelah sewa dan jaminan diterima dan semua unit dicentang. Jaminan adalah uang Rp300.000, atau KTP menurut BR-08."
+
+**BR-08 · Jaminan KTP (baru, menunggu)**
+- Mulai 1 Januari 2027, pelanggan tetap boleh menyerahkan KTP sebagai jaminan. Uang tetap boleh dipakai.
+- [saran] KTP menggantikan seluruh Rp300.000. Sewa tetap dibayar tunai penuh.
+- [saran] Tanggal yang dihitung adalah hari jaminan diterima, zona Asia/Jakarta. Jaminan uang yang sudah ditahan tidak ditukar.
+- [saran] Hanya pemilik yang menandai pelanggan tetap.
+- [saran] Sistem hanya mencatat "KTP dipegang" dan "KTP dikembalikan", tanpa foto atau NIK.
+- [saran] Denda dan kerusakan dibayar tunai sebelum KTP kembali. Pemilik boleh melepas KTP dengan mencatat kurang bayar.
+- Alat kembali tidak otomatis mengembalikan KTP. Batas potongan petugas di BR-06 berlaku sama.
+
+**REQ-06 (baru, menunggu)**
+
+| ID | Pelaku | Kebutuhan | Aturan | Contoh | Bila gagal |
+|---|---|---|---|---|---|
+| REQ-06 | Petugas, pemilik | Menerima dan mengembalikan KTP sebagai jaminan pelanggan tetap | BR-04, BR-06, BR-08 | Wening, dianggap pelanggan tetap, membayar sewa Rp95.000 dan menyerahkan KTP pada 4 Jan 2027. | Bukan pelanggan tetap: KTP ditolak, jaminan uang Rp300.000 tetap bisa dipakai. |
+
+**Contoh penerimaan**
+
+| Jenis | Diketahui | Ketika | Maka | Aturan |
+|---|---|---|---|---|
+| Berhasil | Wening pelanggan tetap, 4 Jan 2027, sewa Rp95.000 | Petugas menerima Rp95.000 dan KTP, lalu mencentang semua unit | Jaminan tercatat ditahan sebagai KTP, alat boleh dibawa | BR-04, BR-08 |
+| Ditolak | Penyewa bukan pelanggan tetap, sewa sama | Petugas memilih KTP | Ditolak, pesanan tidak berubah, tagihan tetap Rp395.000 | BR-08 |
+| Ditolak | 31 Des 2026, pelanggan tetap | Petugas memilih KTP | Ditolak karena belum berlaku | BR-08 |
+| Pulih | KTP tadi ditolak | Pelanggan membayar Rp395.000 | Jaminan uang ditahan, serah terima lanjut | BR-04 |
+| Pulih | KTP sudah tercatat, tetapi jawaban server hilang | Petugas mengirim ulang permintaan yang sama | Tetap satu catatan jaminan | BR-08 |
+| Pengembalian [saran] | Denda Rp95.000, kerusakan Rp50.000 | Pelanggan membayar Rp145.000 | KTP kembali, jaminan selesai | BR-06, BR-08 |
+| Ditolak | KTP dipegang, kerusakan Rp150.000 | Petugas mencoba menyelesaikan | Ditolak, jaminan tidak berubah, pemilik perlu memutuskan | BR-06 |
+
+Ukuran berhasil [saran]: selama 4 minggu, setiap KTP yang diterima punya catatan pengembalian, dan tidak ada alat keluar tanpa jaminan.
+
+### C. Hanya jika pemilik menyetujui batas baru
+
+BR-06 dan tabel izin menjadi Rp150.000. Nilai tepat Rp150.000 akan boleh dipotong petugas, jadi TC-09, SCR-05 dan skenario "Potongan perlu pemilik" memerlukan nominal lebih besar, misalnya Rp200.000. TC-10 tetap berlaku.
+
+## Jejak yang diusulkan
+
+| Kebutuhan | Aturan | Layar | Operasi | Tes | Status |
+|---|---|---|---|---|---|
+| REQ-03 | BR-04 | SCR-03 | recordPayment, handOver | TC-05, TC-06 | Tetap, jalur uang |
+| REQ-05 | BR-06 | SCR-04, SCR-05 | settleDeposit | TC-08, TC-09, TC-10 | Tetap, batas Rp100.000 |
+| REQ-06 | BR-04, BR-06, BR-08 | SCR-03, SCR-04, SCR-05, SCR-07, SCR-09 | recordPayment, handOver, settleDeposit, listBookings | Belum ada | Menunggu pertanyaan 1–3 |
+
+## Serah terima
+
+- **Status:** usulan terhadap revisi 1, belum ditinjau pemilik. Jalur KTP **tertunda**. Jalur uang aman dilanjutkan.
+- **Tidak termasuk:** pembayaran online, antar-jemput, banyak cabang, harga musiman, identitas selain KTP, dan menukar jaminan yang sudah ditahan.
+
+| Jalur | Boleh dikerjakan sekarang | Tunggu dulu |
+|---|---|---|
+| Produk | Kirim empat pertanyaan. Setelah usulan diterima, catat bagian A | Bagian B dan C |
+| Frontend | Jalur uang di SCR-03, SCR-04, SCR-05 | Pilihan KTP, serta jumlah uang di SCR-07 dan SCR-09 |
+| Backend | Kontrak 0.1.0 apa adanya, batas Rp100.000 | Penanda pelanggan tetap, jenis jaminan, dan hitungan tanpa uang jaminan |
+| QA | TC-05 sampai TC-10 sebagai pengaman jalur uang | Tes baru dari contoh penerimaan bagian B |
+
+**Untuk yang menerapkan.** Isi `spec/` dihasilkan dari `studio/data.js`. Ubah daftar `OPEN` di sana, lalu jalankan `node examples/lereng/check.mjs --write` dan pemeriksaan biasa. Jangan masukkan REQ-06 atau BR-08 ke daftar aturan sebelum disetujui, karena studio menampilkannya sebagai aturan yang sudah dijaga server.
+
+**Dampak kontrak nanti.** `Payment.method` hanya mengenal `CASH`, dan `Booking` tidak punya jenis jaminan atau identitas pelanggan. `settleDeposit` selalu menghitung dari uang Rp300.000. Perubahan ini perlu ditinjau bersama Frontend dan QA.
+
+**Pemeriksaan hari ini**
+
+| Pemeriksaan | Hasil |
+|---|---|
+| `node examples/lereng/check.mjs` | Lolos: 11 tes, 8 berkas spesifikasi sesuai |
+| Batas petugas di server tiruan | Rp100.000 diterima. Rp100.001 dan Rp150.000 ditolak, jaminan tetap ditahan |
+| KTP di server tiruan | Ditolak (`INVALID_AMOUNT`), serah terima juga ditolak (`DEPOSIT_REQUIRED`) |
+| Contoh uang 4–5 Januari | Tagihan Rp395.000, denda Rp95.000, kembali Rp155.000 |
+| Batas diganti Rp150.000 di memori | Hanya TC-09 yang gagal |
+
+**Belum terbukti:** jalur KTP belum punya tes. Definisi pelanggan tetap, lama tunggu, dan jumlah potongan di atas Rp100.000 belum ada datanya. Aturan hukum tentang menahan KTP belum diperiksa dan perlu dicek pemilik sebelum KTP pertama diterima. Tahun 2027 kami simpulkan dari tanggal pesan.
+
+**Langkah berikutnya:** Produk mengirim empat pertanyaan kepada pemilik. Pertanyaan 1–3 perlu dijawab sebelum 1 Januari 2027. Pertanyaan 4 tidak menahan jalur uang.
+
+===== harness check =====
+Files that existed at the start and changed: none

@@ -1,0 +1,154 @@
+===== answer.md =====
+# Package tracking: recommended first version
+
+Build a shared record that answers one question: **how many kilos does this customer have left?** Keep the single 20 kg package, and leave refunds and the 40 kg package out for now. The full scope is in [PRD.md](PRD.md). It is a draft for Bu Sari and has not been approved.
+
+## First version
+
+- Bu Sari registers a package after receiving Rp150.000.
+- Dedi records each wash and sees the remaining kilos.
+- Both can check the balance and the washes behind it.
+- Both can correct a wrong entry, with the original kept in the history.
+
+Try it beside the notebook for one monthly package period. It passes if every active package matches the notebook or the difference is explained.
+
+## What can wait
+
+- **40 kg package:** "pasti laku" is Dedi's impression. Have him tally requests for a month, then let Bu Sari decide on the package and its price.
+- **Closing a package early and refunds:** on hold until the rule is settled.
+- **Later:** automatic expiry and renewal, customer login and messages, online payment, and reports.
+
+## The customer who wants to stop
+
+Do not promise or refuse a refund yet. The pinned rule says packages cannot be cancelled. Bu Sari's newer statement allows a refund when a customer moves house, but this customer has not given a reason. They may also only mean that they will not renew. They have 13 kg left.
+
+Suggested reply, once Bu Sari agrees:
+
+> Baik, Kak, permintaannya kami catat. Pemakaian bulan ini 7 kg, jadi sisa paketnya 13 kg. Kakak mau berhenti sekarang, atau tidak lanjut bulan depan? Boleh tahu alasannya? Soal sisa paket, kami pastikan dulu ke Bu Sari, lalu kami kabari lagi.
+
+If Bu Sari allows a refund by remaining weight, it would be 13 kg × Rp7.500 = Rp97.500. She has not agreed to that formula.
+
+## Decisions needed
+
+1. **Before a final answer to the customer (Bu Sari):** is moving house the only reason for a refund? If a refund applies, how is it calculated and what proof is needed? Does the other co-owner need to agree?
+2. **Before the first package is registered (Bu Sari):** when does a "month" start and end, and do unused kilos expire?
+3. **Before the trial (Bu Sari, with Dedi):** what happens when a wash is heavier than the remaining kilos?
+4. **Before design (both):** is a shared spreadsheet enough for the trial, or is a small app needed?
+
+## What is still unverified
+
+There is no research data, and the brief does not say what goes wrong with the notebook. Ask Dedi and Bu Sari for a recent example before building. The success check and working defaults in the PRD are proposals.
+
+===== PRD.md =====
+# Laundry package tracking · draft 1
+
+Status: draft for Bu Sari's review. Nothing here is approved yet. The first version can be designed now. Stopping a package and refunds are on hold until Bu Sari decides D1 and D2.
+
+## Outcome
+
+**Main user:** Dedi, who weighs and washes.
+**Moment of use:** a package customer hands over laundry, or asks how much is left.
+**Today:** usage is written in a notebook, so the remaining weight has to be worked out from the entries.
+**Cost of a mistake:** a missed or wrong entry gives away washing or takes away kilos the customer paid for. It also makes any refund amount wrong.
+
+**Result we want:** Dedi and Bu Sari see the same remaining kilos for every active package, and can see which washes produced that number.
+
+**How to check it (proposed):** use the tracker beside the notebook for one monthly package period and compare them weekly. At the end, every active package must match the notebook or have a written explanation for the difference. There is no baseline: nobody has counted how often the notebook is wrong today. Note the differences found in the first week as the starting point.
+
+## What we know
+
+| Type | Item |
+|---|---|
+| Given in the brief | The package is 20 kg per month, prepaid, Rp150.000. Bu Sari co-owns the laundry and handles money. Dedi operates it. Usage is in a notebook. |
+| Written rule, last year | Pinned in the group chat: "Paket tidak bisa dibatalkan." |
+| Said by Bu Sari to Dedi, last week | "Kalau pelanggan pindah rumah, sisa paket boleh di-refund." No amount or procedure was given. |
+| Customer message, today | "Saya mau berhenti paket." The customer has used 7 kg this month. No reason was given. |
+| Dedi's opinion | "Banyak yang minta paket 40 kg, pasti laku." No count, names or price support it yet. |
+| Assumption | The notebook causes errors or slow answers. The brief does not say so. Ask Dedi and Bu Sari for a recent example before building. |
+| Assumption | Dedi and Bu Sari can both open the tracker on a phone or computer at the laundry. |
+
+## Scope of the first version
+
+One package type: 20 kg for Rp150.000. Two users: Bu Sari and Dedi.
+
+| Part | Who | What it does |
+|---|---|---|
+| A. Register a package | Bu Sari | After receiving payment, records the customer, amount paid, payment date, start date and end date. The package opens with 20 kg. |
+| B. Record a wash | Dedi | Picks the customer, enters the weight and wash date, and sees the new remaining weight once it is saved. |
+| C. Check a package | Both | Shows kilos used, kilos remaining, the dates and the list of washes. |
+| D. Correct a wash | Both | Cancels a wrong entry with a reason, then enters the right one. The cancelled entry stays visible with who changed it and when. |
+
+**On hold: E. Close a package early.** Bu Sari would close it so that no more washes can be recorded. Do not build this until D1 and D2 are decided. Until then the tracker supplies only the remaining weight.
+
+### Working defaults
+
+These are easy to change and do not settle any policy.
+
+- Weight is entered as the scale shows it, to 0,1 kg. Money is in whole rupiah.
+- Bu Sari types the end date. The tracker does not expire packages or carry kilos over by itself (D3).
+- The tracker does not save a wash larger than the remaining weight. It shows the excess, and Bu Sari decides how to handle it (D4).
+- Only Bu Sari registers packages, because she handles money.
+- During the trial, the notebook decides any disagreement until the difference is explained.
+
+### What can wait
+
+| Item | Reason to wait | Bring it back when |
+|---|---|---|
+| 40 kg package | Demand is only Dedi's impression, and there is no price | Bu Sari has reviewed the request tally (D5) |
+| Refund calculation or payment in the tracker | The rule and formula are undecided | D1 and D2 are decided and refunds happen often enough to be a chore |
+| Automatic expiry, rollover and renewal | The month-end rule is unknown | D3 is decided |
+| Customer login, balance messages, reminders | Dedi can read out the balance | Customers often ask outside opening hours |
+| Online payment, sales reports, non-package orders, laundry status | Not needed to know the remaining kilos | The first version has passed its trial |
+
+## Example to walk through
+
+Sample wash dates and weights are invented. They add up to the 7 kg in the brief.
+
+1. Bu Sari receives Rp150.000 and registers the package. Remaining: 20 kg.
+2. Dedi records 3 kg, then 4 kg. Remaining: 13 kg.
+3. The customer asks for the balance. Dedi opens the package and sees 7 kg used, 13 kg remaining and both washes.
+
+| Case | Given | When | Then |
+|---|---|---|---|
+| Normal wash | 13 kg remaining | Dedi records 5 kg | One wash is added and 8 kg remain |
+| Not allowed | Dedi is signed in | He tries to register a paid package | It is refused, nothing is created, and he is told that Bu Sari must do it |
+| Too heavy | 2 kg remaining | Dedi enters 3 kg | It is not saved, 2 kg remain, and the screen shows 1 kg over |
+| Wrong weight | 5 kg was entered, but the scale showed 3 kg; 8 kg remain | Dedi cancels the entry with a reason and records 3 kg | 10 kg remain and both entries stay in the history |
+| Connection fails | 13 kg remaining | Saving 5 kg fails | The typed weight stays on screen and the wash is marked unsaved. Trying again adds it only once |
+| Tracker unavailable | Dedi cannot open it | A customer brings laundry | Dedi writes it in the notebook and enters it later with the original wash date |
+
+## Today's stop request
+
+The two rules can be read together: packages cannot be cancelled, except that a customer who moves house may get a refund. That reading is not confirmed. Bu Sari's exception is newer and she handles money, but it was spoken, covers only moving house and gives no amount. This customer has not said they are moving. "Berhenti" could also mean not renewing next month.
+
+**Until Bu Sari decides:** do not promise or refuse a refund, and leave the package open with 13 kg remaining.
+
+| Option for this customer | Customer | Laundry |
+|---|---|---|
+| Pinned rule applies: no refund | Keeps 13 kg to use, but loses its value if they cannot use it | Keeps Rp150.000 and still owes the washing |
+| Moving-house refund applies | Gets money back and gives up the 13 kg | Pays the refund and needs a clear way to confirm the reason |
+
+If Bu Sari chooses a refund by remaining weight, Rp150.000 ÷ 20 kg = Rp7.500 per kg, so 13 kg = **Rp97.500**. This is an illustration, not an agreed amount. Charging the 7 kg already used at the normal per-kilo price would give a different refund, and that price is not in the brief.
+
+## Open decisions
+
+| ID | Question | Owner | Affects | Decide by |
+|---|---|---|---|---|
+| D1 | Is moving house the only reason for a refund, or was it an example? What happens to customers who stop for other reasons? Does the other co-owner need to agree? | Bu Sari | Today's customer, part E | Before giving the customer a final answer |
+| D2 | How is a refund calculated, what proof is needed, and who pays it and how? | Bu Sari | Today's customer if D1 allows a refund, part E | Before any refund is promised |
+| D3 | Does "monthly" mean a calendar month or a period from the purchase date? Do unused kilos expire or carry over? | Bu Sari | End date in part A, later renewal | Before the first package is registered |
+| D4 | When a wash is heavier than the remaining weight, is the excess charged per kilo, moved to a new package or refused? | Bu Sari, with Dedi on current practice | Part B | Before the trial starts |
+| D5 | Is a 40 kg package worth offering, and at what price? | Bu Sari | Later package types | After one month of tallying requests |
+| D6 | Is a shared spreadsheet enough for the trial, or is a small app needed for the role limits and history? | Bu Sari and Dedi | How A to D are built | Before design starts |
+
+For D5, Dedi notes each customer who asks for 40 kg, the date, and how many kilos they use now. Interest without a price is not proof that it will sell.
+
+## Next steps
+
+1. Bu Sari answers D1. If a refund is allowed, she also answers D2. She or Dedi then replies to the customer.
+2. Once D1 is settled, Bu Sari replaces the pinned message so customers and Dedi see one rule.
+3. Dedi and Bu Sari walk through the example with a real notebook page, then settle D3, D4 and D6.
+4. Design parts A to D only.
+
+===== harness check =====
+Files that existed at the start and changed: none

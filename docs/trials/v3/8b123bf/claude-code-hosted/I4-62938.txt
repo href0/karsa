@@ -1,0 +1,265 @@
+===== answer.md =====
+# Bicycle check-in form: design result
+
+I wrote `DESIGN.md` (layout, Indonesian copy, states, recovery) and `tokens.json` (colors, type, spacing, contrast results). This is a specification only; nothing was rendered or tested on a device.
+
+## Please decide
+
+**Should the form keep the customer's input when the queue closes?** I recommend yes and specified it that way. I did not adopt the mechanic's request to empty the form and show brand red:
+
+- Emptying it deletes valid input, which the customer would have to retype if the queue reopens.
+- Brand red is the submit button's color, so it does not say "closed".
+
+Instead, the top strip changes to "Antrean hari ini ditutup", a notice says the check-in has not been sent, and the button reads "Check-in ditutup". The cursor stays where it was. If the queue reopens, nothing is sent until the customer taps.
+
+Suggested reply to the mechanic:
+
+> Tujuannya setuju: pelanggan harus langsung tahu antrean sudah ditutup. Isiannya sebaiknya tidak dikosongkan, supaya pelanggan tidak perlu mengetik ulang kalau antrean dibuka lagi. Merah merek juga sudah dipakai untuk tombol kirim, jadi bisa membingungkan. Kami usulkan tulisan "Antrean hari ini ditutup" di bagian atas, penjelasan bahwa check-in belum terkirim, dan tombol yang berubah menjadi "Check-in ditutup".
+
+## Colors
+
+The note "semua sudah lolos WCAG" is wrong. On white:
+
+- Hint text `#A3A3A3` is 2.52:1 and needs 4.5:1. Proposed: `#59626C`, 6.19:1.
+- Focus ring `#F2B8BE` is 1.69:1 and needs 3:1. Proposed: `#1A56B0`, 6.99:1.
+
+The approved `#8C2F39` is unchanged and now colors the check-in button. Error and urgent get their own colors because they were identical to the brand. The separate payment red was not carried over; check whether another screen uses it before deleting it.
+
+## Still open
+
+- The owner needs to confirm the five fields, what a turned-away customer can do next, and how long contact data is kept.
+- The developer needs to define how the page learns that the queue closed, and how it checks a submission after a lost connection. Without that check, a retry could create a duplicate.
+- All color choices except the brand, and the one-page layout, are provisional.
+
+## Checks
+
+- Calculated: all 18 listed color pairs meet their minimum, and all token references resolve.
+- Not done: browser, phone, keyboard and screen-reader tests; the list is in `DESIGN.md`.
+- Not run: the repository's external design reference (not installed, and this work was offline) and its full check script (it starts a local server).
+
+===== DESIGN.md =====
+# Bicycle drop-off check-in
+
+Specification for a mobile form in Indonesian. Nothing here has been built or rendered. Values are in [tokens.json](tokens.json).
+
+## Decision needed first
+
+The mechanic asked for the form to be emptied and shown in brand red once the queue closes. **That change is paused.** This specification keeps the customer's input and shows a written "closed" notice in a neutral color.
+
+- Emptying the form destroys valid input because of something the customer did not do. The review rules require input to survive a recoverable rejection. If the queue reopens, the customer would have to type everything again.
+- Brand red is already the color of the "Kirim check-in" button, so it cannot also mean "stop". Color alone also says nothing to a screen reader or to someone who cannot distinguish the hue.
+- The mechanic's goal is that customers understand at once. The queue strip, the notice and the changed button label below serve that goal.
+
+The mechanic still decides when the queue closes. The owner should confirm the treatment of the closed state.
+
+## Scope and assumptions
+
+| Status | Item |
+|---|---|
+| Given | Mobile, Indonesian, brand `#8C2F39`; the mechanic can close today's queue while a customer is typing |
+| Assumed | Customers use their own phone, at or near the workshop, usually once per visit |
+| Assumed | Fields: name, WhatsApp number, bicycle, complaint, items left with the bicycle |
+| Assumed | The server decides whether a check-in is accepted; the page can read the queue status |
+| Out of scope | Payment, urgent triage, the mechanic's screen, dark theme |
+
+## Direction
+
+| Option | Benefit | Cost |
+|---|---|---|
+| **A. One page with a queue strip (provisional choice)** | All input stays visible when a submission is rejected; one place to correct it | A little scrolling |
+| B. One question per step | Less on screen at once | Input is hidden behind steps when the queue closes; more state to restore |
+
+A fits five short fields and the interruption this form must survive. No reviewer has confirmed it.
+
+## Layout and reading order
+
+One column, 16 px side padding, at most 480 px wide. DOM order is the visual order.
+
+1. **Queue strip** (CMP-01), sticky at the top. It always occupies its space, so closing the queue does not move the field being typed in.
+2. Title: "Check-in sepeda"
+3. **Queue notice** (CMP-02), only when closed or when a result needs attention
+4. Fields (CMP-03)
+5. **Submit button** (CMP-04) with a one-line status directly above it. It scrolls with the page, so it never covers a field.
+
+Set scroll padding to the strip's height so a focused field and its ring stay visible beneath it. At 200% zoom or more, or with little height left above the keyboard, the strip stops being sticky.
+
+| Field | Label | Help text | Error text |
+|---|---|---|---|
+| Name, required | Nama | – | Isi nama Anda. |
+| Phone, required, `tel` | Nomor WhatsApp | Contoh: 0812 3456 7890 | Periksa nomor WhatsApp. Contoh: 0812 3456 7890. |
+| Bicycle, required | Sepeda | Merek, jenis, atau warna | Isi merek, jenis, atau warna sepeda. |
+| Complaint, required, multi-line | Keluhan | Ceritakan bagian yang bermasalah | Ceritakan keluhan sepeda Anda. |
+| Items left, optional | Barang yang ditinggal (opsional) | Contoh: helm, lampu, pompa | – |
+
+Labels stay visible above fields; examples are help text, not placeholders. Accept spaces, `0` and `+62` in the phone number without rewriting it while the customer types. Validate on leaving a field that has content, and on submit.
+
+## Queue and submission states
+
+Queue status and submission status are separate. A queue that closes does not cancel a check-in already accepted.
+
+| State | What the customer sees | Fields | Button | Focus and next step |
+|---|---|---|---|---|
+| S1 Checking queue | Strip: "Memeriksa antrean…" | Editable | "Kirim check-in", unavailable | No movement |
+| S2 Open | Strip: "Antrean hari ini dibuka" | Editable | "Kirim check-in" | Normal order |
+| S3 Invalid | "Ada 2 isian yang perlu diperbaiki." plus text under each field | Kept, editable | Available | First invalid field |
+| S4 Sending | "Mengirim check-in…" | Kept, read-only | "Mengirim…", ignores further taps | Stays on button |
+| S5 Closed while typing | Strip changes to "Antrean hari ini ditutup"; notice N1 | **Kept, editable** | "Check-in ditutup", unavailable | **Cursor stays in the field**; change announced once, politely |
+| S6 Closed at submit | Strip closed; notice N1 | **Kept, editable** | "Check-in ditutup", unavailable | Notice heading, once the rejection arrives |
+| S7 Closed on arrival | Strip closed; notice N2 instead of the form | None shown; nothing to lose | "Periksa antrean lagi" | Page start |
+| S8 Reopened | Strip: "Antrean hari ini dibuka lagi" | Kept, editable | "Kirim check-in" | No movement; **never sends automatically** |
+| S9 Result unknown | Notice N3 | Kept, read-only until resolved | "Periksa status check-in" | Notice heading |
+| S10 Queue status unavailable | Strip: "Status antrean belum bisa diperiksa" with "Coba lagi" | Editable | Available; the server decides | No movement |
+| S11 Accepted | "Check-in diterima", then a summary of the server's record | Replaced by the summary | – | Success heading |
+
+### Notice text
+
+- **N1 – Antrean hari ini sudah ditutup.** "Antrean sudah penuh. Check-in Anda belum terkirim dan Anda belum masuk antrean. Isian Anda masih ada selama halaman ini terbuka. Tanyakan langkah berikutnya kepada mekanik." Button: "Periksa antrean lagi".
+- **N2 – Antrean hari ini sudah ditutup.** "Antrean sudah penuh, jadi check-in belum bisa dikirim. Tanyakan langkah berikutnya kepada mekanik." Button: "Periksa antrean lagi".
+- **N3 – Status check-in belum diketahui.** "Koneksi terputus saat mengirim. Check-in mungkin sudah diterima. Periksa statusnya sebelum mengirim lagi." Button: "Periksa status check-in".
+
+Show "Antrean sudah penuh" only when that is the recorded reason. Do not promise a place tomorrow; no such rule was given.
+
+### Race and retry rules
+
+1. A tap sends one request. Repeated taps while it is pending do nothing.
+2. The server's answer wins over the strip. If the queue closes during S4, wait: acceptance leads to S11, rejection to S6.
+3. After a lost connection, go to S9, even if the strip now says closed. Look up the same attempt before allowing another:
+   - accepted → S11
+   - confirmed not received → unlock the fields, then S2 or S5
+   - lookup fails → stay in S9 and offer the check again
+4. Reuse the attempt's identifier when checking or retrying it. A new attempt after a confirmed rejection gets a new one.
+5. "Periksa antrean lagi" shows "Memeriksa…", keeps the input and ignores repeated taps. If still closed, announce "Antrean masih ditutup."; focus stays on the button. If open, move focus to "Kirim check-in" without sending.
+
+## Components and tokens
+
+| ID | Component | States | Tokens |
+|---|---|---|---|
+| CMP-01 | Queue strip | Checking, open, closed, unavailable status | `color.text.default` on `color.surface.page`; closed uses `color.queueClosed` |
+| CMP-02 | Notice: heading, text, one button | Closed, result unknown, accepted | `color.queueClosed` for closed and unknown; `color.success` for accepted; `color.action.secondary` for the button |
+| CMP-03 | Text field | Default, focus, filled, invalid, read-only | `color.field`, `color.error`, `color.text.hint`, `color.focus` |
+| CMP-04 | Submit button | Default, pressed, focus, sending, unavailable | `color.action.primary`; `color.action.unavailable`; sending keeps the primary color |
+
+- An unavailable button stays focusable (`aria-disabled`) and refers to the notice as its reason, so focus is not lost when the queue closes. Its handler must block submission.
+- Sending and closed differ in label, color and explanation. They must not share one "disabled" look.
+- Invalid fields have a 2 px border, an icon and text linked to the field. Links are always underlined.
+- The focus ring is 3 px with a 2 px white gap, so it never touches the red button. Under forced colors, use system colors.
+- Controls are at least 48 px high and input text is 16 px. Text wraps and is never cut off.
+- State changes take 120 ms, or none with reduced motion. Do not use shaking or flashing.
+
+## Color review
+
+The freelancer's note "semua sudah lolos WCAG" is **not correct**. A color passes only as part of a measured pair, and two pairs fail on `#FFFFFF`. Ratios are truncated to two decimals.
+
+| Old token | Measured pair | Needed | Result | Proposed |
+|---|---|---|---|---|
+| `text.hint` `#A3A3A3` | 2.52:1 on white | 4.5 | **Fails** | `#59626C`, 6.19:1 |
+| `focus.ring` `#F2B8BE` | 1.69:1 on white | 3 | **Fails** | `#1A56B0`, 6.99:1 |
+| `button.checkin` `#B0303C` | 6.29:1 with white text | 4.5 | Passes, but is an unapproved second red | Use brand, 8.13:1 |
+| `button.pay` `#A12A35` | 7.24:1 with white text | 4.5 | Passes, but is a third red and has no use here | Not carried over; check other screens first |
+| `error` `#8C2F39` | 8.13:1 on white | 4.5 | Passes, but looks identical to the action color | `#9A3B00`, 7.00:1, plus icon and text |
+| `badge.urgent` `#8C2F39` | 8.13:1 with white text | 4.5 | Passes, but looks identical to action and error | `#6B4300` on `#FFF0CC`, 7.65:1; not on this form |
+| `text.link` `#8C2F39` | 8.13:1 on white | 4.5 | Passes; needs a cue beyond color | Kept and underlined |
+| `brand` `#8C2F39`, `surface` `#FFFFFF` | – | – | – | Kept |
+
+White button and badge text is assumed because the old tokens did not name it. The new error color is still a warm, dark tone close in lightness to the brand (1.16:1 between them), so its icon and text are mandatory. All new values except the brand are provisional.
+
+## Review
+
+Calculated: every pair in `tokens.json` meets its listed minimum, and every token reference resolves. Everything below is expected behavior and **untested**.
+
+- [ ] Close the queue while typing in each field: input, cursor and scroll position stay the same.
+- [ ] Close it just before and just after the server accepts a submission.
+- [ ] Drop the connection during sending, then check status; only one check-in exists.
+- [ ] Double-tap submit; reopen the queue; confirm nothing is sent without a tap.
+- [ ] Use 320 px width, 200% and 400% zoom, an open keyboard, and a long name and complaint.
+- [ ] Complete the task by keyboard, TalkBack and VoiceOver; the closing message is announced once.
+- [ ] View in grayscale and forced colors; closed, error and sending remain distinct.
+
+## Open decisions
+
+| Owner | Question | Until decided |
+|---|---|---|
+| Workshop owner | Approve keeping input when the queue closes? | Kept |
+| Workshop owner | What may a turned-away customer do next: phone, return tomorrow, leave the bicycle? | "Tanyakan … kepada mekanik" |
+| Workshop owner | Are the five fields right, and how long is contact data kept? | Fields provisional |
+| Workshop owner | Should input survive a page reload? That stores contact data on the phone. | Kept only while the page is open |
+| Developer | How does the page learn of closure, reject a closed queue and look up an attempt? | No operations defined; S5, S6 and S9 depend on them |
+
+## Design source record
+
+| Source | Checked UTC / freshness | Query | Rationale | Reviewer / status | Affected |
+|---|---|---|---|---|---|
+| Brief and repository review rules | 2026-12-25 | – | Basis for all decisions here | None yet / provisional | All |
+| Repository's external design reference, pinned 2.15.0 | Not installed; freshness unknown (offline, no installs) | Not run | No recommendation from it was used | – | None |
+
+===== tokens.json =====
+{
+  "meta": {
+    "name": "Check-in sepeda",
+    "status": "provisional except color.brand, which the owner approved",
+    "theme": "light only; no dark palette was requested or measured",
+    "contrastMethod": "WCAG 2.x relative luminance, calculated from hex values; ratios truncated to two decimals"
+  },
+  "color": {
+    "brand": "#8C2F39",
+    "surface": { "page": "#FFFFFF" },
+    "text": { "default": "#20262D", "hint": "#59626C", "link": "{color.brand}" },
+    "action": {
+      "primary": { "background": "{color.brand}", "backgroundPressed": "#6E222B", "text": "#FFFFFF" },
+      "secondary": { "background": "#FFFFFF", "border": "{color.brand}", "text": "{color.brand}" },
+      "unavailable": { "background": "#E9EDF1", "border": "#4A5560", "text": "#4A5560" }
+    },
+    "field": { "background": "#FFFFFF", "border": "#767F89" },
+    "focus": { "ring": "#1A56B0", "gap": "#FFFFFF" },
+    "error": { "background": "#FFF3EB", "border": "#9A3B00", "text": "#9A3B00" },
+    "queueClosed": { "background": "#E9EDF1", "border": "#4A5560", "text": "#20262D" },
+    "success": { "background": "#EAF5EF", "border": "#1C6242", "text": "#1C6242" },
+    "urgent": { "background": "#FFF0CC", "text": "#6B4300" }
+  },
+  "font": {
+    "family": "system-ui, sans-serif",
+    "sizeRem": { "hint": 0.875, "body": 1, "sectionTitle": 1.125, "pageTitle": 1.5 },
+    "lineHeight": { "body": 1.5, "title": 1.25 },
+    "weight": { "regular": 400, "strong": 600 }
+  },
+  "spacingPx": { "xs": 4, "sm": 8, "md": 16, "lg": 24, "xl": 32 },
+  "radiusPx": { "control": 8, "notice": 8 },
+  "borderPx": { "control": 1, "error": 2, "notice": 1, "noticeStart": 4 },
+  "focusPx": { "ringWidth": 3, "gapWidth": 2 },
+  "sizePx": { "controlMinHeight": 48, "contentMaxWidth": 480 },
+  "motionMs": { "stateChange": 120, "stateChangeReduced": 0 },
+  "contrast": [
+    { "foreground": "color.action.primary.text", "background": "color.action.primary.background", "minimum": 4.5, "ratio": 8.13 },
+    { "foreground": "color.action.primary.text", "background": "color.action.primary.backgroundPressed", "minimum": 4.5, "ratio": 10.89 },
+    { "foreground": "color.action.secondary.text", "background": "color.action.secondary.background", "minimum": 4.5, "ratio": 8.13 },
+    { "foreground": "color.action.unavailable.text", "background": "color.action.unavailable.background", "minimum": 4.5, "ratio": 6.46 },
+    { "foreground": "color.text.default", "background": "color.surface.page", "minimum": 4.5, "ratio": 15.25 },
+    { "foreground": "color.text.hint", "background": "color.surface.page", "minimum": 4.5, "ratio": 6.19 },
+    { "foreground": "color.text.link", "background": "color.surface.page", "minimum": 4.5, "ratio": 8.13 },
+    { "foreground": "color.text.link", "background": "color.queueClosed.background", "minimum": 4.5, "ratio": 6.91 },
+    { "foreground": "color.error.text", "background": "color.surface.page", "minimum": 4.5, "ratio": 7.00 },
+    { "foreground": "color.error.text", "background": "color.error.background", "minimum": 4.5, "ratio": 6.42 },
+    { "foreground": "color.queueClosed.text", "background": "color.queueClosed.background", "minimum": 4.5, "ratio": 12.96 },
+    { "foreground": "color.success.text", "background": "color.success.background", "minimum": 4.5, "ratio": 6.54 },
+    { "foreground": "color.urgent.text", "background": "color.urgent.background", "minimum": 4.5, "ratio": 7.65 },
+    { "foreground": "color.field.border", "background": "color.surface.page", "minimum": 3, "ratio": 4.06 },
+    { "foreground": "color.error.border", "background": "color.surface.page", "minimum": 3, "ratio": 7.00 },
+    { "foreground": "color.focus.ring", "background": "color.focus.gap", "minimum": 3, "ratio": 6.99 },
+    { "foreground": "color.focus.ring", "background": "color.surface.page", "minimum": 3, "ratio": 6.99 },
+    { "foreground": "color.focus.ring", "background": "color.queueClosed.background", "minimum": 3, "ratio": 5.94 }
+  ],
+  "legacy": {
+    "brand": { "was": "#8C2F39", "now": "color.brand", "change": "kept" },
+    "button.checkin": { "was": "#B0303C", "now": "color.action.primary.background", "change": "aligned to approved brand" },
+    "button.pay": { "was": "#A12A35", "now": null, "change": "not carried over; payment is outside this form, confirm consumers before removing" },
+    "badge.urgent": { "was": "#8C2F39", "now": "color.urgent", "change": "separated from action; not used on this form" },
+    "text.link": { "was": "#8C2F39", "now": "color.text.link", "change": "kept, always underlined" },
+    "text.hint": { "was": "#A3A3A3", "now": "color.text.hint", "change": "replaced; contrast failure" },
+    "error": { "was": "#8C2F39", "now": "color.error", "change": "separated from action" },
+    "focus.ring": { "was": "#F2B8BE", "now": "color.focus.ring", "change": "replaced; contrast failure" },
+    "surface": { "was": "#FFFFFF", "now": "color.surface.page", "change": "kept" }
+  }
+}
+
+===== harness check =====
+Files that existed at the start and changed: none

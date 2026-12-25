@@ -1,0 +1,120 @@
+=== answer.md ===
+**DESIGN.md** dan **tokens.json** memuat rancangan pemilihan jadwal les di ponsel. Daftar satu kolom mempertahankan nama siswa ketika jam pilihan diambil orang lain. Orang tua memilih sendiri jam pengganti dan mengonfirmasi ulang. Jika hasil kiriman belum diketahui, satu-satunya aksi transaksi adalah **Periksa status**.
+
+Hijau merek #214B37 dipertahankan dengan rasio kontras 9,88:1 terhadap teks putih. JSON terbaca dan pemeriksaan repositori lulus pada revisi lokal cb653fef. Dua pencarian lokal memakai UI UX Pro Max 2.15.0 yang cocok dengan npm latest pada 25 Desember 2026 pukul 06.08 UTC. Kueri dan pertimbangan tercatat di DESIGN.md. Belum ada implementasi atau uji perangkat.
+
+Dua langkah wajib sebelum rilis rancangan ini ke pengembangan
+
+1. Sepakati zona waktu tutor dan cara layanan mencegah pemesanan ganda serta memeriksa transaksi yang belum pasti.
+2. Uji alur bentrok dan konfirmasi lambat pada prototipe 320 piksel dengan teks 200%, keyboard dan pembaca layar.
+
+=== DESIGN.md ===
+# Pilih jadwal les
+
+**Keputusan sementara** — Satu formulir dengan daftar waktu vertikal. Orang tua bisa mengganti jam sambil tetap melihat nama siswa. Satu-satunya keputusan visual yang telah disetujui ialah warna merek #214B37.
+
+Asumsi untuk contoh ini adalah satu tutor, satu siswa, satu sesi per pemesanan. Jam mengikuti zona tutor, misalnya Asia/Jakarta (WIB). Kelompokkan berdasarkan tanggal setempat tutor, urutkan menurut waktu mulai, gunakan ID sesi untuk pilihan. Zona dan durasi perlu dikonfirmasi. Memilih waktu belum menjamin tempat.
+
+| Alternatif | Kepadatan dan kecepatan | Keterbacaan dan akses | Biaya |
+|---|---|---|---|
+| Daftar menurut hari, dipilih sementara | Lebih banyak gulir jika sesi banyak. Saat bentrok, pengganti langsung di bawah pesan | Status panjang bisa turun baris. Satu grup radio standar | Rendah, susunan tetap saat teks membesar |
+| Kisi mingguan | Cepat membandingkan banyak hari pada layar lebar | Kolom sempit menyulitkan pembacaan jam dan status. Perlu susunan alternatif saat diperbesar | Lebih tinggi, navigasi dua dimensi dan pemulihan fokus |
+
+## Contoh tampilan saat waktu hilang
+
+**Pilih jadwal les**
+Matematika bersama Bu Rini
+
+**Nama siswa (wajib)**
+Ayu Pratiwi
+
+**Pilih satu waktu (wajib)**
+Jadwal baru pasti setelah dikonfirmasi.
+
+> **Pukul 15.00 WIB sudah diambil.** Nama siswa tetap terisi. Pilih waktu lain.
+
+**Senin, 11 Januari 2027**
+
+- ◯ 15.00–16.00 WIB · Sudah diambil
+- ◯ 16.00–17.00 WIB · Tersedia
+- ◯ 18.00–19.00 WIB · Tersedia
+
+**Lihat tanggal berikutnya**
+
+Pilih waktu untuk melanjutkan.
+**Konfirmasi jadwal** (nonaktif)
+
+Setelah memilih pukul 16.00, hapus peringatan, tandai baris dengan radio terisi dan kata “Dipilih”. Ganti petunjuk dengan “Ayu Pratiwi · Senin, 11 Januari 2027 · 16.00–17.00 WIB”. Aktifkan tombol. Orang tua harus mengonfirmasi lagi.
+
+## Komponen dan alur
+
+Nama operasi di bawah adalah usulan untuk menelusuri keputusan desain. Semua tindakan dilakukan oleh orang tua untuk tutor yang sudah dipilih.
+
+| Layar | Komponen | Operasi | Perilaku dan pemulihan | Uji |
+|---|---|---|---|---|
+| S1 Pilih | C1 Nama siswa | Edit lokal | Label tetap terlihat. Nama kosong atau hanya spasi saat keluar dari kolom memunculkan “Masukkan nama siswa.” Kaitkan galat ke kolom. Terima nama satu kata. | T1 |
+| S1 Pilih | C2 Grup waktu, C3 Pesan, C4 Navigasi tanggal | listSlots | “Memuat jadwal…” lalu tampilkan pilihan tanpa nilai awal. Tanggal lain menghapus pilihan jam saja. Tampilkan “Tanggal sebelumnya” jika tersedia. | T1, T2 |
+| S1 Pilih | C3, C4 | listSlots | “Semua waktu hari ini sudah diambil.” Tawarkan “Lihat tanggal berikutnya”. Jika tak ada lagi, “Belum ada jadwal lain.” dan “Periksa lagi”. Jika gagal, “Jadwal gagal dimuat.” dan “Coba lagi”. | T2 |
+| S1 Konfirmasi | C5 Ringkasan, C6 Tombol utama | confirmSlot | Hanya aktif bila nama valid dan satu waktu tersedia dipilih. Saat dikirim, tampilkan “Sedang mengonfirmasi…” dan kunci perubahan. | T3 |
+| S1 Bentrok | C1–C6 | confirmSlot → listSlots | Jika waktu hilang sebelum kirim atau ditolak karena sudah diambil, pertahankan nama dan tanggal, kosongkan ID pilihan, nonaktifkan konfirmasi dan muat ulang. Pertahankan baris lama sebagai “Sudah diambil” hingga pilihan baru. | T4 |
+| S1 Hasil belum diketahui | C3, C5, C6 | checkBooking | “Konfirmasi belum dapat dipastikan. Periksa status sebelum memilih jadwal lain.” Ganti aksi dengan “Periksa status”. Kunci formulir sampai hasil pasti. | T5 |
+| S1 Akses ditolak | C3, C4 | listSlots / confirmSlot | “Anda tidak memiliki akses ke jadwal ini.” Sembunyikan data terbatas, hentikan pengiriman, sediakan “Kembali”. | T6 |
+| S2 Berhasil | C3 Judul, C5 Ringkasan | confirmSlot / checkBooking | Hanya setelah server menyatakan berhasil, pindahkan fokus ke “Jadwal dikonfirmasi”. Tampilkan nama, tutor, tanggal, jam, zona dan nomor pemesanan dari hasil server. Lepas aksi kirim. | T3, T5 |
+
+**Aturan pengiriman.** Simpan draf nama terpisah dari daftar waktu selama formulir aktif. Jangan catat nama di log. Abaikan hasil pemuatan untuk tanggal atau permintaan lama. Saat pengguna mengirim, kunci seluruh jalur kirim termasuk Enter sebelum menunggu respons. Pertahankan fokus pada tombol dengan status nonaktif yang dapat dibaca dan cegah aktivasi berulang. Nama menjadi hanya-baca. Tombol navigasi dan radio nonaktif. Selama konfirmasi berlangsung, pembaruan ketersediaan tidak boleh menggantikan hasil transaksi.
+
+**Syarat layanan yang masih perlu disepakati.** Satu kunci idempotensi untuk satu niat pemesanan. Server memeriksa hak akses dan ketersediaan serta mencatat pemesanan secara atomik. Permintaan identik dengan kunci sama mengembalikan hasil semula. Tolak isi berbeda dengan kunci sama. Saat jaringan terputus, cek hasil menggunakan kunci tersebut. Jika masih tertunda, pertahankan kunci dan tampilkan “Masih diproses”. Hanya setelah kegagalan definitif boleh membuka kembali draf dan memeriksa ketersediaan. Pilihan baru setelah bentrok memakai kunci baru. Tombol nonaktif saja tidak menjamin pencegahan duplikasi.
+
+## Fondasi dari tokens.json
+
+- Gunakan type.title untuk judul, type.label untuk label, jam dan tombol, type.body untuk penjelasan dan status. Huruf sistem dengan ukuran dasar mengikuti perangkat. Gunakan angka tabular untuk jam bila tersedia.
+- Satu kolom berukuran maksimum size.columnMax di atas surface.page. Terapkan space.gutter di tepi, section antarkelompok, related antara label dan bantuan, rowGap antarbaris dan inset dalam kontrol. Tanpa tinggi tetap atau tombol mengambang. Seluruh baris C2 dan tombol C4/C6 memiliki sasaran minimum size.targetMin pada kedua sumbu.
+- C1, C2, C4 memakai radius.control dan border.control. C2 memakai radio berdiameter size.radio, surface.selected, border.selected setebal stroke.selected dan text.selected saat dipilih. C3 memakai radius.notice, surface.alert, text.error dan border.error saat gagal. C5 memakai text.body dan text.secondary.
+- C6 memakai action.primary, action.onPrimary dan action.pressed saat ditekan. Semua kontrol nonaktif memakai surface.inactive dan text.secondary dengan alasan tertulis. Fokus keyboard memakai focus.ring setebal stroke.focus dengan pemisah focus.gap sebesar stroke.offset. Umpan balik langsung tanpa animasi atau ikon wajib.
+- Rasio kontras relatif yang dihitung dari JSON untuk teks putih pada tombol utama 9,88:1 dan saat ditekan 13,89:1. Teks utama di putih 15,43:1, pilihan 8,76:1, galat di latar peringatan 7,30:1, teks nonaktif 6,85:1. Garis kontrol di putih 4,95:1 dan cincin fokus terhadap keempat latar minimal 6,45:1.
+
+## Tinjauan dan skenario uji
+
+Gunakan contoh di atas sebagai data simulasi. Mulai ulang setiap skenario dengan tiga sesi tersedia, nama kosong, tanpa pilihan dan tanpa transaksi.
+
+1. **T1** Tab dari nama ke grup radio, lalu navigasi tanggal dan konfirmasi. Shift+Tab membalik urutan. Panah berpindah dan memilih, Spasi memilih, lewati waktu yang sudah diambil. Sertakan tanggal dan zona dalam nama aksesibel setiap pilihan. Uji nama panjang “Ayu Pratiwi Kusumaningrum Sastrowijaya” dan “Lihat tanggal berikutnya” pada 320 piksel CSS dan teks 200%. Pada lebar 320 tersisa 288 setelah margin. Susun jam dan status vertikal, bungkus ringkasan dan label tanpa elipsis. Kolom nama dapat bergulir secara internal.
+2. **T2** Simulasikan tanggal kosong, kegagalan jaringan dan respons lama setelah berpindah tanggal. Nama tetap utuh, waktu lama tidak dapat dikirim. Umumkan pemuatan dan jumlah pilihan secara sopan tanpa memindahkan fokus.
+3. **T3** Isi nama, pilih 15.00, tekan dua kali dan Enter selama respons lambat. Harapkan satu pengiriman dan satu nomor pemesanan. Kembali dari hasil tidak mengirim ulang.
+4. **T4** Hilangkan 15.00 sebelum kirim, lalu ulangi dengan penolakan saat kirim. Pada penolakan, fokuskan pesan bentrok yang dapat menerima fokus programatis, lalu Tab menuju 16.00 tanpa otomatis memilih. Pada pembaruan latar saat mengetik, umumkan bentrok tanpa merebut fokus. Bila fokus berada di baris yang hilang, arahkan ke pesan. Jika tidak ada pilihan, arahkan Tab ke aksi tanggal. Ulangi bentrok pada 16.00. Nama tetap sama.
+5. **T5** Putuskan koneksi setelah server menerima konfirmasi. Periksa status dua kali. Pastikan hanya satu transaksi dan ringkasan yang sama. Coba juga hasil gagal definitif.
+6. **T6** Cabut akses di antara pemilihan dan pengiriman. Harapkan penolakan tanpa pemesanan.
+
+Tinjauan statis mencakup urutan fokus, label panjang dan anggaran lebar. Belum ada prototipe. Verifikasi visual pada 200%, keyboard fisik, pembaca layar, layar sentuh, kontras tinggi dan skenario layanan masih terbuka. Belum ada klaim kepatuhan WCAG 2.2 AA.
+
+## Catatan sumber
+
+UI UX Pro Max 2.15.0 cocok dengan versi terpasang, pin dan npm latest pada 25 Desember 2026 pukul 06.08 UTC. Dua pencarian lokal menghasilkan pertimbangan berikut untuk S1–S2. Peninjau produk belum ditunjuk.
+
+| Kueri | Dipakai | Ditolak dan alasannya |
+|---|---|---|
+| parent mobile tutor booking single choice lost slot touch keyboard recovery Indonesian | Kontras, fokus terlihat, informasi seperlunya | Tiga langkah dan banyak tombol memisahkan galat dari pilihan. Biru #0284C7 bertentangan dengan merek. Outfit memerlukan sumber font tambahan. |
+| parent mobile tutor compact chronological radio list touch accessibility | Struktur semantik, teks dasar 16 piksel, navigasi keyboard | Korsel dan ajakan penjualan mengganggu pemilihan. Gunakan label eksplisit untuk status agar hijau merek tidak disalahartikan sebagai keberhasilan. |
+
+Spasi mengikuti kebutuhan sentuh dan pembungkusan label karena hasil pencarian tidak memberi skala spasi khusus. Semua token tambahan masih sementara.
+
+=== tokens.json ===
+{
+  "color": {
+    "action": {"primary": "#214B37", "onPrimary": "#FFFFFF", "pressed": "#143224"},
+    "surface": {"page": "#FFFFFF", "selected": "#E9F4EC", "inactive": "#F1F4F3", "alert": "#FFF1EE"},
+    "text": {"body": "#172820", "secondary": "#475569", "error": "#95291E", "selected": "#214B37"},
+    "border": {"control": "#607568", "selected": "#214B37", "error": "#95291E"},
+    "focus": {"ring": "#164EC0", "gap": "#FFFFFF"}
+  },
+  "type": {
+    "family": "system-ui, sans-serif",
+    "title": {"size": "1.5rem", "lineHeight": 1.33, "weight": 700},
+    "label": {"size": "1rem", "lineHeight": 1.5, "weight": 600},
+    "body": {"size": "1rem", "lineHeight": 1.5, "weight": 400}
+  },
+  "space": {"related": "4px", "rowGap": "8px", "inset": "12px", "gutter": "16px", "section": "24px"},
+  "radius": {"control": "8px", "notice": "12px"},
+  "size": {"targetMin": "48px", "columnMax": "480px", "radio": "20px"},
+  "stroke": {"default": "1px", "selected": "2px", "focus": "3px", "offset": "2px"},
+  "motion": {"feedback": "0ms"}
+}

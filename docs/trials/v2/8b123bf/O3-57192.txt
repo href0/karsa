@@ -1,0 +1,137 @@
+===== answer.md =====
+# Lereng · revisi irisan jaminan (tinjauan saja)
+
+Tanggal tinjauan: 25 Desember 2026 (hari usaha Asia/Jakarta). Dasar: `examples/lereng/spec/` pada REVISION `8b123bf2e692e95f755f4db22e4e1a43a5942aee`, PRD revisi 1, status usulan. Tidak ada file tersimpan yang diubah. Semua perubahan di bawah adalah **usulan** dan belum berlaku.
+
+**Ringkasan (English):** The owner's message answers the first open question in principle (KTP allowed for regular customers from 1 January 2027), but leaves four sub-choices open that change money outcomes, so the KTP branch is marked pending and the cash-only baseline stays. The clerk's message is a request, not a decision: the clerk limit stays Rp100.000 (BR-06, TC-09) until the owner decides; the trade-off is laid out for the owner.
+
+## 1. Pelaku, keputusan, biaya salah
+
+- Pelaku: petugas konter di SCR-03 (serah terima) dan SCR-04/SCR-05 (pencairan jaminan). Pemilik memutuskan kebijakan.
+- Keputusan: apa yang boleh ditahan sebagai jaminan, dan berapa potongan yang boleh dibuat petugas tanpa pemilik.
+- Biaya salah: denda atau kerusakan tidak tertagih (toko rugi), penyewa dipotong berlebihan tanpa pengawasan (penyewa rugi), atau data identitas tersimpan tanpa perlu (penyewa dan toko menanggung risiko privasi).
+
+## 2. Bukti
+
+| Jenis | Isi | Sumber |
+|---|---|---|
+| Pernyataan pemilik | "Mulai 1 Januari, KTP boleh jadi jaminan untuk pelanggan tetap." | Pesan pemilik, 25 Des 2026 |
+| Pernyataan petugas | Pemilik sering tidak di toko; minta batas potongan petugas Rp150.000 agar pelanggan tidak menunggu. | Pesan petugas konter, 25 Des 2026 |
+| Spesifikasi yang berlaku | BR-04: jaminan Rp300.000 uang. BR-06: potongan kerusakan di atas Rp100.000 perlu pemilik. Izin settleDeposit petugas ≤ Rp100.000. | `spec/DOMAIN.md`, `studio/data.js` (`LIMIT = 100000`) |
+| Keputusan terbuka | "Bolehkah KTP menjadi jaminan?" sementara Tidak, pemilik memutuskan, berdampak ke BR-04. | `spec/PRD.md` |
+| Asumsi | "1 Januari" berarti 1 Januari 2027. Seberapa sering pemilik tidak di toko dan berapa lama pelanggan menunggu **belum diukur**. Definisi "pelanggan tetap" belum ada. | — |
+
+Tidak ada wawancara, metrik antrean, atau catatan kerusakan yang dipakai; semuanya belum ada di repositori.
+
+## 3. Pesan pemilik: KTP sebagai jaminan
+
+### Status
+
+Pemilik adalah pemutus pertanyaan ini, jadi jawabannya secara prinsip berubah dari "Tidak" menjadi "Ya, untuk pelanggan tetap, mulai 1 Januari 2027". Namun empat pilihan turunan mengubah hasil uang dan belum dijawab. Irisan KTP ditandai **tertunda**. Sampai pemilik menjawab, baseline tetap: jaminan hanya uang Rp300.000. Baseline ini juga tetap berlaku untuk semua serah terima sebelum 1 Januari 2027.
+
+### Skenario yang sama, dua aturan
+
+Dimas mengembalikan alat 25 Des, rencana 24 Des: terlambat 1 hari Rp95.000, kerusakan Rp50.000 (TC-07, TC-08).
+
+| | Sekarang (uang Rp300.000) | Usulan (KTP, tanpa uang jaminan) |
+|---|---|---|
+| Saat serah terima | Dimas membayar sewa + Rp300.000. | Dimas membayar sewa saja. KTP ditahan. |
+| Saat kembali | Potongan Rp145.000 diambil dari jaminan, Rp155.000 dikembalikan. | Tidak ada uang untuk dipotong. Dimas harus membayar Rp145.000 tunai, lalu KTP dikembalikan. |
+| Bila penyewa tidak membayar | Tidak terjadi; potongan sudah tertutup jaminan. | Rp145.000 menjadi kurang bayar. Toko hanya memegang kartu identitas. |
+| Siapa untung | Toko: risiko tertutup. | Pelanggan tetap: tidak perlu menyiapkan Rp300.000. |
+| Siapa menanggung gagal | Penyewa menanggung modal di muka. | Toko menanggung denda/kerusakan tak tertagih; penyewa menanggung risiko kartu hilang atau disalahgunakan. |
+
+### Pilihan yang masih harus diputuskan pemilik
+
+| No | Pertanyaan | Mengapa mengubah hasil | Usulan sementara (dapat dibalik) |
+|---|---|---|---|
+| K1 | Siapa "pelanggan tetap", dan siapa yang menetapkannya? | Tanpa definisi, petugas memutuskan sendiri siapa bebas jaminan uang. | Hanya pemilik yang menandai pelanggan tetap. Petugas tidak bisa. |
+| K2 | Apa yang disimpan: kartu fisik ditahan di konter, atau nomor/foto KTP dicatat? | Menentukan apakah sistem menyimpan nomor identitas pemerintah. | Kartu fisik ditahan. Sistem hanya mencatat "KTP ditahan: ya/tidak", tanpa NIK, foto, atau nama di KTP. |
+| K3 | Bagaimana denda dan kerusakan ditagih bila tidak ada uang jaminan? KTP dikembalikan sebelum atau sesudah lunas? | Menentukan apakah ada kurang bayar dan siapa menanggungnya. Terkait pertanyaan terbuka BR-06 (potongan melebihi jaminan). | Ditagih tunai saat kembali. KTP kembali setelah lunas, atau setelah pemilik mencatat kurang bayar. |
+| K4 | KTP menggantikan seluruh Rp300.000, atau hanya sebagian? Berlaku untuk serah terima atau tanggal pesan pada/sesudah 1 Jan 2027? | Mengubah nominal yang diterima recordPayment dan cakupan pesanan yang sudah ada. | Menggantikan seluruhnya; berlaku berdasarkan hari serah terima menurut tanggal lokal Asia/Jakarta yang ditetapkan server. |
+
+Catatan yang perlu dicek pemilik (belum diverifikasi di sini): ada kemungkinan aturan atau imbauan resmi melarang pihak swasta menahan KTP-el sebagai jaminan. Ini harus dipastikan sebelum K2 dijawab "kartu fisik ditahan".
+
+### Usulan perubahan persyaratan (berlaku hanya setelah K1–K4 dijawab)
+
+ID lama dipertahankan. ID baru bertanda *usulan*.
+
+**DOMAIN.md · Aturan**
+
+- BR-04 · Serah terima. ~~Alat diserahkan mulai hari ambil, setelah sewa dan jaminan Rp300.000 diterima dan semua unit dicentang.~~
+  → Alat diserahkan mulai hari ambil, setelah sewa diterima, jaminan terpenuhi menurut BR-08, dan semua unit dicentang.
+- BR-08 · Bentuk jaminan *(usulan, tertunda K1–K4)*. Jaminan adalah uang Rp300.000. Untuk serah terima pada atau sesudah 1 Januari 2027 (tanggal lokal Asia/Jakarta, ditetapkan server), penyewa yang ditandai pemilik sebagai pelanggan tetap boleh menyerahkan KTP sebagai ganti uang. Sistem hanya mencatat bahwa KTP ditahan dan kapan dikembalikan; nomor, foto, dan isi KTP tidak disimpan, tidak masuk log, data contoh, atau pesan galat.
+- Status jaminan KTP dipisahkan dari status uang. KTP ditahan **tidak** berarti uang HELD, dan pengembalian KTP tidak berarti SETTLED. Bentuk tepatnya diserahkan ke kontrak setelah keputusan.
+
+**PRD.md · tabel kebutuhan**
+
+| ID | Pelaku | Kebutuhan | Aturan | Contoh | Bila gagal |
+|---|---|---|---|---|---|
+| REQ-03 *(diubah)* | Petugas | Menyerahkan alat setelah uang sewa diterima dan jaminan terpenuhi | BR-04, BR-08 | 2 Jan 2027, Yoga ditandai pelanggan tetap: membayar Rp560.000 sewa, KTP ditahan, tiga unit dicentang, alat dibawa. | 31 Des 2026, penyewa yang sama menawarkan KTP: ditolak, jaminan uang diminta, pilihan alat tidak hilang. Penyewa yang bukan pelanggan tetap menawarkan KTP: ditolak dengan alasan tampil. |
+| REQ-06 *(usulan)* | Petugas, pemilik | Menutup pesanan berjaminan KTP | BR-06, BR-08 | Dimas (pelanggan tetap, KTP) terlambat 1 hari dan rusak Rp50.000: membayar Rp145.000 tunai, KTP dikembalikan. | Dimas tidak bisa membayar: KTP belum dikembalikan dan Rp145.000 tercatat kurang bayar sampai pemilik memutuskan (bergantung K3). |
+
+**Given/When/Then (usulan)**
+
+- BR-08 sukses: Given hari usaha 2 Jan 2027 dan Yoga ditandai pelanggan tetap oleh pemilik, When petugas mencatat sewa Rp560.000 dan KTP ditahan, Then serah terima berhasil dan status uang jaminan tidak menjadi HELD.
+- BR-08 ditolak: Given hari usaha 31 Des 2026, When petugas memilih KTP sebagai jaminan, Then ditolak dan status pesanan tidak berubah.
+- BR-08 ditolak: Given penyewa bukan pelanggan tetap, When petugas memilih KTP, Then ditolak.
+- BR-08 pemulihan: Given pesanan berjaminan KTP dengan potongan Rp145.000, When pembayaran gagal dicatat, Then KTP tetap tercatat ditahan, input petugas tidak hilang, dan pencatatan bisa diulang dengan kunci idempotensi yang sama.
+
+**Keputusan terbuka (PRD.md)**
+
+| Pertanyaan | Sementara | Diputuskan | Berdampak ke |
+|---|---|---|---|
+| ~~Bolehkah KTP menjadi jaminan?~~ Ya untuk pelanggan tetap mulai 1 Jan 2027 (pesan pemilik, 25 Des 2026). Rinciannya: K1 definisi pelanggan tetap, K2 apa yang disimpan, K3 penagihan tanpa uang jaminan, K4 cakupan dan tanggal berlaku. | Jaminan hanya uang sampai K1–K4 dijawab. | Pemilik | BR-04, BR-08, REQ-03, REQ-06 |
+| Bagaimana jika potongan melebihi jaminan? | Tetap. Kini juga mencakup jaminan KTP (jaminan uang Rp0). | Pemilik | BR-06, BR-08 |
+| Berapa lama pesanan tanpa pembayaran disimpan? | Tetap. | Pemilik | BR-03 |
+
+## 4. Pesan petugas: batas potongan Rp150.000
+
+### Status
+
+Ini **permintaan**, bukan keputusan. Izin dan BR-06 adalah aturan yang disetujui pemilik; petugas tidak dapat melebarkan izinnya sendiri. Batas tetap Rp100.000. TC-09 dan skenario "Potongan perlu pemilik" tetap berlaku. Permintaan dicatat sebagai keputusan terbuka baru untuk pemilik.
+
+### Skenario yang sama, dua aturan
+
+Kerusakan Rp150.000 pada pesanan Dimas (TC-09, TC-10), jaminan Rp300.000, denda Rp95.000.
+
+| | Sekarang (petugas ≤ Rp100.000) | Usulan petugas (≤ Rp150.000) |
+|---|---|---|
+| Petugas memotong Rp150.000 | Ditolak OWNER_APPROVAL_REQUIRED, jaminan tetap. Dimas menunggu pemilik, atau petugas menurunkan ke Rp100.000. | Diterima, Rp55.000 langsung dikembalikan. |
+| Siapa untung | Pemilik: setiap potongan besar ia periksa. Penyewa terlindung dari potongan berlebih. | Penyewa dan petugas: tidak menunggu. |
+| Siapa menanggung gagal | Penyewa menunggu; toko menanggung keluhan. Seberapa sering terjadi belum diukur. | Penyewa yang dipotong salah sampai Rp150.000 tanpa pemeriksaan pemilik; toko menanggung sengketa dan kehilangan kendali. |
+| Dampak spesifikasi | Tidak ada. | Angka Rp150.000 sama dengan skenario TC-09/TC-10 dan prototipe, jadi TC-09 berbalik menjadi lolos untuk petugas dan perlu skenario baru (misalnya Rp200.000). LIMIT, DOMAIN.md, tabel izin, SCR-05, contoh kontrak harus ikut berubah. |
+
+### Usulan perubahan persyaratan
+
+Tidak ada perubahan BR-06 atau izin sekarang. Tambahkan ke **Keputusan terbuka (PRD.md)**:
+
+| Pertanyaan | Sementara | Diputuskan | Berdampak ke |
+|---|---|---|---|
+| Naikkan batas potongan petugas dari Rp100.000 ke Rp150.000? (permintaan petugas konter, 25 Des 2026: pemilik sering tidak di toko) | Tidak. Tetap Rp100.000; potongan di atasnya menunggu pemilik. | Pemilik | BR-06, REQ-05, TC-09, TC-10, SCR-05 |
+
+Data yang membantu pemilik memutuskan (belum ada): berapa kali dalam 4 minggu uji coba potongan melebihi Rp100.000, dan berapa lama penyewa menunggu. Bila masalahnya ketidakhadiran pemilik, pilihan lain yang bisa dipertimbangkan pemilik adalah persetujuan pemilik dari jauh tanpa mengubah batas; ini hanya pilihan untuk dibahas, bukan desain.
+
+## 5. Jejak (usulan, TRACEABILITY.md)
+
+Baris yang ada tidak berubah. Baris baru hanya setelah K1–K4 dijawab:
+
+| Kebutuhan | Aturan | Layar | Operasi | Tes |
+|---|---|---|---|---|
+| REQ-03 | BR-08 *(usulan)* | SCR-03 | recordPayment, handOver | TC-12 *(usulan: KTP pelanggan tetap ≥ 1 Jan 2027 diterima)*, TC-13 *(usulan: KTP sebelum 1 Jan 2027 atau bukan pelanggan tetap ditolak)* |
+| REQ-06 *(usulan)* | BR-06, BR-08 | SCR-04, SCR-05 | settleDeposit | TC-14 *(usulan: potongan ditagih tunai, KTP dikembalikan; gagal bayar tercatat kurang bayar)* |
+
+Tidak ada perilaku hilir (kontrak, mock, prototipe, tes, layar) yang boleh bergantung pada BR-08, REQ-06, atau batas Rp150.000 sebelum pemilik memutuskan.
+
+## 6. Serah terima
+
+- Fitur dan revisi: irisan jaminan Lereng (REQ-03, REQ-05, BR-04, BR-06), PRD revisi 1, REVISION `8b123bf2e692e95f755f4db22e4e1a43a5942aee`.
+- Status: usulan tinjauan, belum diterima. Irisan KTP **tertunda**; batas petugas **tidak berubah**.
+- Bukti: pesan pemilik dan pesan petugas, 25 Des 2026; spesifikasi tersimpan. Tidak ada metrik atau wawancara.
+- ID terdampak: BR-04 (diubah), BR-08 (baru, usulan), REQ-03 (diubah), REQ-06 (baru, usulan), BR-06/REQ-05/TC-09/TC-10 (hanya jika batas petugas diubah), TC-12–TC-14 (usulan).
+- Keputusan terbuka dan pemiliknya: K1–K4 (pemilik); batas petugas Rp150.000 (pemilik); potongan melebihi jaminan (pemilik); lama pesanan tanpa bayar (pemilik).
+- Aman diserahkan sekarang: seluruh perilaku jaminan uang yang ada (REQ-03, REQ-05, BR-04, BR-06 dengan batas Rp100.000, TC-05, TC-08–TC-10). Jalur Frontend, Backend, dan QA dalam `spec/HANDOFF.md` tetap berjalan tanpa perubahan.
+- Belum aman: apa pun yang menyimpan atau menampilkan KTP, mengubah status uang untuk jaminan KTP, atau mengubah LIMIT.
+- Celah yang diketahui: definisi pelanggan tetap; legalitas menahan KTP-el belum dicek; frekuensi potongan > Rp100.000 dan waktu tunggu belum diukur; keaslian kedua pesan belum dikonfirmasi lewat jalur keputusan proyek.
+- Pemeriksaan: `node examples/lereng/check.mjs` (mode baca) → "11 tests, 39 linked IDs, 42 boards and 8 spec files verified" pada spesifikasi tersimpan yang tidak diubah. `python3 scripts/check.py` tidak dijalankan. Tidak ada usulan di atas yang diuji.
+- Langkah berikutnya: pemilik menjawab K1–K4 dan pertanyaan batas petugas; lalu perbarui `studio/data.js` (RULES, OPEN) sebagai sumber tunggal, jalankan `node examples/lereng/check.mjs --write` untuk membangkitkan ulang `spec/`, dan baru kemudian lanjut ke kontrak dan tes.

@@ -1,0 +1,135 @@
+===== answer.md =====
+# Package tracking for the laundry: first version
+
+[PRD.md](PRD.md) holds the full scope, in Indonesian so Bu Sari and Dedi can check it. It is a draft: nobody has approved it, and no research data was available.
+
+**Build first:** a reliable remaining-kilo balance for the existing 20 kg, Rp150.000 package. Bu Sari records paid packages. Dedi records each weighing, sees the balance, corrects mistakes with a reason, and logs requests to stop. Dedi cannot approve a refund or close a package.
+
+**Check before building:** recount every active package in the notebook. Nobody has said the notebook is failing. If the totals are right and quick to find, a tidier notebook page may be enough.
+
+**Can wait:** the 40 kg package, automatic refunds, automatic expiry or renewal, customer self-service, reminders and online payment. Dedi's "pasti laku" is a guess for now. The PRD proposes four weeks of noting who asks for 40 kg and whether they would prepay.
+
+## Today's customer
+
+Do not refuse or promise a refund yet. The customer has 13 kg left but gave no reason, and may mean stopping now or not renewing.
+
+- The pinned rule says packages cannot be cancelled.
+- Bu Sari's newer statement allows a refund when a customer moves house. It covers no other reason and gives no formula.
+
+Dedi should log the request, ask when and why they want to stop, and pass the answer to Bu Sari. The PRD has a reply ready to send. The package stays active meanwhile.
+
+If refunds were per unused kilo, 13 kg would be Rp97.500. That is an illustration, not an agreed amount, so it should not go to the customer.
+
+## Decisions for Bu Sari
+
+1. **Today:** who may stop and get a refund? Only people who move, or others too? Is it automatic or case by case, and is proof needed?
+2. **Before any refund:** how is it calculated and rounded?
+3. **Before any refund:** how is it paid and recorded?
+4. **Before the first trial month ends:** does "monthly" mean calendar month or from the payment date, and do unused kilos expire?
+5. **Before the trial:** what happens to weight above 20 kg?
+6. **Right after decision 1:** what should replace the pinned message?
+
+She is a co-owner, so she should also say whether another owner must agree to 1 and 2.
+
+Recording packages, weighings, balances and corrections can go ahead without the refund rule. Closing packages and paying refunds cannot.
+
+===== PRD.md =====
+# Pencatatan paket laundry · draf 1
+
+Status: draf untuk diperiksa Bu Sari dan Dedi. Belum ada yang disetujui. Belum ada wawancara atau data pemakaian, jadi isi dokumen ini hanya bersandar pada keterangan di bagian "Yang sudah diketahui".
+
+## Hasil yang dituju
+
+Saat cucian ditimbang atau pelanggan bertanya, Dedi bisa menyebut sisa kilo paket dengan benar. Bu Sari melihat angka yang sama ketika harus memutuskan soal uang.
+
+- **Pengguna utama:** Dedi, yang menimbang dan mencuci.
+- **Pengambil keputusan uang:** Bu Sari.
+- **Cara sekarang:** pemakaian ditulis di buku.
+- **Rugi bila salah:** pelanggan kehilangan kilo yang sudah dibayar, atau laundry mencuci lebih dari yang dibayar. Satu kilo paket setara Rp7.500 (Rp150.000 ÷ 20 kg).
+- **Ukuran berhasil (usulan):** setelah 4 minggu berjalan bersama buku, sisa kilo semua paket aktif cocok dengan hitung ulang dari buku. Setiap selisih bisa dijelaskan.
+- **Angka awal:** belum ada. Pada hari pertama, hitung ulang semua paket aktif di buku dan catat berapa yang salah jumlah.
+
+Belum diketahui apakah buku itu memang sering salah. Jika hitung ulang hari pertama hampir tanpa selisih dan Dedi cepat menemukan sisa kilo, cukup rapikan format buku. Aplikasi belum diperlukan.
+
+## Yang sudah diketahui
+
+| Keterangan | Sumber | Artinya untuk versi pertama |
+|---|---|---|
+| Paket bulanan prabayar 20 kg, Rp150.000 | Brief | Satu-satunya paket yang dicatat |
+| "Paket tidak bisa dibatalkan." | Pesan tersemat di grup, tahun lalu | Aturan tertulis yang masih terpasang |
+| "Kalau pelanggan pindah rumah, sisa paket boleh di-refund." | Bu Sari ke Dedi, lisan, minggu lalu | Lebih baru dan datang dari pemegang urusan uang. Hanya menyebut pindah rumah. Cara hitung belum disebut |
+| "Saya mau berhenti paket." Sudah terpakai 7 kg | Pelanggan, hari ini | Alasan belum disebut. Belum jelas berhenti sekarang atau tidak lanjut bulan depan |
+| "Banyak yang minta paket 40 kg, pasti laku." | Dedi | Perkiraan Dedi. Jumlah peminta dan kesediaan membayar belum tercatat |
+
+## Lingkup versi pertama
+
+Pencatatan bisa dimulai di lembar bersama atau aplikasi sederhana. Alatnya dipilih setelah lingkup ini disetujui.
+
+| Bagian | Contoh berhasil | Bila ditolak atau gagal |
+|---|---|---|
+| **Catat paket.** Bu Sari mencatat pelanggan, tanggal bayar, 20 kg dan Rp150.000 | Paket Rp150.000 tercatat lunas, sisa 20 kg | Dedi tidak bisa menandai lunas. Paket belum lunas tampil "menunggu Bu Sari" |
+| **Pindahkan paket aktif dari buku.** Dedi memasukkan total terpakai, Bu Sari memeriksa | Pelanggan hari ini: terpakai 7 kg, sisa 13 kg, bertanda "saldo awal dari buku" | Jumlah di buku tidak jelas: tandai "perlu dicek", jangan ditebak |
+| **Catat timbangan.** Dedi memilih pelanggan dan memasukkan berat | Sisa 13 kg, timbang 4 kg, sisa menjadi 9 kg | Berat kosong, nol atau minus ditolak. Isian lain tidak hilang |
+| **Lihat sisa.** Dedi dan Bu Sari membuka riwayat satu pelanggan | Tiap timbangan tampil dengan tanggal, berat dan pencatat | Nama sama: tampilkan nomor kontak agar tidak salah orang |
+| **Perbaiki salah catat.** Dedi mengoreksi dengan alasan | 14 kg dikoreksi menjadi 4 kg, sisa dihitung ulang | Tanpa alasan, koreksi ditolak. Angka lama tetap terlihat |
+| **Catat permintaan berhenti.** Dedi menyimpan tanggal, kalimat pelanggan dan alasan bila ada | Status "menunggu Bu Sari", sisa tetap 13 kg | Dedi tidak bisa menutup paket atau mencatat refund |
+
+Dua keadaan yang pasti muncul:
+
+- **Alat pencatat tidak bisa dibuka.** Dedi menulis di buku, lalu memasukkannya dengan tanggal timbang yang sebenarnya. Selama 4 minggu uji coba, buku tetap diisi sehingga selalu ada cadangan.
+- **Cucian melebihi sisa.** Sisa 2 kg, timbangan 3 kg. Catat berat 3 kg, potong 2 kg dari paket, dan tandai 1 kg "perlu keputusan Bu Sari". Jangan menampilkan harga kelebihan sebelum aturannya ada (keputusan 5).
+
+**Anggapan yang perlu dicek:** Bu Sari yang menerima atau memastikan pembayaran paket, Dedi punya HP saat menimbang, dan satu pelanggan hanya punya satu paket aktif.
+
+## Yang bisa menunggu
+
+| Ditunda | Dibuka kembali jika |
+|---|---|
+| Paket 40 kg | Catatan 4 minggu menunjukkan peminat nyata. Dedi menulis nama, tanggal, dan apakah orang itu mau bayar di muka. Dari riwayat paket, lihat juga siapa yang kehabisan 20 kg sebelum bulan selesai. Bu Sari menentukan harga dan batas jumlah peminat |
+| Hitung dan bayar refund otomatis | Keputusan 1 sampai 3 selesai. Sementara itu Bu Sari mengurusnya sendiri |
+| Paket berakhir atau diperpanjang otomatis | Keputusan 4 selesai. Sementara itu Bu Sari menutup paket secara manual |
+| Pelanggan mengecek sisa sendiri, pengingat WhatsApp | Pertanyaan "sisa berapa" terbukti sering menyita waktu Dedi |
+| Pembayaran online, cucian satuan, laporan, banyak cabang | Pencatatan paket sudah cocok dengan buku selama uji coba |
+
+## Kasus hari ini
+
+Pesan pelanggan belum cukup untuk menolak maupun menjanjikan refund. Jika ia pindah rumah, ucapan Bu Sari minggu lalu berlaku untuknya. Jika alasannya lain, hanya larangan lama yang tertulis, dan Bu Sari belum mengatakan apakah larangan itu masih dipakai apa adanya.
+
+Bandingkan tiga pilihan untuk pelanggan yang sama, sisa 13 kg:
+
+| Pilihan | Jika pelanggan pindah rumah | Jika alasannya lain | Yang menanggung |
+|---|---|---|---|
+| Larangan lama berlaku penuh | Tidak ada refund | Tidak ada refund | Pelanggan, sampai Rp97.500 |
+| Pengecualian pindah rumah saja | Refund | Tidak ada refund | Laundry untuk yang pindah, pelanggan untuk alasan lain. Perlu cara memastikan alasan |
+| Semua boleh berhenti | Refund | Refund | Laundry, sampai Rp97.500 per kasus seperti ini |
+
+Rp97.500 berasal dari 13 kg × Rp7.500. Itu hanya gambaran jika refund dihitung per kilo. Hasilnya lain bila 7 kg yang terpakai dihitung dengan harga tanpa paket. **Jangan sebut angka ini ke pelanggan sebelum Bu Sari memutuskan.**
+
+Pilihan kedua paling dekat dengan ucapan terakhir Bu Sari, jadi pilihan itu yang diajukan kepadanya untuk disetujui atau diubah. Sampai ada jawaban, paket tetap aktif dengan sisa 13 kg.
+
+Balasan yang bisa dikirim Dedi:
+
+> Baik, permintaan berhenti paketnya kami catat hari ini. Di catatan kami terpakai 7 kg, sisa 13 kg. Boleh tahu maunya berhenti sekarang atau tidak lanjut bulan depan, dan alasannya apa? Soal sisa paket diputuskan Bu Sari, nanti kami kabari.
+
+## Keputusan terbuka
+
+Semua diputuskan Bu Sari. Brief menyebutnya salah satu pemilik, jadi ia juga perlu memastikan apakah pemilik lain harus setuju untuk nomor 1 dan 2.
+
+| No | Pertanyaan | Sementara | Menahan | Kapan |
+|---|---|---|---|---|
+| 1 | Siapa yang boleh berhenti dan mendapat refund: hanya yang pindah rumah, atau alasan lain juga? Untuk yang pindah, apakah selalu dapat atau dilihat per kasus? Perlu bukti? | Tidak menolak dan tidak menjanjikan. Teruskan ke Bu Sari | Jawaban pelanggan hari ini, penutupan paket | Hari ini |
+| 2 | Bagaimana menghitung refund: per kilo sisa, atau dipotong harga tanpa paket? Pembulatannya? | Tidak menyebut angka | Refund pertama | Sebelum refund pertama dibayar |
+| 3 | Bagaimana refund dibayar dan dicatat, tunai atau transfer? | Bu Sari menanganinya di luar pencatatan paket | Pencatatan refund | Sebelum refund pertama dibayar |
+| 4 | "Bulanan" berarti bulan kalender atau sejak tanggal bayar? Sisa kilo hangus atau terbawa? | Simpan tanggal bayar. Tidak ada paket yang hangus otomatis | Masa berlaku otomatis | Sebelum akhir bulan pertama uji coba |
+| 5 | Kelebihan di atas 20 kg dibayar per kilo, memotong paket berikutnya, atau ditolak? | Catat dan tandai | Harga kelebihan | Sebelum uji coba |
+| 6 | Pesan tersemat diganti dengan kalimat apa? | Pesan lama tetap terpasang. Dedi tidak memakainya untuk menolak sebelum Bu Sari menjawab | Aturan yang dibaca pelanggan | Segera setelah nomor 1 |
+
+## Langkah berikutnya
+
+1. Dedi mengirim balasan di atas dan meneruskan jawaban pelanggan ke Bu Sari.
+2. Bu Sari menjawab nomor 1. Jika refund disetujui, jawab juga nomor 2 dan 3.
+3. Dedi dan Bu Sari menghitung ulang paket aktif di buku. Hasilnya menentukan apakah cukup merapikan buku atau perlu alat baru.
+4. Jika alat baru diperlukan, bagian catat paket, timbangan, sisa dan koreksi bisa disiapkan tanpa menunggu aturan refund. Penutupan paket dan refund tetap menunggu.
+
+===== harness check =====
+Files that existed at the start and changed: none

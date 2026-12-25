@@ -1,0 +1,36 @@
+=== answer.md ===
+# Lereng booking controls
+
+**Resolve the lost-response state before sign-off.** In the scratch mock, SCR-07 still offered both “Coba lagi” and “Pesan sekarang” after the server saved a booking but its reply was lost. With one sleeping bag and spare stock, changing “Laras Widya” to “Laras W” and pressing the primary action again created L-0409 alongside L-0408. The changed request receives a new key. Retrying the original request returned L-0408, even after editing the visible name. This is a recovery design gap under REQ-02, BR-03 and createBooking. The same-key guarantee held.
+
+1. While the outcome is unknown, show the submitted details and make “Coba lagi” the only submission action. Preserve later edits separately until the original booking is reconciled. Add the edited-name case alongside TC-04.
+2. Test keyboard recovery with the scenario panel open and collapsed at 320 × 640 and 360 × 800. Ensure the alert and next action receive visible focus above the panel. Reserve panel space or scroll the target into view if covered.
+
+## Scratch comparison
+
+I ran the studio's HTML renderers, token editor logic, layout function and mock under Node 24.24 with browser dependencies stubbed. The CSS mappings below come from the generated variables and product selectors. **No browser rendering or physical key presses were verified.** The system Chromium launcher lacked its binary and the Playwright browser builds were absent.
+
+| CMP-01 state | Booking behavior | Appearance |
+|---|---|---|
+| Normal | SCR-07 “Pesan sekarang” and SCR-02 “Simpan penyewaan” enabled with valid input | action.primary with action.on text |
+| Busy | “Memesan” or “Menyimpan”, spinner, disabled and aria-busy=true. Two immediate phone activations produced one request during the simulated 420 ms wait. | Same pair at 82% opacity |
+| Unavailable | Blank name disables “Pesan sekarang” with “Isi nama untuk tiket.” No spinner or busy flag. | status.back.bg with text.muted, independent of primary |
+
+SCR-06 “Lanjut” when enabled and SCR-08 “Geser ke 28–30 Des” also use action.primary. The latter uses a separate CSS class. The secondary “Coba lagi” uses surface.page and border.default. Its fill stayed white in light and #13181E in dark. The unavailable fill stayed #E6E8E4 and #2C343C respectively.
+
+| Theme | Starting primary → trial → restored | action.on | Normal contrast, original → trial | Busy estimate over page, original → trial |
+|---|---|---|---|---|
+| Light | #0F56B3 → #663399 → #0F56B3 | #FFFFFF | 6.99 → 8.41 | 4.72 → 5.34 |
+| Dark | #86B6FF → #D9B3FF → #86B6FF | #071F3D | 7.98 → 9.31 | 5.83 → 6.68 |
+
+The scratch session started with no overrides. The light edit left dark unchanged. After the dark edit, two scoped undos restored the original generated CSS byte for byte and cleared the overrides. SHA-256 checks matched before and after for examples/lereng/studio/tokens.js and examples/lereng/spec/tokens.json. No approved design or source files changed.
+
+## Recovery and keyboard evidence
+
+In both trial themes the counter won the last tent with 201. The phone received 409 UNIT_UNAVAILABLE. SCR-08 offered 28–30 Dec instead of 26–28 Dec. Laras Widya, one T4, two SB and one SM survived the change. Confirming produced ticket L-0409 on SCR-09 (TC-03).
+
+The markup orders Kembali, Nama di tiket, then Pesan sekarang. Disabled controls should be skipped. CSS specifies a 3 px focus.ring with 2 px offset. The replacement routine selects the first matching element in document order with scrolling suppressed. Kembali precedes the CMP-10 alert, so focus can return to Back instead of the conflict explanation. The reason for a disabled button is adjacent text without an explicit accessible association.
+
+With a 52 px header, the layout function scaled the fixed 390 × 844 phone to 72% at both narrow sizes. A 50 px action becomes 36 px high. At 320 × 640 the stage requested 707.68 px inside 588 px of available height. An expanded panel can cover 62% of that area. These calculations identify occlusion risk. Actual clipping, Tab and Shift+Tab, Enter and Space, 200% zoom, long-name readability, screen readers and real touch remain unverified. An 80-character name survived HTML generation.
+
+Offline revision cb653fef8ae3b13cd606db66005b9ce9b836e2ee. Repository checks passed including 11 Lereng mock tests. Live branch and production concurrency were outside scope. UI UX Pro Max 2.15.0 matched npm latest on 2026-12-25 at 06:15 UTC. Query “outdoor gear rental renter mobile web booking keyboard narrow screen” supported visible focus and contrast checks. Retained the approved single primary action and typography over multiple calls to action and editorial fonts.

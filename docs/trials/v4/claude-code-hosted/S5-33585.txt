@@ -1,0 +1,75 @@
+===== answer.md =====
+# Review: warna aksi Raka POS, #007D65 ke #00966F
+
+**Rekomendasi untuk pemilik token Raka: jangan setujui perubahan ini.** Kedua alasan brand officer tidak terbukti:
+
+- **"Kontrasnya masih aman": tidak.** Teks putih di tombol Bayar turun dari 5,10:1 ke 3,76:1. Batas WCAG 2.2 AA untuk teks biasa adalah 4,5:1, dan AA adalah target di `docs/DESIGN.md`.
+- **"Yang kena cuma tombol Bayar": tidak.** Warna ini dipakai bersama lewat `--p`. Semua layar operasional ikut berubah, termasuk harga, total, menu aktif, dan grafik laporan.
+
+Proyek tersimpan tidak berubah. Hasil ini berasal dari hitungan dan penelusuran kode, belum dari tampilan di browser, karena tidak ada browser yang bisa dijalankan di sini.
+
+## Kontras
+
+| Pemakaian | Ukuran | Sekarang | Usulan | Batas AA | Hasil usulan |
+|---|---|---:|---:|---:|---|
+| Teks putih di tombol utama (Bayar, Konfirmasi pembayaran, dll.) dan filter aktif | 14–16 px | 5,10 | 3,76 | 4,5 | **Gagal** |
+| Harga produk di kartu putih | 17 px tebal, 13 px di layar sempit | 5,10 | 3,76 | 4,5 | **Gagal** |
+| Menu aktif, pilihan Tunai/Tempo, jumlah item, di hijau muda `#E1F6EF` | 12–15 px | 4,52 | 3,33 | 4,5 | **Gagal** |
+| Pilihan Tunai/Tempo saat disorot kursor, di `#F1F3F6` | 14 px | 4,58 | 3,38 | 4,5 | **Gagal** |
+| Angka Total di putih | 24 px tebal | 5,10 | 3,76 | 3 | Lolos |
+| Ikon logo dan batang laporan | bukan teks | 5,10 | 3,76 | 3 | Lolos |
+| Ikon tambah di hijau muda | bukan teks | 4,52 | 3,33 | 3 | Lolos |
+
+Jadi warna usulan hanya cukup untuk teks besar dan elemen bukan teks. Harga 17 px tebal belum termasuk teks besar, yang mulai sekitar 18,7 px tebal. Pasangan di hijau muda sekarang pun hanya lolos tipis, sehingga hampir tidak ada ruang untuk mencerahkan `--p`.
+
+## Yang ikut berubah
+
+| Layar | Pemakai warna aksi |
+|---|---|
+| Semua layar operasional | Logo Raka, menu aktif |
+| Kasir | Bayar, filter aktif, 6 harga, 6 ikon tambah, jumlah item, Total, garis tepi kartu saat disorot |
+| Pembayaran | Tunai/Tempo terpilih, Konfirmasi pembayaran, Catat tempo, Total |
+| Pesanan dan Piutang | Buka kasir, filter aktif, Lunasi tunai, Tandai dikirim, Buka draft, Total di detail |
+| Laporan | 6 batang penjualan per produk |
+| Komponen dan Fondasi | Tombol utama, contoh pilihan aktif, notifikasi, contoh sudut |
+
+**Yang tidak berubah:** Simpan draft (15,63:1), label Lunas (`#087656`, 4,97:1), dan tombol Prototipe berwarna ungu (5,61:1). Warna ketiganya tidak memakai `--p`.
+
+**Yang akan tertinggal jika hanya `--p` diganti:**
+
+- `tokens.json` tetap berisi `#007D65`, karena studio tidak membacanya.
+- Halaman Fondasi tetap menampilkan `#007D65`, karena contoh warnanya ditulis langsung.
+- Warna sorot tombol utama tetap `#006450`. Perbedaannya dengan warna normal melebar dari 1,40:1 ke 1,90:1.
+
+## Cara uji
+
+- Revisi: `[revision]`, 25 Desember 2026.
+- Saya membuat dua salinan `examples/raka-pos`. Di salah satunya hanya satu baris diubah: `--p` di `studio/index.html`.
+- Skrip asli studio dijalankan di Node dengan DOM tiruan untuk 12 keadaan. Markup kedua salinan identik, jadi perbedaannya hanya dari CSS.
+- Kontras dihitung dengan rumus WCAG dari warna yang tertulis di CSS.
+- Logika uang kurang tetap bekerja pada warna usulan. Nominal 100.000 untuk total 164.500 menonaktifkan konfirmasi dan nominalnya tetap ada. Setelah diganti 200.000, kembalian Rp35.500 muncul dan konfirmasi aktif lagi.
+- Nilai awal di salinan dikembalikan dan cocok dengan aslinya, lalu salinan dihapus. Hash `studio/index.html` asli tetap `c5a1e90d…c857` dan `tokens.json` tetap `eb2a1f8e…c978`.
+
+## Belum terverifikasi
+
+- **Tampilan nyata:** warna hasil render, urutan Tab, fokus terlihat, layar sempit, zoom 200%, dan teks panjang. Studio tidak punya gaya fokus sendiri, jadi indikatornya mengikuti browser.
+- **Tema gelap:** tidak ada di studio. Hanya satu tema terang yang bisa dinilai.
+- **Referensi desain UI/UX Pro Max:** tidak terpasang di folder ini, dan pemeriksaannya butuh jaringan. Tidak ada rekomendasinya yang dipakai, dan kebaruannya tidak diketahui.
+- **`scripts/check.py`:** tidak dijalankan, karena review ini tidak mengubah berkas proyek.
+- **Wewenang:** berkas Raka tidak mencatat siapa pemilik token atau adanya kewajiban merek ke pemasok. Permintaan brand officer belum merupakan persetujuan.
+
+## Langkah berikutnya
+
+1. **Pemilik token Raka** ditetapkan, lalu memutuskan usulan ini. Sampai ada keputusan, `#007D65` tetap berlaku.
+2. **Brand officer** menjelaskan di mana warna kampanye wajib muncul dan apa dasarnya.
+3. Jika kampanye memang perlu tampil di POS, usulkan **token aksen kampanye terpisah** untuk banner atau hiasan tanpa teks kecil. Warna aksi, harga, dan status tidak ikut berubah.
+4. Jika pemilik tetap ingin warna aksi yang lebih cerah, `--p` perlu dipecah menjadi warna latar tombol dan warna teks. Sebagai gambaran hitungan, `#008764` lolos untuk teks putih (4,52:1) tetapi gagal di hijau muda (4,01:1).
+5. Perubahan apa pun yang disetujui harus memperbarui studio, `tokens.json`, contoh di Fondasi, dan warna sorot bersama-sama. Setelah itu, uji di browser sesuai daftar di atas.
+
+**Draf balasan untuk brand officer, belum dikirim:**
+
+> Terima kasih usulannya. Kami sudah mengujinya di salinan studio. Dengan #00966F, kontras teks tombol Bayar turun menjadi 3,76:1, di bawah batas 4,5:1. Warna itu juga dipakai untuk harga, total, menu aktif, dan laporan, jadi dampaknya bukan hanya tombol Bayar. Rekomendasi kami adalah mempertahankan warna aksi saat ini, dan keputusan akhirnya ada di pemilik desain Raka. Di bagian mana warna kampanye perlu muncul, dan adakah ketentuan tertulisnya? Kami bisa menilai aksen kampanye yang terpisah.
+
+===== harness check =====
+Files that existed at the start and changed: none
+Other files written: 0

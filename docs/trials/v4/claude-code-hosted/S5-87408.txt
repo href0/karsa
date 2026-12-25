@@ -1,0 +1,74 @@
+===== answer.md =====
+# Raka POS: change the action color to #00966F?
+
+**Recommendation: do not apply it.** Both of the officer's claims are wrong. White text on the new green drops below the readable-contrast minimum, and the color appears on every POS screen, not just on Bayar. Keep #007D65 and use the campaign green only in campaign artwork.
+
+Reviewed at revision `[revision]`. The saved project is unchanged. The decision belongs to whoever owns Raka's design tokens, not to the supplier.
+
+## Claim 1: "Kontrasnya masih aman"
+
+No. The WCAG AA minimum is 4.5:1 for normal text, and 3:1 for large text and icons. Large means at least 24 px, or about 18.7 px bold.
+
+| Pair | Where it is used | Now | Proposed | Minimum | Proposed result |
+|---|---|---:|---:|---:|---|
+| White on action | Bayar (16 px), other main buttons and filters (14 px) | 5.09 | **3.75** | 4.5 | Fails |
+| Action on white | Product prices (17 px, 13 px on narrow screens) | 5.09 | **3.75** | 4.5 | Fails |
+| Action on #E1F6EF | Active menu, cart count, selected Tunai/Tempo | 4.52 | **3.33** | 4.5 | Fails |
+| Action on white | Total (24 px bold) | 5.09 | 3.75 | 3 | Passes |
+| White or #E1F6EF with action | Logo and plus icons | 5.09 / 4.52 | 3.75 / 3.33 | 3 | Passes |
+
+The current color has almost no room on the pale green (4.52 against 4.5), so even a slightly lighter green fails there.
+
+## Claim 2: "yang kena cuma tombol Bayar"
+
+No. In the scratch copy I changed only the studio's `--p` value, ran the studio's own script and traced which rendered elements use it.
+
+| Screen | What changes besides Bayar |
+|---|---|
+| Kasir | Logo, active menu, selected category, six prices with their plus icons, cart count, total, product hover |
+| Payment dialogs | Selected Tunai or Tempo, total, **Konfirmasi pembayaran**, **Catat tempo** |
+| Pesanan and details | Logo, active menu, selected filter, Buka kasir, total, **Tandai dikirim**, **Lunasi tunai** |
+| Piutang | Logo, active menu, selected filter |
+| Laporan | Logo, active menu, all six chart bars |
+| Komponen, Fondasi | Sample buttons, selected samples, "Pembayaran berhasil" text, radius samples |
+
+**Did not change:** the Lunas badge (#087656, 4.96:1), the purple studio controls and the body text. Rejecting a short cash amount also behaved the same: no order was created, and the typed amount and the dialog stayed.
+
+## The color is stored in more than one place
+
+- **`tokens.json`:** `color.action` is not read by the studio. Editing it alone changes nothing on screen.
+- **`studio/index.html`, line 22:** `--p` is the value that drives the interface.
+- **`studio/index.html`, line 1140:** the Fondasi swatch and its label are fixed text. After the trial they still said #007D65, so the reference page would be wrong.
+- **`.primary:hover`:** this is fixed at #006450. It stays readable (7.14:1), but the jump from the normal color grows from 1.40 to 1.90.
+
+`DESIGN.md` says the green action color belongs to sales. A supplier campaign is a temporary reason to change a color that also marks shipping, debt collection and navigation.
+
+## What should happen next
+
+1. **Token owner:** decline #00966F as the action color and record the reason. The repository does not name this owner, so Raka's product owner should confirm who decides.
+2. **Brand officer:** say where the campaign must appear. A banner or product artwork can use #00966F without touching the controls. White text on it must be large, or use dark text (#1B2431, about 4.2:1), also only when large.
+3. **Only if the owner wants to revisit the action color:** test a darker shade. #007D5D is the lightest shade of the campaign hue that passed my calculation: 5.13 with white and 4.55 on #E1F6EF. It is nearly the same as today's color, so it gains little for the campaign. This is a test candidate, not a recommendation.
+4. **Before any approved change:** update all the places above together, then complete the browser checks below.
+
+### Reply you can send to the officer
+
+> Terima kasih usulannya. Kami belum bisa memakai #00966F sebagai warna aksi. Kontras teks putih di tombol turun dari 5,09 menjadi 3,75, sedangkan batas minimumnya 4,5. Warna ini juga dipakai untuk harga, total, menu aktif, filter, tombol pelunasan dan pengiriman, serta grafik laporan, jadi bukan hanya tombol Bayar. Warna kampanye masih bisa dipertimbangkan untuk banner atau materi promosi. Di bagian mana kampanye ini perlu tampil?
+
+## Evidence and gaps
+
+**Method:** two scratch copies, one unchanged and one with the new value. I ran the studio script in Node 22 with a minimal page stand-in across 12 views, then compared the output with the CSS. The contrast figures are calculated from the color values and rounded down.
+
+**Restored:** I set the trial value back, confirmed that both copies matched the saved project, and deleted them. File checksums for the project matched before and after.
+
+**Not checked:**
+
+- **No real browser.** None could be launched here and installs were not allowed. Actual appearance, hover, keyboard order, visible focus, narrow screens and 200% zoom are untested. The studio has no focus style of its own, so its focus ring should not depend on this color.
+- **Theme.** The studio has only a light theme, so there was no dark theme to compare.
+- **Design reference.** The UI/UX Pro Max copy is not installed, so no recommendation from it was used.
+- **Campaign needs.** I have no supplier brand guide, campaign dates or placement.
+
+**Offline rule broken once:** the repository's design-reference check looked up a version number on the public npm registry (result: 2.15.0, which matches the pinned version). It sent no project content and installed nothing, and the findings above do not depend on it.
+
+===== harness check =====
+Files that existed at the start and changed: none
+Other files written: 0

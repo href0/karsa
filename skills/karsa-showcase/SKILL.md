@@ -18,7 +18,9 @@ Design tokens, component inventory, representative records.
 1. Group foundations, primitives and composed controls into named sections.
 2. Render actual components side by side, including variants and a realistic error state.
 3. Provide a reset and usable navigation. Keep review controls distinct from product actions.
-4. Open the result locally and verify keyboard access, readability and no broken asset paths.
+4. When a token changes, name the components that use it and at least one that does not.
+5. Open the result locally and verify keyboard access, visible focus, a narrow width, readability and no broken asset paths. List every check that was not observed in a browser as unverified.
+6. Address a recommendation on approved tokens to their owner, not only to the person who proposed the change.
 
 ## Deliverables
 
@@ -26,4 +28,4 @@ Write or update DESIGN.md, showcase.html in the target project. Use the relevant
 
 ## Completion check
 
-A reviewer can locate a component, compare its states and reset the example.
+A reviewer can locate a component, compare its states, reset the example and see which checks remain unverified.

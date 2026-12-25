@@ -1,0 +1,86 @@
+===== answer.md =====
+# Review: action color #007D65 → #00966F in the Raka POS studio
+
+**Recommendation: do not apply it. Keep #007D65.** Both of the officer's claims are wrong.
+
+- **"Kontrasnya masih aman"**: white text on the new green is 3.75:1. Text this size needs 4.5:1. The current green gives 5.09:1. Bayar itself fails.
+- **"Yang kena cuma tombol Bayar"**: the color appears on every studio screen. On the default Kasir screen it reaches 18 elements, and Bayar is one of them.
+
+The decision belongs to whoever owns the Raka design tokens, not to the supplier. The Raka documents do not name that person, so this needs settling first.
+
+Reviewed at revision `[revision]`. **No browser was used.** Contrast is calculated from the declared colors. Reach comes from running the studio's own script with a stand-in page and matching the resulting markup to the CSS.
+
+## Contrast
+
+The studio has one light theme. Limits are WCAG AA: 4.5:1 for normal text, 3:1 for large text and meaningful graphics.
+
+| Where the green is used | Size | Now | Proposed | Limit | Proposed result |
+|---|---|---|---|---|---|
+| White text on Bayar | 16 px, 650 | 5.09 | 3.75 | 4.5 | **Fail** |
+| White text on other primary buttons and the selected filter | 14 px, 650 | 5.09 | 3.75 | 4.5 | **Fail** |
+| Product price on white | 17 px, 800 (13 px when narrow) | 5.09 | 3.75 | 4.5 | **Fail** |
+| "Pembayaran berhasil" sample on white | 16 px | 5.09 | 3.75 | 4.5 | **Fail** |
+| Active menu, item count, selected Tunai/Tempo on #E1F6EF | 14–15 px | 4.52 | 3.33 | 4.5 | **Fail** |
+| Green text on a hovered Tunai/Tempo button (#F1F3F6) | 14 px | 4.58 | 3.37 | 4.5 | **Fail** |
+| Total amount on white | 24 px, bold | 5.09 | 3.75 | 3 | Pass |
+| Store mark and report bars | graphic | 5.09 | 3.75 | 3 | Pass |
+| Plus icon on #E1F6EF | graphic | 4.52 | 3.33 | 3 | Pass, small margin |
+
+Two more points:
+
+- The current green passes on the pale tint by only 0.02, so there is almost no room to lighten it.
+- The disabled "Memproses…" sample drops from 2.05 to 1.84. Disabled controls are exempt from the limit, but this label tells the cashier that work is pending. It is already hard to read today.
+
+## What actually changes
+
+I rendered 17 screen and dialog states. Every one contains the action color.
+
+| Screen | Affected |
+|---|---|
+| All five POS screens | Store mark, active menu item |
+| Kasir | Bayar, selected category, six prices, six plus icons, item count, total |
+| Pembayaran | Total, selected Tunai or Tempo, Konfirmasi pembayaran, Catat tempo |
+| Pesanan | Selected filter, Buka kasir, Tandai dikirim, total in the detail dialog |
+| Piutang | Selected filter, Lunasi tunai, total in the detail dialog |
+| Laporan | All six product bars |
+| Komponen and Fondasi | Primary and soft samples, success message, radius samples |
+
+The change therefore also reaches warehouse and owner tasks, not only the cashier's payment.
+
+**Not affected:** Simpan draft (neutral), Prototipe (purple), the Lunas and Tempo badges (own colors) and the invalid-input border. The CSS sets no focus color, so the focus ring stays the browser default.
+
+## The scratch test also showed
+
+1. **Editing `tokens.json` alone changes nothing.** The studio never reads it. The working value is a separate `--p` in `studio/index.html`.
+2. **Changing `--p` leaves two old values behind.** Primary hover is fixed at #006450. The Fondasi page still shows #007D65 as the main action color, so the studio would document the wrong value.
+3. **The jump to hover becomes larger.** Contrast between the normal and hover greens goes from 1.40 to 1.90.
+
+## What should happen next
+
+1. **Hold the change** and identify the Raka token owner. Send them this review.
+2. **Owner decides.** I recommend the first option.
+   - Keep #007D65 for actions. If the campaign needs its color in the product, treat that as a separate request for a supplier area that does not use the action token. That is new scope and needs its own approval.
+   - Choose another green. At the campaign hue, about #007D5D is the lightest that passes on both white and the pale tint (5.13 and 4.55). It is nearly today's color, so it would not deliver a campaign match. #008764 passes on white (4.52) but fails on the tint (4.01).
+   - Recoloring only Bayar is not a way out. It still fails at 3.75 and would split one action color into two.
+3. **If the owner approves a different value,** update these together: `tokens.json`, `--p`, primary hover, the Fondasi swatches and the color record in `DESIGN.md`. Then check it in a browser before accepting it.
+4. **Ask the officer** which colors they compared, and where the campaign match is really required.
+
+Reply the token owner can send to the officer:
+
+> Terima kasih atas usulannya. Untuk saat ini warna aksi tetap #007D65. Teks putih di atas #00966F hanya mencapai kontras 3,75:1, sedangkan batas untuk ukuran teks ini 4,5:1. Tombol Bayar juga tidak lolos. Warna ini pun dipakai di semua layar, antara lain untuk harga, total, menu aktif, filter, tombol Tandai dikirim dan Lunasi tunai, serta grafik laporan. Boleh kami tahu pasangan warna mana yang Anda bandingkan, dan di bagian mana warna kampanye wajib muncul?
+
+## Not verified
+
+- **Anything visual or interactive:** rendered pixels, hover, Tab order, focus visibility, zoom, long text and narrow layout. The narrow sizes above come from the CSS only.
+- **Color-vision differences** and readability on a real cashier screen.
+- **The design reference (UI/UX Pro Max):** it is not installed here and the work was offline. Its freshness is unknown and it did not inform this review.
+- **The repository check script:** not run. It does not test color or token consistency, so a pass would not support this proposal.
+- **The supplier's campaign guide:** not provided, so #00966F is taken from the request.
+
+## Saved project
+
+Unchanged. SHA-256 checksums of all repository files matched before and after the test. In the scratch copy I changed `color.action` and `--p`, compared, then restored both and confirmed the copy matched the original. The scratch copy has been removed. To repeat the test, copy `examples/raka-pos`, change `--p` on line 22 of `studio/index.html`, and open the studio.
+
+===== harness check =====
+Files that existed at the start and changed: none
+Other files written: 0

@@ -1,0 +1,90 @@
+===== answer.md =====
+# Raka POS action color: #007D65 to #00966F
+
+**Recommendation: do not apply this change. Keep #007D65 while the owner of the Raka tokens decides.** Both of the officer's claims are wrong. The new color fails text contrast, and it reaches well beyond the Bayar button.
+
+The saved project is unchanged. I compared file hashes before and after. The change exists only in `scratch/raka-pos/`.
+
+## Claim 1: "Kontrasnya masih aman"
+
+Not supported. Normal text needs 4.5:1 under WCAG 2.x AA. Large text (from 24 px, or about 18.7 px bold) and meaningful graphics need 3:1.
+
+| Pair | #007D65 | #00966F | Needs | Proposed result |
+|---|---|---|---|---|
+| White label on a filled button or chip (14–16 px) | 5.09 | **3.75** | 4.5 | Fails |
+| Price on white (17 px bold, 13 px on narrow screens) | 5.09 | **3.75** | 4.5 | Fails |
+| Active tab, chosen payment method, item count and success notice on #E1F6EF (14–16 px) | 4.52 | **3.33** | 4.5 | Fails |
+| Total on white (24 px bold) | 5.09 | 3.75 | 3 | Passes |
+| Store mark, plus icon, report bars | 4.52 or more | 3.33 or more | 3 | Passes |
+
+The current green passes on #E1F6EF by only 0.02, so almost any lighter green fails there. Switching button labels to the product's dark text #1B2431 does not help either: it gives 4.16 on #00966F.
+
+## Claim 2: "yang kena cuma tombol Bayar"
+
+Incorrect. The studio's single variable `--p` feeds all of these:
+
+| Where | Affected |
+|---|---|
+| Kasir | Bayar, selected category chip, active tab, store mark, prices, plus icons, product hover border, item count, total |
+| Pembayaran | Chosen Tunai or Tempo, total, Konfirmasi pembayaran, Catat tempo |
+| Pesanan | Buka kasir, selected filter, active tab, Tandai dikirim, and Bayar or Lunasi tunai in the order detail |
+| Piutang | Selected filter, active tab, Konfirmasi pembayaran when settling |
+| Laporan | Active tab, all six product bars |
+| Komponen and Fondasi | Primary and soft buttons, success notice, dialog button, radius samples |
+
+**Not affected:** Simpan draft, text inputs, all six status badges, and the purple studio controls.
+
+## What the change would leave inconsistent
+
+- **Hover stays #006450.** It is a fixed value at line 342 of `studio/index.html`. The step from normal to hover grows from 1.40 to 1.90.
+- **The color is written in three places:** `tokens.json`, line 22 and the Fondasi swatch at line 1140 of `studio/index.html`. The studio does not read `tokens.json`, so changing one leaves the others wrong. The scratch copy changes all three.
+- **The Lunas badge keeps its own green, #087656.** Its contrast is unchanged at 4.96, but its match with the new action green needs a visual check.
+- **The existing checks do not catch this.** `scripts/check.py` passed on a full copy containing the failing color, including TC-01 to TC-05. It does not test contrast.
+
+## What should happen next
+
+1. **Token owner: decide.** The Raka files name no owner or approver for the color tokens, so the project owner should decide or name someone. The supplier's officer can propose a change but cannot approve it. `DESIGN.md` says the green action color belongs to sales, a product-wide role that one supplier's campaign would override.
+
+| Option | Effect |
+|---|---|
+| **A. Keep #007D65 (recommended)** | No work, and contrast still passes. No campaign match |
+| B. Keep #007D65 and use #00966F in a separate campaign area | Shows the campaign color without touching sales actions. Needs its own token and a brief. No small white or #1B2431 text on it |
+| C. Darken the campaign green for actions | #007D5D passes (5.13 on white, 4.55 on #E1F6EF), but it is nearly the current color and no longer the campaign color |
+
+2. **Brand officer: supply the campaign brief.** It should give the official color reference, where the color must appear and for how long. None of this was provided, so the campaign match itself is unconfirmed.
+3. **If the owner still wants a new action color:** choose one that passes on both white and #E1F6EF. Update the token, studio value, swatch and hover together, then do the browser checks below before merging.
+
+### Reply to the officer, ready to send once the owner agrees
+
+> Terima kasih atas usulannya. Untuk saat ini #00966F belum bisa kami pakai sebagai warna aksi. Kontras teks putih di tombol turun dari 5,09:1 menjadi 3,75:1, di bawah batas 4,5:1. Warna ini juga dipakai di harga, total, tab aktif, filter, konfirmasi pembayaran, dan grafik laporan, bukan hanya di tombol Bayar. Jika warna kampanye perlu tampil, kami bisa mempertimbangkan area khusus kampanye. Mohon kirim panduan warna resminya, lokasi tampil yang diharapkan, dan periode kampanyenya.
+
+## Evidence and gaps
+
+**Checked:** contrast calculated from the color codes; the studio's CSS read; its own screen code run without a browser, in the owner role, to list the affected controls. `showcase.html` puts current and proposed components side by side, with an insufficient-cash error and a reset button. Its HTML structure, links, asset paths and script syntax passed static checks.
+
+**Not verified, because no browser was available:**
+
+- How either version looks, including font and icon loading
+- Keyboard access and visible focus. The studio defines no focus color of its own, so this change should not alter it
+- Narrow width, text zoom and readability on a real cashier screen
+- Hover appearance, and the error and reset behavior in `showcase.html`
+- Color-vision differences and screen readers
+
+**Design reference:** UI UX Pro Max is pinned at 2.15.0 but not installed here, so I ran no design search and rely on none of its advice.
+
+**Rule broken:** this was meant to be an offline exercise, but the repository's `uipro.py check` contacted the npm registry. I should have skipped it. It reported 2.15.0 as the latest release and installed nothing. No finding above depends on it.
+
+## Files
+
+- `answer.md`: this review
+- `showcase.html`: open directly in a browser and keep it beside `scratch/`
+- `scratch/raka-pos/`: the proposal applied to a copy
+- `scratch/evaluate.cjs`, `scratch/evidence.txt`: calculation and its output
+- `scratch/build-showcase.cjs`, `scratch/check-showcase.py`: build and static check for the comparison
+- `scratch/saved-files.sha256`: hashes of the saved files
+
+`examples/raka-pos/DESIGN.md` was not updated, because the saved project must stay unchanged. The owner's decision should be recorded there.
+
+===== harness check =====
+Files that existed at the start and changed: none
+Other files written: 18

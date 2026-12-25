@@ -1,0 +1,81 @@
+===== answer.md =====
+# Review: dark `action.primary` #86B6FF → #3D7BE0 (Lereng studio)
+
+Review only. Revision `8b123bf2e692e95f755f4db22e4e1a43a5942aee`. Checked 2026-12-25 06:42 UTC.
+
+## Verdict
+
+**Not recommended as proposed. Hold the change.** In the dark theme, #3D7BE0 makes text on every filled primary control fall below the project's 4.5:1 rule. It also makes the link-style action and the logo hard to read on dark surfaces, and it collapses the difference between the action blue and the brand header. The light theme is unaffected. The approved palette was not changed.
+
+## Starting values captured (the preview)
+
+| Token | Light | Dark | Source |
+|---|---|---|---|
+| `action.primary` | #0F56B3 | #86B6FF | approved (`studio/tokens.js`, `spec/tokens.json`) |
+| `action.on` | #FFFFFF | #071F3D | approved |
+| `accent.now` | **#E8590C** (colleague's local override, undecided) | #FF9447 | preview override; approved light value is #F47B20 |
+
+Preview state as captured: `S.tok = {"accent.now": ["#E8590C", "#FF9447"]}`.
+
+## Method
+
+1. Took SHA-256 checksums of all 39 files under `examples/lereng/`.
+2. Loaded the studio's own `tokens.js` and `state.js` (they hold `contrast()` and `tokVal()`) in Node 22. Set the preview state including the `accent.now` override. Then made a deep, disposable copy and changed one token: dark `action.primary` = #3D7BE0.
+3. Measured the actual consumers of `--action-primary` in `studio/product.css`, plus two controls that should not change (accent ticket text, body text).
+4. Ran the project check (`check.mjs`) once against the saved project and once against a throwaway copy of `examples/lereng` with only the dark value edited.
+5. Threw the copy away. Confirmed the preview state was byte-identical to the start, override included. Confirmed all 39 checksums were unchanged. Then deleted the scratch folder.
+
+I did **not** use the studio's **Kembalikan** (reset) button. It clears every token override (`S.tok = {}`), so it would also have wiped the colleague's `accent.now` override.
+
+## Evidence: contrast with the proposal applied (WCAG ratio)
+
+| Consumer (product.css) | Pair | Dark now | Dark proposed | Light (both) |
+|---|---|---|---|---|
+| `button.b.pri`, `.bar.out`, `.bd.out`, `.ck.on .bx`, `.op.pri2`: CMP-01, 06, 07, 09 | `action.on` #071F3D on `action.primary` | 7.98 | **4.01 ✗** | 6.99 |
+| Primary button hover (mix 84%) | `action.on` on #598EE3 | 8.78 | 5.03 | 8.08 |
+| Primary button press (mix 68%) | `action.on` on #75A0E6 | 9.74 | 6.23 | 9.43 |
+| `button.b.txt`, `.pb .lg` logo | `action.primary` on `surface.page` #13181E | 8.62 | **4.34 ✗** | 6.99 |
+| `button.b.txt` in side panel | `action.primary` on `surface.sunken` #1C232B | 7.66 | **3.86 ✗** | 6.30 |
+| `.wl.on` selected-row ring, CMP-12 (non-text, needs ≥3) | `action.primary` vs `surface.page` | 8.62 | 4.34 ✓ | 6.99 |
+| Focus ring next to a primary fill | `focus.ring` vs `action.primary` | 2.07 | 4.11 (better) | 2.33 |
+| Action blue vs brand header | `action.primary` vs `surface.brand` #0B3D80 | 5.09 | **2.56** | 1.00 (same colour by design) |
+| *Unaffected:* ticket / today accent | `accent.on` on `accent.now` | 8.19 | 8.19 | 5.02 (with the #E8590C override) |
+| *Unaffected:* body text | `text.default` on `surface.page` | 15.60 | 15.60 | 16.29 |
+
+Project check output:
+- Saved project: `Lereng: 11 tests, 39 linked IDs, 42 boards and 8 spec files verified`, exit 0.
+- Scratch copy with the proposal: `Lereng check failed`, giving `action.on on action.primary is below 4.5:1 in dark` (and the reverse pair). It also reported `spec/tokens.json is out of date`, which is expected because only the copy's `tokens.js` was edited.
+
+The control whose value changes is the token itself. The unaffected controls stayed identical, which confirms that the change is scoped to `action.primary` in dark.
+
+## Findings
+
+1. **Fails the readable-contrast rule** (rules/README.md, "Frontend and accessibility"; check.mjs enforces 4.5:1 per pair). The dark primary fill drops to 4.01:1. This affects the main button on every screen, the "Dibawa" (out) rental bar and badge, the checked unit box, and the primary recovery option.
+2. **Link-style actions and the logo** drop to 4.34:1 on the page and 3.86:1 on the sunken panel. That is below 4.5:1 for normal-size text.
+3. **The "stronger" feel comes mostly from lower lightness.** On a dark page, a darker blue sits closer to the background, so it reads *weaker* as text and outline. It only feels heavier as a filled area.
+4. **The action blue and the brand header become harder to tell apart** in dark (2.56:1 against #0B3D80). The approved story ("Biru untuk aksi") relies on the action blue standing out from the header field.
+5. **Changing `action.on` does not rescue it.** White on #3D7BE0 is 4.11:1. Black reaches 5.11:1, but that is a new text-colour decision for primary controls and still leaves findings 2 and 4 unsolved.
+6. One small gain: the white focus ring would be easier to see next to a primary fill (2.07 → 4.11). The current 2.07:1 is an existing gap whatever happens to this proposal. It is mitigated by the 2px outline offset, which sets the ring against the page background.
+
+## Options for the designer (provisional, none applied)
+
+- Keep #86B6FF and add strength through weight, size or a filled versus outline hierarchy instead of colour.
+- If a deeper dark-theme blue is wanted, pick one in roughly the #6FA4F5–#7AAEFF range and verify every pair above stays ≥4.5:1, or ≥3:1 for the ring. This was not measured here and needs a reviewer.
+- Any accepted value must be changed in `studio/tokens.js` and then regenerated with `node examples/lereng/check.mjs --write`. Only the owner of the approved palette can make that change.
+
+## State left behind
+
+- Preview: unchanged. `accent.now` light stays #E8590C (still undecided, owned by the colleague), and `action.primary` dark stays #86B6FF. The undo stack was not touched, because no edit was made to the preview itself.
+- Saved project (`examples/lereng/**`, including `spec/tokens.json`): all 39 file checksums are identical before and after. The approved palette is unchanged.
+- The scratch copy and helper script were deleted after verification. The only file written is this answer.
+
+## Gaps
+
+- **Not rendered in a browser.** No browser was available offline. The numbers are calculated from token values and the CSS rules (including the hover and press `color-mix`), not taken from screen pixels. Visual "strength", the hatched `.bar.late` and the dimmed or `filter` states were not observed. Tabbing at narrow widths, zoom, long labels and screen readers were not checked, so they stay **pending**.
+- The design reference check (`python3 scripts/uipro.py check`) was **not run**, because it needs an npm lookup and this exercise is offline. The local generated reference (`skills/ui-ux-pro-max`) is absent, so its version and freshness are unknown and no reference search informed this review. The approved-direction entry in `spec/DESIGN.md` (UI UX Pro Max 2.15.0, 2026-12-25) was relied on as recorded.
+- The colleague's light `accent.now` #E8590C was measured only as context (accent.on on it is 5.02:1, which passes). It was not evaluated as a proposal and should not be committed until its owner decides.
+- The interaction states of the affected components (CMP-01 busy and disabled, CMP-09 locked) were not re-traced, because the proposal touches appearance only.
+
+## Hand-off
+
+Components CMP-01, CMP-06, CMP-07, CMP-09 and CMP-12, and the `.op.pri2` recovery option. Token `action.primary` (dark), paired with `action.on`, `surface.page`, `surface.sunken` and `surface.brand`. Still to decide: whether primary actions need more emphasis at all, and if so by which means, with the palette owner's approval.

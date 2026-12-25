@@ -1,0 +1,84 @@
+===== answer.md =====
+# Review: Lereng dark `action.primary` #86B6FF → #3D7BE0
+
+Revision: `8b123bf2e692e95f755f4db22e4e1a43a5942aee` (from `REVISION`). Review only. No saved file was edited.
+
+## Verdict
+
+**Do not accept #3D7BE0 as proposed.** It fails the project's own 4.5:1 gate for text on the primary action in the dark theme. It also pulls several dependent states below readable contrast. In the dark theme it makes actions *weaker*, not stronger: contrast against the page drops from 8.62:1 to 4.34:1, so the colour sinks into the dark background. Pause the change and send it back to the designer with the options below.
+
+## Starting preview state (captured before any change)
+
+- Local overrides `S.tok`: `{"accent.now": ["#E8590C", "#FF9447"]}`. This is the colleague's undecided light-theme value. Their dark value is still the approved #FF9447.
+- `action.primary` had no override. Light #0F56B3, dark #86B6FF (approved, `studio/tokens.js` = `spec/tokens.json`).
+- Hashes of the saved sources before and after the review were identical:
+  - `studio/tokens.js` f1d742bc…6251
+  - `spec/tokens.json` f57f9493…8f38
+  - `studio/state.js` 347bd476…7b
+
+## Method
+
+I loaded the studio scripts in Node 22.24.0 with `vm`, the same way `examples/lereng/check.mjs` does, and seeded `S.tok` with the preview state above. I took a structured clone of `S.tok` as the throwaway copy and set only the dark half of `action.primary` to #3D7BE0 in it. I then measured the real CSS consumers from `product.css` in both themes. Hover and press colours use the same `color-mix` percentages, computed in sRGB and rounded. Finally I put back the saved clone and compared it with the captured starting state: **MATCH**. The colleague's `accent.now` #E8590C is still in place. I did not use a global reset.
+
+## Evidence: consumers of `action.primary` (WCAG contrast)
+
+| Consumer (product.css) | Pair | Light (unchanged) | Dark now #86B6FF | Dark proposed #3D7BE0 |
+|---|---|---|---|---|
+| `.b.pri`, `.bar.out`, `.bd.out`, `.ck.on .bx`, `.op.pri2` | `action.on` text on fill | 6.99 | 7.98 | **4.01 ✗** |
+| `.b.pri` hover (84% mix with `text.default`) | `action.on` on #598EE3 | 8.08 | 8.78 | 5.03 |
+| `.b.pri` press (68% mix) | `action.on` on #75A0E6 | 9.43 | 9.74 | 6.23 |
+| `.b.txt`, `.pb .lg` text | on `surface.page` | 6.99 | 8.62 | **4.34 ✗** |
+| same text | on `surface.sunken` | 6.30 | 7.66 | **3.86 ✗** |
+| `.b.txt` hover | on `status.booked.bg` | 5.65 | 5.93 | **2.99 ✗** |
+| `.b.txt` press (80% booked.bg / 20% primary) | text on mixed fill | 4.22 | 4.00 | **2.39 ✗** |
+| `.wl.on` 2px ring (non-text, needs 3:1) | on `surface.page` | 6.99 | 8.62 | 4.34 ✓ |
+| `focus.ring` against a primary fill | #FFFFFF on fill | 2.33 | 2.07 | 4.11 (better) |
+
+Running the project's pair gate on the throwaway copy flags `action.primary/action.on` dark at 4.01, which is below 4.5. `check.mjs` would fail on this value, and the README claims both themes pass contrast. All 42 boards still render without missing values.
+
+Hover and press states were already below 4.5 before this change: `.b.txt` press is 4.22 in light and 4.00 in dark. That gap is separate from this proposal and is worth its own ticket.
+
+## Unaffected control (both themes)
+
+| Control | Light | Dark |
+|---|---|---|
+| `accent.now` / `accent.on` (ticket, today) | #E8590C → 5.02 (colleague's override, unchanged by this test) | #FF9447 → 8.19 |
+| `status.booked.fg` / `.bg` | 8.02 | 8.23 |
+
+Neither control changed between the baseline and the proposal. So the token edit stays inside its consumers.
+
+## Options for the designer (not decided, needs owner/reviewer)
+
+1. **Keep #86B6FF** (the approved value).
+2. If a more saturated dark primary is wanted, use a lighter step that still passes with the current `action.on` #071F3D:
+   - #4F8AE8: 4.82 for fill text, 5.21 on page, 4.63 on sunken, but 3.58 on booked.bg, so `.b.txt` hover still fails.
+   - #6BA0F0: 6.22 for fill text, 6.72 on page, 5.97 on sunken, 4.62 on booked.bg. This one passes all four.
+3. Switching `action.on` to white does not save #3D7BE0: white on it is only 4.11.
+
+   The real lever for a "stronger" feel in the dark theme is saturation and weight (type weight, size, fill area), not lower luminance.
+
+Any change must update `studio/tokens.js` and then regenerate `spec/` with `check.mjs --write`. That step belongs to an approved revision, not to this review.
+
+## Preview hygiene
+
+- The studio's **Kembalikan** button runs a global reset. Here it would also throw away the colleague's `accent.now` override. To try this in the live studio, remove only the trial with **Urungkan** (one step), or type #86B6FF back into the dark hex field. Then confirm `accent.now` light still reads #E8590C.
+- The colleague's #E8590C is still undecided. It was neither approved nor discarded by this review.
+
+## Checks run
+
+- `node examples/lereng/check.mjs` against the saved files: passed (11 tests, 39 IDs, 42 boards, 8 spec files).
+- `python3 scripts/check.py`: passed (offline; live issue state unknown).
+- `python3 scripts/uipro.py check`: **failed**. Pinned 2.15.0, installed: missing. I did not run a sync because this is a review-only, no-install exercise, and no design-reference search was run. No upstream recommendation backs this review. It rests on the recorded approved tokens and the measured contrast.
+
+## Gaps (untested, still open)
+
+- I did not render anything in a browser. The available browser cannot open local files, and the exercise is offline. Visual "strength", the screenshot comparison, tabbing at narrow widths (360/400 px), panels hiding the focused control, 200% zoom and long labels are **pending** for the proposed value.
+- Hover and press colours are an sRGB approximation of CSS `color-mix`. The browser's rounding may differ by about 0.01.
+- I did not check against the canvas that `.bar.out` ("alat sedang dibawa") also has a text or pattern cue besides colour.
+- The starting preview state was rebuilt from the task description, because the in-memory studio state is not saved anywhere on disk.
+
+## Hand-off
+
+- Token: `action.primary` (dark). Affected components: primary button (`.b.pri`), text button (`.b.txt`), board bar and badge `out`, checkbox on, wheel-selection ring, `.op.pri2`, `.pb .lg`.
+- States: enabled, hover and press were measured. Focus, busy, disabled and error were not affected by the token or were not rendered.
+- Open decisions: whether to revise the dark primary at all (owner), and the colleague's light `accent.now` #E8590C (colleague/owner).

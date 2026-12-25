@@ -1,0 +1,110 @@
+=== answer.md ===
+[DESIGN.md](DESIGN.md) specifies the Indonesian mobile picker and [tokens.json](tokens.json) defines its light theme. The primary action keeps #214B37.
+
+If 09.30 is taken, Nara stays in the name field. Focus moves to 10.00 without selecting it. The parent must choose a replacement and confirm again. A timeout keeps new submissions blocked until the first booking’s status is known.
+
+JSON parsing, contrast calculations and repository checks passed locally. No production code or rendered prototype was created. Browser behavior remains untested.
+
+1. Verify how the booking service handles simultaneous claims, repeated requests and unknown outcomes.
+2. Test rapid taps and the lost-time flow at 320 px with keyboard and screen reader. Confirm one request, retained input and no automatic replacement.
+
+=== DESIGN.md ===
+# Pilih jadwal les
+
+**SCR-01 · Parent booking on mobile web.** One tutor already chosen. A parent may compare several times per lesson and should confirm just once. The only approved visual decision is `action.primary` = **#214B37**. Light theme, sample date and WIB are provisional. Use the tutor schedule’s actual date and zone throughout. Assume no temporary hold and retain the draft within this screen only.
+
+## Direction
+
+| Option | Density and speed | Reading and access | Cost |
+|---|---|---|---|
+| Full-width radio rows under one date | More scrolling on busy days. A replacement is one tap from the error. | Time and status stay together. Natural arrow navigation and room for text zoom. | Native group and date control |
+| Week grid with compact time cells | Faster comparison across many dates. A changed cell is easy to miss. | Repeated date headers and narrow cells make long status labels difficult. | Responsive grid, keyboard model and focus restoration |
+
+Use rows provisionally. Revisit the grid if parents consistently compare many days. Reuse the local availability study’s explicit confirmation and rejected-time example. Replace its independent buttons with one radio group so only one time can be selected.
+
+## What the parent sees after a conflict
+
+The same page stays open. Each row below represents one element in reading order. The date action opens another day’s schedule.
+
+| Component | Visible copy | Presentation |
+|---|---|---|
+| CMP-01 Context | **Pilih jadwal les** · Bu Sari | Heading, then tutor |
+| CMP-02 Student | **Nama siswa** · Nara | Persistent label and editable value |
+| CMP-03 Day | **Senin, 4 Januari 2027** · Ubah tanggal | Labeled date control |
+| CMP-04 Times | **Pilih jam (WIB)** | Group legend |
+| CMP-05 Message | **Pukul 09.30 sudah dipesan.** Nama siswa tetap terisi. Pilih jam lain. | Inline before options, associated with group |
+| CMP-04 | **09.00** · Tersedia | Unchecked |
+| CMP-04 | **09.30** · Sudah dipesan | Disabled and unchecked |
+| CMP-04 | **10.00** · Tersedia | Focus here, unchecked |
+| CMP-06 Review | Belum ada jam yang dipilih. | No stale time |
+| CMP-07 Submit | Konfirmasi jadwal | Inactive |
+
+After choosing 10.00 show **10.00 · Dipilih**, remove the conflict message, keep the unavailable row and show **Nara · Bu Sari · Senin, 4 Januari 2027 · 10.00 WIB** above the active button. Before confirmation always explain “Jadwal belum dipesan sampai dikonfirmasi.” Never submit on selection.
+
+## Behavior and acceptance cases
+
+All cases concern SCR-01. Operation descriptions express intent only. No service contract was supplied.
+
+| Test | Action and components | Expected result and focus |
+|---|---|---|
+| T1 | Load or change day · 03–07 | Clear only the time on day change. Keep the name. Show “Memuat jadwal…” and block selection and confirmation. Ignore late responses for prior days. Keep focus on the date control when results arrive. |
+| T2 | Edit name · 02, 06–07 | Start empty. Explain “Isi nama siswa dan pilih jam.” Update the hint to name only the missing item. On leaving a blank or whitespace-only field show “Masukkan nama siswa.” Associate error and invalid state with input. Preserve the time. Focus the field on a rejected submission. |
+| T3 | Choose a time · 04, 06–07 | Whole row selects. Keep focus there. Update review and enable confirmation only for a nonblank name and a currently available selection. |
+| T4 | Confirm · 02–07 | Guard the form synchronously before sending. Lock edits, keep focus on the busy button, announce “Sedang mengonfirmasi…” and suppress every extra tap, Enter or submit event. One request for this attempt. |
+| T5 | Lose 09.30 before sending or receive definitive conflict · 02–07 | Invalidate that choice immediately. Release the submit lock on definitive rejection. Refresh availability without rebuilding the name field. Present the example above. Focus the next available time, otherwise the nearest earlier time, without checking it. Read the reason with the focused option. If still typing when a background update arrives, announce politely and leave focus in the field. |
+| T6 | No choices or failed availability read · 03–07 | Show “Jadwal hari ini penuh.” only for today, otherwise “Tidak ada jam tersedia pada tanggal ini.” Offer “Pilih tanggal lain”. On read failure show “Jadwal gagal dimuat.” and “Coba lagi”. Keep the name, block confirmation, and focus the recovery action after rejection. Retrying reads availability only. |
+| T7 | Confirmation times out · 05, 07 | “Status pemesanan belum diketahui.” Keep the draft locked. Offer “Cek status” if supported, otherwise direct to the tutor for verification. Never resend or offer another booking until the outcome is known. On verified non-booking refresh times and allow explicit confirmation again. |
+| T8 | Receive confirmed booking · 01, 06–07 | Replace the form with “Jadwal berhasil dipesan” and the confirmed student, tutor, date and time. Focus the heading. Remove submit. |
+| T9 | Access denied · 05, 07 | “Anda tidak memiliki akses untuk memesan jadwal ini.” Block submission and focus “Kembali”. Do not expose restricted availability. |
+
+A local lock covers only the current form. Confirm with the service owner how simultaneous claims, duplicate attempts across devices and unknown outcomes are resolved. Successful submission requires authoritative confirmation.
+
+## Foundations and review
+
+Use the keys in `tokens.json`. Center one column up to 480 CSS px on `surface.page`. Use 16 px gutters, 24 px between sections, 12 px control padding, 8 px between targets and a 48 px minimum touch area. Let rows grow. Use 12 px corners, 1 px control borders and a 2 px selected outline. Apply heading to CMP-01, label to field labels, times and actions, body to values and supporting text. Use system type with tabular digits where available. Native radio marks and explicit text carry state. No decorative icons or motion.
+
+| Use | Foreground / background | Calculated contrast |
+|---|---|---|
+| Heading, name and summary | text.default / surface.page | 15.90∶1 |
+| Hints and unavailable labels | text.secondary / surface.page or surface.disabled | 7.58 or 6.61∶1 |
+| Input and radio outlines | border.control / surface.page | 5.00∶1 |
+| Checked radio, outline and label | action.primary / surface.selected | 8.63∶1 |
+| Active or busy submit | action.on / action.primary | 9.88∶1 |
+| Conflict and invalid input text | feedback.error / surface.page | 7.71∶1 |
+| Focus around all controls | focus.ring / surface.page | 7.17∶1 |
+
+Focus uses a 3 px outer ring with 2 px white clearance, including on the green button. Inactive actions share unavailable colors. Underline date and recovery actions in action.primary. Use a polite live region for loading and background changes. Avoid duplicate announcements when moving focus to a described control.
+
+**Pending prototype review.** Tab through name → date → radio group → confirm, reversing with Shift+Tab. Arrow keys change the choice, Space selects, disabled times are skipped. Return focus from the date picker to its trigger. At 320 and 390 CSS px, 200% text and 400% desktop zoom, verify wrapping of long tutor names, dates and summary, caret visibility in the single-line input, and focus above the software keyboard. Put actions in document flow. Check VoiceOver/Safari and TalkBack/Chrome for T4–T7. No prototype, browser, device or interaction tests performed.
+
+## Design source record
+
+Base cb653fef8ae3b13cd606db66005b9ce9b836e2ee. UI UX Pro Max CLI 2.15.0 matched the installed release, pin and npm latest on 2026-12-25 at 06:10 UTC. Local design search used “parent mobile tutor lesson scheduling single choice time slot conflict recovery keyboard large touch targets”. Adopt the accessible direction, 16 px body baseline, keyboard support and visible focus. Increase 44 px targets to 48 px. Drop sales navigation and carousels to keep time selection visible. Keep the approved green over the suggested blue palette. Use system fonts to avoid an extra font download. Scope SCR-01, CMP-01–07 and all light tokens. Human review pending.
+
+=== tokens.json ===
+{
+  "theme": "light",
+  "color": {
+    "action.primary": "#214B37",
+    "action.on": "#FFFFFF",
+    "surface.page": "#FFFFFF",
+    "surface.selected": "#E5F3EA",
+    "surface.disabled": "#EDF0EE",
+    "text.default": "#17251F",
+    "text.secondary": "#46584F",
+    "border.control": "#607469",
+    "feedback.error": "#9B2824",
+    "focus.ring": "#154FC2"
+  },
+  "type": {
+    "family": "system-ui, sans-serif",
+    "heading": {"sizeRem": 1.5, "lineHeight": 1.3, "weight": 700},
+    "body": {"sizeRem": 1, "lineHeight": 1.5, "weight": 400},
+    "label": {"sizeRem": 1, "lineHeight": 1.5, "weight": 700}
+  },
+  "spacePx": {"inline": 8, "inset": 12, "gutter": 16, "section": 24},
+  "shapePx": {"controlRadius": 12, "outline": 1, "selectedOutline": 2},
+  "focusPx": {"width": 3, "offset": 2},
+  "sizePx": {"targetMin": 48, "columnMax": 480},
+  "motionMs": {"stateChange": 0}
+}

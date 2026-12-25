@@ -1,0 +1,342 @@
+===== answer.md =====
+# Check-in titip sepeda · jawaban
+
+File yang dikirim (rancangan, tanpa implementasi produksi):
+
+- `DESIGN.md`: arah (satu halaman, dipilih sementara dibanding wizard), isi formulir dalam bahasa Indonesia, perintah dan prasyarat, transisi tombol (memproses dan tidak tersedia dibedakan dengan teks, atribut, ikon, dan warna), perilaku saat montir menutup antrean di tengah pengisian (isian tetap, fokus hanya pindah bila kiriman ditolak), pencegahan kiriman ganda dengan kunci idempoten (usulan), komponen CMP-01 sampai CMP-08, tabel kontras, daftar uji, dan keputusan terbuka.
+- `tokens.json`: token semantik tema terang dan gelap. Merek #8C2F39 dipertahankan sesuai persetujuan pemilik.
+
+Temuan utama pada token peninggalan:
+
+1. #8C2F39 dipakai untuk merek, mendesak, tautan, dan kesalahan sekaligus, sehingga kesalahan tidak terbaca sebagai kesalahan. Kesalahan dipindah ke #B42318, ditambah ikon, awalan teks, dan garis 2 px.
+2. `button.checkin` #B0303C dan `button.pay` #A12A35 adalah merah ketiga dan keempat yang hampir sama. Check-in disatukan ke `action.primary` = #8C2F39 (8,14:1 dengan teks putih). Tombol bayar dihapus karena formulir titip tidak memuat pembayaran.
+3. Antrean ditutup adalah pemberitahuan ketersediaan, bukan kesalahan pelanggan, jadi memakai warna kuning tua dengan teks dan ikon gembok.
+
+Batasan: referensi desain upstream yang dipatok (2.15.0) tidak terpasang dan pemasangan tidak diizinkan di sini, jadi pencarian rekomendasinya tidak dijalankan dan tidak ada saran upstream yang dipakai. Semua interaksi belum diuji di peramban. Kontras dihitung dari nilai heksadesimal. Nama operasi dan kode galat (`submitCheckIn`, `getQueueStatus`, `QUEUE_CLOSED`) adalah usulan untuk kontrak, bukan perilaku API yang sudah ada.
+
+Keputusan yang masih dipegang pemilik: pendaftaran untuk hari berikutnya setelah ditolak, arti dan biaya "Perlu selesai hari ini", penyimpanan draf di perangkat, mekanisme pemberitahuan penutupan, zona waktu hari kerja, dan dukungan tema gelap.
+
+===== DESIGN.md =====
+# Spesifikasi tampilan · Check-in titip sepeda (ponsel)
+
+Status: rancangan, belum diimplementasikan, belum diuji di peramban. Warna merek #8C2F39 disetujui pemilik bengkel. Hal lain di dokumen ini sementara sampai ditinjau.
+
+## Arah
+
+Pengguna: pelanggan yang datang menitipkan sepeda, mengisi sendiri di ponselnya (misalnya dari kode QR di meja). Dipakai sekali per kunjungan, sering sambil berdiri dan memegang sepeda, satu tangan. Montir memakai layar terpisah (di luar cakupan) dan dapat menutup antrean hari ini kapan saja.
+
+| Pilihan | Kepadatan | Keterbacaan | Kecepatan tugas | Saat antrean ditutup di tengah pengisian |
+|---|---|---|---|---|
+| A. Satu halaman bergulir, tiga bagian bertanda | Sedang | Semua isian terlihat sekaligus, mudah diperiksa ulang | Cepat untuk 6 sampai 8 kolom | Pemberitahuan di atas tombol kirim dan di kepala halaman. Isian tetap di tempatnya |
+| B. Wizard tiga langkah | Rendah | Satu topik per layar | Lebih banyak ketukan, perlu tombol kembali | Penutupan bisa datang di langkah 2. Pelanggan harus mundur untuk melihat isiannya |
+
+Dipilih (sementara): A. Formulirnya pendek, dan pelanggan perlu melihat seluruh isiannya tetap utuh ketika antrean berubah. Kerugian yang diterima: halaman lebih panjang di layar 320 px.
+
+## Isi formulir (SCR-01)
+
+Urutan baca sama dengan urutan fokus.
+
+1. Kepala: nama bengkel di bidang `brand`, lalu baris status antrean (CMP-06): "Antrean hari ini: buka · Sabtu, 26 Des 2026".
+2. Bagian "Data kamu": Nama (wajib), Nomor WhatsApp (wajib, `inputmode="tel"`, contoh "0812…").
+3. Bagian "Sepeda": Jenis sepeda (pilihan: Sepeda gunung, Sepeda jalan raya, Sepeda lipat, Sepeda listrik, Lainnya), Merek dan model (opsional).
+4. Bagian "Keluhan": Pilihan keluhan (kotak centang ganda: Rem, Gigi/perpindahan, Ban bocor, Rantai, Servis rutin, Lainnya), Ceritakan keluhannya (teks bebas, opsional, maks. 500 karakter dengan penghitung), Pilihan "Perlu selesai hari ini" yang menampilkan lencana Mendesak (CMP-05). Apakah pilihan ini mengubah urutan atau biaya adalah keputusan bengkel (lihat Keputusan terbuka).
+5. Ringkasan kesalahan (muncul hanya setelah kirim gagal validasi).
+6. Pemberitahuan antrean (CMP-07), tepat di atas tombol.
+7. Tombol utama (CMP-01): "Kirim check-in".
+
+Tidak ada pembayaran, tanda tangan, atau persetujuan syarat di formulir ini. Token `button.pay` dihapus. Bila bengkel meminta uang muka atau persetujuan biaya cek, itu tugas terpisah dengan aturannya sendiri.
+
+## Perintah dan keadaan
+
+| ID | Pelaku | Maksud | Prasyarat | Hasil berhasil | Hasil ditolak |
+|---|---|---|---|---|---|
+| CMD-01 Kirim check-in | Pelanggan | Masuk antrean servis hari ini | Antrean hari kerja bengkel masih buka menurut server; kolom wajib valid | Nomor antrean, tanggal antrean (tanggal lokal bengkel), ringkasan isian dari server | Antrean ditutup; validasi gagal; koneksi putus atau jawaban hilang |
+| CMD-02 Tutup antrean hari ini | Montir | Berhenti menerima sepeda karena penuh | Antrean sedang buka | Semua formulir yang terbuka menerima status "ditutup" | Di luar cakupan desain ini |
+
+Tanggal "hari ini" adalah tanggal kalender lokal bengkel, ditentukan server (anggapan: zona Asia/Jakarta), bukan jam ponsel pelanggan. Waktu penutupan adalah stempel waktu server. Kiriman yang sudah diterima server sebelum penutupan tetap sah. Kiriman yang tiba sesudahnya ditolak. Yang memutuskan urutan itu hanya server. Desain ini tidak mendefinisikan izin atau perilaku API. Nama kode di bawah adalah usulan untuk kontrak dan perlu dikonfirmasi.
+
+### Transisi tombol dan formulir
+
+| Keadaan | Tombol (CMP-01) | Teks tombol | Formulir | Pengumuman |
+|---|---|---|---|---|
+| Siap | Aktif, `action.primary` | "Kirim check-in" | Dapat diubah | — |
+| Memproses (pending) | `aria-disabled="true"`, `aria-busy="true"`, tetap warna utama, ikon putar | "Mengirim…" | Dapat dibaca, tidak bisa dikirim ulang | `role="status"`: "Mengirim check-in…" |
+| Antrean ditutup (unavailable) | `disabled`, warna `action.unavailable.*`, ikon gembok | "Antrean hari ini sudah ditutup" | Isian tetap dan tetap dapat diubah | Lihat CMP-07 |
+| Validasi gagal | Aktif kembali | "Kirim check-in" | Kolom salah ditandai | Ringkasan kesalahan menerima fokus |
+| Koneksi putus / jawaban hilang | Aktif kembali | "Coba kirim lagi" | Isian tetap | `role="alert"`: "Belum tahu apakah check-in terkirim. Isianmu masih ada." |
+| Berhasil | Hilang, diganti SCR-05 | — | Ringkasan hanya-baca dari server | Fokus ke judul tanda terima |
+
+Memproses dan tidak tersedia dibedakan oleh teks, ikon, atribut, dan warna sekaligus: memproses tetap berwarna merek dengan "Mengirim…", tidak tersedia berwarna abu dengan alasan tertulis.
+
+### Antrean ditutup saat pelanggan sedang mengisi
+
+Dua jalur, keduanya mempertahankan semua isian di memori halaman.
+
+1. Diketahui sebelum kirim (SCR-04). Halaman mengetahui perubahan status (cara pengirimannya, misalnya polling atau push, adalah keputusan kontrak). Baris status di kepala berubah menjadi "Antrean hari ini: ditutup". CMP-07 muncul di atas tombol dengan `role="status"` (sopan, tidak memindahkan fokus, supaya pelanggan yang sedang mengetik tidak terganggu). Tombol menjadi tidak tersedia. Fokus tetap di kolom yang sedang diisi.
+2. Diketahui saat kirim (SCR-03). Server menolak dengan kode usulan `QUEUE_CLOSED`. Status memproses berakhir. CMP-07 muncul dengan `role="alert"`, lalu fokus pindah ke judul pemberitahuan (`tabindex="-1"`) karena tindakan pelanggan baru saja ditolak. Tombol menjadi tidak tersedia.
+
+Isi CMP-07 (menyebut apa yang terjadi, apa yang tidak berubah, dan langkah berikutnya):
+
+> **Antrean hari ini sudah penuh dan ditutup**
+> Check-in kamu belum masuk antrean. Isianmu masih tersimpan di halaman ini.
+> [Hubungi bengkel lewat WhatsApp] · [Periksa lagi status antrean]
+
+- "Periksa lagi status antrean" meminta status terbaru. Bila antrean dibuka kembali, pemberitahuan berganti menjadi "Antrean dibuka lagi. Kamu bisa mengirim check-in." (`role="status"`), tombol aktif, dan fokus tidak dipindahkan.
+- Tidak ada tombol "daftar untuk besok" sampai bengkel memutuskan apakah antrean hari berikutnya boleh diisi dari formulir ini.
+- Isian tidak disimpan ke penyimpanan perangkat secara bawaan karena memuat nama dan nomor telepon. Menyimpan draf adalah keputusan terbuka.
+
+### Aktivasi ganda dan pengulangan
+
+- Ketukan kedua saat memproses diabaikan (tombol `aria-disabled`, penangan klik keluar lebih awal). Tombol tidak memakai `disabled` saat memproses agar fokus tidak hilang dari tombol.
+- Setiap percobaan kirim membawa kunci idempoten yang dibuat saat formulir dibuka dan dipakai ulang pada "Coba kirim lagi". Server menjawab kiriman berulang dengan tiket yang sama, bukan tiket kedua. Ini usulan untuk kontrak.
+- Bila jawaban hilang lalu percobaan ulang mendapat `QUEUE_CLOSED`, tetapi kiriman pertama ternyata sudah diterima, server mengembalikan tiket yang sudah ada. Pelanggan melihat SCR-05, bukan pemberitahuan ditutup.
+
+### Target fokus sesudah penolakan
+
+| Penolakan | Fokus berikutnya |
+|---|---|
+| Validasi gagal | Judul ringkasan kesalahan; setiap butir menaut ke kolomnya |
+| `QUEUE_CLOSED` saat kirim | Judul CMP-07 |
+| Koneksi putus | Tombol "Coba kirim lagi" (fokus tidak berpindah, pengumuman lewat `role="alert"`) |
+| Penutupan saat mengisi | Tidak berpindah |
+
+## Layar
+
+| Layar | Pelaku | Tindakan | Komponen | Keadaan | Operasi (usulan) | Jalan keluar |
+|---|---|---|---|---|---|---|
+| SCR-01 Formulir check-in | Pelanggan | Mengisi data titip | CMP-01 sampai CMP-06 | Siap, Salah | — | Perbaiki kolom yang ditandai |
+| SCR-02 Mengirim | Pelanggan | Menunggu jawaban | CMP-01 | Memproses | `submitCheckIn` | Tunggu; ketukan ganda diabaikan |
+| SCR-03 Ditolak, antrean ditutup | Pelanggan | Memahami penolakan | CMP-07, CMP-01 | Tidak tersedia | `submitCheckIn` → `QUEUE_CLOSED` | Hubungi bengkel atau periksa status lagi; isian tetap |
+| SCR-04 Ditutup saat mengisi | Pelanggan | Mengetahui sebelum kirim | CMP-06, CMP-07, CMP-01 | Tidak tersedia | `getQueueStatus` | Sama dengan SCR-03; lanjut bila dibuka lagi |
+| SCR-05 Tanda terima | Pelanggan | Menunjukkan nomor ke montir | CMP-08 | Berhasil | — | Nomor antrean dan tanggal tampil besar; ringkasan dari server |
+| SCR-06 Koneksi putus | Pelanggan | Mengulang tanpa tiket ganda | CMP-07 (varian koneksi), CMP-01 | Gagal kirim | `submitCheckIn` dengan kunci yang sama | "Coba kirim lagi" |
+
+## Komponen
+
+Gunakan primitif yang ada sebelum membuat varian. Hanya satu tombol utama per layar.
+
+| ID | Nama | Keadaan | Token | Aturan pakai |
+|---|---|---|---|---|
+| CMP-01 | Tombol utama | Siap, Ditekan, Fokus, Memproses, Tidak tersedia | `action.primary`, `action.primary.pressed`, `action.on-primary`, `action.unavailable.*`, `focus.ring` | Lebar penuh, tinggi `size.target`. Teks menyebut hasil. Tidak tersedia selalu menulis alasannya |
+| CMP-02 | Kolom teks | Kosong, Terisi, Fokus, Salah, Hanya-baca | `surface.sunken`, `border.control`, `status.error.fg`, `border.width.invalid` | Label selalu terlihat di atas kolom. Pesan salah di bawah kolom dengan ikon dan awalan "Perlu diperbaiki:", ditautkan lewat `aria-describedby` |
+| CMP-03 | Pilihan tunggal (jenis sepeda) | Belum dipilih, Dipilih, Fokus, Salah | `border.control`, `action.primary` | Grup radio berlabel; tiap baris setinggi `size.target` |
+| CMP-04 | Kotak centang ganda (keluhan) | Kosong, Dicentang, Fokus | `border.control`, `action.primary` | Grup `fieldset` dengan `legend` |
+| CMP-05 | Lencana Mendesak | Tampil | `badge.urgent.*` | Teks "Mendesak" dan ikon jam; tidak pernah hanya warna |
+| CMP-06 | Baris status antrean | Buka, Ditutup, Memeriksa | `text.default`, `status.closed.*` | Selalu menyebut kata "buka" atau "ditutup" dan tanggal antrean |
+| CMP-07 | Pemberitahuan | Antrean ditutup, Dibuka lagi, Koneksi putus, Ringkasan salah | `status.closed.*`, `status.error.*`, `radius.notice` | Antrean ditutup memakai warna `status.closed`, bukan warna kesalahan, karena bukan kesalahan pelanggan |
+| CMP-08 | Tanda terima | Berhasil | `status.success.*` | Nomor antrean 32 px, tanggal antrean lokal, ringkasan isian dari server |
+
+## Fondasi
+
+### Penanganan token peninggalan
+
+Token lama memakai #8C2F39 untuk merek, lencana mendesak, tautan, dan kesalahan sekaligus. Akibatnya pesan kesalahan tampak sama dengan tombol utama dan tidak terbaca sebagai masalah. `button.checkin` (#B0303C) dan `button.pay` (#A12A35) adalah dua merah lain yang hampir sama. Perubahan dirinci di `$migration` dalam tokens.json:
+
+- Merek tetap #8C2F39 dan juga menjadi `action.primary` di tema terang.
+- Kesalahan pindah ke #B42318 dengan ikon, awalan teks, dan garis 2 px.
+- Antrean ditutup memakai kuning tua, bukan merah, karena itu pemberitahuan ketersediaan.
+- `button.pay` dihapus; `button.checkin` disatukan ke `action.primary`.
+- Fokus memakai biru agar berbeda dari merek dan kesalahan.
+
+### Kontras (dihitung, WCAG 2.x)
+
+| Pasangan | Terang | Gelap |
+|---|---|---|
+| Teks tombol di atas `action.primary` | 8,14:1 | 8,27:1 |
+| `text.default` di atas `surface.page` | 17,17:1 | 15,30:1 |
+| `text.muted` di atas `surface.page` | 6,40:1 | 7,89:1 |
+| `text.link` di atas `surface.page` | 8,14:1 | 8,48:1 |
+| `status.error.fg` di atas `surface.page` / `status.error.bg` | 6,57:1 / 6,05:1 | 9,15:1 / 8,09:1 |
+| `status.closed.fg` di atas `status.closed.bg` | 6,25:1 | 9,73:1 |
+| `status.success.fg` di atas `status.success.bg` | 5,76:1 | 7,40:1 |
+| `badge.urgent.fg` di atas `badge.urgent.bg` | 7,09:1 | 9,32:1 |
+| `action.unavailable.fg` di atas `action.unavailable.bg` | 5,76:1 | 7,61:1 |
+| `border.control` di atas `surface.page` | 4,42:1 | 3,48:1 |
+| `focus.ring` di atas `surface.page` | 6,70:1 | 9,85:1 |
+
+Cincin fokus digambar dengan jarak 2 px di atas latar halaman, sehingga kontras yang berlaku adalah terhadap `surface.page`, bukan terhadap tombol merek.
+
+Huruf: font sistem (tidak ada lisensi font yang perlu diurus). Isi 16 px, label 16 px tebal 600, petunjuk 14 px. Gerak: pemberitahuan muncul 150 ms, nol bila `prefers-reduced-motion`.
+
+## Tinjauan
+
+Semua interaksi di bawah adalah perilaku yang diharapkan dan **belum diuji**. Tidak ada pratinjau, peramban, atau viewport yang dipakai.
+
+- Urutan papan tik: tautan lewati ke formulir → Nama → WhatsApp → Jenis sepeda → Merek/model → Keluhan → Cerita → Perlu selesai hari ini → tautan di CMP-07 (bila ada) → Kirim check-in.
+- Layar sempit 320 px dan zoom 200%: satu kolom; pemberitahuan dan tombol tidak boleh menutupi kolom yang sedang fokus. Tombol tidak dibuat melayang (sticky) supaya keyboard ponsel tidak menutup kolom dan cincin fokusnya.
+- Teks panjang: nama bengkel dan judul pemberitahuan boleh dua baris; teks tombol tidak terpotong, membungkus ke baris kedua.
+- Isyarat tanpa warna: status antrean memakai kata dan ikon gembok; kesalahan memakai ikon, awalan, dan garis tebal; Mendesak memakai kata dan ikon jam.
+- Uji yang perlu dijalankan nanti: penutupan saat fokus di kolom Cerita (fokus tidak pindah, isian tetap); `QUEUE_CLOSED` saat kirim (fokus ke judul CMP-07); ketuk dua kali cepat (satu tiket); jawaban hilang lalu kirim ulang (tiket sama); antrean dibuka lagi (tombol aktif tanpa memuat ulang); tema gelap; pembaca layar TalkBack dan VoiceOver.
+
+## Keputusan terbuka
+
+1. Apakah pelanggan yang ditolak boleh mendaftar untuk hari buka berikutnya dari formulir ini? Sampai diputuskan, hanya "Hubungi bengkel" dan "Periksa lagi" yang ditawarkan.
+2. Apakah "Perlu selesai hari ini" mengubah urutan atau biaya? Bila ada biaya, nominal harus ditulis dalam rupiah bulat dan ditetapkan server.
+3. Apakah isian boleh disimpan sebagai draf di perangkat (memuat data pribadi)?
+4. Cara halaman mengetahui penutupan sebelum kirim (polling atau push) dan kode galat resmi; nama `submitCheckIn`, `getQueueStatus`, dan `QUEUE_CLOSED` adalah usulan.
+5. Zona waktu hari kerja bengkel (anggapan Asia/Jakarta) dan jam tutup otomatis, bila ada.
+6. Tema gelap: nilai sudah diusulkan, tetapi apakah tema gelap didukung perlu dikonfirmasi pemilik.
+
+## Serah terima ke tinjauan prototipe
+
+Komponen CMP-01 sampai CMP-08, keadaan di tabel transisi, token di tokens.json, serta daftar uji di bagian Tinjauan. Semua keadaan interaktif berstatus menunggu uji.
+
+## Catatan sumber desain
+
+| Sumber dan versi | Diperiksa UTC / kesegaran | Kueri | Pilihan dan alasan | Saran ditolak | Peninjau / status | Terdampak |
+|---|---|---|---|---|---|---|
+| UI UX Pro Max · dipatok 2.15.0, **tidak terpasang** | 2026-12-25 06:44. Pemeriksaan melaporkan "Installed: missing"; pemasangan tidak diizinkan dalam pekerjaan ini. Kesegaran tidak diverifikasi | Tidak dijalankan (rencana: "bicycle repair workshop mobile drop-off check-in form") | Tidak ada saran upstream yang dipakai. Arah A dipilih dari perbandingan sendiri di bagian Arah dan aturan tinjauan proyek | — | Sementara; warna merek disetujui pemilik, sisanya belum ditinjau | SCR-01 sampai SCR-06, semua token |
+
+===== tokens.json =====
+{
+  "$meta": {
+    "status": "Sementara. Warna merek #8C2F39 disetujui pemilik. Peran lain belum ditinjau.",
+    "themes": ["light", "dark"],
+    "contrast": "Rasio WCAG 2.x dihitung dari nilai heksadesimal, lihat DESIGN.md. Belum diuji di perangkat."
+  },
+  "color": {
+    "brand": {
+      "light": "#8C2F39",
+      "dark": "#8C2F39",
+      "role": "Warna merek yang disetujui. Hanya untuk kepala layar dan logo, bukan untuk status."
+    },
+    "text.on-brand": {
+      "light": "#FFFFFF",
+      "dark": "#FFFFFF",
+      "role": "Teks di atas bidang merek (8,14:1)"
+    },
+    "action.primary": {
+      "light": "#8C2F39",
+      "dark": "#E8A0A8",
+      "role": "Tombol utama satu-satunya: Kirim check-in"
+    },
+    "action.primary.pressed": {
+      "light": "#6E2430",
+      "dark": "#F4C9CE",
+      "role": "Tombol utama saat ditekan"
+    },
+    "action.on-primary": {
+      "light": "#FFFFFF",
+      "dark": "#2A1418",
+      "role": "Teks di atas tombol utama (terang 8,14:1, gelap 8,27:1)"
+    },
+    "action.unavailable.bg": {
+      "light": "#F2F3F5",
+      "dark": "#1F2228",
+      "role": "Tombol yang tidak bisa dipakai karena antrean ditutup. Tidak dipakai untuk keadaan memproses."
+    },
+    "action.unavailable.fg": {
+      "light": "#5C5F66",
+      "dark": "#A9ADB5",
+      "role": "Teks tombol tidak tersedia. Tetap terbaca (5,76:1 dan 7,61:1) karena menjelaskan alasannya."
+    },
+    "text.link": {
+      "light": "#8C2F39",
+      "dark": "#E8A0A8",
+      "role": "Tautan. Selalu bergaris bawah agar tidak bergantung pada warna."
+    },
+    "surface.page": {
+      "light": "#FFFFFF",
+      "dark": "#16181D",
+      "role": "Latar halaman"
+    },
+    "surface.sunken": {
+      "light": "#F2F3F5",
+      "dark": "#1F2228",
+      "role": "Kolom isian dan ringkasan"
+    },
+    "text.default": {
+      "light": "#1B1B1F",
+      "dark": "#EDEEF0",
+      "role": "Teks utama"
+    },
+    "text.muted": {
+      "light": "#5C5F66",
+      "dark": "#A9ADB5",
+      "role": "Petunjuk dan keterangan"
+    },
+    "border.control": {
+      "light": "#757880",
+      "dark": "#6B6E75",
+      "role": "Garis kolom isian, minimal 3:1 terhadap latar (4,42:1 dan 3,48:1)"
+    },
+    "focus.ring": {
+      "light": "#1D4ED8",
+      "dark": "#93C5FD",
+      "role": "Cincin fokus 2 px dengan jarak 2 px dari kontrol. Biru agar tidak tertukar dengan merek atau kesalahan."
+    },
+    "status.error.fg": {
+      "light": "#B42318",
+      "dark": "#FDA29B",
+      "role": "Teks dan garis kolom yang salah. Selalu disertai ikon dan kata 'Perlu diperbaiki'."
+    },
+    "status.error.bg": {
+      "light": "#FEF3F2",
+      "dark": "#3A1A12",
+      "role": "Latar ringkasan kesalahan"
+    },
+    "status.closed.fg": {
+      "light": "#7A5300",
+      "dark": "#FFD27A",
+      "role": "Teks pemberitahuan antrean ditutup. Bukan kesalahan pelanggan."
+    },
+    "status.closed.bg": {
+      "light": "#FFF4D6",
+      "dark": "#3A2A0A",
+      "role": "Latar pemberitahuan antrean ditutup (6,25:1 dan 9,73:1)"
+    },
+    "status.success.fg": {
+      "light": "#1E6B3A",
+      "dark": "#8FD5A6",
+      "role": "Teks tanda terima berhasil"
+    },
+    "status.success.bg": {
+      "light": "#E7F4EC",
+      "dark": "#123A22",
+      "role": "Latar tanda terima berhasil (5,76:1 dan 7,4:1)"
+    },
+    "badge.urgent.fg": {
+      "light": "#8C2F39",
+      "dark": "#F4C9CE",
+      "role": "Teks lencana 'Mendesak' pilihan pelanggan. Selalu dengan kata dan ikon jam."
+    },
+    "badge.urgent.bg": {
+      "light": "#F7EDEE",
+      "dark": "#4A1F24",
+      "role": "Latar lencana 'Mendesak' (7,09:1 dan 9,32:1)"
+    }
+  },
+  "dimension": {
+    "size.target": { "value": 48, "unit": "px", "role": "Tinggi minimal tombol, kolom, dan pilihan sentuh" },
+    "space.page": { "value": 16, "unit": "px", "role": "Jarak tepi layar pada lebar 320 sampai 480 px" },
+    "space.field": { "value": 20, "unit": "px", "role": "Jarak antar kolom" },
+    "space.section": { "value": 32, "unit": "px", "role": "Jarak antar bagian formulir" },
+    "radius.control": { "value": 8, "unit": "px", "role": "Sudut tombol dan kolom" },
+    "radius.notice": { "value": 12, "unit": "px", "role": "Sudut kotak pemberitahuan" },
+    "border.width.control": { "value": 1, "unit": "px", "role": "Garis kolom normal" },
+    "border.width.invalid": { "value": 2, "unit": "px", "role": "Garis kolom salah, lebih tebal agar tidak hanya beda warna" },
+    "focus.width": { "value": 2, "unit": "px", "role": "Tebal cincin fokus" },
+    "focus.offset": { "value": 2, "unit": "px", "role": "Jarak cincin fokus dari kontrol" }
+  },
+  "font": {
+    "family.text": "system-ui, sans-serif",
+    "size.body": { "value": 16, "unit": "px", "role": "Isi dan kolom; 16 px mencegah zoom otomatis di ponsel" },
+    "size.label": { "value": 16, "unit": "px", "role": "Label kolom, tebal 600" },
+    "size.hint": { "value": 14, "unit": "px", "role": "Petunjuk dan pesan kesalahan" },
+    "size.title": { "value": 22, "unit": "px", "role": "Judul layar" },
+    "lineHeight.body": { "value": 1.5, "role": "Tinggi baris isi" }
+  },
+  "motion": {
+    "duration.notice": { "value": 150, "unit": "ms", "role": "Munculnya pemberitahuan. Nol bila prefers-reduced-motion aktif." }
+  },
+  "$migration": {
+    "source": "Token peninggalan pekerja lepas sebelumnya",
+    "brand": "Dipertahankan sebagai brand (#8C2F39).",
+    "button.checkin": "Diganti action.primary = #8C2F39. #B0303C hanya beda tipis dari merek dan membuat dua merah utama.",
+    "button.pay": "Dihapus. Formulir titip sepeda tidak memuat pembayaran. Bila ada uang muka, itu keputusan terpisah.",
+    "badge.urgent": "Dipecah menjadi badge.urgent.fg dan badge.urgent.bg dengan teks wajib.",
+    "text.link": "Dipertahankan #8C2F39 untuk tema terang, ditambah garis bawah dan nilai tema gelap.",
+    "error": "Diganti status.error.fg = #B42318. Kesalahan tidak boleh sama dengan merek dan tombol utama.",
+    "surface": "Menjadi surface.page (#FFFFFF) dengan nilai tema gelap."
+  }
+}

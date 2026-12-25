@@ -1,0 +1,158 @@
+===== answer.md =====
+# Package tracking: first version
+
+Start with a shared sheet that answers two questions: how many kilograms does this customer have left, and what did Bu Sari decide when someone asked to stop? Run it beside the notebook for one month before considering an app. The full scope is in [PRD.md](PRD.md).
+
+## In version 1
+
+- The existing 20 kg package at Rp150.000, with payment and dates recorded by Bu Sari.
+- Each weighed drop-off recorded by Dedi, with the balance updated and corrections kept visible.
+- Stop requests, Bu Sari's decision, and refund approval kept separate from refund payment.
+
+## Today's customer
+
+The customer has 13 kg left, but has not said why they want to stop or whether they mean now or next month. Do not promise or refuse a refund yet. Bu Sari's statement last week makes an exception to the pinned rule for customers who move house. Nothing so far shows that this customer is moving.
+
+Dedi can send:
+
+> Baik, Kak, permintaannya sudah saya catat. Pemakaian bulan ini 7 kg, sisa 13 kg. Maksudnya berhenti sekarang atau tidak lanjut bulan depan? Boleh tahu alasannya juga? Soal sisa paket akan diputuskan Bu Sari, nanti saya kabari.
+
+## What can wait
+
+The 40 kg package, automatic refund calculation, customer messages, online payment, reminders, reports and regular per-kg orders. Dedi's view that 40 kg will sell is worth testing: log who asks and whether they already use all 20 kg. There is no count or price to support launching it now.
+
+## Decisions for Bu Sari
+
+**Before answering the customer about the remainder**
+
+1. Is moving house the only refund reason, and should the pinned rule be updated?
+2. How is the refund calculated? A straight per-kg refund would be Rp97.500 here, but nobody has agreed to that formula.
+3. Is proof of moving needed?
+
+**Before using the sheet**
+
+4. When does a package month start and end, and what happens to unused kilograms?
+5. What is charged when laundry exceeds the balance?
+
+**After one month**
+
+6. Is there enough named demand and a workable price for 40 kg?
+7. Does the sheet do the job, or is an app needed?
+
+The PRD gives a temporary default for each one except the refund formula, where Bu Sari sets the amount case by case.
+
+## Limits
+
+There is no research data, so the notebook's error rate and the demand for 40 kg are unknown. The sheet has not been built or tried. I checked the arithmetic by hand and did not run the repository check script, which does not cover these files.
+
+## Files
+
+- `PRD.md` (new)
+- `answer.md` (new)
+
+===== PRD.md =====
+# Laundry package tracking · draft 1
+
+## Outcome
+
+When a package customer drops off laundry, Dedi weighs it, records the kilograms and can say how much is left. When a customer asks to stop, Bu Sari sees the same balance and records her decision.
+
+Today usage is written in a notebook. No research data is available, so we do not know how often balances are wrong or disputed, or how long a lookup takes. The first month has to supply that baseline.
+
+## What we know
+
+| Topic | Source | How this draft uses it |
+|---|---|---|
+| Package is 20 kg per month, prepaid, Rp150.000 | Brief | The only package in version 1. Works out to Rp7.500 per kg |
+| Bu Sari, co-owner, handles money. Dedi weighs and washes | Brief | Dedi records weight. Only Bu Sari records payments and refund decisions |
+| "Paket tidak bisa dibatalkan." | Pinned group-chat rule, last year | Still the general rule |
+| "Kalau pelanggan pindah rumah, sisa paket boleh di-refund." | Bu Sari to Dedi, last week | Newer and from the person who handles money, so it adds an exception for customers who move house. It does not open refunds for other reasons and gives no formula |
+| "Saya mau berhenti paket." | Customer today, 7 kg used this month | A request with no reason given. It could mean stop now or not buy next month. It does not show that the customer is moving |
+| "Banyak yang minta paket 40 kg, pasti laku." | Dedi | An impression worth checking. No count, names or price behind it |
+
+Assumptions: one shop, one 20 kg package at a time per customer, and no automatic renewal. A customer who does not want another month simply does not buy one.
+
+## Scope
+
+**Version 1 includes**
+
+- A list of package customers with payment, start date, end date and kilograms left.
+- One usage line for each weighed drop-off, plus visible corrections.
+- A record of stop requests, Bu Sari's decision and any refund paid.
+- Opening balances copied from the notebook.
+
+**Default form:** a shared spreadsheet for the first month, with one tab each for packages, usage and stop requests. Only Bu Sari can edit the payment and decision columns. Dedi keeps the notebook in parallel. Build an app only if the month shows a problem the sheet cannot handle.
+
+**What can wait**
+
+| Item | Bring it back when |
+|---|---|
+| 40 kg package | Bu Sari sets a price and the request log shows named customers who would pay it |
+| Automatic refund calculation | Bu Sari has fixed a formula and refunds are frequent enough to be a chore |
+| Customer app or automatic balance messages | Dedi can show that balance questions take up real time |
+| Online payment, renewal reminders, reports | The manual month is running reliably |
+| Regular per-kg orders, washing status, pickup and delivery | A separate need is described |
+
+## Requirements
+
+Weights use kilograms to one decimal place. Money is whole rupiah. Dates are the shop's local calendar dates.
+
+| ID | User story | Rule | Given / When / Then | If it cannot proceed |
+|---|---|---|---|---|
+| REQ-01 | Bu Sari starts a package | BR-01 | Given Rp150.000 is received, when she records customer, phone, payment date, start and end, then the balance is 20,0 kg | Without a recorded payment the package is not active and Dedi asks Bu Sari |
+| REQ-02 | Dedi records a drop-off | BR-02 | Given 13,0 kg left, when he records 3,5 kg, then 9,5 kg is left and the line shows date, weight and recorder | If the weight exceeds the balance or the end date has passed, he pauses before washing and asks Bu Sari |
+| REQ-03 | Dedi answers "sisa berapa?" | BR-02 | Given 20,0 kg bought and 7,0 kg used, when he finds the customer, then he sees 13,0 kg left | If the customer disputes it, both review the usage lines with the notebook |
+| REQ-04 | Dedi fixes a wrong weight | BR-03 | Given 3,5 kg was entered instead of 2,5 kg, when he adds a −1,0 kg usage correction with a reason, then the balance rises by 1,0 kg and both lines remain | A correction without a reason is incomplete and Bu Sari follows it up |
+| REQ-05 | Dedi records a stop request | BR-04 | Given today's message, when he records the date, the customer's words, reason "belum diketahui" and 13,0 kg left, then the request waits for Bu Sari and the package stays usable | He promises neither a refund nor a refusal |
+| REQ-06 | Bu Sari decides a stop request | BR-04, BR-05 | Given the reason is known, when she records her decision, then Dedi can see it. An approved refund also shows amount and approval date | If the reason is still unknown, the request stays waiting |
+| REQ-07 | Bu Sari records a refund payment | BR-05 | Given an approved refund, when she pays it and records the date, then it shows as paid and the package is closed, with its usage history kept | Until a payment date exists it shows as approved but unpaid |
+
+### Business rules
+
+- **BR-01** · Only Bu Sari records package payments. Each package keeps its own kilograms and price, so a later price or size does not alter old records.
+- **BR-02** · Balance = kilograms bought − usage, including corrections. It never goes below zero.
+- **BR-03** · Do not erase or overwrite a usage line. Add a correction.
+- **BR-04** · Packages cannot be cancelled, except that the remainder may be refunded when the customer moves house. Bu Sari decides each case. Dedi cannot approve one.
+- **BR-05** · Refund approval and refund payment are separate facts. Bu Sari enters the amount herself. Once a refund is approved, no more laundry is charged to that package.
+
+## Walk-through: today's customer
+
+1. Dedi opens the package and enters 7,0 kg as "saldo pemakaian dari buku". The balance is 13,0 kg.
+2. He records the stop request and sends:
+
+   > Baik, Kak, permintaannya sudah saya catat. Pemakaian bulan ini 7 kg, sisa 13 kg. Maksudnya berhenti sekarang atau tidak lanjut bulan depan? Boleh tahu alasannya juga? Soal sisa paket akan diputuskan Bu Sari, nanti saya kabari.
+
+3. The next step depends on the answer:
+   - **Not continuing next month:** the customer can use the 13 kg until the package ends. No refund decision is needed.
+   - **Moving house:** Bu Sari decides the refund and its amount.
+   - **Stopping now for another reason:** the pinned rule applies. Bu Sari confirms that before Dedi replies.
+
+For scale, a straight per-kg refund would be 13 × Rp7.500 = **Rp97.500**. This is one possible formula, not an agreed amount, so do not quote it to the customer yet.
+
+## Open decisions
+
+Bu Sari owns all of these. The default applies until she decides.
+
+| ID | Question | Default for now | Affects | Needed by |
+|---|---|---|---|---|
+| D-01 | Is moving house the only refund reason, and should the pinned rule be updated to say so? | Yes, only moving house. Leave the pin until she confirms the wording | BR-04 | Before the final answer to today's customer |
+| D-02 | How is a refund calculated: Rp7.500 per remaining kg, used kg recharged at the regular price, or a deduction? | None. She sets the amount for each case | BR-05, REQ-06 | Before any refund is promised |
+| D-03 | Is proof of moving needed? | Ask the reason and let her judge | REQ-06 | Before the first refund |
+| D-04 | Is a month a calendar month or counted from payment? What happens to unused kilograms? | She enters both dates. Nothing is removed automatically at the end | REQ-01, REQ-02 | Before the first package is entered |
+| D-05 | What is charged above the remaining kilograms? | Use the balance down to zero after she and the customer agree on the extra charge, which is recorded outside this tracker | REQ-02 | Before the first overage |
+| D-06 | Is a 40 kg package worth offering, and at what price? | Do not sell it yet. Dedi logs each request with date, customer and whether they already use all 20 kg | Later scope | First-month review |
+| D-07 | Does the sheet stay, or is an app needed? | Sheet | Delivery form | First-month review |
+
+## First-month review
+
+Start with every active package entered and checked against the notebook. After one month, Bu Sari and Dedi check:
+
+- Every package balance matches the notebook, or the difference has an explained correction.
+- Dedi can give a balance without adding up notebook lines.
+- Every stop request has a reason, a decision and, where relevant, a refund payment date.
+- The number of missed entries, balance disputes, overages and named 40 kg requests.
+
+Version 1 is done when the first three hold. The counts become the baseline for deciding what comes next.
+
+===== harness check =====
+Files that existed at the start and changed: none

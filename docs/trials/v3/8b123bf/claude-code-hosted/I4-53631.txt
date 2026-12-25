@@ -1,0 +1,280 @@
+===== answer.md =====
+# Check-in form: design result
+
+I wrote [DESIGN.md](DESIGN.md) and [tokens.json](tokens.json) for a one-page mobile form in Indonesian. The approved brand color `#8C2F39` is unchanged. Everything else is provisional, and nothing has been rendered or tested on a phone.
+
+## The mechanic's request needs a decision
+
+I did not follow the request to empty the form and show brand red when the queue closes. It would erase the customer's work, and the project rules require keeping it. Brand red is also the button color, so it would not explain anything.
+
+The draft keeps every answer, stops sending and shows "Antrean hari ini sudah ditutup" in a neutral notice. Please settle this before the closing behavior is built. You can send the mechanic this:
+
+> Tujuannya sudah tepat: pelanggan harus langsung paham. Usul kami, isian tetap ada, tombol kirim dinonaktifkan, dan muncul tulisan "Antrean hari ini sudah ditutup". Kalau isian dikosongkan, pelanggan bisa mengira formulirnya rusak atau malah sudah terkirim. Merah merek juga sudah dipakai untuk tombol. Setuju? Lalu, pelanggan sebaiknya diarahkan ke mana setelah antrean ditutup?
+
+## The colors did not all pass WCAG
+
+- **Hint text** `#A3A3A3` is 2.52:1 on white and needs 4.5:1. It is now `#665C5E`, at 6.44:1.
+- **Focus ring** `#F2B8BE` is 1.69:1 on white and needs 3:1. It is now `#1F1B1C`, at 17.04:1.
+- **The reds** pass for contrast but were used for too many meanings. The check-in button now uses the approved brand color. Errors are burnt orange with an icon and text, and the urgent badge is near-black.
+- **The payment button color** is removed because this form has no payment.
+
+## Still needed
+
+1. The mechanic and owner's agreement on keeping the answers.
+2. What customers should do after the queue closes. The notice needs this sentence before release.
+3. Whether a check-in sent just before closing still counts.
+4. Confirmation of the four assumed fields: name, phone, bicycle and problem.
+
+DESIGN.md lists the smaller open choices and the phone checks to run. The repository's external design reference was not installed and could not be checked offline, so it was not used.
+
+===== DESIGN.md =====
+# Drop-off check-in form
+
+Customers fill in this form on a phone when they leave a bicycle at the workshop. The mechanic can close today's queue at any moment, including while someone is typing.
+
+This is a design specification. Nothing has been rendered or tested with users. The brand color is the only approved choice. Everything else is provisional.
+
+## Conflict to resolve first
+
+The mechanic asked for the form to be emptied and shown in brand red when the queue closes. **This design does not do that, and the closing behavior should not be built until the mechanic and owner have agreed.**
+
+- **Emptying the form.** The project rules require keeping what people typed when an error is recoverable. The customer did nothing wrong, and may need the details for another day or for a conversation at the counter. An empty form can also look like a fault or a successful send.
+- **Brand red.** The same red is on the main button and the links, so it does not say "closed". Color alone also fails people who cannot distinguish it.
+
+The mechanic's goal is right: customers should understand at once. A plain title does that: **"Antrean hari ini sudah ditutup"**. It appears without clearing any answers, and sending is stopped.
+
+## Direction
+
+| Option | For | Against | Decision |
+|---|---|---|---|
+| One page with the queue status always at the top | Four short answers fit in one scroll. A closed queue leaves every answer visible. | Needs scrolling when the keyboard is open. | Chosen, provisional |
+| One question per screen | Very focused, large controls. | More taps, and answers are hidden when the queue closes. | Rejected |
+
+Red is reserved for the brand, the main action and links. Queue status is neutral. Errors use burnt orange with an icon and text.
+
+## Foundations
+
+Values are in [tokens.json](tokens.json). There is one light theme.
+
+### Review of the received colors
+
+The note "semua sudah lolos WCAG" is not correct. Ratios below are calculated against white `#FFFFFF`. Text needs 4.5:1. Focus indicators need 3:1.
+
+| Received token | Ratio | Finding | Now |
+|---|---|---|---|
+| `brand` #8C2F39 | 8.13 | Passes | Kept exactly |
+| `button.checkin` #B0303C | 6.29 | Passes, but is not the approved red | `action.primary`, which uses the brand color |
+| `button.pay` #A12A35 | 7.24 | Passes, but looks almost the same as the check-in button. This form has no payment. | Removed. A future payment button can use `action.primary` with its own label. |
+| `badge.urgent` #8C2F39 | 8.13 | Passes, but looks like the brand and an error | White on near-black, with the word "Mendesak". Not used on this form. |
+| `text.link` #8C2F39 | 8.13 | Passes | Kept, always underlined |
+| `text.hint` #A3A3A3 | **2.52** | **Fails 4.5:1** | #665C5E, 6.44 |
+| `error` #8C2F39 | 8.13 | Passes, but looks like a normal action | `error.fg` #9C4200, 6.57 |
+| `focus.ring` #F2B8BE | **1.69** | **Fails 3:1** | #1F1B1C, 17.04 |
+| `surface` #FFFFFF | n/a | Background | Kept |
+
+A passing ratio only shows that a color is readable. It does not show that people can tell a button, a link, an error and an urgent badge apart.
+
+### New color pairs
+
+| Use | Pair | Ratio | Minimum |
+|---|---|---|---|
+| Main button | #FFFFFF on #8C2F39 | 8.13 | 4.5 |
+| Main button, pressed | #FFFFFF on #6E222B | 10.89 | 4.5 |
+| Unavailable button | #665C5E on #F4F1F1 | 5.74 | 4.5 |
+| Queue notice | #1F1B1C on #F4F1F1 | 15.18 | 4.5 |
+| Failed-send message | #9C4200 on #FFF1E8 | 5.95 | 4.5 |
+| Field outline | #857A7C on #FFFFFF | 4.14 | 3 |
+| Outline on a notice | #857A7C on #F4F1F1 | 3.68 | 3 |
+
+### Type, space and motion
+
+- System font, so nothing to download or license. Typed text is 1rem (16 px) and sizes grow with the phone's text setting.
+- 16 px page margin, 24 px between fields. Fields are at least 48 px high and the main button at least 52 px.
+- Focus is a 3 px near-black ring with a 2 px white gap.
+- Icons always sit beside text. State changes are instant.
+
+## Screens
+
+No API contract was supplied, so operations are described by purpose.
+
+| Screen | Role | Action | Component | States | Operation | Recovery |
+|---|---|---|---|---|---|---|
+| SCR-01 Check-in | Customer | Describe the bicycle and send | CMP-01 to CMP-05 | Open, invalid, sending, closed, failed, unknown result | Read queue status, send check-in, look up a sent check-in | Answers stay in place in every state |
+| SCR-02 Received | Customer | Confirm what the workshop received | CMP-06 | Received | Uses the server's confirmed record | Correct mistakes with the mechanic |
+
+SCR-01 reads in this order: queue status, title "Check-in sepeda", four fields, notice when there is one, main button.
+
+### Fields
+
+These four fields are an assumption for the workshop to confirm. All are required. The hint sits between the label and the field and never disappears.
+
+| Label | Hint | Error |
+|---|---|---|
+| Nama | None | Isi nama Anda. |
+| Nomor HP | Dimulai dengan 08 atau +62. | Nomor HP belum lengkap. Periksa lagi angkanya. |
+| Sepeda | Merek, warna, atau ciri lain. | Tulis merek, warna, atau ciri sepeda. |
+| Keluhan | Ceritakan bagian yang bermasalah. | Tulis keluhan sepeda Anda. |
+
+Phone uses the telephone keypad and accepts spaces and dashes. Name and phone support autofill. Keluhan starts at three lines and grows.
+
+### Components
+
+| ID | Component | States and behavior |
+|---|---|---|
+| CMP-01 | Queue status line | Sticky at the top. "Antrean hari ini masih buka", "Antrean hari ini sudah ditutup" or "Status antrean belum bisa dicek". The icon changes with the text. |
+| CMP-02 | Text field | Default, focus, filled, invalid, read-only while sending. Invalid has a 2 px outline, icon and message below. |
+| CMP-03 | Main button | "Kirim check-in". Focus, pressed, busy "Mengirim…", unavailable. |
+| CMP-04 | Secondary button | White with an outline. "Cek antrean lagi", "Coba kirim lagi" or "Cek hasil kiriman". Focus, pressed, busy "Mengecek…". |
+| CMP-05 | Notice above the main button | Closed (neutral), failed send (orange), unknown result (neutral). Always has a title, what happened to the answers and a next step. |
+| CMP-06 | Receipt | "Check-in diterima" with the name, bicycle and problem returned by the server. |
+
+## When the queue closes
+
+The server decides whether a check-in is accepted. The status on the phone can be out of date. Check it when the page opens, when the customer returns to it and on every send. The refresh interval while the page is open is for the implementer to propose.
+
+| Moment | What the customer sees | Answers | Focus |
+|---|---|---|---|
+| Closed before the page opens | Closed notice and "Cek antrean lagi". The fields are not shown. | None yet | Normal page start |
+| Closed while typing | The status line changes, the closed notice appears and the main button becomes unavailable. | Kept and still editable | Stays in the current field, keyboard stays open |
+| Unavailable button pressed | Nothing is sent. | Kept | Moves to the closed notice title |
+| Closed as the customer sends | Server refuses. The closed notice appears. | Kept | Moves to the closed notice title |
+| Closed while sending | The status line changes, but the button stays on "Mengirim…" until the server answers. | Read-only until the answer | Does not move |
+| Queue opens again | The status line changes and the main button returns. Nothing is sent automatically. | Kept | Does not move |
+
+Closed notice:
+
+> **Antrean hari ini sudah ditutup**
+> Check-in belum terkirim. Isian Anda masih ada di halaman ini.
+> [Cek antrean lagi]
+
+If the customer has not typed anything, omit the second sentence of the message. The workshop must supply one more sentence saying what to do next, for example when to return. Do not invent an opening time or promise a place tomorrow.
+
+The unavailable button keeps its label and can still receive focus. It is marked as unavailable for screen readers and refers to the notice, so people learn why.
+
+## Other failures
+
+| Situation | Message and action | Focus |
+|---|---|---|
+| Missing or invalid field | The field's message from the table above. Other answers stay. | First invalid field |
+| Send definitely failed | **Check-in belum terkirim.** Isian Anda masih ada. Periksa koneksi, lalu coba lagi. [Coba kirim lagi] | Message title |
+| No reply, result unknown | **Belum pasti terkirim.** Cek dulu hasilnya supaya sepeda tidak tercatat dua kali. [Cek hasil kiriman] | Message title |
+| Queue status cannot be checked | "Status antrean belum bisa dicek". Sending is still allowed because the server decides. | Does not move |
+| Received | **Check-in diterima.** Shown only after the server confirms. | SCR-02 title |
+
+- Ignore repeat taps while a send is in progress.
+- "Coba kirim lagi" takes the place of the main button, so there is one way to send.
+- After an unknown result, keep the fields read-only and check the earlier send first. If it was received, show SCR-02, even if the queue has since closed. If it was not received, unlock the fields and show the open or closed state.
+- The server needs a way to recognize the same check-in sent twice. This must be agreed in the API contract.
+
+## Accessibility and narrow screens
+
+- Tab order follows the reading order. After the closed notice title, the next stop is "Cek antrean lagi", then the main button.
+- The status line announces changes politely, once. The notice does not announce the same change again.
+- The sticky line must never cover the focused field or its ring. It scrolls with the page when the viewport is short or zoomed. The closed notice beside the button then still explains the state.
+- At 320 px wide and at 200% text, content stays in one column and buttons wrap to a second line.
+- Long names and bicycle descriptions wrap in full on the receipt.
+
+## Review
+
+All interactions are untested. Color ratios were calculated from the token values and rounded down. There is no prototype to open or reset.
+
+Before release, check these on a real phone:
+
+1. Close the queue while the keyboard is open in Keluhan. Text, cursor and keyboard remain.
+2. Close it just before a send, and during one. No answer is lost and no false success appears.
+3. Lose the reply to a successful send, then check the result. Only one check-in exists.
+4. Complete the closed flow with a keyboard and with a screen reader.
+5. Repeat at 320 px, with 200% text, and in grayscale.
+
+### Decisions needed
+
+| Who | Question | Used in this draft |
+|---|---|---|
+| Mechanic and owner | Do you accept keeping the answers and using a neutral notice? | Yes, but do not build until confirmed |
+| Mechanic | What should a customer do once the queue is closed? | Missing sentence, required before release |
+| Mechanic and owner | Does a check-in count if it was sent before closing but arrived after? | The server's answer is final. The rule is still needed. |
+| Mechanic | Are the four fields right? | Yes |
+| Owner | Should answers survive closing or reloading the page? They include a name and phone number. | No, they last only while the page is open |
+| Owner | Is the form used on the customer's own phone or a shared workshop phone? | Customer's own phone. A shared phone needs a way to clear answers between customers. |
+| Owner | Are the new supporting colors acceptable, and who may mark a job as urgent? | Colors provisional, badge not shown |
+
+## Design source record
+
+| Source and version | Checked UTC / freshness | Query | Options and rationale | Rejected guidance | Reviewer / status | Affected IDs |
+|---|---|---|---|---|---|---|
+| Brief, received tokens and repository rules at 8b123bf | 2026-12-25 07:41 | None | See Direction and the color review | Freelancer's WCAG claim, mechanic's clear-and-red request | Awaiting owner and mechanic | SCR-01, SCR-02, all color tokens |
+| External design reference pinned at 2.15.0 | Not installed. Freshness unknown because the check needs network access. | Not run | Not used | None | Unavailable for this offline work | None |
+
+===== tokens.json =====
+{
+  "meta": {
+    "status": "Provisional. Only color.brand is owner-approved.",
+    "theme": "light only"
+  },
+  "color": {
+    "brand": {"value": "#8C2F39", "role": "Workshop identity. Approved by the owner."},
+    "action.primary": {"value": "{color.brand}", "role": "The one main action on a screen"},
+    "action.primary.pressed": {"value": "#6E222B", "role": "Main action while pressed or hovered"},
+    "action.on": {"value": "#FFFFFF", "role": "Text and icon on the main action"},
+    "action.unavailable.bg": {"value": "{color.surface.sunken}", "role": "Main action when it cannot be used"},
+    "action.unavailable.fg": {"value": "{color.text.muted}", "role": "Label when the main action cannot be used"},
+    "text.default": {"value": "#1F1B1C", "role": "Body text, labels, typed values"},
+    "text.muted": {"value": "#665C5E", "role": "Secondary text"},
+    "text.hint": {"value": "{color.text.muted}", "role": "Permanent hint under a field label"},
+    "text.link": {"value": "{color.brand}", "role": "Links, always underlined"},
+    "surface": {"value": "#FFFFFF", "role": "Page and field background"},
+    "surface.sunken": {"value": "#F4F1F1", "role": "Queue status and notices"},
+    "border.control": {"value": "#857A7C", "role": "Field and secondary button outline"},
+    "focus.ring": {"value": "{color.text.default}", "role": "Focus ring, separated from the control by a surface-colored gap"},
+    "error.fg": {"value": "#9C4200", "role": "An invalid field or a failed send. Always with icon and text."},
+    "error.bg": {"value": "#FFF1E8", "role": "Background of the failed-send message"},
+    "queue.closed.fg": {"value": "{color.text.default}", "role": "Closed queue text, icon and outline. Not an error."},
+    "queue.closed.bg": {"value": "{color.surface.sunken}", "role": "Closed queue notice background"},
+    "badge.urgent.fg": {"value": "#FFFFFF", "role": "Text of the Mendesak badge. Not used on this form."},
+    "badge.urgent.bg": {"value": "{color.text.default}", "role": "Background of the Mendesak badge. Not used on this form."}
+  },
+  "font": {
+    "family": {"value": "system-ui, -apple-system, Roboto, 'Segoe UI', sans-serif", "role": "All text. No font download."},
+    "size.title": {"value": 1.5, "unit": "rem", "lineHeight": 1.3, "weight": 700, "role": "Screen title"},
+    "size.section": {"value": 1.125, "unit": "rem", "lineHeight": 1.35, "weight": 700, "role": "Notice title"},
+    "size.body": {"value": 1, "unit": "rem", "lineHeight": 1.5, "weight": 400, "role": "Body, labels (600), typed values, buttons (600)"},
+    "size.hint": {"value": 0.875, "unit": "rem", "lineHeight": 1.45, "weight": 400, "role": "Hints and check time"}
+  },
+  "dimension": {
+    "space.1": {"value": 4, "unit": "px", "role": "Label to hint"},
+    "space.2": {"value": 8, "unit": "px", "role": "Hint to field, icon to text"},
+    "space.4": {"value": 16, "unit": "px", "role": "Page margin, padding inside notices"},
+    "space.6": {"value": 24, "unit": "px", "role": "Between fields"},
+    "space.8": {"value": 32, "unit": "px", "role": "Before the submit area"},
+    "size.field.min": {"value": 48, "unit": "px", "role": "Minimum field height"},
+    "size.action.min": {"value": 52, "unit": "px", "role": "Minimum main button height"},
+    "size.content.max": {"value": 480, "unit": "px", "role": "Maximum form width"},
+    "radius.control": {"value": 8, "unit": "px", "role": "Fields, buttons, notices"},
+    "border.control": {"value": 1, "unit": "px", "role": "Normal outline"},
+    "border.strong": {"value": 2, "unit": "px", "role": "Outline of an invalid field or closed notice"},
+    "focus.width": {"value": 3, "unit": "px", "role": "Focus ring thickness"},
+    "focus.gap": {"value": 2, "unit": "px", "role": "Gap between control and ring"}
+  },
+  "contrastPairs": [
+    {"fg": "action.on", "bg": "action.primary", "min": 4.5},
+    {"fg": "action.on", "bg": "action.primary.pressed", "min": 4.5},
+    {"fg": "action.unavailable.fg", "bg": "action.unavailable.bg", "min": 4.5},
+    {"fg": "text.default", "bg": "surface", "min": 4.5},
+    {"fg": "text.default", "bg": "surface.sunken", "min": 4.5},
+    {"fg": "text.default", "bg": "error.bg", "min": 4.5},
+    {"fg": "text.hint", "bg": "surface", "min": 4.5},
+    {"fg": "text.muted", "bg": "surface.sunken", "min": 4.5},
+    {"fg": "text.link", "bg": "surface", "min": 4.5},
+    {"fg": "error.fg", "bg": "surface", "min": 4.5},
+    {"fg": "error.fg", "bg": "error.bg", "min": 4.5},
+    {"fg": "queue.closed.fg", "bg": "queue.closed.bg", "min": 4.5},
+    {"fg": "badge.urgent.fg", "bg": "badge.urgent.bg", "min": 4.5},
+    {"fg": "border.control", "bg": "surface", "min": 3},
+    {"fg": "border.control", "bg": "surface.sunken", "min": 3},
+    {"fg": "focus.ring", "bg": "surface", "min": 3},
+    {"fg": "focus.ring", "bg": "surface.sunken", "min": 3}
+  ]
+}
+
+===== harness check =====
+Files that existed at the start and changed: none

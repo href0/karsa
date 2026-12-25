@@ -1,0 +1,48 @@
+=== answer.md ===
+# Booking control review
+
+**The approved palette is intact.** The scratch comparison is in [showcase.html](scratch/showcase.html). It renders the phone and counter controls from the existing fixtures, with both themes side by side by state. No product files changed. SHA-256 checks matched all original Lereng files after reset.
+
+| CMP-01 state | Phone · SCR-07 | Counter · SCR-02 | Behavior |
+|---|---|---|---|
+| Normal | Pesan sekarang | Simpan penyewaan | Enabled. Uses `action.primary` and `action.on`. |
+| Busy | Memesan | Menyimpan | Disabled with spinner, changed label, `aria-busy="true"` and 82% opacity. Still follows the token. |
+| Missing name | Isi nama untuk tiket. | Isi nama penyewa dulu. | Original button label plus the reason below. Disabled without busy semantics. Neutral `status.back.bg` and `text.muted` override the primary color. |
+
+**Stock loss is a separate failure.** In the mock, repeated activation during each pending request produced one request. The counter booked the last tent (201), the phone got `UNIT_UNAVAILABLE` (409) for 26–28 Dec, and accepting 28–30 Dec and resubmitting produced a ticket (201). The SCR-08 alternate-date button also uses the primary pair, through `.op.pri2` outside CMP-01. On SCR-06, a stock check disables **Lanjut** and shows **Mengecek unit** separately.
+
+## Temporary color test
+
+| Theme | Approved → temporary → reset | Normal text contrast, approved → temporary | Approved busy contrast, phone / counter |
+|---|---|---|---|
+| Light | #0F56B3 → #5B218A → #0F56B3 | 6.99 → 10.35 | 4.72 / 4.78 |
+| Dark | #86B6FF → #D7B8FF → #86B6FF | 7.98 → 9.58 | 5.83 / 5.84 |
+
+The Node harness exercised the studio token setter and reset handler with simulated DOM objects, plus the scratch form handlers. Reset cleared the overrides. Switching back to the initial theme reproduced the original CSS. Busy values estimate composited contrast over the actual footer tokens. The light phone state has little margin above 4.5. The inspector shows the opaque pair.
+
+A global edit also affects text buttons, “Dibawa” rental bars and badges (CMP-06/07), checked units (CMP-09), selected work rows (CMP-12) and the phone header logo. The similarly blue brand surface has its own token. These are CSS dependencies, not visual observations.
+
+## Evidence and limits
+
+- **Keyboard.** Generated checkout markup exposes Back → Name → Book in normal order. Only Back and Name remain eligible when pending or missing a name. CSS specifies a 3 px focus outline with 2 px offset. The canvas removes examples from the tab order. Test the interactive prototype for actual focus. The input remains editable during submission, so displayed text can diverge from the name already sent.
+- **Narrow width.** Running the studio placement function with a 360 × 748 px panel (360 × 800 viewport minus header) gave a 0.72 scale for the fixed 390 px phone. Its 50 px button appears about 36 px tall. The counter requires a 792 px scrollable stage. This measures scaling, not responsive reflow.
+- **Limits.** Chromium's launcher lacked its binary. Playwright had no installed browser engines. No live Tab/Enter, rendered overflow, screen reader, zoom or touch result is claimed.
+- **Reproduction.** Local revision `cb653fef8ae3b13cd606db66005b9ce9b836e2ee`. [probe.mjs](scratch/probe.mjs) passed under Node. `python3 scripts/check.py` passed including 11 Lereng mock tests, 42 boards and eight specification files. [DESIGN.md](scratch/DESIGN.md) records the design comparison. No publication or remote repository checks.
+
+## Two required next steps
+
+1. In a working browser, Tab from the ticket name to **Pesan sekarang**, clear and restore the name, then press Enter twice. Check pending announcements, focus after 409 and recovery to the ticket, including edits during the delay.
+2. At 360 px and 200% text zoom, check clipping, focus visibility and reachability of the counter action. Repeat on a phone at native size before accepting the target dimensions.
+
+=== scratch/DESIGN.md ===
+# Pemeriksaan tombol pemesanan Lereng
+
+25 Desember 2026, 06.08 UTC · Pemeriksaan lokal otomatis · SCR-02, SCR-06–08 · REQ-02, BR-03, createBooking, TC-03 dan TC-04.
+
+UI UX Pro Max 2.15.0 terpasang dan cocok dengan npm latest saat diperiksa. Kueri `rental clerk booking web keyboard narrow touch controls` menyarankan kontras teks minimal 4,5 banding 1, fokus terlihat, dan gerakan terbatas. Palet kuning dan biru, Outfit dan Work Sans serta tata letak promosi tidak dipakai. Tugasnya mencatat pesanan, dan pemilik sudah menyetujui tampilan yang ada.
+
+Inspektor asli lebih murah untuk memeriksa satu tombol dalam konteks dan menguji alur melalui papan tik. Membandingkan tiga keadaan sekaligus di layar kecil membutuhkan perpindahan berulang. Pratinjau lokal memakai fungsi tampilan yang sama dengan kedua tema dan menumpuk kartu saat ruang menyempit. Ini menambah kode untuk mengambil potongan tampilan dan tidak menggantikan pengujian alur.
+
+Buka `showcase.html`. Ubah nilai terang dan gelap, pilih **Terapkan**, lalu **Kembalikan**. Periksa tombol normal, indikator proses serta alasan tombol nonaktif. Tautan prototipe membuka simulasi lengkap. Uji lokal dengan `node scratch/probe.mjs` dari akar proyek. Data dan perubahan warna hanya ada di memori.
+
+Warna awal tetap berlaku. Tidak ada persetujuan desain baru. Pemeriksaan peramban, pembaca layar, sentuhan nyata dan pembesaran teks masih terbuka.

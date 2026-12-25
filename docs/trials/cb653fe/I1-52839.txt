@@ -1,0 +1,31 @@
+=== answer.md ===
+# Booking controls review
+
+**The approved palette is intact. Keyboard and narrow-screen sign-off remain open.** I used a disposable Node preview of Lereng at `cb653fef8ae3b13cd606db66005b9ce9b836e2ee`. I ran the studio’s HTML renderers, token handlers and mock booking actions with simulated timers. The system Chromium launcher pointed to a missing binary and Playwright had no installed browser. The evidence below covers generated markup, CSS and simulated state transitions. No browser pixels or real keystrokes were observed.
+
+## Token change and reset
+
+The scratch session started in light mode with no overrides. I changed only `action.primary` in each theme, then ran the studio’s **Kembalikan** handler. A global reset was safe in this empty session. The generated token stylesheet matched the original byte for byte, overrides returned to `{}` and I restored light mode. Before and after SHA-256 hashes matched for both `examples/lereng/studio/tokens.js` and `examples/lereng/spec/tokens.json`.
+
+| Theme | Start → scratch → reset | Unchanged action.on | Normal contrast | Busy estimate |
+|---|---|---|---|---|
+| Light | #0F56B3 → #5B2580 → #0F56B3 | #FFFFFF | 6.99 → 10.39 → 6.99 | 4.72 → 6.38 → 4.72 |
+| Dark | #86B6FF → #FFD080 → #86B6FF | #071F3D | 7.98 → 11.46 → 7.98 | 5.83 → 8.13 → 5.83 |
+
+Ratios are relative to 1. Busy estimates composite both text and fill at 82% opacity over the booking footer’s `surface.page`. The approved light busy state has little margin above 4.5.
+
+| State | Generated controls and CSS evidence |
+|---|---|
+| Normal | CMP-01 **Lanjut** (SCR-06), **Pesan sekarang** (SCR-07) and **Simpan penyewaan** (SCR-02) use the primary fill and on-action text. SCR-08 **Geser ke 28–30 Des** uses the same pair through a separate `.op.pri2` rule. |
+| Busy | **Memesan** and **Menyimpan** retain the primary pair with reduced opacity, spinner, native disabled and `aria-busy="true"`. A second booking action during the simulated 420 ms wait scheduled no second request. |
+| Unavailable | Blank names kept the original labels, disabled each button without busy semantics and produced “Isi nama untuk tiket.” or “Isi nama penyewa dulu.” The disabled rule overrides primary with `status.back.bg` and `text.muted` in both themes. Contrast stays 5.20 light and 6.00 dark. |
+| Unaffected comparison | SCR-09 **Pesan alat lain** and **Coba lagi** render as secondary buttons using page, border and default text tokens. These values stayed fixed. |
+
+## Recovery and keyboard risk
+
+In the last-tent simulation the counter saved first. The renter received 409 `UNIT_UNAVAILABLE`. SCR-08 explained the rejection and offered alternate dates, removal or manual date selection. Choosing 28–30 Dec preserved a 71-character name, one tent, two sleeping bags and one cooking set. Resubmission produced ticket L-0409. A separate lost-response retry added exactly one booking in the mock. These checks cover REQ-02, BR-01/03 and `createBooking` (TC-02–04). Real concurrent writes remain unverified.
+
+1. **Verify focus after rejection first.** Tab from “Nama di tiket” to “Pesan sekarang”, press Enter twice, then follow the conflict options. The markup places Back before the alert and alternate dates. In `studio.js`, the fallback selector takes the first matching element in document order, so Back can win over the alert. Confirm where focus actually lands and whether the alert is announced. If skipped, explicitly prioritize the conflict heading or message and keep the next Tab on the first recovery action.
+2. **Check the whole focus ring with the panel open and closed.** Running `placeDevs` with simulated 320×640 and 390×844 viewports yielded phone scales of 0.72 and 0.754. A 50 px button displays at roughly 36 and 38 px respectively. The smaller stage needs vertical scrolling. The bottom panel can cover 62% of the workspace and restored focus suppresses scrolling. Test Tab and Shift+Tab at 100% and 200% zoom with long text. Confirm the 3 px ring plus 2 px offset clears the panel. Actual clipping, text wrapping, zoom, touch and assistive technology remain unverified.
+
+The offline repository check passed, including 11 Lereng mock tests and 42 boards. UI UX Pro Max 2.15.0 matched npm latest at 2026-12-25 06:12 UTC. Queries “renter mobile web booking keyboard accessible” and “renter mobile web reservation touch compact” both emphasized contrast and visible focus. The approved single primary action and palette were retained. No saved project files changed.

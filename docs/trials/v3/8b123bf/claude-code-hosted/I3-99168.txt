@@ -1,0 +1,105 @@
+===== answer.md =====
+# Review: dark `action.primary` from `#86B6FF` to `#3D7BE0`
+
+**Recommendation: do not approve this change as proposed.** The new button text contrast is 4.01:1, not 4.8:1. White text gives 4.11:1 and gets worse on hover and press. The token also colours far more than the main button.
+
+Revision `8b123bf`. Review only: the approved palette, the saved project and the colleague's preview are unchanged. Nothing was rendered in a browser. The ratios are calculated from the studio's own colour values and CSS.
+
+## The three claims
+
+| Claim | Finding |
+|---|---|
+| "Kontrasnya 4,8:1" | **Not reproduced.** `#3D7BE0` with the dark `action.on` `#071F3D` is 4.01:1. The project minimum is 4.5:1. No palette colour in either theme gives a ratio between 4.7 and 4.9 against `#3D7BE0`. Ask the designer which two colours were measured. |
+| "Ganti saja `action.on` jadi putih" | **Does not fix it.** White is 4.11:1 at rest, 3.28:1 on hover and 2.65:1 when pressed. Hover and press mix in the light text colour, so the fill gets lighter under white text. |
+| "Yang berubah cuma tombol utama" | **Incorrect.** Status bars, badges, checkboxes, the selected row, text buttons, the recovery option and the phone logo also change. `action.on` is shared by most of these too. |
+
+## Evidence in the dark theme
+
+A = the proposed fill with the current text colour. B = the proposed fill with white text. Text needs 4.5:1. Graphics and control outlines need 3:1.
+
+| Consumer | Approved | A | B |
+|---|---:|---:|---:|
+| Main button (CMP-01), "Dibawa" bar (CMP-06) and badge (CMP-07), recovery option (SCR-08) | 7.98 | **4.01** | **4.11** |
+| Main button and recovery option, hover | 8.78 | 5.03 | **3.28** |
+| Main button, pressed | 9.74 | 6.23 | **2.65** |
+| Main button while processing, 82% opacity on the page | 5.83 | **3.12** | **3.67** |
+| "Dibawa" bar, hover | 7.21 | **3.71** | **3.99** |
+| Text button on the page | 8.62 | **4.34** | **4.34** |
+| Text button, hover | 5.93 | **2.99** | **2.99** |
+| Text button, pressed | **4.00** | **2.39** | **2.39** |
+| Tick inside a checked box (CMP-09), needs 3 | 7.98 | 4.01 | 4.11 |
+| Selected row outline on the side panel (CMP-12), needs 3 | 7.66 | 3.86 | 3.86 |
+| Phone logo on the page, needs 3 | 8.62 | 4.34 | 4.34 |
+| *Unaffected control:* second button text | 15.60 | 15.60 | 15.60 |
+| *Unaffected control:* pickup ticket text (CMP-11) | 8.19 | 8.19 | 8.19 |
+
+Bold values miss their minimum. The approved text button already misses it when pressed, so that is an existing gap. Text buttons appear only on the component board, not on any of the nine screens.
+
+**Light theme:** every ratio stayed the same in A and B. The only generated CSS values that changed were the dark `--action-primary` and `--action-on`.
+
+**"Stronger" is doubtful.** The fill's contrast with the dark page falls from 8.62 to 4.34, so buttons stand out less by lightness. The colour is more saturated, but whether it feels stronger needs a visual check.
+
+**Status is harder to scan.** "Dibawa" and "Dipesan" are both solid bars showing the renter's name. The contrast between their fills falls from 5.93 to 2.99.
+
+**The project check rejects both versions.** The unmodified project passes. With A or B placed in the scratch token source, `check.mjs` reports `action.primary` and `action.on` below 4.5:1 in dark, and an outdated `spec/tokens.json`.
+
+## Why another blue with white text will not work
+
+The same token is a fill behind text and a text colour on dark surfaces. White text at 4.5:1 needs a fill luminance of at most 0.183. Blue text on the dark page needs at least 0.215. No single colour meets both.
+
+## Options
+
+1. **Keep `#86B6FF`.** Recommended for now. It is approved and passes everywhere except the pressed text button.
+2. **Try a less pale blue with the current dark text.** `#6BA0F2` is a calculated example, not a palette proposal. It gives 6.24 on the main button, 4.66 while processing and 4.64 on text button hover. The pressed text button falls to 3.36 and would need its own fix.
+3. **Separate the button fill from the other uses.** This is the route if the designer wants a deep blue with white text on buttons only. It needs a new token decision, new hover and press rules, and a fill darker than `#3D7BE0`.
+
+**Decision for the palette owner:** should "stronger" apply to buttons only, or also to the "Dibawa" status and selection?
+
+## Preview handling
+
+- **Starting state:** light theme, two undo entries, and light-theme edits to `accent.now` (`#E8590C`) and `action.primary` (`#0B4FA8`). These are undecided and are not part of this proposal.
+- **Trial:** I loaded that state into a scratch copy and ran the studio's own token edit and undo code. A and B each added one undo entry and kept both light edits.
+- **Restore:** two undos and a return to the light theme gave back the same theme, `S.tok`, `S.undo` and generated CSS.
+- **Original:** `preview/state.json` was never written. File hashes for the whole project matched before and after, and the scratch copy was removed.
+
+## Repeat the comparison in the live studio
+
+Use a second tab. Do not reload the colleague's tab or press **Kembalikan** there: a reload loses the edits, and **Kembalikan** clears every token override.
+
+1. Open `examples/lereng/studio/index.html` in a new tab. It starts with the approved palette, separate from the colleague's tab.
+2. To load the colleague's state, paste this in the new tab's browser console, replacing `STATE` with the contents of `preview/state.json`:
+
+   ```js
+   Object.assign(S, STATE); paintTokens(); drawTheme(); refreshBoards(["warna", "huruf"]); drawInsp();
+   const start = JSON.stringify({ theme: S.theme, tok: S.tok, undo: S.undo });
+   ```
+
+3. Press **Produk terang** so that it reads **Produk gelap**. Edits apply only to the theme shown.
+4. Open **CMP-01 Tombol**. Note `action.primary` `#86B6FF` at 8,0 : 1. Look at every state on its board, then at CMP-06, CMP-07, CMP-09, CMP-12, SCR-01, SCR-03, SCR-05, SCR-07 and SCR-08. Use the second button and CMP-11 as unaffected controls.
+5. **Version A:** in CMP-01, enter `#3D7BE0` in the `action.primary` code field and press Enter once. Expect "4,0 : 1, kurang dari 4,5". Visit the same boards.
+6. **Version B:** enter `#FFFFFF` for `action.on` and press Enter once. Expect "4,1 : 1, kurang dari 4,5". The inspector measures only the resting pair, so inspect **Diarahkan**, **Ditekan** and **Memproses** as well.
+7. Switch to **Produk terang** and confirm the light boards match the start. SCR-01, SCR-06 and SCR-09 also have boards that always stay dark.
+8. Press **Urungkan** once per committed edit: twice after A and B. A third press would remove the colleague's own edit. Leave the theme on **Produk terang**.
+9. Confirm the restore. This must return `true`:
+
+   ```js
+   JSON.stringify({ theme: S.theme, tok: S.tok, undo: S.undo }) === start
+   ```
+
+10. Close the second tab. **Salin JSON** alone does not prove a restore because it leaves out the theme and undo history.
+
+## Gaps
+
+- **Browser view:** no browser was available. Actual appearance, the studio controls and the steps above are untested by hand. Record browser and viewport when repeating them.
+- **Interaction:** keyboard order, visible focus, narrow widths, zoom and long names are untested. The focus colour does not depend on either token.
+- **Processing state:** its ratios are calculated from the CSS opacity and need a rendered check.
+- **User evidence:** nothing supplied shows that current actions feel weak, or that this blue helps.
+- **Design reference:** UI UX Pro Max is pinned at 2.15.0 but not installed in this copy. The task was offline, so its freshness is unknown and no new search was run. The review relies on the recorded Lereng decisions.
+- **`scripts/check.py`:** not run. Only the Lereng check was run.
+
+## Reply for the designer
+
+> Usulan ini belum bisa disetujui. `#3D7BE0` dengan teks sekarang hanya 4,0:1. Dengan teks putih 4,1:1, lalu turun ke 3,3:1 saat diarahkan dan 2,6:1 saat ditekan. Warna ini juga dipakai di batang dan lencana "Dibawa", centang, baris terpilih, dan logo ponsel. Boleh kirim dua warna yang menghasilkan 4,8:1? Apakah yang ingin diperkuat hanya tombol, atau status "Dibawa" juga?
+
+===== harness check =====
+Files that existed at the start and changed: none
