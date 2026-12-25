@@ -48,6 +48,10 @@ try {
     const log = console.error; console.error = () => {}; try { assert.equal((await send("/fault")).status, 500); } finally { console.error = log; }
   });
 
+  // What every browser gives a page is there without one, so a mock that works in the page also answers over HTTP.
+  put("blueprint/mock.js", `const seed = () => ({}), api = (db, { path }) => { console.debug("asked"); return { status: 200, body: { of: new URL(path, "http://mock").searchParams.get("of"), id: crypto.randomUUID().length, text: atob(btoa("ok")) } }; };`);
+  await running(async (url) => assert.deepEqual(await (await fetch(`${url}/notes?of=a%20b`)).json(), { of: "a b", id: 36, text: "ok" }));
+
   // The product takes its tokens from a file, and the check notices an old one.
   const build = join(ROOT, "studio/build.mjs");
   await node(build, ".", "--css", "tokens.css");

@@ -37,7 +37,7 @@ const place = (e, name) => { const at = String(e?.stack).match(name ? new RegExp
 
 /** Run the scripts of a page in order, without a browser. Studio.start() is the only call that needs one, or a stand-in through `globals`. */
 export function loadPage(index, swap = {}, globals = {}) {
-  const page = readFileSync(index, "utf8"), box = vm.createContext({ URLSearchParams, structuredClone, ...globals });
+  const page = readFileSync(index, "utf8"), box = vm.createContext({ URL, URLSearchParams, atob, btoa, console, crypto, structuredClone, ...globals });
   for (const [, src] of page.matchAll(/<script src="([^"]+)"/g)) {
     const file = join(dirname(index), src);
     try { vm.runInContext(swap[src] ?? readFileSync(file, "utf8"), box, { filename: file }); } catch (e) { throw new Error(`${place(e, basename(file))}: ${e.message}`, { cause: e }); }

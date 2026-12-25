@@ -28,7 +28,9 @@ One feature needs about a quarter of the text in this folder. Read [the review r
 | 6. Tests and links | [testing](../../skills/karsa-testing/SKILL.md) | `TESTS.md`, `TRACEABILITY.md` |
 | 7. Work packages | [planning](../../skills/karsa-planning/SKILL.md), [handoff](../../skills/karsa-handoff/SKILL.md) | `HANDOFF.md` |
 
-Delete what does not apply, by [the list of what can be left out](../../templates/README.md#what-can-be-left-out). Open a guide in `docs/` only when a skill sends you there for something that you are doing.
+Delete what does not apply, by [the list of what can be left out](../../templates/README.md#what-can-be-left-out). Open a guide in `docs/` only when a skill sends you there for something that you are doing. Before changing a rule, list what it touches and keep its ID.
+
+To split the work, follow [parallel delivery](../../docs/WORKFLOW.md). Someone who receives one lane starts at its section in `spec/HANDOFF.md`.
 
 ### Without skill discovery
 
@@ -36,9 +38,10 @@ Any agent that can read files, and you yourself, can follow the same steps. Ask 
 
 ## Commands
 
-Run them from the project folder. Node 20 or later is needed. The checks need the packages of the second line.
+Run them from the project folder. Node 20 or later is needed. The first command runs the others that only read and says what it did not run. The contract and the links need the packages of the third line.
 
 ```sh
+node cli/main.mjs check .                                  # setup, prompts, canvas, links, contract, handoff
 node studio/build.mjs .                                    # fill the canvas after a change in spec/
 npm ci --prefix tools/contract --ignore-scripts --no-bin-links   # once per clone
 node tools/trace/trace.mjs check spec                      # links between IDs

@@ -10,6 +10,30 @@ Open [index.html](index.html) from disk or start the local server in the [quicks
 | [Clinic booking](clinic-booking/README.md) | Health care | Specification | Let two people ask for the last seat and book the nearest alternative |
 | [Raka POS](raka-pos/README.md) | Shop | Tested service | Dispatch a credit order and collect payment |
 
+## What they look like
+
+The pictures were taken on 25 December 2026 in hosted Chromium, 1440 × 900 px, from commit [`6697a3a`](https://github.com/href0/karsa/tree/6697a3a1154bf84a83addf150a0ffdd5be5cd5fb/examples). They are smaller here, and the Raka and clinic pictures are cropped. They do not change when an example does.
+
+**[Lereng](lereng/README.md).** The renter is about to order the last tent while the counter prepares it for someone else.
+
+![Lereng prototype with an order on the renter's phone, the rental board of the counter beside it and the steps of the scenario on the right](lereng/prototype.jpg)
+
+**[Team expenses](expenses/README.md).** The manager Lia sees two claims to decide. Lia's own claim stands apart, for another manager.
+
+![Team expenses prototype with a claimant's phone that lists three claims and a manager's phone with two claims to decide](expenses/preview.jpg)
+
+**[Rantang](rantang/README.md).** Dewi has chosen soto and can change it until 10:00.
+
+![Rantang prototype with one phone that offers three meals, soto ayam chosen, and the scenario on the right](rantang/preview.jpg)
+
+**[Clinic booking](clinic-booking/README.md).** Ayu got the last seat at 09:30. Bima reads that nothing was booked and gets the nearest open times.
+
+![Clinic booking page with a green confirmation for Ayu, a refusal with three other times for Bima and the bookings at the front desk](clinic-booking/preview.jpg)
+
+**[Raka POS](raka-pos/README.md).** The cashier's catalogue with a filled cart.
+
+![Raka POS cashier screen in the dark theme with six products and a cart of three products for Rp164.500](raka-pos/preview.jpg)
+
 ## Levels
 
 | Level | Meaning |

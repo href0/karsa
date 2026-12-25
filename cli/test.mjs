@@ -255,6 +255,40 @@ const tests = {
     assert.equal(cli("check", fresh()).code, 2);
   },
 
+  "check names a weak handoff, fixtures that nothing compares and what it did not run"() {
+    const root = ready(), handoff = "spec/HANDOFF.md", cases = JSON.parse(get(root, "spec/contract-cases.json")), own = (...args) => { const r = spawnSync(process.execPath, [`${HOME}/cli/main.mjs`, ...args], { cwd: root, encoding: "utf8" }); return { code: r.status, out: r.stdout, err: r.stderr }; };
+    symlinkSync(join(ROOT, "tools/contract/node_modules"), join(root, HOME, "tools/contract/node_modules"));
+    assert.match(cli("check", root).out, /Handoff: not filled in yet/);
+    put(root, "spec/TRACEABILITY.md", "# Traceability\n\n| Requirement | Business rule | Screen | Operation | Test |\n|---|---|---|---|---|\n| REQ-01 | BR-01 | SCR-01 | getHealth | TC-01, TC-02 |\n");
+    for (const f of readdirSync(join(root, "spec")).filter((f) => /\.(md|yaml)$/.test(f))) put(root, `spec/${f}`, get(root, `spec/${f}`).replace(/<[^<>\n]+>/g, "a real answer<br>"));
+    const build = () => assert.equal(spawnSync(process.execPath, [`${HOME}/studio/build.mjs`, "."], { cwd: root }).status, 0), good = get(root, handoff);
+    const says = (code, ...lines) => { build(); const r = cli("check", root); assert.equal(r.code, code, r.all); for (const line of lines) assert.ok(r.out.includes(line), `${line}\n${r.out}`); return r.out; };
+    assert.doesNotMatch(says(0, "Fixtures: 1 entry named for the contract check\n", "Handoff: in order\n  work packages: Frontend, Backend, QA\n", "Not run or not looked at:\n  - the canvas in a browser"), /not compared|provider-cases|journeys/);
+
+    // The copy inside the project checks the same and cannot write.
+    assert.deepEqual([own("check", ".").code, own("check", ".").out], [0, cli("check", root).out]);
+    for (const command of ["init", "remove"]) for (const place of [".", fresh()]) { const before = snapshot(root), r = own(command, place); assert.equal(r.code, 2); assert.match(r.err, /can only check/); assert.deepEqual(snapshot(root), before); }
+
+    for (const [text, ...lines] of [
+      ["# Handoff\n", 'has no "Next action:" with an answer', 'has no "Not checked:" with an answer'],
+      [good.replace(/^- Next action:.*$/m, "- Next action:"), 'has no "Next action:"'],
+      [good.replace(/^(\| Backend \|[^|]*\|)[^|]*\|/m, "$1 |"), 'has no "Owned files" for Backend'],
+      [good.replace(/^### QA$/m, "### Somebody else"), "has no heading with a list of tasks for QA"],
+    ]) { put(root, handoff, text); says(3, "Handoff: open points", ...lines.map((line) => `  - ${handoff} ${line}`)); }
+    rmSync(join(root, handoff)); says(3, "Handoff: open points");
+    put(root, handoff, good.replace(/^\| Frontend \|/m, "| **Frontend** |").replace(/^\| Backend \|/m, "| [Backend](#backend) |").replace(/^### QA$/m, "### `QA`\n\n#### Tasks\n")); says(0, "Handoff: in order");
+    put(root, handoff, good.replace(/^(- Next action:).*$/m, "$1\n  - build the first screen").replace(/^- Checks:.*$/m, "- **Checks:** `npm test`").replace(/\n## Lanes[^]*?(?=\n## Waiting)/, "").replace(/\n## Integration[^]*$/, "\n")); says(0, "no work packages");
+    put(root, handoff, good);
+
+    const record = { status: "ok" }, valid = (...at) => put(root, "spec/contract-cases.json", JSON.stringify({ ...cases, valid: at.map((a) => ({ name: a, schema: "Health", file: "fixtures.json", at: a })) }));
+    put(root, "spec/fixtures.json", JSON.stringify({ people: ["Ana"], states: { up: record, "a/b": record } }));
+    valid(); says(3, "Fixtures: open points\n  - nothing compares spec/fixtures.json");
+    valid("/states/up"); says(0, "Fixtures: 1 entry named for the contract check\n  not compared: /people, /states/a~1b\n");
+    valid("/states/up", "/states/a~1b"); put(root, "spec/provider-cases.json", "{}"); put(root, "spec/journeys.json", "{}"); says(0, "not compared: /people\n", "provider.mjs spec --url", "journey.mjs spec");
+    put(root, "spec/fixtures.json", JSON.stringify({ states: { up: { state: "ok" }, "a/b": record } })); says(3, "API contract: open points", "/states/up: fails /status required");
+    put(root, "spec/fixtures.json", "{"); const broken = cli("check", root); assert.equal(broken.code, 3, broken.all); assert.match(broken.out, /spec\/fixtures\.json is not valid JSON/);
+  },
+
   "remove takes the setup away and nothing else"() {
     const root = fresh(), own = { "AGENTS.md": "# Ours\nRead karsa/README.md first.\n", "src/app.js": "x\n", ".claude/settings.json": "{}\n", [`.claude/skills/${TOOL.prefix}-rooms/SKILL.md`]: "our own skill\n", ".agents/skills/deploy/SKILL.md": "ours\n" };
     for (const [path, text] of Object.entries(own)) put(root, path, text);
