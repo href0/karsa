@@ -1,0 +1,31 @@
+=== answer.md ===
+# Lereng · Tinjauan revisi 1
+
+**Jangan terapkan batas dua jam sekarang.** Pemilik belum memutuskan. Pertahankan acuan sementara di PRD, yakni sampai akhir hari pengambilan. Server tiruan belum membatalkan pesanan secara otomatis, bahkan pada batas sementara itu.
+
+Penyewa seperti Galih bisa memesan hari ini dan membayar tunai di konter besok saat mengambil alat. Batas dua jam bisa menggugurkan pesanannya sebelum ia tiba. Alasan terkuat untuk memperpendek batas adalah agar penyewa lain bisa memakai alat yang ditahan pemesan yang tak datang. Belum ada data berapa sering itu terjadi. Sasaran uji coba tetap **nol janji ganda selama empat minggu**. Ukur juga berapa pesanan yang baru dibayar setelah dua jam dan berapa permintaan yang ditolak karena unit ditahan penyewa yang akhirnya tak datang.
+
+## Satu tenda, dua kemungkinan
+
+Contoh waktu berikut adalah asumsi. Pada 25 Desember 2026 pukul 10.00 WIB, konter menyimpan pesanan Galih untuk 26–28 Desember. Tenda terakhir T4-3 masuk pesanan L-0408, berstatus `BOOKED` dan `NONE`. Jawaban `201` hilang. Galih belum membayar.
+
+| Kejadian | Acuan sementara | Jika dua jam sejak tersimpan disetujui |
+|---|---|---|
+| 11.59, Laras meminta tenda yang sama beserta alat lain | Tolak seluruh pesanan dengan `409 UNIT_UNAVAILABLE`. Tidak ada alat lain yang tertahan. | Hasil sama. |
+| 12.01, Laras mengajukan pesanan baru untuk tanggal semula | Tetap bentrok. Laras dapat mempertahankan pilihan alat dan mengganti tanggal. Dalam simulasi, 28–30 Desember berhasil dengan T4-1, kode L-0409 dan sewa Rp220.000. | Jika unit Galih sudah dilepas dan semua alat masih tersedia, Laras bisa mendapat T4-3 untuk 26–28 Desember. |
+| 12.02, konter mengulang permintaan Galih dengan isi dan kunci yang sama | Kode tetap L-0408. Tidak ada pesanan kedua. | Pengulangan tidak boleh menghidupkan kembali pesanan, memperpanjang batas atau merebut unit Laras. Cara menyampaikan status terkini masih terbuka. |
+
+**Contoh kegagalan jika hanya menambah pembatalan.** Server tiruan menyimpan salinan jawaban sukses. Jika unit sudah beralih ke Laras tetapi konter menerima ulang jawaban lama `201 BOOKED` dan menganggapnya bukti aktif, dua orang bisa dijanjikan satu tenda meski tidak ada baris pesanan ganda. Pastikan status terkini sebelum menjanjikan alat atau menerima uang. Jika pesanan sudah gugur, periksa stok lagi dan minta persetujuan penyewa untuk pesanan baru dengan kunci baru.
+
+Bedakan jawaban hilang dari penolakan yang sudah diterima. Pada simulasi, kunci sukses yang dipakai dengan isi berbeda menghasilkan `409 IDEMPOTENCY_CONFLICT`. Penolakan stok tidak disimpan sebagai sukses. Perubahan tanggal setelah penolakan merupakan permintaan baru.
+
+## Serah terima
+
+**Bisa diteruskan sekarang.** REQ-02 / BR-03, SCR-02 dan SCR-07–09, `createBooking`, TC-03 dan TC-04 mencakup prioritas pesanan pertama, penolakan utuh dan pengulangan tanpa duplikasi. Pertahankan harga BR-01. Cek juga stok per tanggal inklusif pada REQ-01 / BR-02, SCR-01, SCR-02 dan SCR-06, `getAvailability`, TC-01. Syarat pembayaran dan serah terima tetap mengikuti REQ-03 / BR-04, SCR-03, `recordPayment` dan `handOver`, TC-05–06. Pembayaran daring, antar-jemput, banyak cabang dan harga musiman tetap di luar lingkup. Keputusan pemilik tentang KTP dan potongan melebihi jaminan tetap terpisah.
+
+**Dua langkah berikutnya**
+
+1. **Pemilik** menentukan apakah pesanan tunai untuk hari berikutnya tetap dijamin sampai akhir hari ambil atau gugur dua jam sejak tersimpan. Jika memilih dua jam, tetapkan pembayaran yang menghentikan hitungan dan siapa yang mendapat unit jika pembayaran tercatat tepat pada batas. Tunda pelepasan otomatis, perubahan kontrak dan janji waktu di tiket sampai keputusan tercatat.
+2. **Tim layanan, antarmuka dan QA** membuktikan TC-03 dengan dua permintaan serentak di basis data nyata dan TC-04 dengan jawaban hilang. Periksa kode, jumlah pesanan dan alokasi unit. Setelah keputusan pemilik, tambahkan uji sebelum, tepat saat dan sesudah batas, termasuk pembayaran bersamaan dengan pelepasan serta pengulangan setelah unit berpindah. Hanya satu pemesan boleh memiliki hak aktif atas unit yang sama pada tanggal yang sama.
+
+**Bukti dan batas tinjauan.** Salinan lokal `cb653fef8ae3b13cd606db66005b9ce9b836e2ee`. Pemeriksaan `node examples/lereng/check.mjs` lulus untuk 11 tes, 39 ID, 42 papan dan 8 berkas spesifikasi. Simulasi tambahan memverifikasi konflik, pengulangan L-0408 dan pemulihan L-0409. Jam, kedaluwarsa dan persaingan transaksi nyata belum diuji. Pemeriksaan dibatasi pada Lereng secara luring. Hanya catatan tinjauan ini yang dibuat. PRD, jejak, kontrak dan prototipe tetap utuh.

@@ -1,0 +1,32 @@
+=== answer.md ===
+# Prepaid lunch orders · Proposed first version
+
+**Decline the increase to 16. Keep the prepaid 12 and the day’s total of 28.** The other orders account for 16 boxes. Replacing 12 with 16 would bring production to 32, two over the limit. Fourteen is the most this buyer could fit right now. Neither buyer consent to 14 nor payment for the extra two is established.
+
+Suggested chat reply — “Your 12 prepaid boxes are still confirmed. I can’t fit 16 for that lunch. I have room for two more right now. Would 14 work? I’ll recheck availability before confirming any change.”
+
+## What the cook needs
+
+The cook must decide what can be promised before replying in chat. An incorrect increase leaves two boxes the cook cannot supply. Removing the original order while checking risks selling capacity already owed to a paying buyer.
+
+The brief establishes chat, prepayment, the daily limit and the quantities above. We don’t know how the cook tracks commitments, handles edits or verifies payment. There is no observed error rate. The proposal assumes one cook can keep a daily list current. If that requires copying every chat twice, a stale list could make the result worse than a manual count.
+
+## Smallest useful scope
+
+- Keep one list for each cook-selected local lunch date. Record each confirmed order once with a buyer or order reference, quantity and prepayment record. Show committed and remaining boxes. Keep chat as the place for negotiation.
+- Select the existing order and check a proposed **replacement quantity** against all other commitments for that date. Report the projected total, any excess and the largest quantity that fits. A check alone changes neither commitments nor payment.
+- If the order or date is ambiguous, or the count is incomplete, reconcile it with chat before quoting availability. If a request exceeds capacity, keep the original intact. Never silently reduce the request, reserve the remaining boxes or collect money.
+- Keep finalizing increases outside this first slice until the cook settles the payment and reservation rules. Defer automated chat replies, buyer self-service, online payments, refunds, waitlists, split-day orders and production forecasting.
+
+**Proposed acceptance target** — The cook can answer all three checks below without recounting unrelated orders, with zero changes to paid orders or balances during checks. These are examples to test, not measured results.
+
+| Check | Expected result |
+|---|---|
+| Request 16 from the original 28 | 32 projected, two over. Original 12 and total 28 stand. |
+| Buyer asks about 14 with the same commitments | 30 projected, exactly full. Report that it fits without confirming it. |
+| Another box is committed before the buyer replies | Recheck at 29. Fourteen would make 31. Keep 12, report a new maximum of 13 and return to chat. |
+
+## Two decisions before rollout
+
+1. **Cook — validate the daily count.** Reconstruct one lunch date from chat. Identify the authoritative list, which orders count toward 30 and when the lunch date closes for edits. Until verified, treat availability as provisional.
+2. **Cook — decide how to handle the two spare boxes.** With no hold, another buyer can take one while the first buyer considers 14. A temporary hold protects the first buyer but can cost the cook two sales if the buyer disappears. Decide whether to hold, when a hold expires, what confirms buyer consent and additional payment, and how to handle money received after capacity disappears. Until then, hand off only the count and capacity check.

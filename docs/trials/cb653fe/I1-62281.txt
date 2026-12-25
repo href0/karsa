@@ -1,0 +1,49 @@
+=== answer.md ===
+**The approved palette is intact.** I built a local comparison in [preview/showcase.html](preview/showcase.html) using the existing booking components and fixtures. Both theme changes ran in memory. Undo restored just the dark edit. After reapplying it, reset cleared both overrides. Returning to the starting theme reproduced the original generated CSS byte for byte. SHA-256 checks for the source and exported token files matched before and after.
+
+| Theme | Approved → trial → reset | Normal contrast | Busy contrast, phone / counter | Unavailable |
+|---|---|---|---|---|
+| Light | #0F56B3 → #6133A0 → #0F56B3 | 6.99∶1 | 4.72 / 4.78∶1 | 5.20∶1 |
+| Dark | #86B6FF → #D9B5FF → #86B6FF | 7.98∶1 | 5.83 / 5.84∶1 | 6.00∶1 |
+
+These are calculations from the approved tokens. Busy estimates account for 82% opacity against each screen’s background.
+
+- **SCR-07 and SCR-02** use enabled primary buttons “Pesan sekarang” and “Simpan penyewaan”. Pending requests retain the token, add a spinner, change the label to “Memesan” or “Menyimpan” and set disabled plus aria-busy. A missing name disables the button, preserves its original label and shows a reason. Neutral disabled colors ignore the edit.
+- **SCR-06** disables “Lanjut” for empty selections. Its stock-check fixture also disables it, with “Mengecek unit” in the list. The mock checks stock synchronously, so that pending state was injected. Sold-out rows omit the quantity control. **SCR-08** uses the token for the alternate date. A simulated last-tent conflict returned 201 at the counter, 409 on the phone, then 201 for 28–30 December.
+- **Shared impact** extends to the “Dibawa” bar and badge, checked units and the selected work-row outline (CMP-06/07/09/12). These dependencies come from the CSS. The brand header has a separate token despite sharing the initial light blue.
+
+**The main defect is editable information during submission.** Two immediate mock submissions produced one request. A name edit during that request changed the form state while the confirmed booking retained the original name.
+
+**Evidence limits.** Chromium could not launch and no Playwright browser was installed. Node exercised the actual handlers with simulated DOM inputs. A synthetic Escape closed the counter draft. Markup uses native disabled controls and CSS specifies a 3 px focus ring. Canvas samples are removed from Tab order. Real Tab, Enter, Space, focus return, screen readers and visual clipping remain unverified. With simulated 320, 360 and 390 × 700 px play areas, the studio placement function scaled the phone to 72%, reducing a 50 px button to 36 px. The counter stage required 792 px and internal scrolling. These are layout calculations, not browser measurements.
+
+**Two next steps**
+
+1. Lock the submitted name until the response arrives. Preserve it for retry and test edits during a delayed response.
+2. Run the browser checks at 320–390 px and keyboard-test the conflict recovery in Prototipe. Verify the focus destination, readable labels and usable button sizes at 200% zoom.
+
+Local only at cb653fef8ae3b13cd606db66005b9ce9b836e2ee. Live repository state was outside scope. The repository checks passed, including all 11 booking tests. [Scratch tests](preview/check.mjs) passed with [recorded output](preview/results.log). [Browser follow-up](preview/check.py) remains unverified. [Review notes](preview/DESIGN.md) record both design searches and UI UX Pro Max 2.15.0, matched to npm latest on 25 December 2026 at 06:17 UTC. All additions are confined to this answer and preview/.
+
+=== preview/DESIGN.md ===
+# Lereng · Uji pemesanan sementara
+
+Buka [showcase.html](showcase.html) dari disk. Pilih tema, isi kode warna, lalu tekan Terapkan. Pulihkan kedua tema menghapus dua perubahan sekaligus dan memilih tema terang. Contoh memakai komponen dan data tiruan yang sama dengan studio. Contoh tidak mengirim pesanan. Untuk menjalankan alur, pilih Buka studio, Prototipe, lalu Rebutan tenda terakhir.
+
+## Keputusan dan cakupan
+
+REQ-02, BR-01 dan BR-03 terhubung ke createBooking dan TC-02 sampai TC-04. SCR-06 menyiapkan pilihan sebelum permintaan dibuat. SCR-02 dan SCR-07 mengirim pesanan. SCR-08 menawarkan tanggal baru bila unit sudah diambil. SCR-09 menunjukkan tiket. Pertahankan Barlow, sudut tombol 8 px, tinggi tombol utama 50 px, dan satu aksi utama per layar. Perubahan warna hanya di memori. Komponen tambahan menunjukkan dampak pada batang, lencana, centang, dan garis pilihan. Baris alat habis menjadi pembanding.
+
+| Tema | action.primary | action.on | Normal | Memproses di ponsel / konter | Nonaktif |
+|---|---|---|---|---|---|
+| Terang | #0F56B3 | #FFFFFF | 6,99 | 4,72 / 4,78 | 5,20 |
+| Gelap | #86B6FF | #071F3D | 7,98 | 5,83 / 5,84 | 6,00 |
+
+Rasio terhadap 1 dihitung dari token. Perkiraan memproses mencampur teks dan latar pada opasitas 82% dengan surface.page atau surface.sunken. Nonaktif memakai text.muted pada status.back.bg. Nilai aktual pada layar belum diukur.
+
+## Sumber dan tinjauan sementara
+
+UI UX Pro Max 2.15.0 sesuai npm latest pada 25 Desember 2026 pukul 06.17 UTC. Dua pencarian dilakukan untuk Lereng.
+
+- “renter mobile web booking keyboard compact checkout” menyarankan proses bertahap. Urutan ini memudahkan fokus pada satu keputusan dan menggunakan alur yang sudah ada. Beberapa aksi utama sekaligus akan mengaburkan langkah akhir.
+- “renter mobile web booking touch large actions” menyarankan teks besar dan fokus jelas. Tombol lebar tetap terbaca tetapi membutuhkan ruang vertikal lebih banyak. Pakai komponen yang ada dan susun contoh ke bawah pada layar kecil. Hindari mengganti palet atau menambah elemen promosi yang memerlukan peninjauan baru.
+
+Peninjau otomatis. Keputusan pemilik tetap berlaku. Hasil [uji logika](results.log) belum mencakup peramban. Uji lanjutan perlu memeriksa Tab, Shift+Tab, Enter, Spasi, pemulihan fokus setelah bentrok, lebar 320–390 px, pembesaran teks dan pembaca layar.

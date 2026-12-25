@@ -1,0 +1,37 @@
+=== answer.md ===
+# Lunch orders · Proposed first version
+
+**Keep the prepaid order at 12.** The other buyers have 16 boxes committed. Replacing 12 with 16 would bring the day to 28 − 12 + 16 = 32, two over the cap. Leave the daily total at 28 and the original payment untouched. The largest order that fits right now is 14. The request for 16 does not establish agreement to 14 or confirm extra payment.
+
+Suggested chat reply for the cook
+
+> Your 12 prepaid boxes are confirmed. I can’t fit 16 today. There’s room for two more right now. Would 14 work? I’ll recheck availability before confirming any change.
+
+## Outcome and evidence
+
+The cook needs to know what they can promise when a buyer messages about an existing order. An incorrect promise can leave another prepaid buyer short. The brief establishes chat, prepayment, the daily cap and the sample counts. How the cook tracks orders and handles changes today is unknown. There is no observed error rate or research baseline.
+
+**Proposed acceptance check** — Using the same daily records, the cook can identify 14 as the maximum, reject 16 and verify that the original quantity, payment and daily total are unchanged. Repeating the check must produce the same result if commitments stay the same.
+
+## Smallest useful scope
+
+- Let the cook maintain one list of confirmed orders per production date, with a reference back to the chat, committed quantity and payment reference. Derive the daily total and remaining capacity from those entries. Check new commitments against 30 too.
+- For an existing order, compare the requested replacement quantity with the current commitment. Report the projected total, any shortfall and the largest quantity that fits. Checking a request never changes an order or reserves boxes.
+- Keep communication and payment verification manual. A check for 14 yields 30 of 30. If one more box is committed before the buyer replies, rechecking gives 29 − 12 + 14 = 31. Keep 12, report a new maximum of 13 and return to chat. Never silently substitute a smaller order.
+
+**Main risk** — A manual list is only reliable if the cook records every commitment once. If a chat order is missing or duplicated, reconcile the list before quoting availability. Test that workload before investing in chat automation.
+
+**Can wait** — Buyer self-service, automatic messages, payment collection, refunds, waitlists, split dates and production forecasting. Keep decreases and cancellations outside this first increase check.
+
+## Decisions for the cook before confirming increases
+
+| Open choice | Consequence for this order |
+|---|---|
+| Offer a smaller quantity or decline the request outright? | Offering 14 may save the sale but costs another exchange and requires explicit agreement. Declining keeps 12 with no follow-up. The suggested reply assumes the cook wants to negotiate. |
+| Hold capacity during payment or leave it available? | Holding two boxes protects this buyer but can block another sale. The cook must set an expiry and release rule. Without a hold, availability can disappear during payment. |
+| When does the increase count as confirmed, and how is extra payment handled? | Define the price difference, evidence of payment and remedy if funds arrive after capacity disappears. The original payment covers 12. Keep confirmation and payment changes pending until this is settled. |
+
+## Two immediate steps
+
+1. Reconcile one production day against chat and prepaid orders. Walk through 16, 14 and the intervening sale with the cook. Record any wrong totals or promises.
+2. Have the cook decide the three policies above before enabling changes to prepaid orders. The daily list and capacity check can be evaluated independently.

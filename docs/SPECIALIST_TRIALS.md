@@ -1,10 +1,10 @@
 # Specialist evaluation protocol
 
-Tracking [#31](https://github.com/href0/karsa/issues/31). Status: fixtures prepared. No paired model runs or evidence of improvement yet.
+Tracking [#31](https://github.com/href0/karsa/issues/31). See the [manual comparisons at cb653fe](trials/cb653fe/README.md) for paired outputs, blind scores and limitations. Native client trials remain open.
 
 ## Setup
 
-Use a disposable clean copy of the same commit for every run. Use identical permissions, reference versions, tool access, model, reasoning effort and time limit. Record the client and model versions. Use a fresh session without chat history. Give the runner only the case input and the selected entry point. Keep the scoring key out of the prompt. Use synthetic data only.
+Use a disposable clean copy of the same commit for every run. Use identical permissions, reference versions, tool access, model, reasoning effort and time limit. Record the client and model versions. Use a fresh session without chat history. Give the runner only the case input and the selected entry point. Keep the scoring key out of the prompt. Exclude the protocol, prior results in docs/trials and links to the key from both runner copies. Keep the reviewer separate from run assignments and issue history. Use synthetic data only.
 
 | Case | Functional baseline | Specialist |
 |---|---|---|
@@ -38,6 +38,6 @@ Blind the reviewer to which role produced each artifact. Score each sentence in 
 
 | Commit / client / model | Case / pair / order | Artifact path | Pass / fail / unverified | Critical errors | Questions | Duration / tokens | Reviewer notes |
 |---|---|---|---|---|---|---|---|
-| Pending | — | — | — | — | — | — | — |
+| cb653fe / manual / inherited | O1–I2, both orders | [Run records](trials/cb653fe/README.md) | Per run | Per run | Per run | Unknown | See records |
 
 Use unknown for unavailable cost data. Keep a role only if it shows repeatable gains across both domains without a critical error and the measured overhead is justified. Revise mixed results. Drop a role that consistently adds cost without benefit. Incomplete observations leave the decision pending. Attach the anonymized evidence and decision to #31.

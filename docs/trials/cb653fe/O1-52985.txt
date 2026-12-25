@@ -1,0 +1,29 @@
+=== answer.md ===
+# Lereng · Tinjauan pesanan tanpa pembayaran
+
+**Jangan terapkan batas dua jam dulu.** Pemilik belum memutuskan. Pertahankan acuan sementara di PRD revisi 1 sampai akhir hari ambil. Pembayaran tunai dicatat di konter dan pembayaran daring di luar lingkup. Batas dua jam bisa menghapus pesanan penyewa yang mengikuti petunjuk untuk membawa uang saat mengambil alat.
+
+Alasan terkuat untuk memperpendek waktu tunggu adalah agar konter bisa menyewakan kembali alat yang ditahan penyewa yang tidak datang. Belum ada data berapa kali itu terjadi atau berapa penyewa yang bisa membayar dalam dua jam. Ukuran keberhasilan tetap **nol janji ganda selama empat minggu uji coba**.
+
+## Satu tenda terakhir, dua kemungkinan
+
+Contoh hipotetis untuk 26–28 Desember 2026. Pada 25 Desember pukul 09.00 WIB, pesanan Laras tersimpan dengan kunci A. Jawaban hilang. Laras belum membayar. Untuk perbandingan saja, dua jam dihitung sejak pesanan tersimpan.
+
+| Kejadian | Sampai akhir hari ambil, 26 Desember | Dua jam, jika disetujui |
+|---|---|---|
+| 10.59, konter memesan untuk Galih | Seluruh pesanan ditolak dengan 409 `UNIT_UNAVAILABLE`. Tidak ada alat lain yang ikut ditahan. | Sama. Laras masih memegang unit. |
+| 11.01, konter mencoba lagi untuk Galih | Tetap ditolak. Tawarkan tanggal lain yang tersedia untuk semua alat. | Galih bisa berhasil jika seluruh alat tersedia setelah jatah Laras dilepas. |
+| 11.02, Laras mengirim ulang permintaan identik dengan A | Kode semula kembali. Hanya satu pesanan Laras. | Pengiriman ulang tidak boleh memperpanjang waktu, menghidupkan kembali pesanan atau merebut unit Galih. Cara menyatakan tiket sudah tidak berlaku masih terbuka. |
+
+**Contoh kegagalan.** Server tiruan menyimpan salinan jawaban sukses. Prototipe membuka tiket saat menerima 201. Jika hanya pelepasan unit yang ditambahkan, pengiriman ulang A bisa memunculkan tiket lama setelah Galih mendapat tenda. Dua orang membawa tiket untuk satu tenda meski tidak ada pesanan ganda atas nama Laras. Laras perlu mengetahui status terkini sebelum mengandalkan tiket. Bila sudah kedaluwarsa, periksa ketersediaan lagi dan buat pesanan baru dengan kunci baru hanya setelah Laras memilih. Mengubah isi dengan kunci sukses A tetap menghasilkan 409 `IDEMPOTENCY_CONFLICT`.
+
+## Serah terima
+
+**Bisa dilanjutkan sekarang.** REQ-02 / BR-03 · SCR-02, SCR-07, SCR-08, SCR-09 · `createBooking` · TC-03 dan TC-04. Pertahankan satu pemenang, penolakan utuh, pemulihan pilihan dan pengiriman ulang tanpa duplikasi. Server tiruan hanya menyimpan hasil sukses sehingga percobaan setelah penolakan stok diperiksa ulang.
+
+**Tertunda.** Pembatalan otomatis untuk kedua batas waktu belum disimulasikan. Jangan menganggap unit sudah dilepas pada akhir hari. Keputusan juga menyentuh jumlah tersedia (REQ-01 / BR-02, `getAvailability`, TC-01) dan penerimaan uang serta serah terima (REQ-03 / BR-04, `recordPayment`, `handOver`, TC-05/06). Pesanan yang sudah dibayar harus tetap terlindungi. Pelepasan unit tidak boleh mengubah status uang.
+
+**Bukti lokal.** Revisi `cb653fef8ae3b13cd606db66005b9ce9b836e2ee`, `examples/lereng/spec/{PRD,DOMAIN,TRACEABILITY}.md` dan `studio/{data,mock,proto,tests}.js` di contoh yang sama. `python3 scripts/check.py` lulus, termasuk 11 tes Lereng. Uji tambahan berurutan menghasilkan 201 L-0408, 409 stok habis, 201 L-0408, 409 konflik kunci dan tepat satu pesanan tambahan. Belum ada bukti untuk waktu kedaluwarsa atau transaksi bersamaan di basis data asli. Tinjauan lokal saja. Spesifikasi, kontrak dan prototipe tetap.
+
+1. **Pemilik** perlu memilih akhir hari ambil atau dua jam sejak tersimpan, menetapkan prioritas bila pembayaran masuk tepat di batas waktu, dan memastikan kapan penyewa bisa membayar tunai.
+2. **Tim produk dan QA** perlu mencatat selama uji coba waktu pembayaran, pesanan yang tidak diambil dan penolakan akibat unit tertahan. Setelah keputusan, periksa sebelum, tepat pada dan sesudah batas bersama tim layanan dan antarmuka. Uji pembayaran bersamaan dengan pemesanan pesaing serta pengiriman ulang tiket lama. Pastikan hanya satu janji berlaku dan uang tidak diterima untuk unit yang sudah dialihkan.

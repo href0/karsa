@@ -1,0 +1,120 @@
+=== answer.md ===
+[DESIGN.md](DESIGN.md) specifies the Indonesian mobile picker and recovery flow. [tokens.json](tokens.json) uses the approved #214B37 for confirmation. White button text measures 9.88:1.
+
+If 15.00 is taken, keep the student name and date, clear the invalid time and offer 16.30 if available. Require a fresh selection and confirmation. When the first request’s outcome is unknown, block another submission until that outcome is resolved.
+
+Two release checks remain essential.
+
+1. Verify that the booking service handles competing requests atomically and can identify and check a repeated attempt.
+2. Test the lost-slot flow with double taps, keyboard and a screen reader at narrow widths and 200% text size.
+
+Design only. No runtime behavior was tested. The example uses WIB and 60-minute sessions pending tutor data.
+
+=== DESIGN.md ===
+# Pilih jadwal les
+
+## Direction
+
+A parent books one session with a known tutor. Assume occasional use, a handful of times per day and a single tutor time zone. The example uses WIB and 60 minutes. Confirm both from tutor data before release. Selection alone gives no guarantee.
+
+Use one vertical list of radio rows. It costs a little scrolling but keeps the time, status and recovery in the same reading order. A two-column grid shows more times at once and could speed scanning on crowded days. It splits longer Indonesian status labels across lines and requires reflow and order testing. Start with the list and revisit if actual schedules routinely push alternatives several screens away. Only the brand color is approved.
+
+## SCR-01 · Parent booking
+
+Reading order on a phone, shown immediately after a rejected confirmation. Sample data only.
+
+| Component | Visible copy | Interaction |
+|---|---|---|
+| CMP-01 Heading | **Pilih jadwal les** · Bu Sari · 60 menit | One page heading. |
+| CMP-02 Text field | **Nama siswa** · Ayu | Required, persistent label. Keep the original text including spaces through any schedule update in this form. |
+| CMP-03 Date selector | **Tanggal les** · Senin, 4 Januari 2027 | Use a labeled single select of offered dates. Change clears the time only. |
+| CMP-04 Time group | **Pilih jam (WIB)** · Jadwal baru pasti setelah dikonfirmasi. | Fieldset with legend. Place the following message inside, before the rows. |
+| CMP-05 Conflict | **Jam 15.00 sudah diambil.** Nama siswa tetap terisi. Pilih jam lain. | Focus this message after rejected submission. Keep it until a new time or date is chosen. |
+| CMP-04 Rows | 15.00–16.00 · Sudah diambil<br>16.30–17.30 · Tersedia<br>18.00–19.00 · Tersedia | First row disabled and unchecked. Offer refreshed options in chronological order. Never choose a replacement automatically. |
+| CMP-06 Summary and action | Pilih jam untuk melanjutkan. · **Konfirmasi jadwal** | Disabled with visible reason. No fixed footer. |
+
+Choosing 16.30 changes that row to **Dipilih** with a checked radio and replaces the hint with “Ayu · Senin, 4 Januari 2027 · 16.30–17.30 WIB”. Enable **Konfirmasi jadwal** only with a nonblank name and a current available selection. A second explicit activation is required to book the new time.
+
+## State and focus specification
+
+These are desired interactions. Operation names below describe intent only. No service contract was provided.
+
+| Event | Text and control state | Focus and next step |
+|---|---|---|
+| Load dates or times | CMP-05 “Memuat jadwal…” Disable affected controls and confirmation. Allow name entry. | Announce politely. Keep focus stable. Ignore responses for earlier dates. |
+| Load fails | “Jadwal gagal dimuat.” Show **Muat ulang jadwal**. | Reload availability only. Keep name and date. After retry from this button, focus the time legend or new error. |
+| No openings | “Tidak ada jam tersedia pada tanggal ini.” Show **Pilih tanggal lain**. If no dates remain use “Belum ada jadwal tersedia.” and **Muat ulang jadwal**. | Date action focuses CMP-03. Keep name. No confirmation possible. |
+| Missing name on blur or attempted submit | CMP-02 “Masukkan nama siswa.” Associate error and expose invalid state. Missing time uses the visible CMP-06 hint. | On attempted submit focus first invalid control. Do not move focus on blur. Clear error after correction. |
+| Selection lost before submit | Clear checked state and summary immediately. Disable confirmation and show conflict while loading alternatives. | Announce once. Keep focus if typing. If focused row disappears, focus CMP-05. |
+| Confirm valid selection | CMP-06 **Mengonfirmasi…** with polite busy status. Keep the summary. Freeze edits. | Acquire one pending state before dispatch for tap, Enter and form submission. Keep button focused, expose disabled state and block repeated activation until resolved. |
+| Definitive conflict after submit | Show the SCR-01 example. Immediately invalidate the lost slot even if refresh fails. | Focus CMP-05 once. Next Tab reaches first available radio or recovery action. Refresh must not steal focus. |
+| Outcome unknown, including timeout | “Konfirmasi belum dapat dipastikan. Jangan pesan ulang.” Keep edits and submission locked. **Periksa status** only if supported. | Focus status. Check original attempt without creating another. If unavailable, require an agreed support path before release. |
+| Confirmed no booking after failure | “Jadwal belum dipesan. Periksa pilihan lalu coba lagi.” Restore editing and recheck availability. | Focus message. Retain name and still-valid choice. Retry only by deliberate confirmation. |
+| Access denied | “Anda tidak dapat memesan jadwal ini.” Disable booking. | Focus message. No automatic retry or access changes. |
+| SCR-02 · Confirmed | CMP-07 **Jadwal berhasil dipesan** with confirmed student, tutor, full date, time and zone. Remove submit control. | Focus success heading only on authoritative success. Ignore stale responses. |
+
+The interface can suppress repeated activation within the form. Cross-device competition and retries after lost responses require authoritative atomic availability checks, duplicate protection for the same attempt and result lookup. Verify those capabilities with the service owner. No reservation hold, storage across reloads or service guarantees are assumed.
+
+## Foundations
+
+Use [tokens.json](tokens.json), light theme only. All color names refer to color.*. Ratios computed from sRGB relative luminance.
+
+| Consumer | Foreground / background | Contrast |
+|---|---|---|
+| Heading, field values, receipt | ink / surface | 15.40 |
+| Help text, available status | secondary / surface | 7.47 |
+| Field and radio boundaries | outline / surface | 4.61 |
+| Confirm, busy confirm | onAction / action, busyInk / busyFill | 9.88 |
+| Checked row, success message | selectedInk / selectedFill | 8.60 |
+| Unavailable row, disabled action | disabledInk / disabledFill | 6.62 |
+| Conflict, inline error | errorInk / errorFill, errorInk / surface | 7.18, 7.97 |
+| Keyboard outline | focus / surface | 6.94 |
+
+Use type.title for page headings, label for labels, times and buttons, body for values and recovery, note for supporting text. Center a maxColumn layout with gutter edges. Use section between groups, related between rows and inset inside controls. Apply shapePx.radius and border to fields and rows, selectedBorder in selectedInk for checked rows. Entire rows and buttons meet minTarget in both axes. Use focusRing outside controls with focusGap on white. No icon-only cues or animated transitions.
+
+## Review
+
+Pending prototype tests, no browser or device exercised.
+
+1. At 320 and 390 CSS px and 200% text size, use a long student name. Wrap summary, dates, row statuses and actions. Allow horizontal caret movement inside the single-line input. Check no page overflow or hidden focus ring with keyboard open.
+2. Tab through name, date, one radio group entry, confirm. Arrow keys change time, Space selects, Shift+Tab reverses. Skip unavailable rows. Verify screen reader announces each time, group zone and status, and each conflict once.
+3. Select 15.00 with Ayu entered. Simulate loss while typing and separately after a double tap plus Enter. Expect one submission for the latter, unchanged name, no checked time and no success. Choose 16.30, confirm once and verify the receipt against the confirmed result.
+4. Repeat with no remaining times, failed refresh, denied access and delayed success after timeout. Expect no second booking while unresolved. Verify old date responses cannot replace current options.
+
+## Design source record
+
+UI UX Pro Max CLI 2.15.0 matched npm latest and the installed release on 2026-12-25 at 06:12 UTC. Searches for Jadwal les used “parent mobile tutor booking single choice time conflict preserve input” and “parent mobile tutor calendar dense time grid touch”. The flat direction informed the simple rows, contrast and visible focus. The softer calendar direction suggested additional depth and stages. Avoid demo content, multi-step navigation and shadows because they separate the error from its correction. Keep the accepted #214B37 and system fonts over the suggested blue palettes and downloaded type. Spacing is provisional. SCR-01, SCR-02 and all tokens await reviewer approval.
+
+=== tokens.json ===
+{
+  "theme": "light",
+  "locale": "id-ID",
+  "color": {
+    "action": "#214B37",
+    "onAction": "#FFFFFF",
+    "surface": "#FFFFFF",
+    "ink": "#182820",
+    "secondary": "#475950",
+    "outline": "#68796F",
+    "selectedFill": "#E4F3E9",
+    "selectedInk": "#214B37",
+    "disabledFill": "#EFF2F0",
+    "disabledInk": "#475950",
+    "busyFill": "#214B37",
+    "busyInk": "#FFFFFF",
+    "errorFill": "#FFF0EB",
+    "errorInk": "#942C19",
+    "focus": "#1755B8"
+  },
+  "type": {
+    "family": "system-ui, sans-serif",
+    "title": {"sizeRem": 1.5, "lineHeight": 1.33, "weight": 700},
+    "label": {"sizeRem": 1, "lineHeight": 1.5, "weight": 600},
+    "body": {"sizeRem": 1, "lineHeight": 1.5, "weight": 400},
+    "note": {"sizeRem": 0.875, "lineHeight": 1.5, "weight": 400}
+  },
+  "spacePx": {"related": 8, "inset": 12, "gutter": 16, "section": 24},
+  "shapePx": {"radius": 12, "border": 1, "selectedBorder": 2},
+  "layoutPx": {"minTarget": 48, "maxColumn": 480, "focusRing": 3, "focusGap": 2},
+  "motionMs": {"stateChange": 0}
+}

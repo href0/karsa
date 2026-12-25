@@ -1,0 +1,124 @@
+=== answer.md ===
+The parent keeps the student name and explicitly chooses a replacement. A timeout leaves confirmation locked until the original booking status is known.
+
+[DESIGN.md](DESIGN.md) covers the Indonesian screens, recovery states and acceptance scenarios. [tokens.json](tokens.json) preserves #214B37. White text on that green measures 9.88:1.
+
+Local design only, based on cb653fef8ae3b13cd606db66005b9ce9b836e2ee. The repository checks, JSON parsing and contrast calculations passed. Live branch and issue status were outside scope. Chromium was unavailable, so width calculations and a keyboard walkthrough are the only layout evidence. The tutor’s time zone and service guarantees remain assumptions.
+
+1. Confirm the schedule zone, atomic booking and safe retry behavior with the service owner.
+2. Test the lost-slot and timeout scenarios at 320px and 200% text with keyboard, touch and a screen reader before sign-off.
+
+=== DESIGN.md ===
+# Pilih jadwal les
+
+## Direction
+
+A parent books one lesson with an already selected tutor on a phone. Selection never reserves a time. Keep the name outside the part of the screen that refreshes. A lost time costs the parent one new choice and one confirmation when alternatives exist.
+
+| Provisional option | Density and speed | Readability, access and cost |
+|---|---|---|
+| Two-column time buttons with a review sheet | More times above the fold, fast scanning across a busy day | Status strings compete with times at large text sizes. A conflict can hide behind the sheet. Requires focus trapping and restoration. |
+| Single column of radio rows with inline review, preferred | More scrolling on full days. Direct replacement beside the rejection, no sheet to dismiss. | Space for full intervals and explicit states. Native single-choice keyboard behavior and one form to maintain. |
+
+Only the brand color is approved. Example dates, one-hour duration, availability and WIB are illustrative. Use the tutor’s schedule zone for day boundaries and show the zone in the picker and receipt. Confirm that rule before release.
+
+## Screen composition
+
+Read each column top to bottom. The example uses synthetic data. A parent chose 15.00, then another parent booked it first.
+
+| Element | S1 · Ready | S1 · Conflict | S1 · Replacement selected |
+|---|---|---|---|
+| Heading and context | Pilih jadwal les · Matematika bersama Bu Rani | Same | Same |
+| C1 · Nama siswa (wajib) | Ayu | Ayu | Ayu |
+| C2 · Tanggal les | Senin, 7 September 2026 · Ubah tanggal | Same | Same |
+| C3 · Notice above Jam les | Jadwal baru dipesan setelah dikonfirmasi. | **Jadwal pukul 15.00 WIB sudah diambil.** Nama siswa tetap terisi. Pilih jam lain. | Jadwal baru dipesan setelah dikonfirmasi. |
+| C4 · Time row | 15.00–16.00 WIB · Dipilih | 15.00–16.00 WIB · Sudah diambil | 15.00–16.00 WIB · Sudah diambil |
+| C4 · Time row | 16.00–17.00 WIB · Tersedia | 16.00–17.00 WIB · Tersedia | 16.00–17.00 WIB · Dipilih |
+| C5 · Review | Ayu · Bu Rani · Senin, 7 September 2026 · 15.00–16.00 WIB | Belum ada jam yang dipilih. | Ayu · Bu Rani · Senin, 7 September 2026 · 16.00–17.00 WIB |
+| C6 · Full-width action | Konfirmasi jadwal | Konfirmasi jadwal (disabled, described by C5) | Konfirmasi jadwal |
+
+**S2 · Jadwal les terkonfirmasi** replaces S1 only on confirmed success. Focus its heading. Reuse C5 with the confirmed student, tutor, full date and time returned by the service. Show “Selesai”. Back navigation must never replay the request.
+
+## Components and transitions
+
+Operation names are proposed design references. No service contract or implementation is implied.
+
+| Screen and operation | Behavior and recovery |
+|---|---|
+| S1 · C1 | Persistent visible label. Start empty. After blank or whitespace-only blur show “Masukkan nama siswa.” Link the error to the field, mark invalid and remove it on correction. Accept single names and punctuation. Preserve the exact draft through date changes, conflict and retries in this session. Keep it out of URLs and logs. |
+| S1 · C2–C4 · listSlots | “Ubah tanggal” opens inline date choices. Cancel returns focus to the trigger. A changed date clears time only. Mark list busy with “Memuat jadwal…”, ignore late responses for a previous date and prevent stale selections. Failure shows “Jadwal gagal dimuat.” and “Coba lagi”. Empty shows “Tidak ada jam tersedia pada tanggal ini.” and “Pilih tanggal lain”. |
+| S1 · C4–C6 | No default selection. Tap anywhere in an available row to check its radio and update C5. Unavailable rows are static text. Enable C6 only with a valid name, current available selection and no unresolved attempt. Show “Isi nama siswa.” or “Pilih jam les.” for missing inputs. |
+| S1 · C6 · confirmBooking | On first valid activation synchronously lock all submission paths including Enter. Freeze the draft and selection, keep focus on the guarded action and announce “Mengonfirmasi jadwal…” politely. Disable editing until the outcome is known. A second tap sends nothing. |
+| S1 · C3–C6 · slot unavailable | A definitive rejection or a pre-submit availability update invalidates only that selection. Immediately block confirmation and show the conflict above. Refresh the same date and offer the closest available time first, with later times winning ties. Never auto-select or submit. If none remain, use the empty state. If refresh fails, retain the reason and offer retry. Repeat on another loss. |
+| S1 · C3 · checkBooking | Timeout is ambiguous. Keep submission locked and show “Status pemesanan belum diketahui.” with “Periksa status”. Query the original attempt. Pending stays locked. Only a definite failure unlocks edits and permits a retry after revalidation. Denied access shows “Anda tidak memiliki akses untuk memesan jadwal ini.” and “Kembali”, with no retry or private receipt. |
+| S1 → S2 · confirmBooking / checkBooking | Require an atomic availability check and booking write plus durable replay protection per authorized parent and attempt. A retry of the same intent reuses its key. A changed slot after rejection needs a new key. Resolve stale responses against the active attempt. A button lock alone cannot protect against repeated network deliveries or competing parents. |
+
+## Foundations
+
+Use tokens.json. Center one column up to 30rem. Use page gutters of 16px, section gaps of 24px, label gaps of 4px, row gaps of 8px and internal padding of 12px. Use 48px minimum targets, 10px control corners and 8px notice corners. Controls grow with text. No fixed footer, clipped labels or animated transitions.
+
+Use system sans, title 24px bold, body 16px, controls 16px semibold and helpers 14px at default scale. Use tabular digits. Split time intervals at the dash if necessary. Wrap long unbroken names anywhere in C5. Allow horizontal caret scrolling within C1. Use a checked radio, 2px selected border and “Dipilih” together. Default rows have a 1px outline. No icon-only status.
+
+| Semantic pair | Contrast |
+|---|---:|
+| text / surface | 14.95:1 |
+| secondaryText / surface | 7.45:1 |
+| onPrimaryAction / primaryAction (#214B37) | 9.88:1 |
+| selectedText / selectedSurface | 8.66:1 |
+| errorText / errorSurface | 7.20:1 |
+| errorText / surface | 7.93:1 |
+| disabledText / disabledSurface | 6.55:1 |
+| controlBorder / surface | 4.76:1 |
+| focusRing / focusGap | 7.59:1 |
+
+## Review
+
+Tab from name to date, then the available radio group and confirmation. Arrow keys change the radio, Space selects, Shift+Tab reverses. Show a 3px blue ring with a 2px white gap on all focused controls. After a rejected submission focus the conflict heading once, then Tab reaches the first available time or recovery action. A background loss while typing announces the change without moving focus. Keep focused controls visible above the keyboard.
+
+Reset each scenario to Ayu, 7 September, 15.00 and 16.00 available, no prior booking.
+
+1. **T1 · S1 conflict.** Select 15.00, reject on confirmation, verify Ayu remains and no time is checked. Choose 16.00 and confirm. Expect exactly one receipt for 16.00.
+2. **T2 · S1 pending.** Double-tap and press Enter during a delay. Expect a single attempt. Simulate timeout then confirmed status. Expect one receipt, no second submission.
+3. **T3 · S1 empty.** Remove both times and fail the refresh. Retry, inspect the empty state, change date and verify the name survives. Reject access and verify no confirmation appears.
+4. **T4 · S1 accessibility.** Use “Matematika bersama Ibu Raras Prameswari Kusumawardhani” and a 48-character unbroken name. Test at 320 and 375 CSS px with 100% and 200% text. Verify no page overflow, visible focus, correct announcements and full review text.
+
+Measured color ratios and checked width budgets. At 320px the row leaves 228px after gutters, padding, selected borders, a 24px radio and its gap. At 375px it leaves 283px. These are layout calculations only. Keyboard order was reviewed on paper. Chromium was unavailable, so rendered reflow, keyboard operation, screen readers and touch remain unverified. T1–T4 are acceptance scenarios. No prototype or production changes.
+
+## Design source record
+
+| Source and version | Checked UTC / freshness | Query | Options and rationale | Rejected guidance | Reviewer / status | Affected IDs |
+|---|---|---|---|---|---|---|
+| UI UX Pro Max CLI 2.15.0 | 2026-12-25 06:14 UTC, pin and installation matched npm latest | parent mobile tutor slot picker Indonesian touch conflict recovery | Keep visible focus and text contrast. Inline rows favor recovery over compact buttons. | Blue palette conflicts with approved green. Three-step funnel adds navigation. Editorial fonts and shadows add complexity without aiding time comparison. | Pending human review | S1, S2, C1–C6, color, type, focus |
+
+=== tokens.json ===
+{
+  "color": {
+    "surface": "#FFFFFF",
+    "text": "#172B22",
+    "secondaryText": "#48594F",
+    "controlBorder": "#65776D",
+    "primaryAction": "#214B37",
+    "onPrimaryAction": "#FFFFFF",
+    "selectedText": "#214B37",
+    "selectedSurface": "#E7F3EB",
+    "errorText": "#952B24",
+    "errorSurface": "#FFF1EE",
+    "disabledText": "#48594F",
+    "disabledSurface": "#EEF1EF",
+    "focusRing": "#184DB5",
+    "focusGap": "#FFFFFF"
+  },
+  "type": {
+    "family": "system-ui, sans-serif",
+    "title": { "size": "1.5rem", "lineHeight": 1.3, "weight": 700 },
+    "body": { "size": "1rem", "lineHeight": 1.5, "weight": 400 },
+    "control": { "size": "1rem", "lineHeight": 1.5, "weight": 600 },
+    "helper": { "size": "0.875rem", "lineHeight": 1.5, "weight": 400 },
+    "timeNumerals": "tabular-nums"
+  },
+  "space": { "label": "4px", "option": "8px", "inset": "12px", "page": "16px", "section": "24px" },
+  "shape": { "controlRadius": "10px", "noticeRadius": "8px", "border": "1px", "selectedBorder": "2px" },
+  "layout": { "minTarget": "48px", "maxContent": "30rem" },
+  "focus": { "width": "3px", "offset": "2px" },
+  "motion": { "stateChange": "0ms" }
+}

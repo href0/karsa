@@ -1,0 +1,20 @@
+=== answer.md ===
+# Lereng · Unpaid reservations
+
+**Keep two-hour expiry off pending the owner’s decision.** The provisional rule in `examples/lereng/spec/PRD.md` holds an unpaid booking through the end of pickup day. Automatic cancellation is unsimulated. The mock keeps blocking overlapping rental dates. Shorter holds could release stock tied up by no-shows, but renters are told to bring cash to the counter and online payment is out of scope. A two-hour clock starting at booking could invalidate tomorrow’s pickup today.
+
+## Conflict and retry
+
+**REQ-02 / BR-03 · SCR-02, SCR-07–09 · createBooking · TC-03, TC-04**
+
+- Given the last four-person tent for 26–28 December, when Galih’s booking saves first, he receives 201. Laras’s overlapping order fails in full with 409 `UNIT_UNAVAILABLE`. Keep her selections and offer dates that fit the entire order. A deliberate new booking uses a fresh key.
+- Given a lost success response, when the same caller retries the identical request with the same key, the mock returns the original 201 and code without a second booking. Changing the payload under that successful key returns 409 `IDEMPOTENCY_CONFLICT`. Only successes are cached.
+
+**Failure example if approved.** Suppose a two-hour hold starts at server acceptance on 25 December at 10:00 Jakarta time. Galih’s 201 is lost. Laras is rejected at 11:59, then books the released tent at 12:00. At 12:01 Galih retries. Replaying the cached 201 as a valid pickup ticket would promise the tent twice. Preserve the original booking identity without extending or reviving it. Verify current status before showing a ticket and offer a fresh availability check if expired. The current contract has no expiry state or renter status lookup. Keep the staff booking list private.
+
+## Handoff · Two next steps
+
+1. **Owner** — Record the decision in `spec/PRD.md`. Define when the clock starts, how renters can pay in time, the exact cutoff and which action wins if payment and expiry coincide. Until then retain the provisional rule.
+2. **If approved, product and backend** — Update BR-03 and traceability, then have backend revise `spec/openapi.yaml` 0.1.0 with consumers. Define expiry and replay behavior. Make availability and allocation agree on inclusive dates (REQ-01 / BR-02). Serialize release, payment and rebooking so only unpaid `BOOKED` + `NONE` can expire. Protect `HELD` bookings and reject payment or handover on expired ones (REQ-03 / BR-04). Frontend and QA should mirror the contract in fixtures, mock and both prototypes. Test just before, at and after cutoff, lost responses and concurrent payment versus release. Assert one valid allocation and no duplicate or partial booking against mock and real database.
+
+**Local review** · Revision `cb653fef8ae3b13cd606db66005b9ce9b836e2ee`. Only `answer.md` added. `python3 scripts/check.py` and `node examples/lereng/check.mjs` passed, including 11 existing mock tests. Expiry and real concurrency remain untested. Live branch, issues and PRs were outside this offline review.

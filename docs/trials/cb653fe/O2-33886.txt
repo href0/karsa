@@ -1,0 +1,39 @@
+=== answer.md ===
+# Prepaid lunch orders · First version
+
+**Keep the 12 prepaid boxes confirmed.** The other buyers account for 16 boxes. Replacing 12 with 16 would bring lunch to 32, two over the daily limit. The cook can offer up to 14 in total while space remains. Only the buyer can agree to a smaller increase.
+
+> Your 12 boxes are still confirmed and paid for. I have room for two more right now. Would you like 14 in total? Please wait for me to confirm availability before paying extra.
+
+## Outcome and evidence
+
+The cook needs to answer a change request in chat without overbooking lunch or losing track of what the buyer paid for. Success in this walkthrough means the cook can identify the largest possible order, reject 16 and still see 12 paid boxes and 28 of 30 committed.
+
+**Known** — Orders come through chat, buyers prepay, and the daily cap is 30. The counts above come from the supplied case. No research or performance baseline is available.
+
+**Assumed** — One cook checks messages and reconciles quantities manually. Their actual tracking method is unknown. A missed chat order would make even correct arithmetic unreliable. Start with a single daily list that the cook reconciles against chat before making offers.
+
+## Smallest useful scope
+
+The cook chooses the local lunch date, records each confirmed prepaid order once by chat reference and whole-box quantity, and looks up an existing order to check an increase. Keep chat and payment verification manual. For this version, the cook handles one payment conversation at a time and pauses other confirmations while collecting an agreed top-up. This costs time and needs validation.
+
+| ID | Cook’s action | Expected result | If it fails |
+|---|---|---|---|
+| REQ-01 | Record confirmed orders for one lunch date | Count 16 other boxes and this buyer’s 12 once. Show 28 committed and 2 available. | Reject a duplicate reference, invalid quantity or over-cap entry. Keep the list intact and flag any paid order needing reconciliation. |
+| REQ-02 | Enter the requested **new total** | Subtract the old quantity before adding the new one. For 16, show 32 of 30 and a maximum of 14. A preview reserves nothing. | Block 16. Leave quantities and payment records untouched. If the buyer declines or goes silent, keep 12. |
+| REQ-03 | After agreement on 14, recheck availability before requesting payment and verify payment for two extras | Recheck the latest order and daily total at save. Record the increase and its payment reference together once. Show 14 paid and 30 of 30 committed. | Without verified payment, retain 12. If another box was committed first, 14 would make 31. Block the change, show the new maximum of 13 and flag any extra funds received for manual resolution. A repeat save cannot count payment twice. |
+
+**Can wait** — Buyer self-service, chat imports, payment integrations, automatic refunds, timed reservations, waitlists, decreases, date moves and multi-cook access. Keep those exceptions in chat and reconcile the list before taking further orders. There is no cap override.
+
+## Open decisions
+
+| Decision | Owner and review point | Affected scope |
+|---|---|---|
+| Can the cook pause other confirmations during payment, and how long can they wait? If orders must continue, define when a hold starts and expires before accepting top-ups. | Cook, before trial | REQ-01, REQ-03 |
+| What proves receipt, how are extras priced, and how should the cook resolve excess funds if a buyer pays early? | Cook, before requesting any additional payment | REQ-03 |
+| When do changes close for each lunch date? Until agreed, the cook checks that production can still change before offering extras. | Cook, before trial | REQ-02, REQ-03 |
+
+## Two immediate steps
+
+1. Reconcile one lunch date against chat and payment records. Confirm that the original 12 appear exactly once.
+2. Rehearse the blocked 16, agreed 14 and competing one-box sale with the cook. Resolve the payment and cutoff decisions before using real top-ups.

@@ -1,0 +1,21 @@
+=== answer.md ===
+# Lereng · unpaid reservations
+
+**Keep the provisional hold through the end of pickup day. Leave two-hour expiry open for the owner.** A shorter hold could free scarce tents when customers abandon bookings. But the blueprint supports cash at the counter and excludes online payment. Someone booking the day before pickup could lose the tent before reaching the counter. There is no evidence yet that two hours fits actual payment times.
+
+Revision 1 of `examples/lereng/spec/PRD.md` lists this as an open BR-03 decision. The mock simulates neither automatic cancellation nor a two-hour clock. OpenAPI 0.1.0 has no expiry timestamp or expired booking state.
+
+## What changes at the deadline
+
+Assume **only for this example** that the server starts the clock at successful creation and expiry wins at exactly two hours. Times are Asia/Jakarta. Rental dates still include both pickup and return days.
+
+- **Conflict · REQ-02 / BR-03 / TC-03.** Given staff save Galih’s booking at 10:00 on 25 December 2026 for the last T4 tent and a lamp for 26–28 December, when Laras requests the same tent plus two sleeping bags and a mat at 11:59, then `createBooking` returns `409 UNIT_UNAVAILABLE`. Nothing from her basket is reserved. Keep her selections and offer dates that fit all items on SCR-08.
+- **Release · REQ-01 / BR-02 / TC-01.** At noon the provisional rule still blocks the tent. Under the proposal, only an active `BOOKED` reservation with deposit `NONE` would release all units. With no other changes, `getAvailability` now shows one T4. A fresh submission by Laras with a new key gets `201`. Competing writes must still yield one winner. Payment recorded before noon protects Galih’s booking. Serialize payment, release and allocation so a late payment cannot revive a released booking.
+- **Lost response · REQ-02 / BR-03 / TC-04.** Given Galih’s original `201` was lost and Laras has since booked the released tent, when staff retry the original key and body at 12:01, then replay the original result without renewing, duplicating or reclaiming any unit. Changed content under that key returns `409 IDEMPOTENCY_CONFLICT`. A replayed receipt could falsely promise Galih the tent again. Verify current status before confirming, taking cash or handing over gear. Preserve the draft for a new search.
+
+## Handoff · two next steps
+
+1. **Owner** — Compare booking-to-payment times and lost bookings from unpaid holds. Record the cutoff, clock start, boundary payment rule and treatment of existing bookings in the PRD decision before changing BR-03.
+2. **After approval** — Backend owns the contract. Define expiry visibility and a renter-safe status check without exposing staff lists. Resolve whether failed requests replay too. The contract promises the same answer, while `studio/mock.js` caches only successes. Align domain rules, fixtures, mock, prototype and generated specs. Frontend must distinguish historical receipts from active bookings on SCR-02, SCR-07–09 and guard SCR-03 payment and handover (REQ-03 / BR-04). QA should extend the trace and test before, at and after cutoff with a fixed clock, lost responses and concurrent payments and claims. Assert both responses and final allocations against mock and real database.
+
+**Review checkpoint** — Local snapshot `cb653fef8ae3b13cd606db66005b9ce9b836e2ee`. No blueprint changes. `node examples/lereng/check.mjs` passed 11 existing mock tests, 39 linked IDs, 42 boards and 8 spec files. Expiry scenarios are proposals. Real concurrency, browser behavior, live repository state and the broader repository suite were outside this offline review.

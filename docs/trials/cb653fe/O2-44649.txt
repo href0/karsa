@@ -1,0 +1,38 @@
+=== answer.md ===
+# Changing a prepaid lunch order · v1
+
+**Keep the paid order at 12.** The other buyers have 16 boxes committed (28 − 12). Replacing 12 with 16 would bring the day to 32, two over the limit. The largest possible revised order is 14. The buyer has yet to agree to that quantity.
+
+## Two immediate steps
+
+1. Check the day's commitments against the chat orders. If 28 still stands, reply “Your 12 boxes are confirmed. I can fit two more today, bringing your order to 14. Would you like 14 or should I keep 12? Please wait for me to confirm availability before sending extra payment.”
+2. Before building, have the cook walk through a second buyer taking the last two places while the first buyer replies. Decide exactly when those places become reserved and what happens if payment arrives late.
+
+## Outcome and evidence
+
+The cook needs to answer a quantity change in chat without promising more than 30 boxes or losing the original payment record. A successful walkthrough ends with the cook able to state the buyer's confirmed quantity, any unpaid extras and the day's remaining capacity. No accepted change may exceed 30.
+
+The chat channel, prepayment, limit and example quantities are given. There is no research baseline for errors, time spent or frequency. Manually counting messages is a possible workaround. The cook's actual recordkeeping is unknown. A missed commitment could leave a paid buyer without lunch.
+
+## Smallest useful release
+
+One cook maintains a daily list and handles messages and payments manually. Assume one box consumes one slot on the cook's chosen local lunch date. For the first trial, let the cook place a manual hold after buyer agreement and before requesting payment. Count holds against availability and show them separately from paid boxes.
+
+| ID | Cook's action | Expected result and recovery |
+|---|---|---|
+| REQ-01 | Record each existing order once by lunch date, order reference, quantity and verified payment status. | With 12 paid and 16 other committed boxes, show 28 of 30 taken and 2 available. Flag duplicate references for review. Reconcile missing or conflicting entries before quoting availability. |
+| REQ-02 | Enter the requested **new total** of 16 on the 12-box order. | Show 4 extra requested, 2 available and a maximum total of 14. Block 16. Leave the original 12 paid, the day at 28 and the amount owed unchanged. No automatic partial acceptance. |
+| REQ-03 | After the buyer accepts 14, reserve the extra 2. | Recheck availability and record the hold in one step. Show 12 paid, 2 awaiting payment and 0 available. If another order took the last 2, reject the hold, show the updated count and keep the original 12. Request payment only after a successful hold. |
+| REQ-04 | Verify payment for the extra 2 or release an unpaid hold. | On verification, show 14 paid and 30 taken. Repeating confirmation adds nothing. On release, restore 2 available and retain 12 paid. If payment arrives after release, flag it for review without increasing the order. |
+
+**What can wait.** Keep chat replies, payment verification and hold release manual. Defer chat imports, automated payment collection and refunds, timed expiry, waitlists, buyer self-service, decreases to paid orders and multiple staff accounts. Manual holds can block sales if forgotten, so the cook must be able to see every outstanding hold for the day.
+
+## Decisions still open
+
+| Decision for the cook | Affected requirements | Resolve by |
+|---|---|---|
+| Where are commitments recorded today, and can the cook reliably enter every order before replying in chat? Missing entries make the capacity check unreliable. | REQ-01–03 | Before choosing the daily list as the source of truth |
+| Are unpaid holds allowed, how long do they last, and when do changes close for cooking? | REQ-02–04 | Before testing with buyers |
+| How is the extra charge calculated, what proves payment, and how should late or partial payments be settled? | REQ-04 | Before requesting real payments |
+
+These are proposed acceptance scenarios. No buyer or cook behavior has been tested.
