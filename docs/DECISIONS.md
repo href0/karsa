@@ -203,6 +203,21 @@ UI UX Pro Max 2.15.0, equal to npm latest on 2026-12-25 at 12:18 UTC, was asked 
 
 **Reconsider** when the studio stops redrawing whole devices.
 
+## ADR-020 · Servers are compared through the client, and a difference needs a reason and an owner
+
+[#13](https://github.com/href0/karsa/issues/13) asks for one checkout journey on the mock and the service, and for their differences on record. The tool and its rules are in [journeys](JOURNEYS.md).
+
+| Choice | Reason | Alternative left out |
+|---|---|---|
+| The journey uses the project's own client, on the page's development server | It shows what a person would see, including what the client does after a refusal or a lost answer. No client code knows which server it is on | The [provider cases](PROVIDER_TESTS.md) alone, which send requests that no client sends and never see a text |
+| Everything is recorded and compared, also what no journey asks for | A payment that also marked the order as shipped passed all assertions. Only the comparison found it | Assertions alone. A comparison alone, which cannot tell which server is right |
+| A difference is accepted in `journeys.json`, with its exact values, a reason and an owner. It fails again when it is gone | An open list of exceptions grows and hides the next fault | A tolerance in the code. Leaving the difference to a document that no check reads |
+| The run starts and stops the servers named in the file | Setup and teardown are the same for everybody, and no old server with other records is used by accident. A small process in between, `hold.mjs`, stops each server as soon as the runner is gone, because the runner cannot tidy up after a crash or a kill | Steps to follow by hand, which stay available for the page |
+
+**Consequences.** `journeys.json` holds commands, so it is code and is reviewed as such. The mock keeps repeating its test clock as it was set. That is allowed, and it shows that the page copes with another offset. The service now removes its temporary database when it is stopped by a signal.
+
+**Reconsider** when a project has to compare two servers whose records cannot be reset, or whose client does not run in Node.
+
 ## ADR-021 · The files decide how mature an example is
 
 [#20](https://github.com/href0/karsa/issues/20) asks for a gallery that people can search, with labels that match the files, and for a complete expense example.

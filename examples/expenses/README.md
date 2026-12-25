@@ -55,9 +55,9 @@ node examples/expenses/check.mjs
 |---|---|
 | `node examples/expenses/check.mjs` | 7 tests, 4 scenarios, 9 contract answers and 24 linked IDs passed |
 | Eleven rules broken in the mock on purpose, one at a time | Ten were noticed. A field that the contract does not know got through, so TC-06 now sends one, and all eleven are noticed |
-| [Interaction regression](../../scripts/studio_regression.html) in hosted Chromium, frames of 360, 390, 768, 1440 and 720 × 450 px | @@REG@@ |
+| [Interaction regression](../../scripts/studio_regression.html) in hosted Chromium, frames of 360, 390, 768, 1440 and 720 × 450 px | 470 of 470 checks passed when run alone. In a longer run with Lereng and Rantang, 4 of 1375 failed because the browser window lost the keyboard |
 | Both themes at 1440 px, by eye | Text, states and focus marks are readable |
-| A rejection with real Tab, Enter and letter keys in the dark theme | Focus went from the claim to the reason and on to the decision. The reason came out backwards, which is fixed and tried again |
+| A rejection with real Tab, Enter and letter keys in the dark theme | Focus went from the claim to the reason and on to the decision. The reason came out backwards. That is fixed, and the regression now types letter by letter |
 
 **Still open:** overlapping requests against a service, HTTP, a real touch screen, screen readers, Safari and Firefox.
 
