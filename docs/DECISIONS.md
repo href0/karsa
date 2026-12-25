@@ -42,7 +42,7 @@ The owner chose on 25 December 2026 that the contract check uses existing valida
 
 The comparison of two versions is Karsa code, because its rules are a project policy. See [the contract rules](CONTRACTS.md). Reconsider when a project needs OpenAPI 3.1.
 
-## ADR-011 · The trace table decides links, home files decide meaning
+## ADR-012 · The trace table decides links, home files decide meaning
 
 Links between IDs appeared in several files, and a deleted test or a renamed operation passed unnoticed. Since [#14](https://github.com/href0/karsa/issues/14) each ID has one home file, and TRACEABILITY.md alone decides which IDs belong together. A generic check in `tools/trace/` is a required part of `scripts/check.py`. See [the trace rules](TRACEABILITY.md).
 
