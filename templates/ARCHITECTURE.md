@@ -1,13 +1,81 @@
 # Architecture
 
-## Context and constraints
-<Boundaries, actors, trust, load, latency, availability and recovery targets>
+Rules come from [PRD.md](PRD.md), states and failures from [DOMAIN.md](DOMAIN.md). This file says where they are enforced.
 
-## Write path
-<Command → validation → authorization → transaction → response. Specify conflict and retry handling.>
+## Context and constraints
+
+<Actors, systems, what is trusted, what is outside this scope>
+
+```mermaid
+flowchart LR
+  Client -->|untrusted input| Service
+  Service --> Database
+```
+
+## Non-functional requirements
+
+Never invent a target. Write "Not set" with an owner when nobody has agreed on a number.
+
+| ID | Quality | Target and condition | Source and status | How it is checked |
+|---|---|---|---|---|
+| NFR-01 | <load, latency, availability, recovery, retention, privacy, accessibility> | <number, unit, percentile, load> | <agreed by whom, proposed or not set> | <command, test or review> |
+
+## Read and write paths
+
+<Read: request → authentication → permission → query → response, with the largest result allowed>
+
+<Write: request → authentication → permission → validation → transaction → response>
+
+## Transaction boundaries
+
+| Command | Locks or version check | Changes together | Stays outside | Two at once |
+|---|---|---|---|---|
+| <verb> | <row, unique key or version> | <tables and columns> | <messages, printing, calls to other services> | <winner and what the loser receives> |
+
+## Server-owned invariants
+
+A client check helps the user. It never counts as enforcement.
+
+| ID | Invariant | Rule | Enforced at | Second guard | Evidence |
+|---|---|---|---|---|---|
+| INV-01 | <what must hold after every commit> | BR-01 | <command guard inside the transaction> | <constraint, or none and why> | <test, or pending> |
+
+## Critical path trace
+
+Follow the command whose repetition costs the most.
+
+| Step | Decision | Source | Evidence |
+|---|---|---|---|
+| Requirement | <REQ and BR> | PRD.md | |
+| Permission | <who, checked where> | DOMAIN.md | |
+| Storage constraint | <guard and constraint> | INV-01 | |
+| Response | <first and repeated result> | <operationId> | <TC> |
+| Recovery | <what a client does after no response> | DOMAIN.md | |
 
 ## Data and operations
-<Keys, indexes, migration, retention, monitoring, rollback and failure isolation>
+
+<Indexes for the queries above, migration sequence with a rollback point, retention, backup and restore, monitoring, failure isolation>
+
+## Production controls and mock behavior
+
+A passing mock proves the agreed behavior, not the control.
+
+| Control | Production requires | Mock does | Gap closed by |
+|---|---|---|---|
+| Identity | <authenticated principal> | <synthetic role> | <work item> |
+| Durability | <committed before the response> | <memory, lost on restart> | <work item> |
+| Concurrency | <atomic guard> | <one request at a time> | <work item> |
 
 ## ADR-01 · <Decision>
-<Status, alternatives, criteria, choice, risks and revisit trigger>
+
+- **Status:** <proposed, accepted by whom and when, or replaced by ADR-nn>
+- **Context:** <force or constraint that requires a choice>
+- **Choice:** <what we do>
+
+| Option | Cost to build and run | When it fails | Meets |
+|---|---|---|---|
+| <chosen> | <effort> | <effect and recovery> | <INV and NFR IDs> |
+| <alternative> | <effort> | <effect and recovery> | <IDs it misses> |
+
+- **Consequences:** <what becomes harder>
+- **Revisit when:** <measurable condition>

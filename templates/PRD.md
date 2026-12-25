@@ -10,5 +10,26 @@
 |---|---|---|---|---|
 | REQ-01 | <actor and goal> | BR-01 | <concrete example> | <recovery> |
 
+## Business rules
+
+One decision per rule. Write a sentence that a test can prove wrong and show the values on both sides of its limit.
+
+| ID | Rule | Last accepted | First refused | Decided by | Source and status |
+|---|---|---|---|---|---|
+| BR-01 | <what must hold, with units> | <value> | <value and failure> | <server, client or person> | <who confirmed it, or assumption> |
+
 ## Open decisions
-<Question, decision owner, impacted IDs and review date>
+
+Keep every open question here and refer to its ID from the other files. The current rule applies until the owner decides.
+
+| ID | Question | Rule until decided | Owner | Affects | Needed before |
+|---|---|---|---|---|---|
+| OQ-01 | <one question> | <current behavior, or "nothing built"> | <role> | <IDs> | <work item> |
+
+## Omitted sections
+
+List each section you removed from the starter files, so a reader can tell it apart from a forgotten one.
+
+| Section | Reason | Add it when |
+|---|---|---|
+| <file and heading> | <why it does not apply> | <change that makes it apply> |
