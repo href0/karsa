@@ -141,7 +141,7 @@ async function run(project, size, label) {
     return;
   }
 
-  await pressSide("sc:penuh"); await shut();
+  await pressSide("sc:penuh"); at("side: a scenario starts at its first step", '#side [aria-current="step"]'); await shut();
   if ($(".k-tabs").checkVisibility()) { await press('.k-tabs [data-k="dev:c"]'); at("device: focus stays on its tab", '.k-tabs [data-k="dev:c"]'); await press('.k-tabs [data-k="dev:r"]'); }
   else { await press('.k-sw[data-k="dev:c"]'); at("device: focus moves into the device", '.k-dev.c > .k-sh'); await glide(); await press('.k-sw[data-k="dev:r"]'); }
   await glide();

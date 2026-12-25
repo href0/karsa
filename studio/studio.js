@@ -706,7 +706,7 @@ const Studio = (() => {
       file: () => { loose = null; S.file = x; drawFiles(); if (!$("dlg").open) pop($("dlg")); $("dlg").querySelector("pre").scrollTop = 0; }, copyfile: () => flash(b, clip(X.files[S.file](), S.file)), closedlg: () => $("dlg").close(),
       try: () => { startTrial(x); drawTrial(); pop($("try")); $("tryBox").scrollTop = 0; }, "try-reset": () => again(), "try-close": () => $("try").close(), theme: flipTheme, fam: () => { if (slim.matches) tree(false, V); openFam(x); },
       "try-state": () => again({ start: one.states[x] }), "try-variant": () => again({ variant: one.variants[x][0] }), "try-size": () => again({ size: one.sizes[x][0] }),
-      play: () => { begin({ ...X.prototype.from(x)(), sc: "" }); enter(); }, dev: () => { const tab = b.closest(".k-tabs"); P.dev = x; drawPlay(); if (!tab) enter(); }, sc: () => startScene(x), help: () => X.prototype.help[x](), drop: () => { P.drop = !P.drop; drawSide(); },
+      play: () => { begin({ ...X.prototype.from(x)(), sc: "" }); enter(); }, dev: () => { const tab = b.closest(".k-tabs"); P.dev = x; drawPlay(); if (!tab) enter(); }, sc: () => startScene(x), rescene: () => startScene(P.sc), help: () => X.prototype.help[x](), drop: () => { P.drop = !P.drop; drawSide(); },
     }[a] || (X.prototype?.commands?.[a] && (() => X.prototype.commands[a](x)));
     run?.();
   }
@@ -805,7 +805,7 @@ const Studio = (() => {
     const menu = Object.entries(scenes).map(([k, x]) => (k === P.sc ? `<div><b>${esc(x.title)}</b><p>${x.text}</p><ol>${list}</ol></div>` : `<button type="button" data-k="sc:${k}">${esc(x.title)}${ic("play")}</button>`)).join("");
     const log = P.log.map((l) => `<details data-n="${l.n}"${openLog.has(l.n) ? " open" : ""}><summary data-t="log:${l.n}"><span class="k-res${l.status >= 400 || !l.status ? " bad" : ""}">${l.status || T.lost}</span><b>${esc(l.op)}</b><small>${D[l.dev].log?.(l) || D[l.dev].name.toLowerCase()}</small></summary><div><p>${l.method} ${esc(l.path)}</p>${l.req && Object.keys(l.req).length ? code(l.req) : ""}<p>${l.status ? T.answer : `${T.lostTo} ${D[l.dev].name.toLowerCase()}`}</p>${code(l.res)}</div></details>`).join("");
     const lose = api ? `<label><div class="k-line"><span>${T.drop}</span><span class="k-tg"><input type="checkbox" data-k="drop"${P.drop ? " checked" : ""}></span></div></label>` : "";
-    put($("side"), `<button type="button" id="grab" data-k="sheet" aria-expanded="${document.body.classList.contains("sheet")}"><span>${s ? esc(s.title) : T.free}</span>${ic("chevron-up")}</button><section class="k-sc"><h2>${T.scenes}</h2>${menu}</section><section class="k-sim"><h2>${T.simulation}</h2>${controls?.(P) || ""}${lose}${P.sc ? kb(T.again, "rotate-ccw", "sc:" + P.sc, "ln") : ""}</section>${api ? `<section class="k-log"><h2>${T.log}</h2>${log || `<p>${T.noLog}</p>`}</section>` : ""}`, '[aria-current="step"], h2');
+    put($("side"), `<button type="button" id="grab" data-k="sheet" aria-expanded="${document.body.classList.contains("sheet")}"><span>${s ? esc(s.title) : T.free}</span>${ic("chevron-up")}</button><section class="k-sc"><h2>${T.scenes}</h2>${menu}</section><section class="k-sim"><h2>${T.simulation}</h2>${controls?.(P) || ""}${lose}${P.sc ? kb(T.again, "rotate-ccw", "rescene", "ln") : ""}</section>${api ? `<section class="k-log"><h2>${T.log}</h2>${log || `<p>${T.noLog}</p>`}</section>` : ""}`, '[aria-current="step"], h2');
   }
 
   /* ---------- Start ---------- */
