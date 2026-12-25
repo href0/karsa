@@ -8,7 +8,8 @@
 </style>
 <h1>Studio interaction regression</h1>
 <p>Serve the repository (<code>python3 -m http.server</code>) and open <code>/scripts/studio_regression.html</code>. Add <code>?size=360</code> or <code>?project=rantang</code> to run a part. The page works through Lereng and Rantang in frames of a fixed size. It moves focus and sends the same events as a keyboard or a finger, but the browser marks them as scripted: the Tab key itself, a real finger and a screen reader need a person.</p>
-<pre id="out" role="status">Running</pre>
+<button type="button" id="go">Start</button>
+<pre id="out" role="status">Press Start and keep this window in front. All sizes take about two minutes.</pre>
 <div id="room"></div>
 <script>
 const SIZES = { 360: [360, 740], 390: [390, 844], 768: [768, 1024], 1440: [1440, 900], "1440 at 200%": [720, 450] }; // zoom halves the page's own pixels, so half a window gives the same layout
@@ -59,11 +60,11 @@ async function run(project, size, label) {
     n.focus(); n.value = value; n.dispatchEvent(new win.Event("input", { bubbles: true })); if (end) n.dispatchEvent(new win.Event("change", { bubbles: true })); await wait(60);
   }
   /* No sideways scrolling, and nothing smaller than 24 px to hit. */
-  function fits(view) {
+  function fits(view, only = "body") {
     const wide = doc.documentElement.scrollWidth; ok(wide <= win.innerWidth, `${view}: no sideways scrolling`, `${wide} px wide`);
-    const small = stops().filter((n) => !n.closest("#stage, #tryBox") && n.id !== "cv").map((n) => [n, (n.closest("label") || n).getBoundingClientRect()]).filter(([, r]) => r.width < 23.9 || r.height < 23.9);
+    const small = stops($(only)).filter((n) => !n.closest("#stage, #tryBox") && n.id !== "cv").map((n) => [n, (n.closest("label") || n).getBoundingClientRect()]).filter(([, r]) => r.width < 23.9 || r.height < 23.9);
     ok(!small.length, `${view}: targets of the studio are at least 24 px`, small.map(([n, r]) => `${name(n)} ${Math.round(r.width)}x${Math.round(r.height)}`).join(", "));
-    const lost = stops().filter((n) => !n.closest("#stage") && n.id !== "cv").map((n) => [n, usable(n)]).filter(([, bad]) => bad);
+    const lost = stops($(only)).filter((n) => !n.closest("#stage") && n.id !== "cv").map((n) => [n, usable(n)]).filter(([, bad]) => bad);
     ok(!lost.length, `${view}: every control can be reached`, lost.map(([n, bad]) => `${name(n)} ${bad}`).slice(0, 6).join(", "));
   }
   const modal = (d, view) => {
@@ -84,7 +85,7 @@ async function run(project, size, label) {
 
   const find = async (words) => { if (slim) { if (!doc.body.classList.contains("tree")) await press("#tbtn"); await slide(); at("contents: opening moves to the search field", "#find"); } await type("#find", words); };
   await find("SCR-01");
-  if (slim) { fits("contents"); $("#cv").focus(); await step(); ok(!doc.body.classList.contains("tree"), "contents: moving on closes the panel"); await slide(); await press("#tbtn"); await slide(); await key("Escape"); await slide(); at("contents: Escape returns to its button", "#tbtn"); await find("SCR-01"); }
+  if (slim) { fits("contents", "#tree"); $("#cv").focus(); await step(); ok(!doc.body.classList.contains("tree"), "contents: moving on closes the panel"); await slide(); await press("#tbtn"); await slide(); await key("Escape"); await slide(); at("contents: Escape returns to its button", "#tbtn"); await find("SCR-01"); }
   $("#find").focus(); await key("Enter"); await wait(300);
   at("search: Enter opens the first result and stays on the canvas", slim ? "#cv" : "#find"); ok(/SCR-01/.test($("#insp").textContent), "search: the inspector shows the screen");
   $("#cv").focus(); await key("Enter"); const first = said(); ok(/^CMP-\d+ .*, 1 (dari|of) \d+$/.test(first), "canvas: Enter selects the first component", first);
@@ -107,7 +108,9 @@ async function run(project, size, label) {
   $(hex).dispatchEvent(new win.Event("change", { bubbles: true })); await wait(80); ok(said().startsWith("#12 "), "token: the refusal is read out", said()); ok($(hex).value === was, "token: the earlier value stays"); at("token: focus stays in the field", hex);
   await type(hex, "#0A7A3C", true); at("token: a correct code keeps focus", hex);
   win.navigator.clipboard && Object.defineProperty(win.navigator, "clipboard", { configurable: true, value: { writeText: () => Promise.reject(new Error("no")) } });
-  await press('#insp [data-k="copytok"]'); await step(); modal($("#dlg"), "refused copy"); ok(win.getSelection().toString().includes(color), "refused copy: the text is selected"); await press('#dlg [data-k="closedlg"]'); at("refused copy: closing returns to its button", '[data-k="copytok"]');
+  /* The first press after typing: the finger is down while the edit ends, so the button must still be there when it lifts. */
+  await type(hex, "#0A7A3D"); const copy = $('#insp [data-k="copytok"]'), pointer = (kind) => copy.dispatchEvent(new win.PointerEvent(kind, { pointerId: 9, bubbles: true }));
+  pointer("pointerdown"); $(hex).dispatchEvent(new win.Event("change", { bubbles: true })); copy.focus(); await wait(120); ok(copy.isConnected && !copy.disabled, "token: the first press on Copy after typing arrives"); pointer("pointerup"); copy.click(); await wait(120); modal($("#dlg"), "refused copy"); ok(win.getSelection().toString().includes(color), "refused copy: the text is selected"); await press('#dlg [data-k="closedlg"]'); at("refused copy: closing returns to its button", '[data-k="copytok"]');
   await press('#insp [data-k="reset"]'); ok($("#insp").contains(on()), "token: focus stays in the inspector after a reset", name(on()));
   if (slim) { await key("Escape"); at("token: Escape closes the sheet", "#insp #grab"); }
 
@@ -163,11 +166,12 @@ async function run(project, size, label) {
   await press(act("close")); at("new rental: closing returns to its button", act("new"));
   await press(act("new")); await key("Escape"); at("new rental: Escape returns to its button", act("new"));
   const bar = all('.k-dev.on .bar[data-act^="open:"]').find((n) => !usable(n)), code = bar?.dataset.act; if (bar) { await press(bar); at("details: focus moves into the panel", "[data-panel] h2"); await key("Escape"); at("details: Escape returns to the booking", act(code)); } else ok(false, "details: a booking can be reached");
-  const tight = Math.min(...all(".k-dev.on button:enabled").filter(seen).map((n) => { const r = n.getBoundingClientRect(); return Math.min(r.width, r.height); }));
-  if (tight < 24) notes.add(`Lereng at ${label}: the counter is drawn smaller than its real size, its smallest button measures ${Math.round(tight)} px.`);
+  const tight = all(".k-dev.on button:enabled").filter(seen).map((n) => { const r = n.getBoundingClientRect(); return [Math.min(r.width, r.height), n]; }).sort((p, q) => p[0] - q[0])[0];
+  if (tight[0] < 24) notes.add(`Note, Lereng at ${label}: the counter is drawn smaller than its real size, its smallest button (${name(tight[1])}) measures ${Math.round(tight[0])} px.`);
 }
 
-(async () => {
+document.getElementById("go").onclick = async () => {
+  results.length = 0; notes.clear(); document.getElementById("go").disabled = true;
   const out = document.getElementById("out");
   for (const project of Object.keys(PROJECTS)) for (const [label, size] of Object.entries(SIZES)) {
     if ((ask.get("project") || project) !== project || (ask.get("size") || label) !== label) continue;
@@ -176,7 +180,7 @@ async function run(project, size, label) {
   }
   const bad = results.filter((r) => !r.good);
   out.textContent = `${bad.length || !results.length ? "FAILED" : "PASSED"}: ${results.length - bad.length} of ${results.length} checks\n${bad.map((r) => `- ${r.where}: ${r.what} (${r.more})`).join("\n")}\n${[...notes].join("\n")}`;
-  document.title = `${bad.length ? "FAILED" : "PASSED"} ${document.title}`;
-})();
+  document.getElementById("room").replaceChildren(); document.getElementById("go").disabled = false;
+};
 </script>
 </html>

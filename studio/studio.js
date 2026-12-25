@@ -128,7 +128,7 @@ const Studio = (() => {
   function pop(d) { backTo = spot(document.activeElement); d.showModal(); d.append(voice); }
   function bindDialog(d, closed) {
     d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
-    d.addEventListener("close", () => { document.body.append(voice); closed?.(); if (backTo) document.querySelector(backTo)?.focus({ preventScroll: true }); });
+    d.addEventListener("close", () => { document.body.append(voice); closed?.(); if (backTo && (document.activeElement || document.body) === document.body) document.querySelector(backTo)?.focus({ preventScroll: true }); });
   }
   const MARK = '<svg class="mk" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 5h18v18H5Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.500 2.500h5v5h-5Zm18 0h5v5h-5Zm-18 18h5v5h-5Zm18 0h5v5h-5Z" fill="currentColor"/><path d="M11 9.500v9M17.500 9.500 11.500 14l6 4.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const shell = () => `<header id="bar">
@@ -257,7 +257,7 @@ const Studio = (() => {
   /* A section may group its rows. A group with a title, such as a family of components, gets a heading above its first row. */
   const families = (only) => Object.entries(X.sections).filter(([k, s]) => s.groups && (!only || k === only)).flatMap(([k, s]) => { let row = 0; return s.groups.map((g, i) => { const from = row; row += g.rows.length; return { key: `${k}:${i}`, title: g.title, from, boards: g.rows.flat() }; }); }).filter((f) => f.title);
   const bw = (k) => Wd.querySelector(`.k-bw[data-b="${k}"]`);
-  function refreshBoards(keys) { keys.forEach((k) => { const n = bw(k).querySelector(".k-brd"); n.innerHTML = X.boards[k].html(); mute(n); }); if (S.trace) markTrace(); }
+  function refreshBoards(keys) { keys.forEach((k) => { const n = bw(k).querySelector(".k-brd"), doc = () => n.querySelector(".k-doc")?.style || {}, tall = doc().minHeight || ""; n.innerHTML = X.boards[k].html(); doc().minHeight = tall; mute(n); }); // as tall as its row, like before if (S.trace) markTrace(); }
   function arrange(gap = 380) {
     let y = 0;
     labs.length = 0;
@@ -704,7 +704,7 @@ const Studio = (() => {
       file: () => { loose = null; S.file = x; drawFiles(); if (!$("dlg").open) pop($("dlg")); $("dlg").querySelector("pre").scrollTop = 0; }, copyfile: () => flash(b, clip(X.files[S.file](), S.file)), closedlg: () => $("dlg").close(),
       try: () => { startTrial(x); drawTrial(); pop($("try")); $("tryBox").scrollTop = 0; }, "try-reset": () => again(), "try-close": () => $("try").close(), theme: flipTheme, fam: () => { if (slim.matches) tree(false, V); openFam(x); },
       "try-state": () => again({ start: one.states[x] }), "try-variant": () => again({ variant: one.variants[x][0] }), "try-size": () => again({ size: one.sizes[x][0] }),
-      play: () => { begin({ ...X.prototype.from(x)(), sc: "" }); enter(); }, dev: () => { P.dev = x; drawPlay(); if (!b.closest(".k-tabs")) enter(); }, sc: () => startScene(x), help: () => X.prototype.help[x](), drop: () => { P.drop = !P.drop; drawSide(); },
+      play: () => { begin({ ...X.prototype.from(x)(), sc: "" }); enter(); }, dev: () => { const tab = b.closest(".k-tabs"); P.dev = x; drawPlay(); if (!tab) enter(); }, sc: () => startScene(x), help: () => X.prototype.help[x](), drop: () => { P.drop = !P.drop; drawSide(); },
     }[a] || (X.prototype?.commands?.[a] && (() => X.prototype.commands[a](x)));
     run?.();
   }
@@ -766,8 +766,8 @@ const Studio = (() => {
     placeDevs(); drawSide();
   }
   function placeDevs() {
-    const D = X.prototype.devices, all = devs(), tabs = document.querySelector(".k-tabs"), box = $("play"), w = box.clientWidth, h = box.clientHeight, thin = w < 760, on = P.dev, set = {};
-    const [a, b] = all, mixed = all.length === 2 && D[a].phone && !D[b].phone, W = (d) => D[d].width, Hh = (d) => D[d].height;
+    const D = X.prototype.devices, all = devs(), tabs = document.querySelector(".k-tabs"), box = $("play"), w = box.clientWidth, h = box.clientHeight, on = P.dev, set = {};
+    const [a, b] = all, mixed = all.length === 2 && D[a].phone && !D[b].phone, thin = w < (mixed ? 1000 : 760), // a wide screen beside a phone would be too small to use W = (d) => D[d].width, Hh = (d) => D[d].height;
     if (thin) {
       const H = h - 156, r = Math.min(1, (w - 44) / W(on), H / Hh(on)), c = Math.max(0.6, Math.min(1, (w - 24) / W(on)));
       set[on] = D[on].phone ? [(w - W(on) * r) / 2, 24, Math.max(r, 0.72)] : [12, 20, c];
