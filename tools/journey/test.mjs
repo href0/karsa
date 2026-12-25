@@ -1,7 +1,7 @@
 // Test the journey runner with an invented contract and servers that can misbehave: node tools/journey/test.mjs
 import assert from "node:assert/strict";
 import { execFile, spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,9 +24,10 @@ const cases = {
 };
 /** A server in a file of its own, because the runner starts it. The second argument names what it does wrong. */
 const SERVER = `import { createServer } from "node:http";
-import { renameSync, writeFileSync } from "node:fs";
+import { existsSync, renameSync, writeFileSync } from "node:fs";
 const [port, fault = ""] = process.argv.slice(2);
 if (fault === "broken") { console.error("no database here"); process.exit(3); }
+if (fault === "port taken" || (fault === "port taken once" && !existsSync("tried"))) { writeFileSync("tried", ""); throw new Error("listen EADDRINUSE: address already in use"); }
 let seat;
 const app = createServer(async (request, response) => {
   let body = ""; for await (const part of request) body += part;
@@ -38,7 +39,7 @@ const app = createServer(async (request, response) => {
   seat = { ...seat, taken_by: JSON.parse(body).who };
   return answer(200, shown());
 });
-app.listen(port, "127.0.0.1", () => writeFileSync("pid-" + process.pid, ""));
+app.listen(port, "127.0.0.1", () => { writeFileSync("port-" + process.pid, String(app.address().port)); writeFileSync("pid-" + process.pid, ""); });
 // It needs a moment to tidy up, and the mark shows that it got the time.
 process.on("SIGTERM", () => setTimeout(() => { renameSync("pid-" + process.pid, "tidy-" + process.pid); process.exit(0); }, 60));
 `;
@@ -113,10 +114,11 @@ finds("no longer there", /TC-02: the recorded difference in price is gone\. Remo
 
 // Another address for a server, one server alone, and one journey alone.
 check(async () => {
-  const p = project(), port = String(40000 + (process.pid % 20000)), own = spawn(node, ["server.mjs", port, "dearer"], { cwd: p.dir, stdio: "ignore" }), mark = join(p.dir, `pid-${own.pid}`);
+  const p = project(), own = spawn(node, ["server.mjs", "0", "dearer"], { cwd: p.dir, stdio: "ignore" }), mark = join(p.dir, `pid-${own.pid}`);
   try {
     await until("the server did not start", () => existsSync(mark));
     rmSync(mark);
+    const port = readFileSync(join(p.dir, `port-${own.pid}`), "utf8");
     const other = await p.run("--server", "one", "--server", `live=http://127.0.0.1:${port}/`, "--only", "Take a seat twice", "--json"), result = JSON.parse(other.out);
     assert.deepEqual([other.code, result.ok, Object.keys(result.servers), result.servers.live.started, result.servers.live.journeys.length, result.differences.map((d) => d.field)], [1, false, ["one", "live"], false, 1, ["body.price", "body.price", "stored.seat.price"]]);
     assert.ok(alive(own.pid), "a server that was already running keeps running");
@@ -135,6 +137,12 @@ const stops = (pattern, change, ...args) => check(async () => {
   assert.match(err, pattern);
   p.tidy(String(pattern));
 });
+check(async () => {
+  const p = project({ two: "port taken once" });
+  assert.equal((await p.run()).code, 0, "a port that was taken in between is replaced by another");
+  assert.equal(p.tidy("port taken once"), 2);
+});
+stops(/two did not start, it ended with code 1\n[^]*EADDRINUSE/, { two: "port taken" });
 stops(/two did not start, it ended with code 3\nno database here/, { two: "broken" });
 stops(/no did not start, it ended with code 1\n.*ENOENT/, { servers: { no: { start: ["no-such-program", "{port}"] } } });
 stops(/one stopped during the run, it ended with code 4/, { one: "leaves" });

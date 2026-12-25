@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { devNull, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { plan, planRemoval, remove, target, write } from "./project.mjs";
 import { HOME, MANIFEST, ROOT, TOOL, collect } from "./source.mjs";
@@ -155,8 +155,8 @@ const tests = {
 
     symlinkSync("own.log", join(copy, "rules/link.pem")); assert.equal(run(copy, "init", fresh(), "--dry-run").code, 0, "an ignored link is not copied and stops nothing"); rmSync(join(copy, "rules/link.pem"));
 
-    // Git is there but does not answer. Nothing would tell the ignored files apart.
-    for (const env of [{ GIT_TEST_ASSUME_DIFFERENT_OWNER: "1" }, { PATH: base }]) for (const extra of [[], ["--dry-run"]]) {
+    // Git is there but does not answer. Nothing would tell the ignored files apart. A setting such as safe.directory=* on a build server must not hide that.
+    for (const env of [{ GIT_TEST_ASSUME_DIFFERENT_OWNER: "1", GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: devNull }, { PATH: base }]) for (const extra of [[], ["--dry-run"]]) {
       const root = fresh(), stopped = spawnSync(process.execPath, [join(copy, "cli"), "init", root, ...extra], { encoding: "utf8", env: { ...process.env, ...env } });
       assert.equal(stopped.status, 2, stopped.stdout); assert.match(stopped.stderr, env.PATH ? /Git cannot read it[^]*ENOENT/ : /Git cannot read it[^]*dubious ownership/); assert.equal(existsSync(root), false);
     }
