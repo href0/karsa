@@ -31,4 +31,18 @@ T.filter=async()=>{for(const [name,scr,id] of q.has("p")?[[q.get("p"),q.get("s")
  }}};
 
 T.look=async()=>{const i=await open(q.get("p"),+q.get("w"),+q.get("h"),q.get("hash")||""),W=i.contentWindow,d=i.contentDocument;if(q.has("dark"))d.documentElement.dataset.theme="dark";for(const k of (q.get("k")||"").split(",").filter(Boolean)){const b=d.createElement("button");b.dataset.k=k;d.body.append(b);b.click();b.remove();await wait(700)}o.textContent=""};
+
+T.canvas=async()=>{for(const [name,scr,id] of [["lereng","rules","BR-03"],["rantang","prd-business-rules","BR-02"]])for(const w of [1280,390]){
+ const i=await open(name,w,800),W=i.contentWindow,d=i.contentDocument,$=(x)=>d.getElementById(x),world=$("world"),V=$("cv");V.setPointerCapture=()=>{};
+ const tapAt=(x,y)=>{const t=d.elementFromPoint(x,y);for(const k of["pointerdown","pointerup"])t.dispatchEvent(new W.PointerEvent(k,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:1,pointerType:"mouse",button:0,buttons:k==="pointerdown"?1:0}))};
+ d.querySelector("#tbtn").focus();const b=d.createElement("button");b.dataset.k="open:"+scr;d.body.append(b);b.click();b.remove();await still(world);
+ for(let n=0;n<6;n++){d.querySelector('#dock [data-k="in"]').click()}await still(world);
+ const chip=()=>[...d.querySelectorAll(`.k-bw[data-b="${scr}"] .k-id[data-id="${id}"]`)][0],vr=V.getBoundingClientRect();
+ let r=chip().getBoundingClientRect();V.dispatchEvent(new W.WheelEvent("wheel",{bubbles:true,cancelable:true,deltaX:r.left-vr.left-90,deltaY:r.top-vr.top-300}));await still(world);
+ r=chip().getBoundingClientRect();const before=world.style.transform;tapAt(r.left+r.width/2,r.top+r.height/2);await still(world);const opened=$("imp").textContent,stayed=near(world.style.transform,before);
+ d.querySelector('#dock [data-k="all"]').click();await still(world);
+ let spot=null;for(let y=vr.top+140;y<vr.bottom-160&&!spot;y+=6)for(let x=vr.left+4;x<vr.right-4&&!spot;x+=6){const t=d.elementFromPoint(x,y);if(t&&V.contains(t)&&!t.closest(".k-bw,.k-lab,#dock,#imp"))spot=[x,y]}
+ tapAt(...spot);await wait(30);const cleared=$("imp").hidden;await still(world);
+ log(name,w,"canvas chip | bar:",opened,"stayed",stayed,"| empty spot",spot,"cleared",cleared,"back",near(world.style.transform,before),"focus",d.activeElement.id||d.activeElement.tagName)}
+ };
 (async()=>{await wait(2500);try{await T[q.get("t")||"widths"]()}catch(e){log("ERR",e.stack)}if(q.has("keep"))return;f.replaceChildren();log("DONE")})();
