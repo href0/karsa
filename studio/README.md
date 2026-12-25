@@ -197,7 +197,7 @@ A page can pass a full project to `Studio.define()` and leave out `spec.js` and 
 - One prototype per project, with devices side by side
 - No editing of the specification on the canvas. Token edits last until reset, can be [copied](#hand-a-token-change-back), and are never written to `tokens.json`
 - No history or comments
-- A device on the stage is a scaled picture of the product. Its controls can be smaller than in the product itself
+- A device on the stage is a scaled picture of the product. It keeps the width from `devices`, and what the product draws beyond it is cut off. Its controls can be smaller than in the product itself
 
 ## License
 
