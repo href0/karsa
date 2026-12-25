@@ -8,7 +8,7 @@ It was written by hand while following the skills. The canvas, inspector and pro
 
 ## What it looks like
 
-**The race for the last tent, played in the prototype.** The counter stores the tent for Galih. Laras presses **Pesan sekarang** too late and is refused, moves to 28 December and gets a ticket. The yellow ring marks the button that is pressed next. It was added to the picture.
+**The race for the last tent, played in the prototype.** The counter stores the tent for Galih. Laras presses **Pesan sekarang** too late and is refused, moves to 28 December and gets a ticket. The yellow spot marks the button that is pressed next and was added to the pictures.
 
 ![Animation of the Lereng prototype in five steps: the counter saves the last tent, the renter orders, reads that the tent is gone, takes other dates and receives a pickup ticket](pictures/race.gif)
 
