@@ -4,7 +4,7 @@ Requirements, business rules and open decisions live in [PRD.md](PRD.md). Refer 
 
 ## Role matrix
 
-One row per command or protected read. Use yes, no or a condition. Leave no cell empty.
+One row per command or protected read. Use yes, no or a condition. Record scope names the widest scope. When a role gets less, write it in the cell, such as "own only". Leave no cell empty.
 
 | Action | Record scope | <role A> | <role B> | <role C> | Rule |
 |---|---|---|---|---|---|
@@ -46,6 +46,8 @@ Mark personal or confidential fields and say who may read them.
 
 Give each independent state its own diagram. A command on one axis must not move the other unless a rule says so.
 
+A state that is calculated on reading, such as overdue, gets no diagram. Put its formula in the data dictionary, and say under "Changes when" if time alone changes it.
+
 ```mermaid
 stateDiagram-v2
   [*] --> STATE_A
@@ -65,13 +67,27 @@ stateDiagram-v2
 
 ## Time and calendar
 
-<Time zone, who decides the current business day, when a day ends, date versus timestamp, boundary example>
+| Question | Answer |
+|---|---|
+| Whose clock decides, and in which zone? | <server clock, zone name, clock changes or none> |
+| Which day does a record belong to, and when does that day end? | <calendar day in that zone, or business day with its cut-off> |
+| Which fields are dates and which are timestamps? | <fields of each kind> |
+| What does the client send, and what does the server send? | <date, ID or timestamp with offset> |
+| What does a person see? | <zone shown, and their own zone if it differs> |
+
+Show a moment near a limit or a day end in every zone that matters. UTC matters when timestamps are stored or sent in it.
+
+| Moment | UTC | <deciding zone> | <zone of another reader> |
+|---|---|---|---|
+| <last accepted moment> | <day and time> | <day and time> | <day and time> |
 
 ## Error mapping
 
-Number the checks in the order the server runs them. The first failure wins, so two implementations give the same answer.
+Number the checks in the order the server runs them. The first failure wins, so two implementations give the same answer. When commands check the same failure at different points, give each its own row.
 
-| Order | Failure | Condition | Status and code | Stored state | What the user sees | Safe next step |
+A refusal leaves the stored data unchanged. Name any exception under Condition.
+
+| Order | Command | Failure | Condition | Status and code | What the user sees | Safe next step |
 |---|---|---|---|---|---|---|
-| 1 | <name> | <what was checked> | <403 FORBIDDEN> | Unchanged | <message in the interface language> | <correct input, reload, retry or ask whom> |
-| – | No response | Timeout or lost connection | None | Unknown | <message> | <how to find out before repeating> |
+| 1 | <all, or the commands that run this check> | <name> | <what was checked> | <403 FORBIDDEN> | <message in the interface language> | <correct input, reload, retry or ask whom> |
+| – | <every write> | No response | Timeout or lost connection | None, stored state unknown | <message> | <how to find out before repeating> |

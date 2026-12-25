@@ -69,17 +69,31 @@ const tests = {
       assert.deepEqual(booked("A-0930").map((b) => b.visitor_id), ["v-eka", first.visitor_id]);
       assert.deepEqual(call(second, "listBookings", day, 200).bookings, []);
       const { slots } = call(second, "listSlots", day, 200);
-      const options = nearestOpen(slots, slots.find((s) => s.id === "A-0930"));
+      const options = nearestOpen(slots, slots.find((s) => s.id === "A-0930"), []);
       assert.deepEqual(options.map((s) => s.id), ["B-0945", "A-1000", "A-0700"]);
       assert.equal(call(second, "createBooking", { slot_id: options[0].id }, 201).visitor_id, second.visitor_id);
       assert.deepEqual([slot("B-0945").state, booked("B-0945").length], ["FULL", 1]);
     }
     const { slots } = open().call(ayu, "listSlots", day, 200);
-    assert.deepEqual(nearestOpen(slots, slots.find((s) => s.id === "B-0945"), 2).map((s) => s.id), ["A-0930", "A-1000"]);
+    assert.deepEqual(nearestOpen(slots, slots.find((s) => s.id === "B-0945"), [], 2).map((s) => s.id), ["A-0930", "A-1000"]);
+
+    // Bima already holds 10:00 to 10:30 and loses 09:30. 09:45 to 10:15 is open but would overlap.
+    const { call } = open();
+    call(bima, "createBooking", { slot_id: "A-1000" }, 201);
+    call(ayu, "createBooking", { slot_id: "A-0930" }, 201);
+    call(bima, "createBooking", { slot_id: "A-0930" }, 409, "SLOT_FULL");
+    const list = call(bima, "listSlots", day, 200).slots;
+    const own = call(bima, "listBookings", day, 200).bookings;
+    const offered = nearestOpen(list, list.find((s) => s.id === "A-0930"), own);
+    assert.deepEqual(offered.map((s) => s.id), ["A-0700"]);
+    call(bima, "createBooking", { slot_id: "B-0945" }, 409, "ALREADY_BOOKED");
+    call(bima, "createBooking", { slot_id: offered[0].id }, 201);
   },
   "TC-04": () => {
-    // The answer to the first request is lost and the same request is sent again.
+    // The answer to the first request is lost and the same request is sent again. Or the first
+    // request is late: the list is still empty, the repeat is stored and the late one is refused.
     const { call, booked } = open();
+    assert.deepEqual(call(ayu, "listBookings", day, 200).bookings, []);
     call(ayu, "createBooking", { slot_id: "A-0930" }, 201);
     call(ayu, "createBooking", { slot_id: "A-0930" }, 409, "ALREADY_BOOKED");
     assert.deepEqual(call(ayu, "listBookings", day, 200).bookings.map((b) => b.slot_id), ["A-0930"]);
