@@ -1,22 +1,42 @@
 # Raka acceptance tests
 
-The tests run over HTTP in [check.py](../../scripts/check.py), against the [order mock](../../scripts/mock.py). TC-01 to TC-04 follow one order from [fixtures.json](fixtures.json) through its whole life. TC-05, TC-06 and TC-07 each start again from the fixture, and TC-08 continues with the order that TC-07 paid. A refusal also compares the stored order before and after.
+TC-01 to TC-14 are in [provider-cases.json](provider-cases.json) and run over HTTP on the [mock](../../scripts/mock.py) and the [reference service](service/server.py). Each starts from its own seed. After every step the stored order is read, and a refusal must leave it unchanged. TC-15 and TC-16 need a database and run in [the service tests](service/test.py). `python3 scripts/check.py` runs all of them.
 
 | ID | Requirement | Scenario | Expected result |
 |---|---|---|---|
 | TC-01 | REQ-01 | Read the stored draft, then try to ship it | Draft totals 164500. Shipping gives INVALID_STATE |
 | TC-02 | REQ-02 | Confirm with credit due today, then with a later date | Same-day credit rejected, later date accepted |
-| TC-03 | REQ-03 | Cashier, then warehouse ships a credit sale | Cashier denied, warehouse ships and payment stays the same |
-| TC-04 | REQ-04 | Warehouse, then owner settles with 200000, then the owner repeats it | Warehouse denied, change 35500, collector and time recorded, repeated payment conflicts |
-| TC-05 | REQ-02 | Confirm with short cash, then with the exact amount | Short cash rejected, exact cash accepted with change 0 |
+| TC-03 | REQ-03 | Cashier, then warehouse ships a credit sale, with and without content, and once more | Cashier denied, content refused, warehouse ships and payment stays the same. The repeat conflicts |
+| TC-04 | REQ-04 | Confirm on credit, ship, then the warehouse and the owner settle with 200000, and the owner repeats it | Warehouse denied, change 35500, collector and time recorded, repeated payment conflicts |
+| TC-05 | REQ-02 | Confirm with cash one rupiah short, then with the exact amount | Short cash rejected, exact cash accepted with change 0 |
 | TC-06 | REQ-02 | An unnamed buyer asks for credit, then pays cash | Credit refused, cash accepted |
-| TC-07 | REQ-04 | Settle a credit sale before shipment, then ship it | Paid while still processing, then shipped |
+| TC-07 | REQ-04 | Settle a credit sale before shipment, first one rupiah short, then ship it | Short cash rejected. Paid while still processing, then shipped |
 | TC-08 | REQ-04 | Settlement requests with several failures at once | The first failure in the contract's order wins: 401, 403, 404, 400, and 409 before 422 |
+| TC-09 | REQ-04 | Cashier with 200000 and owner with 300000 settle the same order at the same time | One succeeds, the other gets INVALID_STATE. Change, collector and one payment belong to the winner |
+| TC-10 | REQ-03 | Warehouse and owner ship the same order at the same time | One succeeds, the other gets INVALID_STATE |
+| TC-11 | REQ-04 | The warehouse ships and the owner settles at the same time | Both succeed. The order is shipped and paid |
+| TC-12 | REQ-02 | One draft is confirmed with cash and on credit at the same time | One succeeds and is stored, the other gets INVALID_STATE |
+| TC-13 | REQ-02 | Broken JSON, a list, a day that does not exist, 4097 bytes, then 4096 bytes | Refused as INVALID_REQUEST, except the last |
+| TC-14 | REQ-02 | At 00:30 in Jakarta, still the day before in UTC, ask for credit due on the new day, then a day later | The new day is refused, the next one accepted |
+| TC-15 | REQ-04 | The service is killed right after it confirmed a payment, then started again | The paid order is still there and the repeat conflicts. The reset does not exist |
+| TC-16 | REQ-02 | Store ten orders that break an invariant, such as an unknown customer or credit without a date | The database refuses each one and keeps the earlier order |
 
 [contract-cases.json](contract-cases.json) holds data that the schemas must accept or refuse.
+
+## Two at once
+
+TC-09 to TC-12 send both requests at the same moment and run ten times each. To be sure that the requests meet, the service tests also run all cases on a service that pauses between its check and its write. Three copies of that service are broken on purpose, and the cases have to notice each one.
+
+| Broken on purpose | Fails |
+|---|---|
+| No lock around check and write | TC-09, TC-10, TC-12 |
+| No lock, and no key that allows one payment per order | TC-09, TC-10, TC-12. Two payments are stored for one debt |
+| No lock, and shipping saves the whole order as it was read | TC-09 to TC-12. In TC-11 the shipment turns PAID back into CREDIT |
+
+The mock handles one request at a time. It passes these cases without proving anything about a race.
 
 ## By hand
 
 Make a sale in the studio, then open SCR-05 as owner. The report changes by that sale, and drafts are left out.
 
-**Not covered:** provider authorization and durable concurrency. They need the real service.
+**Not covered:** a real sign-in, loss of power, backup, load, and the studio, which does not call a server yet.

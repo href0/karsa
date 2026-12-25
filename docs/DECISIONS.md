@@ -87,3 +87,19 @@ Links between IDs appeared in several files, and a deleted test or a renamed ope
 **The voice can change later.** The sentences are in `cli/text.mjs`, apart from the logic, so hero personas can be added as a second voice. The plain voice stays.
 
 **Reconsider** when a release is decided, or when projects ask to choose their own folder names.
+
+## ADR-016 · Cases are data, and the reference service needs nothing but Python
+
+[#11](https://github.com/href0/karsa/issues/11) asks for a second server behind the Raka contract and for one set of tests for both. The tests are part of the toolkit, see [provider tests](PROVIDER_TESTS.md). The service is part of the example. It was built against contract 0.2.0 without a change to it.
+
+| Choice | Reason | Alternative left out |
+|---|---|---|
+| Test cases are a JSON file in the specification, and `tools/provider/` replays them on an address | Any project can use it for a server in any language. Every answer is also checked against the contract, without a line in the case | The Python steps that `scripts/check.py` had, which knew only Raka. A test library in one language, which each project would have to program |
+| Tests start from a seed that the server takes over at one address | Each case is repeatable and knows every stored record. A server without that address cannot be tested by accident, so real records stay safe | A restart for each case. Records created through the API, which this contract cannot create |
+| The service uses Python and its SQLite | Python is already required here. No package, no server to install, and real transactions in a file | PostgreSQL, which every contributor would have to run. It stays the engine of the storage trial. SQLite in Node, which is marked experimental in version 22. A web framework, for four operations |
+| Each command holds the write lock before it reads the state, and storage keys and checks are a second guard | Two people can act on one order in the same moment. The first commit wins, as [the Raka architecture](../examples/raka-pos/ARCHITECTURE.md#transaction-boundaries) proposed | Comparing a version on write, which needs a retry inside the service |
+| Three copies of the service are broken on purpose in every check | A test of simultaneous requests can pass by luck. The copies show that it notices a missing lock and a lost change | A single proof by hand, which would age |
+
+**Consequences.** SQLite has one write lock for all orders, so the service says nothing about speed under load. The mock and the service now offer a reset that deletes everything. The service leaves it out as soon as it works on a database that is kept.
+
+**Reconsider** when a project needs an ID that a server creates during a case, or when a production engine is chosen.

@@ -8,10 +8,18 @@ This table decides which IDs belong together, by [the trace rules](../../docs/TR
 | REQ-02 | BR-02 | SCR-02 | confirmOrder | fixtures.json#/order, fixtures.json#/credit, fixtures.json#/business_date | TC-02 |
 | REQ-02 | BR-02 | SCR-02 | confirmOrder | fixtures.json#/order, fixtures.json#/cash | TC-05 |
 | REQ-02 | BR-02 | SCR-02 | confirmOrder | fixtures.json#/order, fixtures.json#/credit, fixtures.json#/cash | TC-06 |
+| REQ-02 | BR-02 | SCR-02 | confirmOrder | fixtures.json#/cash, fixtures.json#/credit | TC-12 |
+| REQ-02 | BR-02 | SCR-02 | confirmOrder | fixtures.json#/cash, fixtures.json#/credit | TC-13 |
+| REQ-02 | BR-02 | SCR-02 | confirmOrder | fixtures.json#/order, fixtures.json#/credit | TC-14 |
+| REQ-02 | BR-02 | SCR-02 | confirmOrder | fixtures.json#/order | TC-16 |
 | REQ-03 | BR-03 | SCR-03 | shipOrder | fixtures.json#/order, fixtures.json#/credit | TC-03 |
+| REQ-03 | BR-03 | SCR-03 | shipOrder | fixtures.json#/order | TC-10 |
 | REQ-04 | BR-04 | SCR-04 | settleOrder | fixtures.json#/cash, fixtures.json#/now | TC-04 |
 | REQ-04 | BR-04 | SCR-04 | settleOrder | fixtures.json#/order, fixtures.json#/credit, fixtures.json#/cash | TC-07 |
 | REQ-04 | BR-03 | SCR-04 | settleOrder | fixtures.json#/cash, fixtures.json#/credit | TC-08 |
+| REQ-04 | BR-04 | SCR-04 | settleOrder | fixtures.json#/order, fixtures.json#/cash | TC-09 |
+| REQ-04 | BR-04 | SCR-04 | settleOrder, shipOrder | fixtures.json#/order, fixtures.json#/cash | TC-11 |
+| REQ-04 | BR-04 | SCR-04 | settleOrder | fixtures.json#/cash | TC-15 |
 
 ## Left out on purpose
 

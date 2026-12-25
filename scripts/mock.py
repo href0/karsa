@@ -1,6 +1,6 @@
-"""Stateful order mock. Test identities are supplied by the caller."""
+"""Stateful order mock, one request at a time. Test identities are supplied by the caller."""
 import json
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 import re
@@ -14,6 +14,7 @@ ROLES = {
     "settle": ("cashier", "owner"),
 }
 FROM = {"confirm": "DRAFT", "ship": "PROCESSING"}
+JAKARTA = timezone(timedelta(hours=7))
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -28,34 +29,52 @@ class Handler(BaseHTTPRequestHandler):
     def reject(self, status, code):
         self.respond(status, {"code": code})
 
+    def body(self):
+        """The request body, or None if its length is unknown or above 4096 bytes. Read before any answer, or a client may lose the answer."""
+        length = self.headers.get("Content-Length", "0")
+        if not re.fullmatch("[0-9]{1,9}", length):
+            return None
+        data = self.rfile.read(min(int(length), 65536))
+        return data if len(data) <= 4096 else None
+
     def do_GET(self):
         self.dispatch("")
 
     def do_POST(self):
+        if (self.path, self.headers.get("Content-Type")) == ("/test/reset", "application/json"):
+            return self.reset()
         match = re.fullmatch(r"/orders/[0-9]+/(confirm|ship|settle)", self.path)
         if not match:
             return self.reject(404, "NOT_FOUND")
         self.dispatch(match[1])
 
+    def reset(self):
+        """Replace all records and the clock by those of a test. It is no part of the contract."""
+        try:
+            seed = json.loads(self.body())
+            datetime.fromisoformat(seed["now"])
+            self.server.now, self.server.orders = seed["now"], {order["id"]: dict(order) for order in seed["orders"]}
+        except (ValueError, TypeError, KeyError):
+            return self.reject(400, "INVALID_REQUEST")
+        self.send_response(204)
+        self.end_headers()
+
     def dispatch(self, action):
         # The order of these checks is part of the contract. The first failure wins.
-        order = self.server.order
+        raw = self.body()
         role = self.headers.get("X-Demo-Role")
         if role not in ROLES[""]:
             return self.reject(401, "UNAUTHENTICATED")
         if role not in ROLES[action]:
             return self.reject(403, "FORBIDDEN")
-        path = f"/orders/{order['id']}" + ("/" + action if action else "")
-        if self.path != path:
+        order = next((o for o in self.server.orders.values() if self.path == f"/orders/{o['id']}" + ("/" + action if action else "")), None)
+        if not order:
             return self.reject(404, "NOT_FOUND")
         if not action:
             return self.respond(200, order)
         try:
-            size = int(self.headers.get("Content-Length", 0))
-            if not 0 <= size <= 4096:
-                raise ValueError()
-            body = json.loads(self.rfile.read(size)) if size else {}
-        except (ValueError, RecursionError):
+            body = {} if raw == b"" else json.loads(raw)
+        except (ValueError, TypeError, RecursionError):
             return self.reject(400, "INVALID_REQUEST")
         if not well_formed(action, body):
             return self.reject(400, "INVALID_REQUEST")
@@ -65,14 +84,15 @@ class Handler(BaseHTTPRequestHandler):
         if action == "ship":
             order["status"] = "SHIPPED"
         elif body["method"] == "CREDIT":
-            if body["due_date"] <= FIXTURE["business_date"] or not order["customer_id"]:
+            today = datetime.fromisoformat(self.server.now).astimezone(JAKARTA).date().isoformat()
+            if body["due_date"] <= today or not order["customer_id"]:
                 return self.reject(422, "INVALID_PAYMENT")
             order.update(status="PROCESSING", payment="CREDIT", due_date=body["due_date"])
         else:
             if body["received"] < order["total"]:
                 return self.reject(422, "INVALID_PAYMENT")
             order.update(payment="PAID", change=body["received"] - order["total"], due_date=None,
-                         paid_by="demo-" + role, paid_at=FIXTURE["now"])
+                         paid_by="demo-" + role, paid_at=self.server.now)
             if action == "confirm":
                 order["status"] = "PROCESSING"
         self.respond(200, order)
@@ -93,11 +113,11 @@ def well_formed(action, body):
 
 def server(port=4010):
     instance = HTTPServer(("127.0.0.1", port), Handler)
-    instance.order = FIXTURE["order"].copy()
+    instance.now, instance.orders = FIXTURE["now"], {FIXTURE["order"]["id"]: dict(FIXTURE["order"])}
     return instance
 
 
 if __name__ == "__main__":
     with server() as app:
-        print("Raka mock on http://127.0.0.1:4010 · restart to reset")
+        print("Raka mock on http://127.0.0.1:4010 · restart or POST /test/reset to reset")
         app.serve_forever()
