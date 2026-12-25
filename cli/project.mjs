@@ -8,15 +8,15 @@ const FORMAT = 1;
 const look = (path) => { try { return lstatSync(path); } catch (e) { if (e.code === "ENOENT" || e.code === "ENOTDIR") return null; throw e; } };
 const within = (root, path) => { const way = relative(root, path); return way !== ".." && !way.startsWith(`..${sep}`) && !isAbsolute(way); };
 
-/** The real path of a project, which may not exist yet. */
-export function target(path) {
+/** The real path of a project, which may not exist yet. The copy inside a project may look at that project, but never write. */
+export function target(path, looking = false) {
   let at = resolve(path), rest = [];
   while (!look(at)) { rest.unshift(basename(at)); at = dirname(at); }
   try { at = realpathSync(at); } catch { throw new Stop("notFolder", path); }
   if (!statSync(at).isDirectory()) throw new Stop("notFolder", path);
   const root = join(at, ...rest);
   if (within(ROOT, root)) throw new Stop("insideTool", root);
-  if (join(root, HOME) === ROOT) throw new Stop("toolInTheWay", root);
+  if (!looking && join(root, HOME) === ROOT) throw new Stop("toolInTheWay", root);
   return root;
 }
 
@@ -250,4 +250,32 @@ export function prompts(root) {
     if (left.length) found.push({ path: `spec/${name}`, count: left.length, first: left[0][0], line: text.slice(0, left[0].index).split("\n").length });
   }
   return found;
+}
+
+/** What spec/HANDOFF.md lacks for a person who starts from it alone. Looks for the labels of the starter file and for a task list per lane. Whether the words are right is for a reviewer. */
+export function handoff(root) {
+  const text = textOf(root, "spec/HANDOFF.md"), starter = textOf(root, `${HOME}/templates/HANDOFF.md`), gaps = [];
+  const literal = (word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), cells = (row) => row.trim().replace(/^\||(?<!\\)\|$/g, "").split(/(?<!\\)\|/).map((c) => c.trim());
+  for (const [, label] of starter.split(/^## /m)[0].matchAll(/^- ([^:\n]+):/gm)) if (!new RegExp(`^[-*] \\**${literal(label)}\\**:\\**[ \\t]*(?:\\S|\\n[ \\t]+\\S)`, "m").test(text)) gaps.push({ what: "label", name: label });
+  const lines = text.split(/\r?\n/), head = lines.findIndex((line) => /^\|\s*Lane\s*\|/.test(line)), end = lines.findIndex((line, i) => i > head && !line.startsWith("|"));
+  const lanes = head < 0 ? [] : lines.slice(head + 2, end < 0 ? undefined : end).map(cells), columns = head < 0 ? [] : cells(lines[head]);
+  const plain = (words) => words.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*`]/g, "").trim().toLowerCase();
+  // A section reaches to the next heading of its own level, so a lane may have headings of its own.
+  const sections = [...text.matchAll(/^(#{2,6}) (.*)$/gm)].map(({ 0: all, 1: level, 2: title, index }) => [plain(title), text.slice(index + all.length).split(new RegExp(`^#{1,${level.length}} `, "m"))[0]]);
+  for (const [name, ...rest] of lanes) {
+    columns.slice(1).forEach((column, i) => { if (!rest[i]) gaps.push({ what: "cell", name, column }); });
+    if (!sections.some(([title, body]) => title.includes(plain(name)) && /^\s*(?:\d+[.)]|[-*]) \S/m.test(body))) gaps.push({ what: "tasks", name });
+  }
+  return { lanes: lanes.map(([name]) => name), gaps };
+}
+
+/** Which records of spec/fixtures.json the contract check compares, by the entries under `valid` in contract-cases.json. Null without such a file. */
+export function fixtures(root) {
+  if (!look(join(root, "spec/fixtures.json"))) return null;
+  const parse = (name) => { try { return JSON.parse(textOf(root, `spec/${name}`)); } catch { return undefined; } };
+  const data = parse("fixtures.json"), valid = parse("contract-cases.json")?.valid;
+  if (data === undefined) return { unreadable: true };
+  const compared = (Array.isArray(valid) ? valid : []).filter((c) => c?.file === "fixtures.json").map((c) => c.at || "");
+  const left = (value, at) => (compared.includes(at) ? [] : compared.some((c) => c.startsWith(`${at}/`)) ? Object.entries(value ?? {}).flatMap(([key, v]) => left(v, `${at}/${key.replace(/~/g, "~0").replace(/\//g, "~1")}`)) : [at]);
+  return { compared: compared.length, left: compared.length ? left(data, "") : [] };
 }

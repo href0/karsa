@@ -9,7 +9,8 @@ export const plain = {
   usage: `${TOOL.name} ${VERSION}
 
   node <checkout>/cli init <project> [--dry-run]   set up ${TOOL.name} in a project folder, or update it
-  node <checkout>/cli check <project>              check the setup and the specification
+  node <checkout>/cli check <project>              check the setup and the form of the specification
+                                                   the copy in a project does the same: node ${HOME}/cli/main.mjs check .
   node <checkout>/cli remove <project> [--dry-run] take ${TOOL.name} out again and keep your own files
 
   --dry-run   show every path and change nothing
@@ -18,7 +19,7 @@ export const plain = {
   --help      show this text
 
 Exit codes
-  0   in order
+  0   in order. For check: nothing open was found. It also lists what it did not run
   1   a conflict, or a damaged setup. init has written nothing
   2   the command could not run or finish
   3   check only: the setup is in order, the specification still has open points`,
@@ -45,6 +46,7 @@ Exit codes
     notFolder: (path) => `${path} is not a folder.`,
     insideTool: (path) => `${path} is part of the ${TOOL.name} checkout. Choose a folder outside it.`,
     toolInTheWay: (path) => `The checkout of ${TOOL.name} is in ${path}, at the place where the setup goes. Move the checkout elsewhere.`,
+    copy: (command) => `This is the copy of ${TOOL.name} inside a project. It can only check. Run ${command} from a checkout of ${TOOL.name}.`,
     badManifest: (path) => `${path} cannot be read as a manifest of ${TOOL.name}. Restore it from version control. Without a copy, move it away and run init again: unchanged files are recognized.`,
     newerManifest: (path) => `${path} was written by a newer version of ${TOOL.name}. Use a newer checkout.`,
     noManifest: (path) => `${TOOL.name} is not set up in ${path}. Run init first.`,
@@ -87,11 +89,16 @@ ${HOME}/README.md explains the rest.`,
   setup: ({ toolkit, untouched, edited, removed }, version, revision) => `Setup: version ${version}${revision ? ` from ${revision}` : ""}, ${files(toolkit)} in order. Your files: ${edited} edited, ${untouched} as delivered, ${removed} removed.`,
   damaged: (n) => `Setup: ${n} problem${n === 1 ? "" : "s"}. The specification was not checked.`,
   repair: `Run init again first. It restores missing files and finishes an interrupted run. If it reports a changed file, delete that file and run it once more to get the original back.`,
-  checks: { prompts: "Starter prompts", canvas: "Canvas", trace: "Links between IDs", contract: "API contract" },
+  checks: { prompts: "Starter prompts", canvas: "Canvas", trace: "Links between IDs", contract: "API contract", handoff: "Handoff" },
   result: { ok: "in order", open: "open points", unfilled: "not filled in yet", absent: "not part of this project", skipped: `not run, install the packages first: ${packages}`, failed: "could not run" },
   prompt: ({ path, count, first, line }) => `  - ${path} has ${count} left, the first is ${first} in line ${line}`,
   check: (name, result) => `${name}: ${result}`,
-  allGood: "\nSetup and specification are in order.",
-  stillOpen: "\nThe setup is in order. The specification still has open points, which is normal until the starter prompts are filled in.",
+  fixtures: ({ unreadable, compared, left = [] }, ready) => `Fixtures: ${unreadable ? "spec/fixtures.json is not valid JSON" : !compared ? "open points\n  - nothing compares spec/fixtures.json with the contract. Name its records under valid in spec/contract-cases.json, with file and at" : `${compared} ${compared === 1 ? "entry" : "entries"} named for the contract check${ready ? "" : ", which was not run"}${left.length ? `\n  not compared: ${left.slice(0, 8).join(", ")}${left.length > 8 ? ` and ${left.length - 8} more` : ""}` : ""}`}`,
+  gap: ({ what, name, column }) => `  - spec/HANDOFF.md ${{ label: `has no "${name}:" with an answer`, cell: `has no "${column}" for ${name}`, tasks: `has no heading with a list of tasks for ${name}` }[what]}`,
+  lanes: (names) => `  ${names.length ? `work packages: ${names.join(", ")}` : "no work packages. That is fine while nobody else starts from it"}`,
+  allGood: "\nThe setup is in order, and these checks found nothing open in the specification.",
+  stillOpen: "\nThe setup is in order. The specification still has the open points above. That is normal as long as starter prompts are left.",
+  notRun: (names) => `Not run or not looked at:
+${names.map((name) => `${{ cases: `  - spec/provider-cases.json: node ${HOME}/tools/provider/provider.mjs spec --url <address of the mock or service>`, journeys: `  - spec/journeys.json: node ${HOME}/tools/journey/journey.mjs spec` }[name]}\n`).join("")}  - the canvas in a browser, a mock, a generated client, your own code and its tests, and whether the words are right`,
   noSpec: "There is no spec folder, so there is nothing more to check.",
 };

@@ -15,7 +15,7 @@ node karsa/cli check my-project
 
 | Path | Holds | Belongs to |
 |---|---|---|
-| `karsa/` | Skills, review rules, starter files, the [studio](../studio/README.md), the [contract](CONTRACTS.md) and [trace](TRACEABILITY.md) checks, the design adapter and three optional tools for projects with an HTTP server: the [client generator](CLIENT.md), the [provider tests](PROVIDER_TESTS.md) and the [journeys](JOURNEYS.md) | Karsa. Never edit it |
+| `karsa/` | Skills, review rules, starter files, the guide to [parallel delivery](WORKFLOW.md), a copy of this command that can only `check`, the [studio](../studio/README.md), the [contract](CONTRACTS.md) and [trace](TRACEABILITY.md) checks, the design adapter and three optional tools for projects with an HTTP server: the [client generator](CLIENT.md), the [provider tests](PROVIDER_TESTS.md) and the [journeys](JOURNEYS.md) | Karsa. Never edit it |
 | `.claude/skills/karsa-*`, `.agents/skills/karsa-*` | One small file per skill, which leads to the steps in `karsa/skills/` | Karsa |
 | `spec/` | The [starter pack](../templates/README.md) without COMPONENTS.md, which is for an interface that already exists | The project |
 | `blueprint/` | The canvas page and its drawings | The project |
@@ -37,12 +37,19 @@ To solve a conflict, move or rename what is in the way. If you changed a file of
 
 | Code | `init`, `remove` | `check` |
 |---|---|---|
-| 0 | Done, or nothing to do, also when `remove` keeps files that you changed. With `--dry-run`: no conflict. Write permission is not tried | Setup and specification are in order |
+| 0 | Done, or nothing to do, also when `remove` keeps files that you changed. With `--dry-run`: no conflict. Write permission is not tried | The setup is in order and the checks below found nothing open. What was not run is listed |
 | 1 | `init` only: a conflict. Nothing was written | A file of Karsa is missing or changed |
 | 2 | Could not run or finish: wrong arguments, no such folder, unreadable manifest, no permission | Same |
 | 3 | – | The setup is in order. The specification has open points, or a check could not run |
 
-A new project gives code 3 until its starter prompts are filled in. `check` lists the prompts that are left, by the exact words of the starter files. Text in code spans and code blocks does not count, so write an address such as `/orders/<name>` as code. Then it runs three commands from the project's own copy, and you can run each by itself: the canvas build with `--check`, the trace check and the contract check. The last two need `npm ci --prefix karsa/tools/contract --ignore-scripts` once per clone. The canvas build runs the scripts of `blueprint/`, so use `check` on projects you trust. It writes nothing.
+A new project gives code 3 until its starter prompts are filled in. `check` lists the prompts that are left, by the exact words of the starter files. Text in code spans and code blocks does not count, so write an address such as `/orders/<name>` as code. Then it runs three commands from the project's own copy, and you can run each by itself: the canvas build with `--check`, the trace check and the contract check. The last two need `npm ci --prefix karsa/tools/contract --ignore-scripts` once per clone. Two more things are read directly:
+
+- **Fixtures.** The contract check compares a record of `fixtures.json` only when an entry under `valid` in `contract-cases.json` names it with `file` and `at`. Without any such entry this is an open point. Otherwise `check` lists the records that no entry names. A record that is no API data, such as a list of test people, can stay in that list.
+- **Handoff.** `HANDOFF.md` needs an answer behind each label at the top of the starter file. In the table that starts with "Lane" each cell is filled, and each lane has a heading with a list of tasks. A handoff without lanes passes, and `check` says that there are none.
+
+`check` ends with what it did not run: the provider cases, the journeys, the canvas in a browser and your own code. **Code 0 means that these checks found nothing open. It does not mean that the content is right or that a lane can start.** Someone who has only the project runs the same command from its copy: `node karsa/cli/main.mjs check .`
+
+The canvas build runs the scripts of `blueprint/`, so use `check` on projects you trust. It writes nothing.
 
 ## The manifest
 
@@ -92,7 +99,7 @@ An older or newer checkout can be used as well, because only the manifest counts
 
 ## Limits
 
-- After an update that rewords a starter file, `check` no longer recognizes the old prompt in a specification that was started before.
+- After an update that rewords a starter file, `check` no longer recognizes the old prompt in a specification that was started before. It may also ask for a label or a task list that an older HANDOFF.md does not have.
 - Tested on Linux with Node 20.20 and 22.24. macOS and Windows are untested.
 - Claude Code 2.1.358 and Codex CLI 0.180.0 list all 16 skills of a new project. See [agent support](AGENT_SUPPORT.md) for what was tested, and for removing Karsa again.
 - `spec/`, `blueprint/` and `karsa/` have fixed names. If `spec/` already holds something else, such as Ruby tests, use a subfolder as the project. Agents then have to start there.

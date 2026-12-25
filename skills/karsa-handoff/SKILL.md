@@ -15,7 +15,7 @@ Current Git revision, task status and check results. To resume, also the existin
 
 1. Inspect the latest revision and working tree. Identify any changes since the last checkpoint.
 2. Summarize the active goal, decisions, changed paths and unfinished work. Exclude secrets and conversation dumps.
-3. Record commands, outcomes and the next independent action per lane.
+3. Record commands, outcomes and the next independent action per lane. Name what nobody has run or looked at. When a frozen file changed, follow [changing an agreement](../../docs/WORKFLOW.md#changing-an-agreement).
 4. On resume verify claims against files and replace stale assumptions with current evidence.
 
 ## Deliverables

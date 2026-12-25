@@ -16,6 +16,7 @@ Start with a hero. [Oracle](../../skills/karsa-oracle/SKILL.md) scopes an idea a
 2. Follow the [review rules](../../rules/README.md). Each fact has [one home](../../templates/README.md#who-writes-what) in `spec/`.
 3. Before changing a rule, list what it touches. Keep IDs stable.
 4. Run the checks below and report what they say.
+5. To split the work, follow [parallel delivery](../../docs/WORKFLOW.md). Someone who receives one lane starts at its section in `spec/HANDOFF.md`.
 
 ### Without skill discovery
 
@@ -30,9 +31,10 @@ You can do the same steps yourself. They are plain Markdown. [Agent support](../
 
 ## Commands
 
-Run them from the project folder. Node 20 or later is needed, and the last two need the packages of the second line.
+Run them from the project folder. Node 20 or later is needed. The first command runs the others that only read and says what it did not run. The contract and the links need the packages of the third line.
 
 ```sh
+node cli/main.mjs check .                                  # setup, prompts, canvas, links, contract, handoff
 node studio/build.mjs .                                    # fill the canvas after a change in spec/
 npm ci --prefix tools/contract --ignore-scripts            # once per clone
 node tools/trace/trace.mjs check spec                      # links between IDs
