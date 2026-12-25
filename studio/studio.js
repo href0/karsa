@@ -116,7 +116,7 @@ const Studio = (() => {
   <button class="k-b ico" id="tbtn" aria-label="${T.contents}" aria-expanded="false">${ic("panel-left")}</button>
   ${MARK}
   <h1>${esc(X.name)}<span>${esc(X.tagline || "")}</span></h1>
-  <div class="k-seg" role="group" aria-label="${T.mode}"${X.prototype ? "" : ' style="visibility:hidden"'}><button class="k-b" id="mCanvas">${T.canvas}</button><button class="k-b" id="mPlay">${T.play}</button></div>
+  <div class="k-seg" role="group" aria-label="${T.mode}"${X.prototype ? "" : " hidden"}><button class="k-b" id="mCanvas">${T.canvas}</button><button class="k-b" id="mPlay">${T.play}</button></div>
   <button class="k-b" id="theme"></button>
   <button class="k-b" id="files" title="${T.filesTitle}" data-k="file:${esc(S.file)}">${ic("file-text")}<span>${T.files}</span></button>
 </header>
