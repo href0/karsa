@@ -84,6 +84,8 @@ Links between IDs appeared in several files, and a deleted test or a renamed ope
 | One conflict stops the whole run | A project is never set up in part | Writing the rest and reporting what is missing |
 | A skill's version is a hash of its files | Nobody has to remember to raise a number, and it cannot be wrong | A version field in each skill |
 
+**Removal follows the manifest.** `remove` deletes what the last setup wrote and nobody changed, and only in the places of the setup. Deleting by the pattern `karsa-*` was considered. It would also take a project's own skill with such a name, and one folder too high it would take the checkout. Installed packages are named and left, because the manifest does not list them.
+
 **The voice can change later.** The sentences are in `cli/text.mjs`, apart from the logic, so hero personas can be added as a second voice. The plain voice stays.
 
 **Reconsider** when a release is decided, or when projects ask to choose their own folder names.
@@ -98,7 +100,7 @@ Links between IDs appeared in several files, and a deleted test or a renamed ope
 | Two hosted sessions with a real model are reported in a table of their own | A scripted answer proves nothing about following a skill, and one run proves little | One table with a single "works" column |
 | The script is not part of `scripts/check.py` | A contributor may have neither client, and a client update must not break an unrelated change | A required check that skips silently |
 | The declared files of each skill are part of `scripts/check.py` | The first run found six files that a skill promised and the starter pack did not know | A review by hand |
-| Removal is a short script in the documentation that moves files and deletes none. `scripts/test_removal.mjs` runs it exactly as written | A first version deleted `karsa` and `karsa-*`. That also took a project's own `karsa-rooms` skill, and a whole Karsa checkout when run one folder too high. After a move, a mistake can be undone | Deleting by name. A `remove` command, which could compare each file with the manifest and work on Windows. It is the better home once the CLI is worked on again |
+| Removal is a short script in the documentation that moves files and deletes none. `scripts/test_removal.mjs` runs it exactly as written | A first version deleted `karsa` and `karsa-*`. That also took a project's own `karsa-rooms` skill, and a whole Karsa checkout when run one folder too high. After a move, a mistake can be undone | Deleting by name. A `remove` command, which could compare each file with the manifest and work on Windows. It was the better home and exists since, see ADR-013. The script stays for a project without Node or without a checkout |
 
 **What it changed.** Codex shows its model only the names of skills since version 0.176.0. "Oracle" and "Invoker" do not say what they do, so the documentation asks people to call a skill by name, and a new project's `AGENTS.md` says what the two are for. The CLI could write a setting for Codex into the project. That needs a trusted folder and changes how all skills of the project appear, so it is left to the project.
 

@@ -1,7 +1,7 @@
 // Plan, write and check the files of one project. Never writes outside it and never replaces a file somebody changed.
-import { constants, copyFileSync, linkSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { constants, copyFileSync, linkSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, rmdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { HOME, MANIFEST, ROOT, Stop, TOOL, VERSION, digest } from "./source.mjs";
+import { AGENTS, HOME, MANIFEST, ROOT, Stop, TOOL, VERSION, digest } from "./source.mjs";
 
 const FORMAT = 1;
 
@@ -141,6 +141,86 @@ export function write(root, steps) {
     }
   } catch (e) { e.written = done; throw e; }
   return done;
+}
+
+/** Whether the setup may own this place. A manifest that names another one, for example after an edit by hand, is not followed there. */
+const isPlace = (path) => path.startsWith(`${HOME}/`) || AGENTS.some((folder) => path.startsWith(`${folder}/${TOOL.prefix}-`));
+
+/**
+ * Decide what a removal takes away, without deleting. Only a file that the manifest lists and that is still exactly as it was written. Actions:
+ *   delete   will be deleted
+ *   keep     changed, no longer a plain file, or not from the setup. `why` says which
+ */
+export function planRemoval(root) {
+  const manifest = readManifest(root);
+  if (!manifest) throw new Stop("nothingToRemove", root);
+  const steps = [], seen = new Set(), paths = [...manifest.files.keys()].filter(isPlace), listed = new Set([...paths, MANIFEST]), folders = new Set(paths.flatMap(parents));
+  for (const [path, f] of manifest.files) {
+    if (!isPlace(path)) { if (f.kind !== "project") steps.push({ path, action: "keep", why: "foreign" }); continue; }
+    const { file, found, problem } = locate(root, path);
+    if (file && look(file + TEMPORARY)?.isFile()) steps.push({ path: path + TEMPORARY, action: "delete", now: digest(readFileSync(file + TEMPORARY)) });
+    if (problem) { steps.push({ path, action: "keep", why: problem }); continue; }
+    if (!found || seen.has(file)) continue; // gone already, or the same file through a link
+    seen.add(file);
+    const now = found.isFile() ? digest(readFileSync(file)) : null;
+    if (now === f.sha256) steps.push({ path, action: "delete", now });
+    else steps.push({ path, action: "keep", why: now ? "edited" : found.isDirectory() ? "folder" : "link" });
+  }
+  // What somebody or another program put into the folders of the setup. A folder without anything from the setup is named once.
+  const others = (folder) => {
+    const at = locate(root, folder);
+    if (!at.found?.isDirectory()) return;
+    for (const e of readdirSync(at.file, { withFileTypes: true })) {
+      const path = `${folder}/${e.name}`;
+      if (folders.has(path)) others(path);
+      else if (!listed.has(path) && !steps.some((s) => s.path === path)) steps.push({ path: e.isDirectory() ? `${path}/` : path, action: "keep", why: "extra" });
+    }
+  };
+  for (const folder of [HOME, ...new Set(paths.filter((p) => !p.startsWith(`${HOME}/`)).map((p) => p.split("/").slice(0, 3).join("/")))]) others(folder);
+  // Installed packages stay hidden from Git as long as they are there.
+  const hides = steps.find((s) => s.path === `${HOME}/.gitignore` && s.action === "delete");
+  if (hides && steps.some((s) => s.why === "extra" && s.path.startsWith(`${HOME}/`))) Object.assign(hides, { action: "keep", why: "hides" });
+
+  steps.sort((a, b) => (a.path < b.path ? -1 : 1));
+  steps.push({ path: MANIFEST, action: "delete", now: digest(readFileSync(locate(root, MANIFEST).file)) });
+  return steps;
+}
+
+const parents = (path) => path.split("/").slice(0, -1).map((_, i, all) => all.slice(0, i + 1).join("/"));
+
+/** Carry out a removal. Every file is compared again right before it is deleted. The manifest goes last, so an interrupted run can be repeated. */
+export function remove(root, steps) {
+  const paths = [...readManifest(root).files.keys()].filter(isPlace);
+  let done = 0;
+  try {
+    for (const { path, action, now } of steps) {
+      if (action !== "delete") continue;
+      if (path === MANIFEST) tidy(root, paths.flatMap(parents));
+      const { file, found } = locate(root, path);
+      if (!found?.isFile() || digest(readFileSync(file)) !== now) throw new Stop("changed", path);
+      unlinkSync(file);
+      done++;
+    }
+    tidy(root, [HOME]);
+  } catch (e) { e.deleted = done; throw e; }
+  return done;
+}
+
+/** Take away folders of the setup that are empty now. A link stays, and so does the folder it leads to. */
+function tidy(root, folders) {
+  const all = [...new Set(folders)].sort((a, b) => b.split("/").length - a.split("/").length).map((path) => ({ path, ...locate(root, path) })).filter((f) => f.found);
+  const linked = new Set(all.filter((f) => f.found.isSymbolicLink()).map((f) => { try { return realpathSync(f.file); } catch { return null; } }));
+  for (const { file, found } of all) {
+    if (!found.isDirectory() || linked.has(file)) continue;
+    try { rmdirSync(file); } catch (e) { if (!["ENOTEMPTY", "EEXIST", "ENOENT"].includes(e.code)) throw e; }
+  }
+}
+
+/** Lines in the project's own files that still name the setup, by file. */
+export function mentions(root) {
+  const names = new RegExp(`(?<![\\w-])${TOOL.prefix}[/-]\\w`), files = ["AGENTS.md", "CLAUDE.md"];
+  for (const folder of ["spec", "blueprint"]) { try { files.push(...readdirSync(join(root, folder)).filter((f) => f !== "data.js").sort().map((f) => `${folder}/${f}`)); } catch { /* not there */ } }
+  return files.map((path) => ({ path, lines: textOf(root, path).split("\n").flatMap((line, i) => (names.test(line) ? [i + 1] : [])) })).filter((f) => f.lines.length);
 }
 
 /** Compare a project with its manifest. */

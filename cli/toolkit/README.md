@@ -50,7 +50,7 @@ Visual work can use UI UX Pro Max, which is not part of this copy. `python3 scri
 
 Run `init` again from a newer Karsa checkout. It replaces files here that nobody changed and leaves your own files alone. `manifest.json` records the version and a hash of every file. Commit it with the rest.
 
-To remove Karsa, delete this folder and the `karsa-*` folders in `.claude/skills/` and `.agents/skills/`. The canvas in `blueprint/` needs this folder.
+To take Karsa out, run `remove` from a Karsa checkout, first with `--dry-run`: `node <checkout>/cli remove .` It deletes only files that the manifest lists and nobody changed. Your own files and skills stay. The canvas in `blueprint/` needs this folder and stops working. Do not delete `karsa-*` folders by pattern, because a skill of your own can have such a name. See [the command line](../../docs/CLI.md#remove).
 
 ## License
 

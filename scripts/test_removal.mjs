@@ -8,10 +8,10 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = realpathSync(fileURLToPath(new URL("..", import.meta.url)));
 
-/** The first block of commands below the heading "Remove". */
+/** The block of commands for a project without Node. */
 export function removalCommands() {
-  const block = readFileSync(join(ROOT, "docs/AGENT_SUPPORT.md"), "utf8").match(/^## Remove\n(?:(?!^## )[^])*?^```sh\n([^]*?)^```/m);
-  assert.ok(block, "docs/AGENT_SUPPORT.md has no commands under Remove");
+  const block = readFileSync(join(ROOT, "docs/AGENT_SUPPORT.md"), "utf8").match(/^### Without Node or a checkout\n(?:(?!^##+ )[^])*?^```sh\n([^]*?)^```/m);
+  assert.ok(block, 'docs/AGENT_SUPPORT.md has no commands under "Without Node or a checkout"');
   return block[1];
 }
 
@@ -57,7 +57,7 @@ function test() {
     // Both agents share one skill folder through a link.
     const linked = join(base, "linked"); mkdirSync(join(linked, ".agents/skills"), { recursive: true }); mkdirSync(join(linked, ".claude")); symlinkSync("../.agents/skills", join(linked, ".claude/skills")); init(linked);
     assert.equal(remove(linked).status, 0); assert.deepEqual(readdirSync(join(linked, ".agents/skills")), []); assert.ok(lstatSync(join(linked, ".claude/skills")).isSymbolicLink() && !existsSync(join(linked, "karsa")));
-    console.log("The documented removal keeps the project's own skills, text and changes");
+    console.log("The documented removal without Node keeps the project's own skills, text and changes");
   } finally { rmSync(base, { recursive: true, force: true }); }
 }
 
