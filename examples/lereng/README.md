@@ -4,11 +4,11 @@
 
 Lereng is a fictional shop that rents mountain gear. The blueprint shows what a finished run of this toolkit should produce before anyone writes application code: one canvas that holds the brief, rules, tokens, components, screens, API contract, tests and work packages. The owner approved it on 25 December 2026 as [the target result](../../docs/DECISIONS.md).
 
-It was written by hand while following the skills. No command generates it yet. The interface and specification are in Indonesian, the working language of the product.
+It was written by hand while following the skills. The canvas, inspector and prototype stage come from the shared [studio](../../studio/README.md), which was split out of this page. Everything about gear rental stays here. The interface and specification are in Indonesian, the working language of the product.
 
 ## Try it
 
-Open `studio/index.html` from disk or from the [local gallery](../README.md). No installation or network access is needed.
+Open `studio/index.html` from disk or from the [local gallery](../README.md), inside a full checkout. No installation or network access is needed.
 
 1. Select a booking bar on the first screen. Change `action.primary` in the inspector and watch every screen follow. **Urungkan** restores it.
 2. Search for `BR-03` and open it. Only the screens, operations, tests and components that depend on the rule stay visible.
@@ -29,14 +29,14 @@ The key rule is that gear and money have separate states. Returned gear never se
 
 ## One source
 
-Screens, prototype, contract examples, tests and the files in `spec/` read the same data in `studio/data.js` and the same mock in `studio/mock.js`. Edit those files, then refresh the specification.
+Screens, prototype, contract examples, tests and the files in `spec/` read the same data in `studio/data.js` and the same mock in `studio/mock.js`. Edit those files, then refresh the specification. `studio/project.js` hands the result to the shared studio. A new project works the other way around: it writes the files and [the studio reads them](../../studio/README.md#fill-it-for-a-new-project).
 
 ```sh
 node examples/lereng/check.mjs --write
 node examples/lereng/check.mjs
 ```
 
-The check runs the eleven acceptance tests, resolves every linked ID, looks for double-booked units, measures contrast in both themes and compares `spec/` with the generated text. `python3 scripts/check.py` runs it as well.
+The check runs the eleven acceptance tests, resolves every linked ID, checks that each scenario can start, looks for double-booked units, measures contrast in both themes and compares `spec/` with the generated text. `python3 scripts/check.py` runs it as well.
 
 ## What is simulated
 
@@ -54,4 +54,6 @@ Roles are chosen in the side panel and carry no security. The mock keeps state i
 
 Still open: screen readers, pinch zoom on a real phone, Safari and Firefox, two truly concurrent bookings and real authentication. Three product questions wait for an owner in the [requirements](spec/PRD.md).
 
-Fonts and icons keep their own licenses in [studio/fonts](studio/fonts/) and [icons-license.txt](studio/icons-license.txt).
+The table describes the page before the shared studio was split out. After the split, every canvas, inspector and prototype state was compared with that version and the markup did not change in any way a reader can see.
+
+The product's fonts and icons keep their own licenses in [studio/fonts](studio/fonts/) and [icons-license.txt](studio/icons-license.txt). The studio's own are in [the shared folder](../../studio/README.md#license).

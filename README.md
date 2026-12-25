@@ -50,6 +50,10 @@ Start with [agent instructions](AGENTS.md), [the current checkpoint](docs/HANDOF
 
 ![Lereng studio with two counter screens on a canvas and an inspector on the right](examples/lereng/preview.jpg)
 
+## Put your project on a canvas
+
+The [studio](studio/README.md) is that canvas for any project. It reads the Markdown, OpenAPI and token files you already write from the [templates](templates/) and opens from disk. [Rantang](examples/rantang/README.md), a team lunch list, is the smallest complete example.
+
 ## Try Raka POS
 
 A cashier records a sale on credit. The warehouse ships it before the owner collects payment. Follow one order through [business rules](examples/raka-pos/PRD.md), [screens](examples/raka-pos/DESIGN.md), [OpenAPI](examples/raka-pos/openapi.yaml) and [acceptance checks](examples/raka-pos/TRACEABILITY.md).
@@ -57,17 +61,18 @@ A cashier records a sale on credit. The warehouse ships it before the owner coll
 ```sh
 git clone https://github.com/href0/karsa.git
 cd karsa
-python3 -m http.server 8000 --bind 127.0.0.1 --directory examples
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [the local gallery](http://127.0.0.1:8000/). Select Raka POS, choose **Simpan draft**, then **Bayar → Tempo**. Switch **Kasir** to **Gudang** to ship the order. Switch to **Pemilik** to collect payment under **Piutang**. The Indonesian prototype resets on reload. It uses local demo data independently of the HTTP mock.
+Open [the local gallery](http://127.0.0.1:8000/examples/). Select Raka POS, choose **Simpan draft**, then **Bayar → Tempo**. Switch **Kasir** to **Gudang** to ship the order. Switch to **Pemilik** to collect payment under **Piutang**. The Indonesian prototype resets on reload. It uses local demo data independently of the HTTP mock.
 
 ## Start your own project
 
 1. Copy [templates](templates/) into your project's specification directory. Keep the original examples intact.
 2. Give your agent [AGENTS.md](AGENTS.md) and the relevant [skill](skills/README.md). For example, ask it to “Use karsa-oracle for an appointment scheduler. Identify double-booking rules and open decisions before generating screens.”
 3. Walk through a realistic failure as well as the happy path. Review design, permissions and API examples together.
-4. Record the agreed revision in the handoff. Split work using the [parallel delivery guide](docs/WORKFLOW.md).
+4. Put the specification on the [studio canvas](studio/README.md#fill-it-for-a-new-project) and draw the screens there.
+5. Record the agreed revision in the handoff. Split work using the [parallel delivery guide](docs/WORKFLOW.md).
 
 Skills are Markdown instructions read by an agent. Karsa has no standalone CLI yet. Its design adapter uses the upstream CLI in an isolated directory.
 

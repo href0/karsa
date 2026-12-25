@@ -41,3 +41,22 @@ The owner stated on 25 December 2026 that Karsa takes its philosophy from the wo
 The owner chose on 25 December 2026 that the contract check uses existing validators and is a required part of `scripts/check.py`. An optional check could be skipped unnoticed. A parser and validator written here would need no installation, but Karsa would have to maintain them and prove them right. The cost is one `npm ci` per clone, nine packages of about 5 MB in an ignored folder. The packages and their purpose are Ajv with its draft-04 and format add-ons for JSON Schema, yaml for reading the files, and @apidevtools/openapi-schemas for the official OpenAPI 3.0 schema. The lock pins every version and hash.
 
 The comparison of two versions is Karsa code, because its rules are a project policy. See [the contract rules](CONTRACTS.md). Reconsider when a project needs OpenAPI 3.1.
+
+## ADR-011 · One shared studio, copied whole and filled from specification files
+
+Lereng proved the canvas. Raka showed the cost of a studio per product, because each fix had to be made again. The canvas, inspector, impact view, token editor and prototype stage now live in [`studio/`](../studio/README.md), split out of Lereng. This is part of [#27](https://github.com/href0/karsa/issues/27), and the prototype stage serves [#25](https://github.com/href0/karsa/issues/25).
+
+| Choice | Reason | Alternative left out |
+|---|---|---|
+| The specification files are the source. A build step copies their text into `blueprint/data.js` | Projects already write these files from `templates/`. A second data format would drift. A browser may not read neighboring files from disk, so the text has to be in a script | A separate JSON format. Reading files over HTTP, which needs a server |
+| Drawn screens, components and the mock live in `blueprint/views.js` | They cannot be derived from Markdown. Without a drawing, a board still shows what the files say | Generating screens from the design table |
+| The folder is copied whole into a project and never edited there | The future CLI can replace it and compare versions. It carries its own license and notices | An npm package, which would need publication and an install |
+| Classic scripts and a small reader for the YAML that OpenAPI files use | The page opens from disk with no packages. The reader refuses what it does not know, with a line number. [ADR-010](#adr-010--contracts-are-checked-with-pinned-npm-packages) still owns contract validation | ES modules, which browsers block on `file://`. Bundling a YAML library |
+| Examples in this repository load the one copy in the root | One place to fix. The page then needs a full checkout | A copy in every example |
+| The tool's name is stored once, in `studio/text.js` | The name Karsa is provisional | |
+
+A page may also hand a full project to the studio without specification files. Lereng does, because its files are generated from its own data and its approved content should not change. New projects start from files.
+
+**Proof.** [Rantang](../examples/rantang/README.md), a team lunch list, runs on the studio without a change to its code. `scripts/check_studio.mjs` also builds a new project from the untouched templates and reads the Raka and clinic specifications.
+
+**Reconsider** when a project needs several prototypes on one canvas, or when a contract uses YAML that the reader refuses. The Raka studio stays as it is.
