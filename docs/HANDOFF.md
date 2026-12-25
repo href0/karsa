@@ -143,7 +143,7 @@ The [upstream adapter](UPSTREAM.md) and [decision log](DECISIONS.md) record the 
 - **Done** — [Trace rules](TRACEABILITY.md) and a generic check in `tools/trace/`, required by `scripts/check.py`. `impact` lists what one ID touches.
 - **Examples corrected** — Raka now has [TESTS.md](../examples/raka-pos/TESTS.md), and SCR-05 is left out with a reason. The clinic row for BR-06 now names listSlots, which its front desk screen already listed.
 - **Still open** — A reworded rule behind the same ID needs a reviewer. Lereng has no Fixture column, because its files are generated from studio code.
-- **Next** — Done since: #18. #15 can use `impact` for its rehearsal.
+- **Next** — Done since: #18, and #15, which used `impact` for its rehearsal.
 
 ## Reference service and provider tests · #11 · 2026-12-25
 
@@ -157,7 +157,7 @@ The [upstream adapter](UPSTREAM.md) and [decision log](DECISIONS.md) record the 
 - **Done** — [Journeys](JOURNEYS.md): `tools/journey/` starts the servers named in a project's `journeys.json`, follows the same journeys through the project's own client on each and compares every answer, what the client told and the stored records. [Raka's nine journeys](../examples/raka-pos/README.md#the-same-journey-on-both) pass on the mock and the reference service. See ADR-020 in the [decision log](DECISIONS.md).
 - **Baseline** — Raka contract 0.2.0, unchanged. One accepted difference, the offset in which a payment time is written.
 - **Still open** — The page with a server behind it in a real browser, macOS, Windows, and a client that a project other than Raka wrote.
-- **Next** — #15 runs on the trial project. If that project has journeys, #15 can keep its proposal in a separate folder with its own openapi.yaml, seeds and journeys.json. With `openapi.accepted.yaml` beside it, answers of the proposal are held against the old contract and fail. Without it they are judged by the proposal itself. `$from` cannot leave the folder, so it needs its own fixtures.json, while `journeys` may name a module elsewhere.
+- **For a proposal beside the accepted contract** — A project with journeys can keep the proposal in a separate folder with its own openapi.yaml, seeds and journeys.json. With `openapi.accepted.yaml` beside it, answers of the proposal are held against the old contract and fail. Without it they are judged by the proposal itself. `$from` cannot leave the folder, so it needs its own fixtures.json, while `journeys` may name a module elsewhere.
 
 ## Cold start
 
