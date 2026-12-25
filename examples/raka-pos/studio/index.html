@@ -1595,20 +1595,16 @@ ${role === 0 && o.s === 1 ? "<small>Staf gudang atau pemilik dapat menandai pesa
       if (aim === fitOne) return fitOne();
       const v = room(),
         s = spots[page],
-        place = (from, size, start, space) => {
-          const at = from + start * cam.z,
-            long = size * cam.z;
-          return (at < 0 || at + long > space.from + space.size) &&
-            (at > space.from || at + long < space.from + space.size)
-            ? space.from + Math.max(0, (space.size - long) / 2) - start * cam.z
-            : from;
-        },
-        x = place(cam.x, s.w, s.x, { from: v.x, size: v.w }),
-        y = place(cam.y, s.h, s.y, { from: v.y, size: v.h });
-      if (x === cam.x && y === cam.y) return;
-      cam = { x, y, z: cam.z };
-      aim = null;
-      paint();
+        // How far to shift an edge so the artboard fits, or at least fills the room.
+        shift = (at, long, from, space) =>
+          long <= space
+            ? Math.max(from, Math.min(from + space - long, at)) - at
+            : at > from || at + long < from + space
+              ? from - at
+              : 0,
+        dx = shift(cam.x + s.x * cam.z, s.w * cam.z, v.x, v.w),
+        dy = shift(cam.y + s.y * cam.z, s.h * cam.z, v.y, v.h);
+      if (Math.abs(dx) + Math.abs(dy) > 1) move(dx, dy);
     }
     function move(dx, dy) {
       cam = { x: cam.x + dx, y: cam.y + dy, z: cam.z };
