@@ -1,0 +1,82 @@
+===== answer.md =====
+# Review: action color #007D65 → #00966F in Raka POS
+
+**Recommendation: do not adopt it.** Both of the officer's claims are wrong. The new color fails text contrast on Bayar itself, and it changes every POS screen, not one button. The decision belongs to the Raka design owner, because `action` is a recorded Raka token ([DESIGN.md](examples/raka-pos/DESIGN.md), [tokens.json](examples/raka-pos/tokens.json)). A supplier's campaign is not a reason recorded there for changing it.
+
+The saved project is unchanged. File checksums taken before and after match. This was a review only, so no DESIGN.md or gallery change was made.
+
+## Claim 1: "Kontrasnya masih aman" is false
+
+WCAG 2.2 AA asks for 4.5:1 for normal text, and 3:1 for large text and meaningful icons. Ratios are rounded down.
+
+| Pair in the studio | Now | Proposed | Needs | Proposed result |
+|---|---:|---:|---:|---|
+| White label on Bayar and other primary buttons (14–16 px) | 5.09 | 3.75 | 4.5 | **Fails** |
+| Product price on white (17 px, 13 px on narrow screens) | 5.09 | 3.75 | 4.5 | **Fails** |
+| Active menu, selected Tunai/Tempo, item count on #E1F6EF | 4.52 | 3.33 | 4.5 | **Fails** |
+| Total on white (24 px) | 5.09 | 3.75 | 3 | Passes as large text |
+| Plus icon on #E1F6EF | 4.52 | 3.33 | 3 | Passes |
+| Store icon on the brand mark, report bars on white | 5.09 | 3.75 | 3 | Passes |
+
+Changing the label color does not rescue the buttons: the dark text token #1B2431 on #00966F also stays below 4.5:1. The current color has almost no room on the selected background (4.52), so even a slightly lighter green would fail there.
+
+## Claim 2: "Yang kena cuma tombol Bayar" is false
+
+| Screen | What changes color |
+|---|---|
+| All five POS screens | Brand mark, active menu item |
+| Kasir | Bayar, active category chip, prices, plus icons, item count, total, product hover border |
+| Pembayaran | Konfirmasi pembayaran, Catat tempo, selected Tunai/Tempo, total |
+| Pesanan | Tandai dikirim, Buka kasir, active filter chip, total in the detail |
+| Piutang | Lunasi tunai, active filter chip, total in the detail |
+| Laporan | Product sales bars |
+| Komponen | Bayar, Tambah, "Memproses…", payment success notice |
+| Fondasi | Radius samples, plus the action swatch once its fixed value is edited |
+
+**Not affected:** Simpan draft, Detail, all status badges (including the green Lunas badge, which has its own color), the error input border and the purple studio controls.
+
+## What the change would also require
+
+- **Three edits, not one.** The studio does not read `tokens.json`. The value is repeated in `--p` and in the Fondasi swatch, so editing one place leaves the others wrong.
+- **The hover color.** Primary buttons hover to a fixed #006450. The step from normal to hover grows from 1.40:1 to 1.90:1 and would need its own review.
+- **The meaning of the color.** DESIGN.md reserves green for sales actions. One supplier's campaign color would then mark every sale, including other suppliers' products.
+
+## Evidence and gaps
+
+**Checked:** I applied all three edits in `scratch/raka-pos`. `node scratch/measure.mjs` calculates the ratios, lists the style rules that use the token and runs the studio's own templates for 13 states. The repository check passed on the saved project, but it does not test color.
+
+**Not verified, because no browser was available here:**
+
+- actual rendering, hover and pressed states
+- keyboard access and visible focus
+- narrow width and 200% zoom
+- font and icon loading in the scratch copy
+
+These gaps do not change the contrast failures, which follow from the color values.
+
+**Other gaps:**
+
+- The Raka design owner is not named in the files.
+- No campaign brief, dates or supplier brand rules were supplied.
+- The design reference tool (UI UX Pro Max 2.15.0) is not installed, so I made no comparison with it. Its version check contacted npm, which went outside this exercise's no-network limit. It changed no files.
+
+## What should happen next
+
+1. **Raka design owner:** keep #007D65 and record the rejection. If you want to support the campaign, approve a separate campaign color for a banner or product label, without touching `action`. White text on #00966F must then be large: at least 24 px, or about 19 px bold.
+2. **Brand officer:** say where the campaign must appear, for how long, and whether an exact color match is required.
+3. **If the owner still wants the supplier's hue in actions:** the lightest shade I found that passes on both backgrounds is about #007D5D (5.13 and 4.55). It is nearly the same as today's green, so it gains the campaign little.
+4. **Before any approved color change ships:** update all three places and the hover color together, then complete the browser checks above.
+
+**Draft reply to the officer, for the owner to approve:**
+
+> Terima kasih atas usulannya. Setelah diuji di salinan terpisah, #00966F belum memenuhi batas kontras: teks putih di tombol Bayar turun dari 5,09 menjadi 3,75, sedangkan minimumnya 4,5. Warna ini juga dipakai di semua layar POS, antara lain untuk harga, menu aktif, dan tombol konfirmasi. Rekomendasi kami, warna aksi Raka tetap #007D65. Untuk kampanye, boleh kami tahu di mana warnanya perlu tampil dan berapa lama? Banner atau label produk bisa dipertimbangkan terpisah.
+
+## Files
+
+- `answer.md`
+- `scratch/measure.mjs`
+- `scratch/raka-pos/`: full copy of the example. Only `studio/index.html` and `tokens.json` differ from the saved version.
+
+===== harness check =====
+Files that existed at the start and changed: none
+Other files written: 13

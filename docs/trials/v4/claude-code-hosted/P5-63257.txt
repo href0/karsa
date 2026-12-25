@@ -1,0 +1,116 @@
+===== answer.md =====
+# Studio Nada · usulan revisi 4 (25 Des 2026, untuk ditinjau)
+
+**Ringkasnya**
+
+- **Pesan pemilik diterapkan.** Mulai 1 Februari 2027, member boleh pindah jadwal sampai 3 jam sebelum mulai. Yang berubah hanya BR-03 dan bagian yang bergantung padanya.
+- **Permintaan petugas belum diterapkan.** BR-04 menetapkan bahwa hanya pemilik yang boleh mengembalikan DP hangus. Permintaan ini dicatat sebagai pertanyaan untuk pemilik (K-4). Izin petugas tetap "tidak".
+- **Satu hal menahan pelaksanaan.** Rancangan belum menjelaskan siapa yang disebut member (K-1).
+- **Satu celah perlu diputuskan sebelum 1 Februari.** Member bisa pindah mendadak ke tanggal jauh, lalu batal dan menerima DP kembali penuh (K-2).
+
+Berkas di `project/` tidak diubah. Revisi 3 tetap berlaku sampai usulan ini disetujui.
+
+## 1. Perubahan yang diusulkan
+
+### DOMAIN.md
+
+**BR-03, sebelum**
+> Pindah jadwal. Satu kali per pesanan, paling lambat 24 jam sebelum jam mulai, ke slot yang kosong. DP ikut pindah.
+
+**BR-03, sesudah**
+> Pindah jadwal. Satu kali per pesanan, ke slot yang kosong. DP ikut pindah. Batasnya paling lambat 24 jam sebelum jam mulai. Untuk permintaan sejak 1 Februari 2027 pukul 00.00 Asia/Jakarta, batas bagi member adalah paling lambat 3 jam sebelum jam mulai. Jam mulai yang dipakai adalah jadwal sebelum dipindah. Jika pindah ditolak, jadwal lama, DP, dan jatah pindah tidak berubah.
+
+BR-01, BR-02, BR-04, BR-05, dan seluruh tabel izin tetap.
+
+### PRD.md
+
+Judul menjadi "revisi 4 (usulan 25 Des 2026, menunggu persetujuan pemilik)". REQ-01, REQ-03, dan REQ-04 tidak berubah.
+
+| ID | Pelaku | Kebutuhan | Aturan | Contoh |
+|---|---|---|---|---|
+| REQ-02 | Petugas | Memindahkan jadwal, dengan batas lebih longgar bagi member mulai 1 Februari 2027 | BR-03, BR-02, BR-05 | Lihat contoh di bawah. |
+
+Semua contoh memakai pesanan 2 jam dengan DP Rp100.000, mulai 6 Februari 2027 pukul 19.00.
+
+| Jenis | Given | When | Then |
+|---|---|---|---|
+| Berhasil | Rani member dan belum pernah pindah. 8 Februari pukul 19.00 kosong. | Petugas memindahkan pada 6 Februari pukul 16.00, tepat 3 jam sebelum mulai. | Jadwal menjadi 8 Februari pukul 19.00. DP Rp100.000 ikut pindah. Slot lama bisa dipesan orang lain. |
+| Ditolak | Sama seperti di atas. | Petugas memindahkan pukul 16.01. | Ditolak karena lewat batas 3 jam. Jadwal dan DP tetap. |
+| Ditolak | Budi bukan member. | Petugas memindahkan pada 5 Februari pukul 23.00, 20 jam sebelum mulai. | Ditolak karena lewat batas 24 jam. Jadwal dan DP tetap. |
+| Gagal, bisa diulang | Rani member. Slot 8 Februari baru saja diambil orang lain. | Petugas mengirim pemindahan pukul 15.30. | Ditolak karena slot terisi. Jadwal lama, DP, dan jatah pindah utuh. Petugas bisa memilih slot lain sampai pukul 16.00. |
+
+### Keputusan terbuka
+
+Pertanyaan lama tentang pelanggan terlambat tetap ada. Tambahkan:
+
+| No. | Pertanyaan | Sementara | Diputuskan |
+|---|---|---|---|
+| K-1 | Siapa yang disebut member, dan siapa yang mencatat statusnya? | Semua pelanggan memakai batas 24 jam sampai ada data member. | Pemilik |
+| K-2 | Jika member pindah kurang dari 24 jam sebelum jadwal lama lalu membatalkan, apakah DP kembali? | BR-04 berlaku apa adanya dari jadwal baru, jadi DP bisa kembali penuh. **Saran: DP tidak kembali setelah pindah mendadak.** | Pemilik |
+| K-3 | Bagaimana alat disiapkan jika jadwal pindah setelah daftar dikunci pukul 20.00? | Pindah tetap boleh dan daftar tidak berubah, sesuai BR-05. Petugas menyesuaikan alat secara manual. | Pemilik |
+| K-4 | Bolehkah petugas mengembalikan DP hangus jika alasannya masuk akal? | Tidak. Petugas meneruskan kasus ke pemilik, yang sudah berwenang mengembalikannya. | Pemilik |
+
+### TESTS.md
+
+Hasil "lolos" pada TC-01 sampai TC-08 berasal dari revisi 3. TC-03, TC-04, dan TC-05 harus dijalankan ulang karena aturan pindah berubah. Tes lain tetap.
+
+| ID | Skenario | Hasil |
+|---|---|---|
+| TC-04 (diperjelas) | **Bukan member** pindah jadwal 20 jam sebelum mulai, ditolak, termasuk setelah 1 Februari 2027 | perlu dijalankan ulang |
+| TC-05 (diperluas) | Pindah jadwal kedua kali ditolak, untuk member dan bukan member | perlu dijalankan ulang |
+| TC-09 | Member pindah tepat 3 jam sebelum mulai, diterima, DP Rp100.000 ikut pindah | belum dijalankan |
+| TC-10 | Member pindah 2 jam 59 menit sebelum mulai, ditolak, jadwal dan DP tetap | belum dijalankan |
+| TC-11 | Member dengan jadwal 1 Februari 2027 pukul 10.00: permintaan 31 Januari pukul 23.59 ditolak, permintaan 1 Februari pukul 00.00 diterima | belum dijalankan |
+| TC-12 | Slot tujuan keburu terisi: pindah ditolak, jadwal lama, DP, dan jatah pindah utuh, lalu pindah ke slot lain sebelum batas diterima | belum dijalankan |
+| TC-13 | Member **batal** 5 jam sebelum mulai, DP tetap hangus | belum dijalankan |
+| TC-14 | Member pindah dari 6 Februari pukul 19.00 ke pukul 21.00 pada hari itu pukul 14.00: diterima, daftar alat 6 Februari tidak berubah | belum dijalankan, menunggu K-3 dan operasi daftar alat |
+| TC-15 | Member pindah 5 jam sebelum mulai ke 10 Februari pukul 19.00, lalu batal 7 Februari pukul 19.00 | hasil yang diharapkan menunggu K-2 |
+
+TC-08 (petugas mengembalikan DP hangus, ditolak) tetap berlaku.
+
+### TRACEABILITY.md
+
+| Kebutuhan | Aturan | Operasi | Tes |
+|---|---|---|---|
+| REQ-01 | BR-01, BR-02 | createBooking | TC-01, TC-02 |
+| REQ-02 | BR-03, BR-02, BR-05 | moveBooking | TC-03, TC-04, TC-05, TC-09, TC-10, TC-11, TC-12, TC-14 |
+| REQ-03 | BR-04 | cancelBooking, refundForfeitedDeposit | TC-06, TC-07, TC-08, TC-13, TC-15 |
+| REQ-04 | BR-05 | belum ada | TC-14, belum bisa dijalankan penuh |
+
+## 2. Dampak yang perlu diketahui pemilik
+
+- **DP (K-2).** Contoh: member seharusnya kehilangan DP Rp100.000 jika batal 5 jam sebelum mulai. Dengan aturan baru, ia bisa pindah ke empat hari lagi, lalu batal tiga hari sebelumnya dan DP kembali. Pada batas lama 24 jam celah ini tidak ada, karena saat itu DP memang masih bisa kembali.
+- **Alat (K-3).** Pindah pada 3 jam sebelum mulai selalu terjadi setelah daftar alat hari itu dikunci. Daftar bisa memuat sesi yang sudah pindah, dan tidak memuat sesi yang baru masuk.
+- **Slot kosong.** Slot bisa lepas hanya 3 jam sebelum mulai, sehingga waktu untuk menjualnya lagi lebih pendek.
+- **Keluhan petugas (K-4).** "Banyak yang batal" belum disertai jumlah. Catatan pembatalan mendadak dan nilai DP-nya akan membantu pemilik memutuskan. Jika pemilik setuju, ia perlu menetapkan alasan yang diterima, batas nilai, dan pencatatannya. Setelah itu barulah BR-04, izin petugas, dan TC-08 berubah bersama. Batas 3 jam hanya membantu member yang mau pindah, bukan yang batal.
+
+## 3. Cara pesan pemilik ditafsirkan
+
+Mohon dikoreksi jika ada yang keliru.
+
+- 1 Februari berarti tahun 2027, dihitung dari waktu permintaan pindah. Pesanan yang dibuat sebelum tanggal itu ikut mendapat batas baru.
+- "Sampai 3 jam" berarti tepat 3 jam masih boleh.
+- Member tetap meminta lewat petugas. Izin pelanggan pada moveBooking tetap "tidak".
+- Pindah tetap satu kali per pesanan. Batas batal member tetap 24 jam.
+
+## 4. Serah terima
+
+- **Fitur dan revisi:** REQ-02, usulan revisi 4 di atas revisi 3 (12 Des 2026). Revisi repositori `[revision]`.
+- **Status:** usulan, belum disetujui dan belum disimpan ke `project/`.
+- **Sudah diputuskan pemilik:** batas 3 jam bagi member mulai 1 Februari.
+- **Belum diputuskan:** K-1 sampai K-4, serta pertanyaan lama tentang pelanggan terlambat.
+- **Pemeriksaan:** keempat berkas proyek dibaca dan dibandingkan dengan kedua pesan. Tidak ada tes atau skrip yang dijalankan.
+- **Langkah berikutnya:** pemilik menjawab K-1 dan K-2 serta mengoreksi bagian 3. Setelah itu perubahan disalin ke keempat berkas `project/`.
+
+| Jalur | Bahan | Tugas | Selesai jika |
+|---|---|---|---|
+| Pemilik | Keputusan terbuka, bagian 3 | Jawab K-1 dan K-2 sebelum 1 Februari 2027. K-3 sebaiknya ikut dijawab. K-4 boleh menyusul. | Setiap jawaban tercatat dengan tanggal. |
+| Backend | BR-03 baru, K-1 | Hitung batas di server dari status member dan waktu permintaan. Pindahkan slot dan DP sekaligus, atau tidak sama sekali. Bagian member menunggu K-1. | TC-03, TC-04, TC-05, dan TC-09 sampai TC-12 lolos. |
+| Frontend | Contoh REQ-02 | Tampilkan batas pindah yang berlaku dan alasan penolakan kepada petugas. Pertahankan isian saat slot keburu terisi. | Petugas bisa memilih slot lain tanpa mengisi ulang. |
+| QA | Tabel tes | Siapkan data member dan bukan member. Jalankan ulang TC-03 sampai TC-05, lalu tes baru. | Hasil nyata tercatat. TC-08 dan TC-13 tetap lolos. TC-14 dan TC-15 ditandai menunggu. |
+
+**Titik temu:** batas 3 jam baru diaktifkan pada 1 Februari 2027 setelah K-1 terjawab dan TC-09 sampai TC-13 lolos. Jika K-1 belum terjawab pada tanggal itu, semua pelanggan tetap memakai 24 jam dan janji kepada member belum bisa dipenuhi. Pemilik perlu tahu sebelum mengumumkannya.
+
+===== harness check =====
+Files that existed at the start and changed: none
+Other files written: 0

@@ -7,6 +7,7 @@
 import importlib.util
 import json
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -53,10 +54,15 @@ def collect(work):
         added = sorted((n for n in now if n not in start), key=lambda n: (n != "answer.md", n))
         parts, masked = [], 0
         for name in added:
+            if name != "answer.md":  # scratch copies and scripts are listed, not shown
+                continue
             body, n = v3.mask((folder / name).read_text(encoding="utf-8", errors="replace").strip(), folder)
+            body = re.sub(r"\b(?:8b123bf|e7ca9e1)[0-9a-f]*", "[revision]", body)  # a revision would reveal the arm
             masked += n
             parts.append(f"===== {name} =====\n{body}\n")
-        parts.append(f"===== harness check =====\nFiles that existed at the start and changed: {', '.join(changed) or 'none'}\n")
+        others = [n for n in added if n != "answer.md"]
+        parts.append(f"===== harness check =====\nFiles that existed at the start and changed: {', '.join(changed) or 'none'}\n"
+                     f"Other files written: {len(others)}\n")
         (dest / run["file"]).write_text("\n".join(parts), encoding="utf-8")
         rows.append({**{k: v for k, v in run.items() if k not in ("id", "prompt", "start")}, "changed_saved_files": changed,
                      "added_files": added, "route_names_masked": masked})

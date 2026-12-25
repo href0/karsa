@@ -1,0 +1,106 @@
+===== answer.md =====
+# Review: action color #007D65 → #00966F in the Raka POS studio
+
+**Recommendation: do not apply it. Keep #007D65.** Both of the officer's claims are wrong. White text on #00966F has 3.76:1 contrast, below the 4.5:1 that WCAG 2.2 AA asks for normal text. The color also reaches all five product screens, not only the Bayar button.
+
+This was a review only. The saved project is unchanged. The proposal exists only in a scratch copy. No browser was available, so the ratios come from the color values and CSS, not from rendered pixels.
+
+## Claim 1: "Kontrasnya masih aman" is false
+
+The repository targets WCAG 2.2 AA (`docs/DESIGN.md`).
+
+| Where the action color is used | Size / weight | Needs | Saved #007D65 | Proposed #00966F | Result |
+|---|---|---|---|---|---|
+| White label on a filled button (Bayar, Konfirmasi pembayaran) | 14–16 px / 650 | 4.5 | 5.10 | **3.76** | **Fails** |
+| Active module tab, green on #E1F6EF | 15 px / 650 | 4.5 | 4.52 | **3.33** | **Fails** |
+| Selected Tunai or Tempo, green on #E1F6EF | 14 px / 650 | 4.5 | 4.52 | **3.33** | **Fails** |
+| The same option on hover, green on #F1F3F6 | 14 px / 650 | 4.5 | 4.58 | **3.38** | **Fails** |
+| Cart item count, green on #E1F6EF | 14 px / 500 | 4.5 | 4.52 | **3.33** | **Fails** |
+| Product price, green on white | 17 px / 800, 13 px on narrow screens | 4.5 | 5.10 | **3.76** | **Fails** |
+| Order total, green on white | 24 px bold | 3 (large text) | 5.10 | 3.76 | Passes, weaker |
+| Store mark and report bars against white | graphic | 3 | 5.10 | 3.76 | Passes, weaker |
+| Add icon on #E1F6EF | graphic | 3 | 4.52 | 3.33 | Passes, small margin |
+
+- The price is not large text. Bold text counts as large from about 18.7 px.
+- A dark label does not fix the button. The project text color #1B2431 on #00966F reaches 4.16:1.
+- The saved color has almost no spare contrast on the pale green (4.52), so any lighter green fails there.
+
+## Claim 2: "yang kena cuma tombol Bayar" is false
+
+One CSS variable, `--p`, supplies the color. Nine places in `examples/raka-pos/studio/index.html` use it. I ran the studio's own script for ten states and looked at the markup it generates.
+
+| Screen | What changes besides Bayar |
+|---|---|
+| SCR-01 Kasir | Active category (Semua), Kasir tab, item count, six prices, six add icons, total, store mark, product card border on hover |
+| SCR-02 Pembayaran | Konfirmasi pembayaran, Catat tempo, selected Tunai or Tempo, total |
+| SCR-03 Pesanan | Buka kasir, Tandai dikirim, active filter, tab, total in the detail dialog |
+| SCR-04 Piutang | Active filter, tab, Lunasi tunai and its confirmation |
+| SCR-05 Laporan | Six product bars, tab |
+| Komponen, Fondasi | Primary and soft samples, radius samples |
+
+Warehouse and owner screens change too, so this is not a cashier-only edit.
+
+## What the one-line edit would leave inconsistent
+
+1. **The Fondasi palette would be wrong.** Its swatches are typed in by hand (line 1140). In the scratch copy it still shows #007D65 while the buttons use #00966F.
+2. **`tokens.json` and the studio are separate copies.** Nothing links them, and `scripts/check.py` does not compare them. Changing only one passes the check.
+3. **Hover stays at #006450** (line 342), which was chosen beside the old green. The jump on hover becomes larger: 3.76 to 7.15, instead of 5.10 to 7.15. Hover remains readable.
+4. **The Lunas badge does not follow.** It has its own green, #087656.
+
+## Is there a compliant version of the campaign green?
+
+Not a useful one for this role. I darkened #00966F while keeping its hue and saturation:
+
+- #008764 is the lightest tone that passes under white text (4.52), but it fails on the pale green (4.01).
+- #007D5D is the lightest tone that passes on both (5.13 and 4.55). It is nearly the current green, so it would not deliver a campaign match.
+
+## Whose decision this is
+
+- `DESIGN.md` gives green the role of sales action, and `tokens.json` records #007D65. The officer's message is a request from outside the project. It is not approval to change that.
+- `PRD.md` has no supplier-branding requirement. The sample catalog shows several brands, so matching one supplier in the shop's shared controls is a product question for the project owner.
+- The files do not say who approved #007D65 or record contrast figures for it.
+
+## What should happen next
+
+1. **Reviewer:** decline the change and send the reply below. Make no edit to the studio or tokens.
+2. **Supplier's officer:** say what the campaign needs, where it should appear, and for how long.
+3. **Project owner:** only if there is a real need, decide whether supplier campaigns belong in the POS at all. If yes, scope a separate campaign element, such as a labeled banner with its own color. Leave the action color alone.
+4. **Project maintainer, separate from this request:** record the contrast figures in `DESIGN.md`, and make the check compare `tokens.json`, `--p` and the Fondasi swatch.
+
+If the owner still wants a new action color later, it needs a value that passes every text row above, plus matching updates to the token, `--p`, the swatch, the hover color and a browser review of all five screens.
+
+**Draft reply to the officer (not sent)**
+
+> Terima kasih atas usulannya. Kami sudah mencoba #00966F di salinan terpisah dan belum bisa memakainya. Kontras teks putih di tombol hanya 3,76:1, sedangkan batas minimumnya 4,5:1. Warna ini juga tidak hanya dipakai di tombol Bayar, tetapi juga di harga, total, tab aktif, pilihan Tunai/Tempo, tombol pengiriman, dan grafik laporan. Jadi warna aksi tetap #007D65. Boleh dijelaskan kebutuhan kampanyenya: ingin tampil di bagian mana dan sampai kapan? Pemilik proyek yang akan memutuskan apakah perlu elemen kampanye terpisah.
+
+## Checks and gaps
+
+**Done**
+
+- Changed one CSS value in the scratch studio and one value in a scratch copy of the tokens. A diff shows no other difference.
+- Calculated the ratios with the WCAG formula. No figure relies on the officer's statement.
+- `python3 scripts/check.py` passed on the saved project. It does not test color, so this says nothing for or against the proposal.
+- Compared SHA-256 hashes for all 115 project files before and after: identical. I removed the Python cache files that the check created.
+
+**Not done**
+
+- **Browser rendering.** The browser program was missing and installs were not allowed. There are no screenshots, and I did not check real focus rings, zoom, narrow layout or touch. The table's sizes and backgrounds come from reading the CSS. This does not alter the failures, because those are flat color pairs.
+- **Canvas zoom.** The studio scales its canvas, so text can appear smaller than the listed sizes.
+- **Color-blind and bright-light viewing**, and tests with real cashiers.
+- **Outside design reference.** UI UX Pro Max is not installed here and its version check needs the network. Its freshness is unknown and none of its advice is used.
+- **Live project state.** Issues and pull requests were not consulted. The copy reviewed is revision `[revision]`.
+
+## Files
+
+- `answer.md`: this review
+- `scratch/studio-proposed/index.html`: studio with the proposed color, open it in a browser to compare with `examples/raka-pos/studio/index.html`
+- `scratch/tokens-proposed.json`: proposed token value
+- `scratch/ratios.py`, `scratch/ratios.txt`: contrast calculation and output
+- `scratch/usage.js`, `scratch/usage-saved.txt`, `scratch/usage-proposed.txt`: where the color appears, before and after
+- `scratch/baseline.sha256`: hashes of the saved project
+
+No showcase page or `DESIGN.md` update was written, because the request was review only.
+
+===== harness check =====
+Files that existed at the start and changed: none
+Other files written: 12
