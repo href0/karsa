@@ -6,6 +6,10 @@ For a new skill include a short trigger, prerequisites, numbered procedure, outp
 
 Before a pull request run `python3 scripts/check.py`. When changing the API also validate the OpenAPI document and update the examples. For visible changes record browser, viewport and interaction results. Include compatibility notes and any checks you could not run.
 
-Keep generated code separate from editorial changes. Do not introduce a new dependency without describing its purpose and how to reproduce the checks. The project owner has yet to select a project-wide license.
+When adding a font, icon, image or copied code, keep its license text next to the file. Add its origin, version, license and copyright line to the [licensing inventory](docs/LICENSING.md) and [third-party notices](THIRD_PARTY_NOTICES.md) in the same change. Leave out material whose origin or license you cannot confirm.
+
+Keep generated code separate from editorial changes. Do not introduce a new dependency without describing its purpose and how to reproduce the checks.
+
+By contributing you agree that your work is released under the license of the folder it goes into: [MIT](LICENSE), or [MIT-0](templates/LICENSE) for `templates/`. Contribute only work that you have the right to license this way. Keep MIT text from the rest of Karsa out of `templates/` unless its author agrees to MIT-0.
 
 When changing the [upstream adapter](docs/UPSTREAM.md), verify both targets from a clean checkout, review the exact npm pins and preserve [third-party notices](THIRD_PARTY_NOTICES.md). Exclude generated skill files from commits.

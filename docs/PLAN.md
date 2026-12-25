@@ -9,7 +9,7 @@ This is a dependency map. GitHub issues and PRs carry live status. Version numbe
 1. Respect the task selected by the user. Check its current state and linked changes first.
 2. Resume the relevant unfinished branch or PR if possible. Confirm ownership and avoid overlapping edits.
 3. Otherwise pick the earliest version with actionable work. Within it choose P0 first, then P1, then the lowest issue number. Check open dependencies, recent comments, assignees and actual evidence on main. Skip blocked work and record the reason.
-4. For an independent parallel lane, select the next ready issue with disjoint files. Coordinate shared files explicitly. The license decision remains with the owner.
+4. For an independent parallel lane, select the next ready issue with disjoint files. Coordinate shared files explicitly.
 5. When a dependency was canceled, redirected or reopened, reassess the consuming issue. Do not treat a canceled item as delivered.
 
 | Stage | Work item | Priority | Needs |
@@ -55,7 +55,7 @@ This is a dependency map. GitHub issues and PRs carry live status. Version numbe
 
 - After #2 the token work (#3), viewport work (#5) and modeling work (#8) can be planned independently. Agree on studio file boundaries before editing #3 and #5 in parallel.
 - After #10 freeze the contract SHA. Backend (#11) owns provider and test harness. Frontend (#12) owns generated types and the adapter. Both use the same fixture. QA (#13) compares the results after both lanes finish.
-- #22 can run alongside engineering. Inventory can start now. Record the license choice only after an explicit decision.
+- #22 can run alongside engineering. Inventory can start now. The choice is recorded in ADR-006 of the [decision log](DECISIONS.md).
 
 ## Status and evidence
 

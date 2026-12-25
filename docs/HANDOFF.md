@@ -20,7 +20,33 @@ Karsa remains the working name. Branding exploration is paused and does not bloc
 - **Done** — [Lereng](../examples/lereng/README.md) is stored as the approved target with its own specification and check. See ADR-007 and ADR-008 in the [decision log](DECISIONS.md).
 - **Design source** — UI UX Pro Max 2.15.0 matched npm latest. The comparison is recorded in [the Lereng design notes](../examples/lereng/spec/DESIGN.md).
 - **Still open** — Screen readers, real touch devices, Safari and Firefox. See [the plan](PLAN.md) for the two reusable studio follow-ups.
-- **Next** — Continue the studio track with #2. For specialist work start with #26.
+- **Next** — See the studio inventory below. For specialist work start with #26.
+
+## Studio canvas · #5 · 2026-12-25
+
+- **Done** — The Raka studio shows all six artboards on one canvas with pan, zoom, fit and keyboard control. One artboard is live and the rest are previews that cannot write. See [the design](../examples/raka-pos/DESIGN.md) and [the inventory](../examples/raka-pos/COMPONENTS.md), where CF-15 to CF-17 are resolved.
+- **Still open** — 390 px in a real browser, a real wheel or trackpad, touch, screen readers, Safari and Firefox.
+- **Next** — Review the branch, then [#4](https://github.com/href0/karsa/issues/4). #6 and #7 wait for both.
+
+## Studio tokens and themes · #3 · 2026-12-25
+
+- **Done** — [tokens.json](../examples/raka-pos/tokens.json) drives the Raka studio in a light and a dark theme. `check.mjs` generates the CSS and the [contrast table](../examples/raka-pos/TOKENS.md). The dark palette is provisional until the owner reviews it.
+- **Still open** — 360 px, 200% zoom, touch, screen readers, Safari, Firefox and forced colors.
+- **Next** — Review the branch, then start [#4](https://github.com/href0/karsa/issues/4) or [#5](https://github.com/href0/karsa/issues/5).
+
+## Studio component inventory · #2 · 2026-12-25
+
+- **Done** — A reusable [component matrix](../templates/COMPONENTS.md) and the [Raka inventory](../examples/raka-pos/COMPONENTS.md), 27 components on the five POS screens and the studio shell. No UI or API change.
+- **Evidence** — Draft, credit, shipment and settlement passed with keyboard and with pointer in a hosted Chromium at 1440 × 813. Narrow checks at 500 and 768 px.
+- **Main findings** — Product search did not filter while typing (CF-01, fixed in 777f73b). Dialogs and redrawn controls lose focus (CF-02, CF-03). The order action is out of view at 500 px (CF-09).
+- **Still open** — 360 px, 200% zoom, touch, screen readers, Safari and Firefox.
+- **Next** — Review the inventory, then start [#3](https://github.com/href0/karsa/issues/3) with the border and focus tokens in CF-13.
+
+## Licensing inventory · #22 · 2026-12-25
+
+- **Done** — The [inventory](LICENSING.md) covers bundled fonts, icons and notices, all checked at their sources.
+- **Decision** — The owner chose MIT, with MIT-0 for templates. See ADR-006.
+- **Next** — Work through the open gaps listed in the inventory.
 
 ## Planning checkpoint · 2026-12-25
 
@@ -29,7 +55,7 @@ Karsa remains the working name. Branding exploration is paused and does not bloc
 - **Next candidate** — [#2 · component inventory](https://github.com/href0/karsa/issues/2). At planning time no implementation PR was open. Check the issue, comments and PRs again before starting. If superseded, use [#1](https://github.com/href0/karsa/issues/1) and [the plan](PLAN.md).
 - **First action** — Compare [Raka design](../examples/raka-pos/DESIGN.md) against the [studio](../examples/raka-pos/studio/index.html). Record observed states and keyboard behavior in a reusable matrix. Keep fixes separate.
 - **Decisions** — English repository guidance, Indonesian POS copy, separate shipment and payment status, offline studio and isolated HTTP mock. Raka is the full reference. Booking and expenses are interaction studies.
-- **Open decisions** — License selection requires the owner. Agent support and compatibility policy need evidence. The optional adapter must preserve offline use.
+- **Open decisions** — Agent support and compatibility policy need evidence. The optional adapter must preserve offline use.
 
 ## Shared agent setup · partial progress on [#19](https://github.com/href0/karsa/issues/19)
 
@@ -38,6 +64,12 @@ Project-local links expose the same skills and rules in both CLIs. See [agent se
 ## Design source checkpoint
 
 The [upstream adapter](UPSTREAM.md) and [decision log](DECISIONS.md) record the original UI UX Pro Max reference and the two-agent setup. The initial pin is 2.15.0. Verify the live registry before recommending changes. Fresh clones contain the adapter and lock. Use the setup instructions to generate the shared skill locally. Keep #2 as the next general candidate. The upstream MIT notice does not settle #22.
+
+## Specification starter pack · #8 · 2026-12-25
+
+- **Done** — The [starter pack](../templates/README.md) covers rules, roles, states, data, errors, architecture and what a small scope may omit. Raka has a [domain](../examples/raka-pos/DOMAIN.md) and a proposed [architecture](../examples/raka-pos/ARCHITECTURE.md).
+- **Still open** — Eleven owner decisions in [the Raka PRD](../examples/raka-pos/PRD.md#open-decisions). OQ-01, OQ-02, OQ-03 and OQ-09 affect the contract in #10. Provider behavior is untested.
+- **Next** — #9 can use the starter pack. #10 can start with the error mapping and those four decisions.
 
 ## Cold start
 
