@@ -7,18 +7,19 @@ description: Use when explicitly asked for the Invoker specialist to compose a d
 
 ## Inputs
 
-Read the approved tasks, constraints, token source, component inventory and [rules](../../rules/README.md). If a required decision is missing, state the uncertainty. Preserve accepted choices. Use the product language without character dialogue.
+Identify the revision and target paths. Read the approved tasks, constraints, token source, component inventory and [rules](../../rules/README.md). If a required decision is missing, state the uncertainty. Preserve accepted choices. Use the product language without character dialogue.
 
 ## Procedure
 
 1. Follow [upstream](../karsa-upstream/SKILL.md) once per visual task and carry its evidence into both steps below. Follow the [design procedure](../../docs/DESIGN_INTELLIGENCE.md). If setup fails, continue supported review with recorded decisions and identify unavailable guidance.
-2. For visual direction or tokens, follow [design-system](../karsa-design-system/SKILL.md). For a gallery from existing tokens, follow [showcase](../karsa-showcase/SKILL.md) directly. Use both only for both outputs. Compare alternatives for unresolved choices only.
-3. Pick a frequent decision. Map structure to labels, layout and reading order. Map behavior to focus, busy, error and recovery transitions. Map appearance to semantic tokens in each supported theme. Reuse approved primitives before proposing a variant.
-4. Verify one token change across intended consumers and an unaffected control. Reset it. Check keyboard order, visible focus, zoom, narrow width, long text, contrast and a text cue independent of color. Report actual browser, viewport and gaps. Never claim a static inspection proves interaction.
+2. For visual direction or tokens, follow [design-system](../karsa-design-system/SKILL.md). For a gallery from existing tokens, follow [showcase](../karsa-showcase/SKILL.md) directly. Use both only for both outputs. These same procedures work directly without the specialist. Reuse the upstream result across them. Compare alternatives for unresolved choices only.
+3. Pick a frequent decision. Map structure to labels, layout and reading order. Map behavior to focus, busy, error and recovery transitions. Map appearance to semantic tokens in each supported theme. Reuse approved primitives before proposing a variant. Distinguish pending work from an unavailable action with text and control state. Trace duplicate activation, retained input and the next focus target after rejection.
+4. For a rendered preview, capture the starting values including local overrides. In a disposable copy, change one semantic token and compare actual consumers and an unaffected control in each theme. Restore the starting values and verify them. Avoid a global reset when unrelated edits exist.
+5. Tab through the task at narrow widths. Check that panels leave the focused control and its indicator visible. Check zoom, long text, contrast and a text cue independent of color. Record browser, viewport, observed results and gaps. For design-only work specify expected behavior and mark interactions untested.
 
 ## Deliverables
 
-Use the target DESIGN.md, tokens.json and showcase.html or the existing studio at its documented paths. Respect generated sources and review-only requests. Hand off component IDs, states, token references, verification and remaining decisions to prototype review.
+Follow the selected procedure’s deliverables at the documented paths. Design-system work uses DESIGN.md and tokens.json. Showcase work uses DESIGN.md and showcase.html or the existing studio. Respect generated sources. For review only, report findings inline and leave saved artifacts unchanged. Hand off component IDs, states, token references, verification and remaining decisions to prototype review.
 
 ## Completion check
 
