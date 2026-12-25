@@ -14,12 +14,14 @@ export const TOOL = new Function(`${read("studio/text.js")};return STUDIO_TOOL`)
 export const VERSION = JSON.parse(read("cli/package.json")).version;
 export const HOME = TOOL.prefix; // folder of the toolkit inside a project
 export const MANIFEST = `${HOME}/manifest.json`;
+/** Whether this is the copy inside a project. It has everything for `check` and too little to set up another project. */
+export const IS_COPY = existsSync(join(ROOT, "manifest.json"));
 /** An expected reason to stop. `code` names a sentence in text.mjs. */
 export class Stop extends Error { constructor(code, detail = "") { super(`${code} ${detail}`); this.code = code; this.detail = detail; } }
 
 const ONLINE = "https://github.com/href0/karsa";
 
-const COPIED = ["LICENSE", "docs/CLIENT.md", "docs/CONTRACTS.md", "docs/DESIGN_INTELLIGENCE.md", "docs/JOURNEYS.md", "docs/PROVIDER_TESTS.md", "docs/TRACEABILITY.md", "docs/UPSTREAM.md", "licenses/ui-ux-pro-max-MIT.txt", "rules", "scripts/check_agent_links.py", "scripts/uipro.py", "skills", "studio", "templates", "tools/client", "tools/contract", "tools/journey", "tools/provider", "tools/trace", "tools/uipro"];
+const COPIED = ["LICENSE", "cli/main.mjs", "cli/package.json", "cli/project.mjs", "cli/source.mjs", "cli/text.mjs", "docs/CLIENT.md", "docs/CONTRACTS.md", "docs/DESIGN_INTELLIGENCE.md", "docs/JOURNEYS.md", "docs/PROVIDER_TESTS.md", "docs/TRACEABILITY.md", "docs/UPSTREAM.md", "docs/WORKFLOW.md", "licenses/ui-ux-pro-max-MIT.txt", "rules", "scripts/check_agent_links.py", "scripts/uipro.py", "skills", "studio", "templates", "tools/client", "tools/contract", "tools/journey", "tools/provider", "tools/trace", "tools/uipro"];
 const SKIPPED = /^(\..*|node_modules|__pycache__|test\.mjs)$/;
 const NOT_A_STARTER = ["README.md", "LICENSE", "COMPONENTS.md"]; // COMPONENTS.md is for an interface that exists already, and repeats the IDs of DESIGN.md. client/ is the runtime that tools/client writes into a client
 export const AGENTS = [".agents/skills", ".claude/skills"];
@@ -72,7 +74,7 @@ function adapt(text, from, to, toolkit, starters) {
   if (from.endsWith(".md")) text = text.replace(/\]\(([^)\s]+)\)/g, (_, target) => `](${link(target)})`);
   // The page in templates/blueprint/ is written for its place in a project, where studio/ would be next to it.
   if (from.endsWith(".html")) text = text.replace(/(src|href)="\.\.\/([^"]+)"/g, (all, name, path) => (has(path) ? `${name}="../${HOME}/${path}"` : all));
-  return text.replace(/(^|[ `])((?:docs|licenses|rules|scripts|skills|studio|templates|tools)\/(?:[\w./-]*[\w/])?)/gm, (all, before, path) => (path.startsWith("skills/") || has(path.replace(/\/$/, "")) ? `${before}${HOME}/${path}` : all));
+  return text.replace(/(^|[ `])((?:cli|docs|licenses|rules|scripts|skills|studio|templates|tools)\/(?:[\w./-]*[\w/])?)/gm, (all, before, path) => (path.startsWith("skills/") || has(path.replace(/\/$/, "")) ? `${before}${HOME}/${path}` : all));
 }
 
 /** Everything a project receives, by its path there. `kind` is "toolkit" for files nobody edits and "project" for files that belong to the project from then on. */

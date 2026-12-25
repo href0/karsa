@@ -70,6 +70,8 @@ A passing mock proves the agreed behavior, not the control.
 
 ## ADR-01 · <Decision>
 
+One decision names the languages, the storage, the folders and how a service starts for tests. [Work packages](HANDOFF.md) need it.
+
 - **Status:** <proposed, accepted by whom and when, or replaced by ADR-nn>
 - **Context:** <force or constraint that requires a choice>
 - **Choice:** <what we do>

@@ -18,7 +18,7 @@ Work from top to bottom. Each fact has one home. Other files refer to its ID.
 | Error mapping | [DOMAIN.md](DOMAIN.md) | [karsa-domain](../skills/karsa-domain/SKILL.md) | contract, mock, design-system |
 | Non-functional requirements, paths, transaction boundaries, server-owned invariants | [ARCHITECTURE.md](ARCHITECTURE.md) | [karsa-architecture](../skills/karsa-architecture/SKILL.md) | contract, planning, testing |
 | Critical path trace, production controls and mock behavior, ADR | [ARCHITECTURE.md](ARCHITECTURE.md) | [karsa-architecture](../skills/karsa-architecture/SKILL.md) | mock, planning, testing |
-| Interface specification, components of a new interface | [DESIGN.md](DESIGN.md) | [karsa-design-system](../skills/karsa-design-system/SKILL.md) | showcase, prototype |
+| Interface specification, flows across the screens, components of a new interface | [DESIGN.md](DESIGN.md) | [karsa-design-system](../skills/karsa-design-system/SKILL.md) | showcase, prototype |
 | Colors and sizes in light and dark, with contrast targets | [tokens.json](tokens.json) | [karsa-design-system](../skills/karsa-design-system/SKILL.md) | showcase, prototype |
 | Component inventory and state matrix | [COMPONENTS.md](COMPONENTS.md) | [karsa-design-system](../skills/karsa-design-system/SKILL.md) | showcase, prototype |
 | Operations, schemas, examples | [openapi.yaml](openapi.yaml) | [karsa-contract](../skills/karsa-contract/SKILL.md) | mock, planning, testing |
@@ -34,7 +34,7 @@ Work from top to bottom. Each fact has one home. Other files refer to its ID.
 | Optional, once two servers run: journeys of the screens on the mock and a service, with the differences that are accepted | journeys.json, without a starter, explained in [journeys](../docs/JOURNEYS.md) | [karsa-testing](../skills/karsa-testing/SKILL.md) | audit |
 | Findings of a review | REVIEW.md, without a starter | [karsa-audit](../skills/karsa-audit/SKILL.md) | whoever made the change |
 | Trace table, the only home of links between IDs | [TRACEABILITY.md](TRACEABILITY.md), explained in [the trace rules](../docs/TRACEABILITY.md) | Started by [karsa-product](../skills/karsa-product/SKILL.md). Each later skill fills its column | audit |
-| Work lanes and next action | [HANDOFF.md](HANDOFF.md) | [karsa-planning](../skills/karsa-planning/SKILL.md) and [karsa-handoff](../skills/karsa-handoff/SKILL.md) | whoever resumes |
+| Work packages, what is frozen for them and the next action | [HANDOFF.md](HANDOFF.md), explained in [parallel delivery](../docs/WORKFLOW.md) | [karsa-planning](../skills/karsa-planning/SKILL.md) and [karsa-handoff](../skills/karsa-handoff/SKILL.md) | whoever resumes |
 
 ## What can be left out
 
@@ -53,10 +53,12 @@ Remove a section only when its condition holds, and record it under "Omitted sec
 | Transaction boundaries, server-owned invariants | Nothing is written | One write changes two facts, or two people can act on one record |
 | Critical path trace | No command costs money, stock or trust when it is repeated or when two people send it | A command cannot be undone, or two people can want the same thing |
 | Non-functional requirements | Never. Reduce it to the rows that matter and mark the rest "Not set" | |
+| Flows | One person finishes on one screen | Two people or two screens are needed to get something done |
 | Components in DESIGN.md | COMPONENTS.md assigns the IDs, or no interface changes | A screen refers to a component that has no ID yet |
 | Test block | Its row in the table says everything | A test has two actors, an order or a lost answer |
 | Production controls and mock behavior | There is no mock or prototype | Reviewers could take a simulation for a safeguard |
-| ADR | No choice was made between real alternatives | A choice is costly to reverse |
+| ADR | No choice was made between real alternatives | A choice is costly to reverse, or somebody will build from these files |
+| Lanes and integration in HANDOFF.md | One person does everything in order | Anyone starts without having seen the conversation |
 | Business rules, open decisions | Never | |
 
 If you leave out a whole file whose IDs the trace table still names, such as DESIGN.md or TESTS.md, record the file name here too. The [trace check](../docs/TRACEABILITY.md) fails otherwise, because a deleted file looks the same.

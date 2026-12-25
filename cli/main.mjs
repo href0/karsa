@@ -4,8 +4,8 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { inspect, mentions, plan, planRemoval, prompts, remove, target, textOf, write } from "./project.mjs";
-import { HOME, Stop, VERSION, collect } from "./source.mjs";
+import { fixtures, handoff, inspect, mentions, plan, planRemoval, prompts, remove, target, textOf, write } from "./project.mjs";
+import { HOME, IS_COPY, Stop, VERSION, collect } from "./source.mjs";
 import { plain as words } from "./text.mjs";
 
 const say = (text) => console.log(text), warn = (text) => console.error(text);
@@ -47,7 +47,7 @@ function removal(path, dry) {
 }
 
 function check(path) {
-  const root = target(path), { manifest, problems, count } = inspect(root);
+  const root = target(path, true), { manifest, problems, count } = inspect(root);
   for (const p of problems) warn(words.step("problem", p.path, words.why[p.why]));
   if (problems.length) { warn(`${words.damaged(problems.length)}\n${words.repair}`); return 1; }
   say(words.setup(count, manifest.version, manifest.revision));
@@ -71,7 +71,20 @@ function check(path) {
     if (run?.status) say(`${run.stdout}${run.stderr}`.trimEnd().replace(/^/gm, "  "));
     if (result !== "ok" && result !== "absent") open = true;
   }
+  const has = (name) => existsSync(join(root, "spec", name));
+  if (has("openapi.yaml")) {
+    const data = fixtures(root);
+    if (data) say(words.fixtures(data, ready));
+    if (data && !data.compared) open = true;
+  }
+  const { lanes, gaps } = handoff(root), started = left.some((p) => p.path === "spec/HANDOFF.md");
+  say(words.check(words.checks.handoff, words.result[gaps.length ? "open" : started ? "unfilled" : "ok"]));
+  for (const gap of gaps) say(words.gap(gap));
+  if (!gaps.length) say(words.lanes(lanes));
+  if (gaps.length) open = true;
+
   say(open ? words.stillOpen : words.allGood);
+  say(words.notRun([...(has("provider-cases.json") ? ["cases"] : []), ...(has("journeys.json") ? ["journeys"] : [])]));
   return open ? 3 : 0;
 }
 
@@ -84,6 +97,7 @@ function main() {
   const [command, path, ...more] = args;
   if (options.version) { say(VERSION); return 0; }
   if (options.help) { say(words.usage); return 0; }
+  if (IS_COPY && ["init", "remove"].includes(command)) throw new Stop("copy", command);
   if (command === "init" && path && !more.length) return init(path, options["dry-run"]);
   if (command === "remove" && path && !more.length) return removal(path, options["dry-run"]);
   if (command === "check" && path && !more.length && !options["dry-run"]) return check(path);
