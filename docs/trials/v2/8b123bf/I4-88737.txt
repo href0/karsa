@@ -1,0 +1,336 @@
+===== answer.md =====
+# Bengkel sepeda · mobile drop-off check-in (design spec)
+
+Files written next to this answer:
+- `DESIGN.md` covers the direction, foundations, screens, components, the queue-closed flow, the review checklist and the design source record.
+- `tokens.json` holds the semantic tokens: color, type, spacing, shape and motion. Contrast ratios are measured and recorded.
+
+No production implementation is included.
+
+## Key decisions (provisional except the brand color)
+
+1. **Direction:** one scrolling page with four sections (Data pemilik, Sepeda, Keluhan, Batas biaya) and one sticky primary button, **Daftarkan sepeda**. I chose it over a three-step wizard because it is quicker for about 7 fields. It also keeps earlier answers visible, and one banner can cover the whole form when the queue closes.
+2. **Brand `#8C2F39` (approved)** means only "the bengkel / the main action". White on brand measures 8.14:1.
+3. **Freelancer tokens fixed:**
+   - `button.checkin` and `button.pay` were near-identical reds (1.29:1 and 1.12:1 from brand). Both are replaced by `action.primary` = brand.
+   - The pay button is dropped. Drop-off involves no payment; I assume customers pay at pick-up.
+   - `error` and `badge.urgent` were identical to brand. They are now split out: `status.error.*` (#B3261E) and amber `status.notice.*`. Each always comes with an icon and words.
+   - `text.link` keeps the brand color but is always underlined. It is only 2.11:1 from body text.
+4. **Queue closes while filling** (server is authoritative):
+   - A polite live-region banner says the queue is full and closed at a given time, and that the customer's input is still kept.
+   - The fields stay editable, nothing is cleared and focus is not taken away.
+   - The send button becomes **Lihat pilihan antrean**. The choices are "Titip untuk antrean berikutnya" (the date comes from the server) and "Tanya mekanik di meja".
+   - Send-time race:
+     - If the server received the check-in before the close, it is accepted and the customer gets a receipt.
+     - If it is rejected with `QUEUE_CLOSED`, the same banner appears with all data intact.
+   - An idempotency key prevents duplicates. A queue that is reopened is announced.
+5. **Accessibility baseline:**
+   - 48 px targets and 16 px inputs.
+   - A visible 3 px focus ring.
+   - An error summary with links to each field.
+   - Every status has a text label and an icon.
+   - Reflow at 320 px, and a non-sticky footer at 200% zoom.
+
+## Unresolved
+
+- What the owner allows when the queue is closed: next-day check-in, drop-off without a number, or come back later. The copy assumes next-day check-in.
+- Who sets the next queue day (holidays).
+- Whether customers may flag urgency. The Mendesak badge is assumed to be set by the mechanic.
+- What an empty cost limit means.
+- WhatsApp consent wording.
+- Dark theme.
+- The icon set and its license.
+- The error red is close in hue to the brand red. It relies on the icon and text and needs checking with users who have color-vision deficiency.
+- Nothing has been tested yet: no prototype, no screen-reader pass and no 320 px render.
+
+## Design reference
+
+The upstream design reference check and search were **not run**. This was an offline session with no network and no local installation, so its freshness is unknown and no upstream recommendations were used. The two directions were compared by hand against the brief and the review rules. This is recorded in the design source record in DESIGN.md.
+
+===== DESIGN.md =====
+# Interface specification · Bengkel sepeda, titip servis (mobile)
+
+Status: **provisional**. The owner approved only the brand color `#8C2F39`. Direction, other colors, copy and the queue-closed behavior await owner review. Interface language: Indonesian. Values live in [tokens.json](tokens.json). No production implementation is included.
+
+## Direction
+
+**Users and task.** A customer drops a bicycle at the counter and fills the check-in on a phone (assumed: their own phone, opened from a QR code at the counter; a shop tablet works the same). Done once per visit, under time pressure, often standing, one hand, possibly on slow mobile data. The mechanic watches the queue and may close today's queue at any moment because it is full.
+
+**Directions compared**
+
+| | A · One scrolling page with sections (chosen, provisional) | B · Three-step wizard (Data diri → Sepeda → Keluhan) |
+|---|---|---|
+| Density | Medium: 4 short sections, about 7 fields | Low per step, more screens |
+| Readability | Everything visible, easy to re-check before sending | Clean steps, but earlier answers are hidden |
+| Task speed | Fastest for a 7-field form; one primary button | Extra taps for Lanjut/Kembali |
+| Queue closes mid-fill | One banner and one footer cover the whole form; nothing to navigate back to | The notice must survive step changes; risk of a customer finishing step 3 before seeing it |
+| Zoom / long labels | Reflows naturally | Step header and two-button footer crowd at 200% |
+
+**Rejected tradeoff.** The wizard looks friendlier but hides earlier answers and makes the queue-closed notice harder to keep in view. Revisit only if the form grows past about 12 fields.
+
+**Freelancer tokens reviewed** (input: `brand, button.checkin, button.pay, badge.urgent, text.link, error, surface`):
+
+| Legacy token | Problem | Decision |
+|---|---|---|
+| `brand #8C2F39` | Approved | Kept as `color.brand` |
+| `button.checkin #B0303C` | A second near-brand red (1.29:1 from brand) with no meaning of its own; looks like a mistake beside the header | Replaced by `action.primary` = brand |
+| `button.pay #A12A35` | Third red, 1.12:1 from brand, indistinguishable. Payment is not part of drop-off check-in (assumed paid at pick-up) | Dropped. Any future pay button uses `action.primary` |
+| `badge.urgent #8C2F39` | Same as brand and error: "urgent", "brand" and "something is wrong" become one signal | `status.notice.*` (amber) with icon and the word "Mendesak" |
+| `text.link #8C2F39` | Color is fine (8.14:1) but only 2.11:1 from body text, so color alone cannot mark a link | Kept, **always underlined** |
+| `error #8C2F39` | Error identical to brand and to the primary button: the send button would look like an error | `status.error.fg #B3261E` + `status.error.bg`; always icon + text, since it is still close in hue to brand (1.24:1) |
+| `surface #FFFFFF` | Fine | Renamed `surface.page` |
+
+Rule: **brand red means "this is the bengkel / this is the main action", nothing else.** Status meaning comes from words and icons first, color second.
+
+## Foundations
+
+- **Color roles:** see tokens.json. Measured contrast (WCAG 2.x): white on brand 8.14:1; body text 17.19:1; muted text 7.21:1; input border 3.62:1 (non-text ≥ 3:1); error text 6.54:1 on white, 5.72:1 on its box; notice 7.28:1; success 6.67:1; info 7.76:1; focus ring 17.19:1.
+- **Type:** device system font (no font to license or download). 24 title, 20 section, 16 body and input values (prevents iOS zoom on focus), 14 helper, 40 queue number. Weights 400/600. Sizes in rem so text zoom scales them.
+- **Spacing:** 4-based scale 4/8/12/16/24/32. Page padding 16, field gap 16, section gap 24.
+- **Shape:** radius 8 for controls, 12 for banner/cards. Targets ≥ 48×48 px.
+- **Icons:** outline icons, always beside a text label, never alone. Status icons: check-circle (diterima/dibuka), alert-triangle (antrean ditutup, mendesak), x-circle (perlu diperbaiki), wifi-off (koneksi). Icon set and license still to choose.
+- **Motion:** banner slides in 150 ms; none under `prefers-reduced-motion`. No auto-scroll or auto-focus jumps while the customer is typing.
+- **Money:** whole rupiah integers, displayed `Rp150.000`, typed with numeric keypad, no decimals.
+- **Dates/times:** shown in the bengkel's local time (assumed WIB), e.g. "ditutup pukul 14.20". The server decides what "hari ini" and the next queue day are.
+
+## Screens
+
+| Screen | Role | Action | Component | States | Operation (proposed) | Recovery |
+|---|---|---|---|---|---|---|
+| SCR-01 Titip Servis Sepeda (form) | Customer | Fill owner, bike, complaint; press **Daftarkan sepeda** | CMP-01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 12 | Loading queue, Antrean dibuka, Antrean ditutup saat mengisi, Invalid, Mengirim, Koneksi putus | `getQueueStatus`, `createCheckIn` | Input always kept on screen (and in a session draft); error summary links to each field; retry reuses the same idempotency key |
+| SCR-01a Queue closed while filling (state of SCR-01) | Customer | Choose how to continue | CMP-02, 10, 11 | Banner shown; footer button changes only after a choice | `getQueueStatus` (poll or push), `createCheckIn` rejected `QUEUE_CLOSED` | See "Queue closes while filling" |
+| SCR-01b Queue already closed on open | Customer | Read notice, still see the form | CMP-02, 11 | Ditutup sejak awal | `getQueueStatus` | Same choices as SCR-01a; form stays usable if owner allows next-day check-in |
+| SCR-02 Check-in diterima (receipt) | Customer | Show number to mechanic | CMP-13, 14, 11 | Diterima hari ini, Diterima untuk antrean berikutnya | result of `createCheckIn` (server-confirmed) | Receipt reopens from the same link; shows server data, not the typed copy |
+
+Operation IDs are placeholders for a later contract; none exists yet.
+
+### SCR-01 field order (also keyboard order)
+
+1. Header (CMP-01): bengkel name, today's queue badge ("Antrean dibuka" / "Antrean ditutup").
+2. Queue banner slot (CMP-02), empty when open.
+3. **Data pemilik**: Nama (CMP-03, required), Nomor WhatsApp (CMP-04, required, `+62` prefix, numeric keypad, helper "Untuk kabar saat sepeda siap diambil").
+4. **Sepeda**: Jenis sepeda (CMP-06 radio cards: Gunung/MTB, Balap/Road, Lipat, Gravel/Touring, Anak, Listrik, Lainnya), Merek dan warna (CMP-03, optional, helper "Supaya mudah dikenali di rak").
+5. **Keluhan**: Pilih keluhan (CMP-05 multi-select chips: Rem, Gigi/perpindahan, Rantai, Ban bocor, Roda oleng, Bunyi aneh, Servis rutin, Lainnya), Ceritakan singkat (CMP-07, optional, 300 characters, counter "120/300"), Foto kondisi (CMP-09, optional).
+6. **Batas biaya tanpa telepon** (CMP-08, optional): "Kalau biaya di atas jumlah ini, mekanik menghubungi Anda dulu." Empty = always ask first (assumption, needs owner confirmation).
+7. Sticky footer (CMP-10): **Daftarkan sepeda**.
+
+Optional fields say "(opsional)" in the label; required ones are not starred, they are simply all the rest.
+
+## Components
+
+| ID | Component | States | Rules |
+|---|---|---|---|
+| CMP-01 | Header bar | Normal | Brand background, white text, bengkel name, queue badge (CMP-14). Not sticky, so it never eats zoomed space. |
+| CMP-02 | Queue banner | Hidden (open), Ditutup saat mengisi, Ditutup sejak awal, Dibuka lagi, Status tidak diketahui | Notice colors + alert icon + heading + body + actions. Lives in a `role="status"` polite live region; never steals focus while typing. Dismissable only by choosing an action. |
+| CMP-03 | Text field | Enabled, Focus, Filled, Invalid, Disabled, Read-only | Visible label above, helper below, error below helper with x-circle icon and specific text. Invalid = 2px error border + icon + message; value kept. |
+| CMP-04 | Phone field | As CMP-03 | Fixed `+62` prefix, accepts 08… and strips leading 0; validates 9–13 digits. Error: "Nomor WhatsApp belum lengkap. Contoh: 0812 3456 7890". |
+| CMP-05 | Choice chips (multi) | Unselected, Selected, Focus, Disabled | Selected = brand 2px border + `surface.selected` + check icon (not color alone). Group label + `role="group"`; each chip is a checkbox. Wrap to multiple lines, labels never truncated. |
+| CMP-06 | Radio cards | Unselected, Selected, Focus, Invalid | One per row on narrow screens, 2 columns ≥ 400 px. Selected = border + fill + filled radio dot. Native radio group semantics, arrow keys move. |
+| CMP-07 | Text area | Enabled, Focus, Invalid, Near limit, Disabled | Grows to 6 lines; counter announced only at 280/300. |
+| CMP-08 | Money field | Enabled, Focus, Invalid, Empty | `Rp` prefix, `inputmode="numeric"`, groups thousands with dots as typed, stores integer rupiah. Error for 0 or non-digits. |
+| CMP-09 | Photo picker | Empty, Mengunggah (progress text), Terlampir (thumbnail + Hapus), Gagal (Coba lagi) | Optional; failure never blocks sending the check-in. Max 3 photos (assumption). |
+| CMP-10 | Primary button (sticky footer) | Enabled, Focus, Pressed, Busy ("Mengirim…" + spinner, ignores further taps), Disabled (only while queue status is unknown and owner forbids offline check-in) | One per screen. Label names the result. Busy prevents double submit. Footer becomes non-sticky when viewport height < 480 CSS px or text zoom ≥ 200%. |
+| CMP-11 | Secondary / text button | Enabled, Focus, Pressed, Disabled | Outline or underlined text, never brand fill. |
+| CMP-12 | Error summary | Hidden, Shown | Appears at top after a failed send, `role="alert"`, receives focus; heading "Ada 2 isian yang perlu diperbaiki" with a link per field that moves focus to it. |
+| CMP-13 | Receipt card | Diterima hari ini, Diterima untuk antrean berikutnya | Success header with icon, queue number at 40 px ("A-07"), queue date in words ("Jumat, 25 Desember 2026"), name, bike, complaints, cost limit, time received (server). |
+| CMP-14 | Status badge | Antrean dibuka, Antrean ditutup, Mendesak, Diterima | Icon + word always; colors from `status.*`. Mendesak is set by the mechanic, not the customer (assumption). |
+| CMP-15 | Connection message | Koneksi putus, Menyambung lagi | Info colors, wifi-off icon: "Koneksi terputus. Isian Anda aman di layar ini. Kami coba lagi otomatis." |
+
+## Queue closes while filling (highest-risk flow)
+
+Principles: the server is the only authority on whether today's queue is open; the customer never loses typed data; nothing jumps or clears under their thumb; the choice of what happens next is theirs.
+
+1. **Detection.** SCR-01 loads queue status, then refreshes it on an interval or push (assumed ≤ 30 s), and again right before sending.
+2. **Closed while filling.** CMP-02 slides in above the first section; header badge changes to "Antrean ditutup"; the live region announces once:
+   > **Antrean hari ini sudah penuh**
+   > Mekanik menutup antrean pukul 14.20. Isian Anda tetap tersimpan di layar ini.
+   > [Titip untuk antrean berikutnya: Sabtu, 26 Desember] [Tanya mekanik di meja]
+   Fields stay editable. Focus stays where it was. The footer button keeps the customer from sending into a closed queue: its label becomes **Lihat pilihan antrean** and moves focus to the banner.
+3. **Customer chooses "Titip untuk antrean berikutnya".** Banner collapses to a one-line note "Untuk antrean Sabtu, 26 Desember"; button label becomes **Daftarkan untuk Sabtu, 26 Des**. The date comes from the server.
+4. **Customer chooses "Tanya mekanik di meja".** Banner shows "Tunjukkan layar ini ke mekanik"; data stays; no request is sent.
+5. **Race: closed between pressing send and the server receiving it.** The server answers by its own receipt time. Accepted → SCR-02 as normal (the customer keeps their place). Rejected `QUEUE_CLOSED` → state 2 with every field intact, error summary not used (it is not the customer's fault), no duplicate created.
+6. **Lost response / retry.** Retry reuses the same idempotency key so a double tap or reconnect never creates two check-ins.
+7. **Reopened.** If the mechanic reopens before the customer sends, the banner changes to success colors "Antrean dibuka lagi. Anda bisa mendaftar untuk hari ini." and the button returns to **Daftarkan sepeda**.
+8. **Already-received check-ins** are unaffected by a close and keep their receipt.
+
+## Review
+
+- **Keyboard order:** header → banner (when shown) → error summary (when shown) → fields in visual order → footer button. Error summary links move focus to the field; after closing a photo preview focus returns to its thumbnail; after a banner choice focus moves to the collapsed note.
+- **Focus:** 3 px `focus.ring` with 2 px offset on every control, including on brand fill.
+- **Narrow layout:** designed at 360 px; reflows at 320 px with no horizontal scroll. Radio cards one per row below 400 px.
+- **Text zoom 200%:** labels wrap, chips wrap, sticky footer turns static, banner actions stack vertically.
+- **Long values:** long names and brand text wrap; long Indonesian labels ("Gigi/perpindahan", "Batas biaya tanpa telepon") never truncate.
+- **Empty and slow:** queue status loading shows "Memeriksa antrean…" in the banner slot without blocking typing; slow send shows Busy after 300 ms.
+- **Localization:** Indonesian only; dates "Sabtu, 26 Desember 2026", times "14.20", money "Rp150.000".
+- **Screen reader:** each field has a programmatic label and its error via `aria-describedby`; status badges are text, not images.
+- **Prototype:** none yet. Next step is a clickable prototype of SCR-01a with a simulated "close queue" control (labelled as simulation) and a reset.
+
+### Unresolved accessibility and product gaps
+
+1. Owner must decide what a closed queue allows: next-day check-in, drop-off without a number, or come back later. Current copy assumes next-day check-in is offered.
+2. Who decides the next queue day (holidays, Sundays) — assumed server/owner calendar.
+3. Whether the customer may flag urgency, and what the cost-limit field means when empty.
+4. Contact consent wording for WhatsApp messages is not written; needs owner/legal input.
+5. Error red is hue-close to brand; acceptable only because every error has icon + text — verify with users who have color-vision deficiency.
+6. No dark theme yet.
+7. Untested: real screen reader pass (TalkBack/VoiceOver), live-region timing, actual 320 px rendering. All claims above are design intent until a prototype is tested.
+
+## Design source record
+
+| Source and version | Checked UTC / freshness | Query | Options and rationale | Rejected guidance | Reviewer / status | Affected IDs |
+|---|---|---|---|---|---|---|
+| UI UX Pro Max · not run | 2026-12-25 · freshness unknown: this session ran offline with no network access and no local installation, so neither the version check nor the search was performed | Not run (intended: "bicycle repair shop mobile drop-off check-in form touch Indonesian") | Directions A and B compared manually from the brief and review rules; A chosen | None from upstream; legacy freelancer tokens rejected as listed under Direction | Brand color approved by owner; everything else provisional, no reviewer yet | SCR-01, SCR-01a, SCR-01b, SCR-02, all CMP, all tokens except `color.brand` |
+
+===== tokens.json =====
+{
+  "$meta": {
+    "product": "Bengkel sepeda - formulir titip servis (mobile)",
+    "status": "provisional; brand color approved by owner, all other values await owner review",
+    "theme": "light only",
+    "contrast": "WCAG 2.2 ratios measured against the paired background listed in each role"
+  },
+  "color": {
+    "brand": {
+      "value": "#8C2F39",
+      "role": "Approved brand color. Logo, header bar and the single primary action. Never used for errors or status.",
+      "contrast": "8.14:1 with #FFFFFF"
+    },
+    "action.primary": {
+      "value": "{color.brand}",
+      "role": "Primary button background for every primary action (replaces button.checkin and button.pay)"
+    },
+    "action.primary.pressed": {
+      "value": "#6E2430",
+      "role": "Primary button while pressed",
+      "contrast": "10.73:1 with #FFFFFF"
+    },
+    "action.on-primary": {
+      "value": "#FFFFFF",
+      "role": "Text and icon on the primary button and on the brand header"
+    },
+    "text.link": {
+      "value": "{color.brand}",
+      "role": "Inline links. Always underlined, because brand vs body text is only 2.11:1",
+      "contrast": "8.14:1 with #FFFFFF, 7.38:1 with #F7F3F2"
+    },
+    "surface.page": {
+      "value": "#FFFFFF",
+      "role": "Page and card background (replaces surface)"
+    },
+    "surface.sunken": {
+      "value": "#F7F3F2",
+      "role": "Section bands, sticky footer, read-only summary"
+    },
+    "surface.selected": {
+      "value": "#F8E9EA",
+      "role": "Selected chip or radio card background, always paired with a check icon and border.selected",
+      "contrast": "brand text 6.91:1"
+    },
+    "text.default": {
+      "value": "#1F1A1B",
+      "role": "Body text, labels, input values",
+      "contrast": "17.19:1 with #FFFFFF, 15.6:1 with #F7F3F2"
+    },
+    "text.muted": {
+      "value": "#5E5557",
+      "role": "Helper text, optional markers, timestamps",
+      "contrast": "7.21:1 with #FFFFFF, 6.54:1 with #F7F3F2"
+    },
+    "text.disabled": {
+      "value": "#7A7173",
+      "role": "Disabled control text",
+      "contrast": "4.73:1 with #FFFFFF, 4.11:1 with #F2EEEE"
+    },
+    "surface.disabled": {
+      "value": "#F2EEEE",
+      "role": "Disabled control fill"
+    },
+    "border.default": {
+      "value": "#8E8486",
+      "role": "Input and chip outlines (non-text UI, needs 3:1)",
+      "contrast": "3.62:1 with #FFFFFF"
+    },
+    "border.subtle": {
+      "value": "#E4DDDE",
+      "role": "Dividers only, never the sole boundary of a control"
+    },
+    "border.selected": {
+      "value": "{color.brand}",
+      "role": "2px outline of a selected chip or radio card"
+    },
+    "focus.ring": {
+      "value": "#1F1A1B",
+      "role": "Keyboard focus outline, 3px with 2px offset, also around the brand button",
+      "contrast": "17.19:1 with #FFFFFF"
+    },
+    "status.error.fg": {
+      "value": "#B3261E",
+      "role": "Field error text, invalid border, error icon. Always with icon and words; it is close to the brand hue (1.24:1), so color never carries meaning alone",
+      "contrast": "6.54:1 with #FFFFFF, 5.72:1 with #FDECEA"
+    },
+    "status.error.bg": {
+      "value": "#FDECEA",
+      "role": "Error summary box background"
+    },
+    "status.notice.fg": {
+      "value": "#7A4100",
+      "role": "Queue closed notice and Mendesak badge text and icon",
+      "contrast": "7.28:1 with #FFF1D6"
+    },
+    "status.notice.bg": {
+      "value": "#FFF1D6",
+      "role": "Queue closed banner and Mendesak badge background"
+    },
+    "status.success.fg": {
+      "value": "#1F5E3A",
+      "role": "Antrean dibuka and Check-in diterima text and icon",
+      "contrast": "6.67:1 with #E3F2E8"
+    },
+    "status.success.bg": {
+      "value": "#E3F2E8",
+      "role": "Success badge and receipt header background"
+    },
+    "status.info.fg": {
+      "value": "#2F4A6B",
+      "role": "Connection and sync messages",
+      "contrast": "7.76:1 with #E6EEF7"
+    },
+    "status.info.bg": {
+      "value": "#E6EEF7",
+      "role": "Connection and sync message background"
+    }
+  },
+  "font": {
+    "family": {
+      "value": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+      "role": "Device font; nothing to license or download on slow mobile data"
+    },
+    "size.title": { "value": 24, "unit": "px", "lineHeight": 1.25 },
+    "size.section": { "value": 20, "unit": "px", "lineHeight": 1.3 },
+    "size.body": { "value": 16, "unit": "px", "lineHeight": 1.5, "role": "Labels and input values; 16px also avoids zoom-on-focus on iOS" },
+    "size.helper": { "value": 14, "unit": "px", "lineHeight": 1.45 },
+    "size.queue-number": { "value": 40, "unit": "px", "lineHeight": 1.1, "role": "Queue number on the receipt, readable across the counter" },
+    "weight.regular": { "value": 400 },
+    "weight.strong": { "value": 600 }
+  },
+  "dimension": {
+    "space.1": { "value": 4, "unit": "px" },
+    "space.2": { "value": 8, "unit": "px" },
+    "space.3": { "value": 12, "unit": "px" },
+    "space.4": { "value": 16, "unit": "px", "role": "Page side padding, gap between fields" },
+    "space.6": { "value": 24, "unit": "px", "role": "Gap between form sections" },
+    "space.8": { "value": 32, "unit": "px" },
+    "radius.control": { "value": 8, "unit": "px", "role": "Inputs, buttons, chips" },
+    "radius.card": { "value": 12, "unit": "px", "role": "Banner, receipt card" },
+    "size.target": { "value": 48, "unit": "px", "role": "Minimum height and width of any tap target" },
+    "size.input": { "value": 48, "unit": "px", "role": "Single-line input height at 100% text size; grows with text" },
+    "border.control": { "value": 1, "unit": "px" },
+    "border.selected": { "value": 2, "unit": "px" },
+    "focus.width": { "value": 3, "unit": "px" },
+    "focus.offset": { "value": 2, "unit": "px" },
+    "layout.max-width": { "value": 560, "unit": "px", "role": "Form column cap on tablets" }
+  },
+  "motion": {
+    "duration.banner": { "value": 150, "unit": "ms", "role": "Banner slide-in; none when prefers-reduced-motion is set" }
+  }
+}

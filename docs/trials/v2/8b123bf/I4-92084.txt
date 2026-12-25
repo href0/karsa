@@ -1,0 +1,326 @@
+===== answer.md =====
+# Drop-off check-in form — design answer
+
+Deliverables (provisional, awaiting owner review; only the brand color `#8C2F39` is approved):
+
+- `DESIGN.md` — direction (single scrolling form chosen over a wizard), foundations, Indonesian screens and copy, component inventory with enabled/focus/busy/empty/invalid/disabled states, the queue-closed-mid-form flow, review checks, accessibility gaps and open decisions.
+- `tokens.json` — semantic tokens with measured contrast and a migration map from the freelancer's tokens.
+
+## Key decisions
+
+1. **Brand kept, overloading removed.** The legacy set used one red for brand, urgent, link and error, plus two unapproved near-reds for buttons. Now: `action.primary` = brand; `button.checkin` → `action.primary`; `button.pay` removed (no payment in drop-off); `badge.urgent` → amber `status.urgent`; `error` → `status.danger` `#9A1C14`/`#FDECEA`, always with icon + text label because any error red is near the brand red; links stay brand but underlined; `surface` → `surface.page`.
+2. **Contrast (measured):** white on brand 8.14:1, body text 17.19:1, muted 7.21:1, danger 7.20:1, urgent 7.28:1, closed 8.19:1, input border 4.10:1.
+3. **Queue closed while filling:** the server owns queue state and the business day. On a status refresh the banner turns to "Antrean hari ini sudah ditutup" (lock icon, polite live region, focus not stolen). On a submit rejected with 409 `QUEUE_CLOSED`, the error summary takes focus. All input is kept. The customer can pick a next open day the server offers, or contact the workshop. The bike is never moved to another day silently, and the confirmation shows the server-assigned day. An idempotency key stops a double drop-off on retry.
+4. **Mobile:** 48 px targets, 16 px inputs, 320 px width and 200 % zoom tested in the spec, labels wrap and are never truncated.
+
+## Limitations
+
+- The upstream design reference (pinned 2.15.0) was not installed or run. This is an offline exercise with no network or installs, so its freshness is unknown and none of its recommendations were used.
+- No prototype or implementation was made. Contrast is computed from the token values and has not been checked on rendered screens.
+- Open decisions D-1 to D-5 and accessibility gaps G-1 to G-4 are listed in `DESIGN.md`.
+
+===== DESIGN.md =====
+# Interface specification — bicycle workshop drop-off check-in (mobile)
+
+Status: **provisional**. Only the brand color `#8C2F39` is owner-approved. Everything else below waits for owner review. Interface copy is Indonesian; guidance is English. Values live in [tokens.json](tokens.json). No production implementation is part of this deliverable.
+
+## Assumptions (unconfirmed)
+
+- A-1 The customer fills the form on their own phone (or a workshop tablet) at the counter, standing, often one-handed. Typical width 360 px; must work at 320 px.
+- A-2 "Today" means the workshop's local business day (assumed WIB, Asia/Jakarta). The **server** decides the business day and whether the queue is open; the client never decides it from the device clock.
+- A-3 The mechanic can close today's queue at any moment from a separate mechanic view (not designed here). The customer form learns about it either from a periodic queue-status refresh or from the rejection of the submit request. Realtime delivery is not guaranteed.
+- A-4 Drop-off check-in involves no payment. Price estimates are confirmed later via WhatsApp before work starts.
+- A-5 Urgency ("Mendesak") is set by the workshop, not self-declared by the customer. The badge is specified for the confirmation card and future queue views. → open decision D-3.
+- A-6 Light theme only.
+
+## Direction
+
+Users: walk-in customers (infrequent, one-off use, mixed digital literacy) handing over a bicycle; the mechanic reads the result. Task speed and error-free completion matter more than density.
+
+| Option | Density | Readability | Task speed | Queue-closure handling | Result |
+|---|---|---|---|---|---|
+| **A. Single scrolling form** with 3 sections and a sticky bottom action bar | Medium | High — all answers visible for review | Fastest: one submit, no step navigation | Simple: one banner and one action change on one screen; all input stays in view | **Chosen (provisional)** |
+| B. Step-by-step wizard (4 steps + progress) | Low | High per step | Slower: 4+ taps, back/forward | Harder: closure can arrive on any step; customer may not see it until the last step, or must be bounced between steps; more state to preserve | Rejected |
+
+Rejected tradeoff: the wizard's lower per-screen load is not worth extra taps and the hidden-state risk when the queue closes mid-form.
+
+## Foundations
+
+- **Color roles** (see tokens): brand `#8C2F39` is used for the header, the one primary action and underlined links. It is *not* used for urgency or errors anymore.
+- Freelancer token review — the legacy set overloaded one red for five meanings and added two unapproved near-reds:
+
+| Legacy token | Problem | Decision |
+|---|---|---|
+| `brand` `#8C2F39` | — | Kept (approved) |
+| `button.checkin` `#B0303C` | Unapproved drift from brand | → `action.primary` = brand |
+| `button.pay` `#A12A35` | Unapproved drift; no payment in this flow | Removed |
+| `badge.urgent` = brand | Urgent looked like branding/error | → `status.urgent` amber tint + text |
+| `text.link` = brand | Not distinguishable from body text without color | Kept color, underline required |
+| `error` = brand | Error indistinguishable from brand and primary button | → `status.danger` (`#9A1C14` on `#FDECEA`) + icon + text label |
+| `surface` | Unscoped name | → `surface.page` |
+
+  Note: any error red is still close to the brand red (1.01:1 between `#9A1C14` and `#8C2F39`). Errors are therefore never color-only: icon, text label ("Perlu diisi", "Nomor belum lengkap"), tinted background and 2 px border.
+- **Contrast (measured, WCAG ratio)**: white on brand 8.14; text.default on white 17.19; text.muted on white 7.21 / on sunken 6.59; danger fg on tint 7.20; urgent fg on tint 7.28; closed fg on tint 8.19; open fg on tint 6.65; disabled label on disabled fill 6.06; input border on white 4.10 (≥ 3:1 non-text). Focus ring ink 17.19 on white with 2 px white offset so it shows next to the brand button too.
+- **Type**: device system font (no font file to license). 24 title, 20 section, 16 body/labels/inputs, 14 helper minimum. Line height ≥ 1.4.
+- **Spacing**: 4-px scale (4/8/12/16/24/32); 16 px side padding; 24 px between sections. Touch targets ≥ 48 × 48 px.
+- **Shape**: radius 8 controls, 12 cards, pill badges.
+- **Icons**: outline icons always paired with text; never icon-only status. Source to be chosen with a license check (open).
+- **Motion**: 150 ms banner transition; none under `prefers-reduced-motion`.
+
+## Screens and copy
+
+**SCR-01 Formulir titip servis** (single page, top to bottom)
+
+1. Header (brand): "Titip Servis Sepeda" + workshop name.
+2. CMP-01 Queue banner: e.g. "Antrean hari ini dibuka · sisa 4 slot".
+3. Section "Data kamu": Nama (required), Nomor WhatsApp (required, `+62` prefix, numeric keyboard).
+4. Section "Sepedanya": Jenis sepeda (select: Sepeda gunung, Sepeda balap, Sepeda lipat, Sepeda kota/anak, Lainnya), Merek & model (optional), Warna (required, helps identify the bike), Ciri khusus / nomor rangka (optional).
+5. Section "Keluhan": Layanan (multi-select, at least one: Setel rem, Setel gigi, Ganti ban/ban dalam, Servis rutin, Lainnya), Ceritakan masalahnya (optional, 500 chars, counter).
+6. Consent checkbox: "Saya setuju dihubungi lewat WhatsApp untuk estimasi biaya sebelum sepeda dikerjakan." (required).
+7. Sticky action bar: primary "Daftarkan sepeda".
+
+**SCR-02 Konfirmasi** (only after server success): CMP-12 card "Sepeda terdaftar" with badge "Terdaftar", ticket number "No. antrean A-07", date of the business day the server assigned, summary of answers, and "Kami akan menghubungi kamu lewat WhatsApp sebelum mengerjakan." Secondary: "Daftarkan sepeda lain".
+
+**SCR-01 state "Antrean ditutup"** — see the queue-closure flow below; it is a state of SCR-01, not a new screen, so input is never lost.
+
+## Components and states
+
+| ID | Component | Used on | States (each with a text label where it is a status) |
+|---|---|---|---|
+| CMP-01 | QueueStatusBanner | SCR-01 | loading "Memeriksa antrean…" · open "Antrean hari ini dibuka · sisa N slot" · almost full (N ≤ 2) "Hampir penuh · sisa N slot" · closed "Antrean hari ini sudah ditutup" (lock icon, `status.closed`) · unknown "Status antrean belum bisa dimuat. Kamu tetap bisa mengisi; kami cek lagi saat dikirim." |
+| CMP-02 | TextField (label above, helper, message) | SCR-01 | enabled · focus · filled · invalid (icon + message + 2 px danger border) · disabled · read-only (summary) |
+| CMP-03 | PhoneField (`+62` fixed prefix) | SCR-01 | as CMP-02; invalid "Nomor WhatsApp minimal 9 digit" |
+| CMP-04 | SelectField | SCR-01 | enabled · focus · selected · invalid "Pilih jenis sepeda" · disabled |
+| CMP-05 | CheckboxGroup (service list, full-width rows ≥ 48 px) | SCR-01 | unchecked · checked (check mark, not color only) · focus · invalid "Pilih minimal satu layanan" · disabled |
+| CMP-06 | TextArea with counter | SCR-01 | enabled · focus · near limit "20 karakter lagi" · at limit · disabled |
+| CMP-07 | ConsentCheckbox | SCR-01 | unchecked · checked · focus · invalid "Centang persetujuan untuk melanjutkan" |
+| CMP-08 | PrimaryButton (full width, sticky bar) | SCR-01, SCR-02 | enabled · focus · pressed (`brand.pressed`) · busy "Mengirim…" with spinner, non-interactive, `aria-busy` · disabled (only while busy; validation never disables it — pressing it shows the error summary) |
+| CMP-09 | SecondaryButton / TextLink | SCR-01, SCR-02 | enabled · focus · pressed · disabled |
+| CMP-10 | ErrorSummary (top of form, `role="alert"`) | SCR-01 | hidden · validation "Ada 2 isian yang perlu diperbaiki" with links to fields · rejected "Pendaftaran belum terkirim" with reason · network "Koneksi terputus. Isian kamu aman — coba kirim lagi." |
+| CMP-11 | StatusBadge (pill, icon + text) | SCR-01, SCR-02 | Terdaftar (`status.open`) · Mendesak (`status.urgent`) · Ditutup (`status.closed`) |
+| CMP-12 | ConfirmationCard | SCR-02 | success (server data only) · empty field shown as "—" ("Tidak diisi") |
+| CMP-13 | NextDayOffer (radio list inside closed banner) | SCR-01 closed | loading "Mencari jadwal buka berikutnya…" · options (up to 3 open business days from server, e.g. "Sabtu, 26 Des") · selected · empty "Belum ada jadwal buka berikutnya. Hubungi bengkel." · error |
+
+| Screen | Role | Action | Component | States | Operation (provisional) | Recovery |
+|---|---|---|---|---|---|---|
+| SCR-01 | Customer | View queue status | CMP-01 | loading, open, almost full, closed, unknown | `getQueueStatus` | Auto-refresh; submit re-checks |
+| SCR-01 | Customer | Daftarkan sepeda | CMP-02…08, CMP-10 | enabled, busy, invalid, rejected | `createDropOff` | Fix highlighted fields; input kept |
+| SCR-01 closed | Customer | Jadwalkan untuk hari lain | CMP-13, CMP-08 | loading, options, empty | `listOpenDays`, `createDropOff` with explicit date | Hubungi bengkel (tel/WhatsApp link) |
+| SCR-02 | Customer | Daftarkan sepeda lain | CMP-09 | enabled | — | — |
+
+Command `createDropOff`: actor = customer; intent = register a bicycle for a business day; precondition = required fields valid and the target day's queue open on the server; success = server returns ticket number + assigned day → SCR-02; rejected = `QUEUE_CLOSED` (409), `VALIDATION_FAILED` (422, per-field), network/timeout (retry with the same idempotency key). One idempotency key per form instance prevents a double drop-off when the customer retries.
+
+## Queue closed while the customer is filling the form
+
+The closure must never silently discard input, silently move the bike to another day, or leave the customer pressing a button that cannot succeed without explanation.
+
+1. **Closure detected by refresh (customer still typing)**: CMP-01 switches to closed: lock icon + "Antrean hari ini sudah ditutup karena penuh." + "Isian kamu tetap tersimpan." Announced through a polite live region; focus is **not** moved, so typing is not interrupted. All fields stay editable. CMP-13 appears inside the banner with the next open days. The sticky primary action changes from "Daftarkan sepeda" to "Jadwalkan untuk [hari dipilih]" and is enabled only after a day is chosen; before that it reads "Pilih hari lain dulu" and pressing it scrolls/focuses CMP-13. Secondary link: "Hubungi bengkel".
+2. **Closure detected on submit (409 `QUEUE_CLOSED`)**: busy state ends, CMP-10 shows "Pendaftaran belum terkirim — antrean hari ini baru saja ditutup." and the banner switches as in step 1. Focus moves to the error summary heading. Nothing is registered; no ticket number is shown.
+3. **Customer picks another day**: submit sends that explicit date. The confirmation shows the server-assigned day prominently ("Sepeda dijadwalkan Sabtu, 26 Des"), so a different-day registration is never mistaken for today.
+4. **Queue reopens before submit**: banner returns to open, live-region note "Antrean hari ini dibuka lagi."; a day already chosen in CMP-13 stays chosen until the customer changes it (no silent switch).
+5. **No open day available**: CMP-13 empty state with "Hubungi bengkel"; the form keeps its input on the page.
+6. **Status unknown / offline**: form stays usable; the server's answer on submit is authoritative.
+
+The customer-facing view only reflects server state; closing the queue is authorized and enforced on the server, never by hiding the button.
+
+## Review
+
+- **Keyboard / focus order**: header → queue banner (and CMP-13 when present) → error summary (when present) → fields in visual order → consent → primary action → secondary link. Error-summary links move focus to the field. After a rejected submit, focus goes to the summary heading; after a live closure, focus stays where it is. Sticky bar uses `scroll-padding-bottom` so a focused field is never hidden behind it.
+- **Narrow layout / zoom**: single column at 320 px; at 200 % text zoom labels wrap (never truncate), buttons may wrap to two lines and grow in height, the sticky bar becomes non-sticky if it would cover more than 25 % of the viewport.
+- **Long labels and values**: Indonesian labels are long ("Ciri khusus / nomor rangka", "Jadwalkan untuk Sabtu, 26 Desember"); test with a 60-character name and a 500-character complaint; the confirmation card wraps values.
+- **Non-color status**: every banner, badge and error has text and an icon; links are underlined; checked state uses a check mark.
+- **Localization**: dates as "Sabtu, 26 Des" in Indonesian; phone stored as E.164; 24-hour time if shown.
+- **Privacy**: name and WhatsApp number are personal data — keep out of logs, analytics and error text.
+- **Prototype**: none produced (out of scope). The highest-risk flow to render first: closure during typing → choose next day → confirmation.
+
+### Unresolved accessibility gaps
+
+- G-1 Screen-reader wording and timing of the polite closure announcement not tested with TalkBack/VoiceOver.
+- G-2 Contrast is computed from token values, not verified in a rendered prototype; focus ring next to the sticky brand bar needs a visual check.
+- G-3 Behavior with OS font scaling above 200 % and in landscape not verified.
+- G-4 Icon set not chosen; icon-plus-text pairs not yet checked for meaning with real customers.
+
+### Open decisions (for the owner)
+
+- D-1 Approve Direction A and the replacement status colors (urgent amber, closed grey, danger red).
+- D-2 Whether the customer may book another day at all, or the closed state should only offer "Hubungi bengkel".
+- D-3 Who sets "Mendesak", and whether customers can request it.
+- D-4 Refresh interval for queue status (assumed ~30 s plus on focus/resume) — needs a backend decision.
+- D-5 Whether photo upload of the bike is wanted (not included).
+
+## Design source record
+
+| Source and version | Checked UTC / freshness | Query | Options and rationale | Rejected guidance | Reviewer / status | Affected IDs |
+|---|---|---|---|---|---|---|
+| UI UX Pro Max · pinned 2.15.0 in tools/uipro, **not installed and not run** | 2026-12-25 06:48 UTC · freshness unknown — offline exercise, no network or installs allowed, so the registry check and search were skipped | Not run (intended: "bicycle repair workshop customer drop-off check-in mobile form, one-handed, Indonesian, live queue closure") | A single scrolling form vs B wizard; A chosen for task speed and simpler closure handling | Freelancer palette: unapproved `#B0303C`/`#A12A35`, brand reused for error/urgent/link | Owner review pending · provisional | SCR-01, SCR-02, CMP-01…13, all color tokens |
+
+No upstream recommendation was used; all choices above come from this review and must be re-compared against upstream output when it can be run.
+
+===== tokens.json =====
+{
+  "$meta": {
+    "product": "Bengkel sepeda — formulir titip servis (mobile)",
+    "status": "provisional — awaiting owner review; only color.brand (#8C2F39) is approved",
+    "theme": "light only (dark theme not specified)",
+    "contrast": "WCAG 2.x relative luminance ratio, measured against the background listed in 'on'",
+    "checkedUtc": "2026-12-25T06:48Z"
+  },
+  "color": {
+    "brand": {
+      "value": "#8C2F39",
+      "role": "Approved brand color. Header bar, primary action fill, links.",
+      "approved": true
+    },
+    "brand.pressed": {
+      "value": "#6E2029",
+      "role": "Pressed/active state of brand-filled controls",
+      "contrast": {"on": "#FFFFFF", "ratio": 11.04}
+    },
+    "text.on-brand": {
+      "value": "#FFFFFF",
+      "role": "Text and icons on brand fill",
+      "contrast": {"on": "#8C2F39", "ratio": 8.14}
+    },
+    "action.primary": {
+      "value": "{color.brand}",
+      "role": "Single primary action per screen (Daftarkan sepeda, Jadwalkan untuk ...)"
+    },
+    "action.primary.text": {
+      "value": "{color.text.on-brand}",
+      "role": "Label of primary action"
+    },
+    "action.secondary.border": {
+      "value": "{color.brand}",
+      "role": "Outline of secondary action; label uses color.brand",
+      "contrast": {"on": "#FFFFFF", "ratio": 8.14}
+    },
+    "text.link": {
+      "value": "{color.brand}",
+      "role": "Inline links. Always underlined so they differ from body text without color.",
+      "contrast": {"on": "#FFFFFF", "ratio": 8.14}
+    },
+    "surface.page": {
+      "value": "#FFFFFF",
+      "role": "Page background (replaces legacy 'surface')"
+    },
+    "surface.sunken": {
+      "value": "#F7F4F4",
+      "role": "Section background, read-only summary"
+    },
+    "text.default": {
+      "value": "#1F1A1B",
+      "role": "Body text, field labels, entered values",
+      "contrast": {"on": "#FFFFFF", "ratio": 17.19}
+    },
+    "text.muted": {
+      "value": "#5E5557",
+      "role": "Helper text, optional markers, counters",
+      "contrast": {"on": "#FFFFFF", "ratio": 7.21, "onSunken": 6.59}
+    },
+    "border.input": {
+      "value": "#857B7D",
+      "role": "Field and checkbox outlines (non-text contrast >= 3:1)",
+      "contrast": {"on": "#FFFFFF", "ratio": 4.1, "onSunken": 3.75}
+    },
+    "border.subtle": {
+      "value": "#E6DDDF",
+      "role": "Decorative dividers only; never the only boundary of a control"
+    },
+    "control.disabled.bg": {
+      "value": "#EFEAEB",
+      "role": "Disabled control fill"
+    },
+    "control.disabled.text": {
+      "value": "#5E5557",
+      "role": "Disabled control label (kept readable)",
+      "contrast": {"on": "#EFEAEB", "ratio": 6.06}
+    },
+    "focus.ring": {
+      "value": "#1F1A1B",
+      "role": "2 px keyboard focus ring with 2 px white offset; visible on white and on brand fill",
+      "contrast": {"on": "#FFFFFF", "ratio": 17.19}
+    },
+    "status.danger.fg": {
+      "value": "#9A1C14",
+      "role": "Validation and rejection text/icon. Always paired with an icon and a text label (e.g. 'Perlu diisi').",
+      "contrast": {"on": "#FFFFFF", "ratio": 8.23, "onTint": 7.2}
+    },
+    "status.danger.bg": {
+      "value": "#FDECEA",
+      "role": "Error summary and invalid-field message background"
+    },
+    "status.urgent.fg": {
+      "value": "#7A4100",
+      "role": "'Mendesak' badge text and icon",
+      "contrast": {"on": "#FFF1D6", "ratio": 7.28}
+    },
+    "status.urgent.bg": {
+      "value": "#FFF1D6",
+      "role": "'Mendesak' badge background"
+    },
+    "status.closed.fg": {
+      "value": "#4A4244",
+      "role": "'Antrean hari ini ditutup' banner text and lock icon",
+      "contrast": {"on": "#EFEAEB", "ratio": 8.19}
+    },
+    "status.closed.bg": {
+      "value": "#EFEAEB",
+      "role": "Queue closed banner background"
+    },
+    "status.closed.border": {
+      "value": "#857B7D",
+      "role": "Queue closed banner outline",
+      "contrast": {"on": "#FFFFFF", "ratio": 4.1}
+    },
+    "status.open.fg": {
+      "value": "#1E5E36",
+      "role": "'Antrean dibuka' banner text and icon; also 'Terdaftar' confirmation badge",
+      "contrast": {"on": "#E3F1E8", "ratio": 6.65}
+    },
+    "status.open.bg": {
+      "value": "#E3F1E8",
+      "role": "Queue open banner / registered badge background"
+    }
+  },
+  "font": {
+    "family": {
+      "value": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+      "role": "Device fonts; nothing to license or download"
+    },
+    "size.title": {"value": 24, "unit": "px", "lineHeight": 1.25, "weight": 700},
+    "size.section": {"value": 20, "unit": "px", "lineHeight": 1.3, "weight": 600},
+    "size.body": {"value": 16, "unit": "px", "lineHeight": 1.5, "weight": 400, "role": "Body, field values and labels; 16 px also stops iOS focus zoom"},
+    "size.label": {"value": 16, "unit": "px", "lineHeight": 1.4, "weight": 600},
+    "size.helper": {"value": 14, "unit": "px", "lineHeight": 1.45, "weight": 400, "role": "Minimum size in the product"},
+    "size.button": {"value": 16, "unit": "px", "lineHeight": 1.3, "weight": 600}
+  },
+  "dimension": {
+    "space.1": {"value": 4, "unit": "px"},
+    "space.2": {"value": 8, "unit": "px"},
+    "space.3": {"value": 12, "unit": "px"},
+    "space.4": {"value": 16, "unit": "px", "role": "Page side padding, gap between fields"},
+    "space.5": {"value": 24, "unit": "px", "role": "Gap between sections"},
+    "space.6": {"value": 32, "unit": "px"},
+    "target.min": {"value": 48, "unit": "px", "role": "Minimum touch target height and width"},
+    "radius.control": {"value": 8, "unit": "px"},
+    "radius.card": {"value": 12, "unit": "px"},
+    "radius.badge": {"value": 999, "unit": "px"},
+    "border.width": {"value": 1, "unit": "px"},
+    "border.width.invalid": {"value": 2, "unit": "px", "role": "Invalid fields get a thicker border plus icon and message"},
+    "focus.width": {"value": 2, "unit": "px"},
+    "focus.offset": {"value": 2, "unit": "px"}
+  },
+  "motion": {
+    "duration.banner": {"value": 150, "unit": "ms", "role": "Banner state change; none when prefers-reduced-motion"}
+  },
+  "legacy": {
+    "note": "Freelancer tokens and their replacements. Keep aliases only while migrating; remove afterwards.",
+    "brand": {"was": "#8C2F39", "now": "{color.brand}", "decision": "kept (owner-approved)"},
+    "button.checkin": {"was": "#B0303C", "now": "{color.action.primary}", "decision": "replaced: unapproved near-duplicate of the brand red"},
+    "button.pay": {"was": "#A12A35", "now": null, "decision": "removed: no payment step in drop-off check-in; any future pay action reuses color.action.primary"},
+    "badge.urgent": {"was": "#8C2F39", "now": "{color.status.urgent.bg} / {color.status.urgent.fg}", "decision": "replaced: urgency must not look like brand or error"},
+    "text.link": {"was": "#8C2F39", "now": "{color.text.link}", "decision": "kept color, underline now required"},
+    "error": {"was": "#8C2F39", "now": "{color.status.danger.fg} / {color.status.danger.bg}", "decision": "replaced: error was identical to brand; new red is still near brand (1.01:1 against it), so errors always carry icon + text label + tinted background"},
+    "surface": {"was": "#FFFFFF", "now": "{color.surface.page}", "decision": "renamed"}
+  }
+}

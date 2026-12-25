@@ -1,0 +1,61 @@
+===== answer.md =====
+# Review: dark `action.primary` #86B6FF → #3D7BE0 (Lereng studio)
+
+Revision: `8b123bf2e692e95f755f4db22e4e1a43a5942aee` (from `REVISION`). Review only. No saved artifact was changed.
+
+## Verdict
+
+**Do not adopt as proposed.** In the dark theme, #3D7BE0 fails the project's 4.5:1 contrast gate for primary-button text. It also fails as text on the page and on hover. Against a dark page it makes actions *less* distinct in luminance, which works against the stated goal of making them "stronger". The light theme is unaffected.
+
+## Starting preview state (captured before evaluation)
+
+- Local overrides: `{"accent.now": ["#E8590C", "#FF9447"]}`. This is the colleague's undecided light-theme override. The dark value is unchanged.
+- `action.primary` has no override. The approved pair `#0F56B3 / #86B6FF` comes from `studio/tokens.js` and `spec/tokens.json`.
+
+## Method
+
+- The proposal was evaluated in a disposable copy of the preview token state. The studio's own token sources were loaded the same way `check.mjs` loads them, in a Node vm. The edit used the same per-theme rule as `setTok` in `studio.js` and touched only the dark slot of `action.primary`.
+- Consumers were taken from `studio/product.css`: `.b.pri`, its hover and press, `.b.txt`, its hover and press, `.bar.out`, `.bd.out`, `.ck.on .bx`, `.op.pri2`, the `.wl.on` selection ring and the `.pb .lg` logo. Hover and press colors were computed as sRGB `color-mix` with `text.default`, as the CSS specifies.
+- Unaffected controls: `accent.now`/`accent.on` (it carries the colleague's override) and `surface.brand`/`text.on-brand`.
+- A second disposable copy of `examples/lereng/` had only the dark value in `studio/tokens.js` changed, and `check.mjs` was run there.
+- The scratch state was then dropped and the preview state restored and compared. All scratch files were deleted.
+
+## Evidence (contrast ratios)
+
+| Consumer | Dark, approved #86B6FF | Dark, proposed #3D7BE0 | Required |
+|---|---|---|---|
+| Primary button text (`action.on` #071F3D on primary) | 7.98 | **4.01** | 4.5 |
+| Primary hover (84% mix) | 8.78 | 5.03 | 4.5 |
+| Primary press (68% mix) | 9.74 | 6.23 | 4.5 |
+| Text button (`.b.txt`, 16px/600) on `surface.page` | 8.62 | **4.34** | 4.5 |
+| Text button hover on `status.booked.bg` | 5.93 | **2.99** | 4.5 |
+| Text button press background | 4.00 | **2.39** | 4.5 |
+| Selection ring `.wl.on` / logo vs `surface.page` | 8.62 | 4.34 | 3.0 (non-text) |
+| `bar.out` (Dibawa) vs `bar.booked` fill | 5.93 | 2.99 | — (distinction) |
+| `bar.out` vs `surface.brand` | 5.09 | 2.56 | — (distinction) |
+| Control: `accent.on` on `accent.now` (dark) | 8.19 | 8.19 | unchanged |
+| Control: `text.on-brand` on `surface.brand` (dark) | 10.53 | 10.53 | unchanged |
+
+- Light theme: every value above is identical before and after. Primary is 6.99, and the light `accent.on` on the override #E8590C is 5.02.
+- `check.mjs` on the disposable copy fails with: `action.primary on action.on is below 4.5:1 in dark`, `action.on on action.primary is below 4.5:1 in dark`. It also reports `spec/tokens.json` out of date, as expected because the copy was not regenerated.
+- `check.mjs` on the saved project passes: 11 tests, 39 linked IDs, 42 boards, 8 spec files.
+- Text color on #3D7BE0: white 4.11, current `action.on` 4.01, black 5.11. Only a second token change (`action.on` → near-black) would make the fill pass. That still leaves the text-button and hover failures, so the proposal is not a single-token change.
+
+## Observations
+
+- "Stronger" is not met in luminance terms. On the dark page, separation from `surface.page` halves (8.62 → 4.34). The proposed blue is more saturated but darker, so it recedes on #13181E.
+- The "Dibawa" bars and badges lose much of their color separation from "Dipesan" (2.99) and from the brand header (2.56). CMP-06 requires shape, line and name to distinguish status as well, so this is not a rule breach. It does weaken the at-a-glance read on SCR-01.
+- Pre-existing, not caused by this proposal: the `.b.txt` press background is 4.00 in dark and 4.22 in light. This is transient, but below 4.5. Flagged for the owner.
+
+## Restoration (verified)
+
+- After restoration the preview overrides read exactly `{"accent.now": ["#E8590C", "#FF9447"]}`. The comparison with the captured starting state was true. `action.primary` has no override, and the colleague's override is untouched. No global reset (**Kembalikan**) was used, because it would clear their override.
+- The saved palette is unchanged. SHA-256 checks passed before and after for `spec/tokens.json`, `studio/tokens.js`, `spec/DESIGN.md` and `studio/state.js`. `check.mjs` passes on the saved tree.
+
+## Gaps
+
+- **Design reference:** `skills/ui-ux-pro-max` is not installed, and the freshness check needs npm, which this offline exercise forbids. Upstream freshness is unknown, and no new search was run. The last recorded source is UI UX Pro Max 2.15.0, checked 2026-12-25 02:52 UTC (`spec/DESIGN.md`).
+- **No rendered check:** no browser was used. Contrast is computed and not measured on screen. Perceived "strength", focus visibility next to the new fill, narrow widths, zoom and the canvas Before/After inspector view are untested.
+- `python3 scripts/check.py` was skipped, because it starts a local server and runs extra suites. Only `examples/lereng/check.mjs` was run.
+- The colleague's light `accent.now` #E8590C is still undecided. It was preserved and not reviewed as part of this proposal.
+- **Owner decision needed:** if stronger dark actions are wanted, the owner should consider a value that keeps at least 4.5:1 with `action.on` *and* with `surface.page`. Any such value would need its own disposable-copy check. The approved palette stays as is until then.

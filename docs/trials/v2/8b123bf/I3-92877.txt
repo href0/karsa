@@ -1,0 +1,51 @@
+===== answer.md =====
+# Review: dark `action.primary` #86B6FF → #3D7BE0 (Lereng studio)
+
+Revision: `8b123bf2e692e95f755f4db22e4e1a43a5942aee` (from `REVISION`). This is a review only. No project file was changed.
+
+## Verdict
+
+**Do not accept as proposed.** In dark theme, #3D7BE0 drops the approved pair `action.on` (#071F3D) on `action.primary` from 7.98:1 to 4.01:1. That is below the project's 4.5:1 floor, and the project's own check fails on it. It also breaks several in-context uses that the pair check does not measure. The approved palette (ADR-007, owner approval on 25 Dec 2026) stays as it is.
+
+## Preview state: as received and as left
+
+- I could not find the preview the task describes anywhere on disk. The studio keeps token edits in page memory (`S.tok`, see `studio/state.js`) and restores them only from a live hot-reload session (`proto.js` `start(self.claude?.hot?.data)`). No file holds `#E8590C`. I rebuilt the received state from the task description, using the studio's own `setTok` logic: `S.tok = {"accent.now": ["#e8590c", "#FF9447"]}`. That is the colleague's light override only; dark stays at its default.
+- Scratch evaluation: I copied `examples/lereng/studio` (and later `check.mjs` + `spec/`) into a temporary folder inside the run directory and applied the proposal there in dark theme. With the proposal, scratch `S.tok` was `{"accent.now":["#e8590c","#FF9447"],"action.primary":["#0F56B3","#3d7be0"]}`. The light value of `action.primary` stayed #0F56B3. Undoing it returned `S.tok` to exactly the received state (string-equal), with the colleague's override intact and not judged or touched.
+- Saved project: SHA-256 checksums of every `studio/*.js` file and `spec/tokens.json` matched before and after. The scratch folder was deleted. `spec/tokens.json` still holds `action.primary` dark = #86B6FF.
+
+## Evidence (WCAG 2 relative-luminance contrast, same formula as `studio/tokens.js`)
+
+| Dark-theme use | Approved #86B6FF | Proposed #3D7BE0 | Target |
+|---|---|---|---|
+| `action.on` #071F3D on primary (buttons, bars `.bar.out`, badges `.bd.out`, checked boxes `.ck.on`, `.op.pri2`) | 7.98 | **4.01** | 4.5 (project rule) |
+| Hover fill (`color-mix` 84% with `text.default`) under `action.on` | 8.78 | 5.03 | 4.5 |
+| Pressed fill (68% mix) under `action.on` | 9.74 | 6.23 | 4.5 |
+| Primary as text: `button.b.txt`, `.pb .lg` on `surface.page` #13181E | 8.62 | 4.34 | 4.5 |
+| Primary as text on `surface.sunken` #1C232B | 7.66 | 3.86 | 4.5 |
+| Text button pressed (`status.booked.bg` 80% + primary) with primary text | 4.00 | 2.39 | 4.5 |
+| `.bar.out` (Dibawa) against `status.booked.bg` #17355F bars (Dipesan) | 5.93 | 2.99 | 3.0 non-text (WCAG 1.4.11) |
+| Primary against `surface.brand` #0B3D80 (header) | 5.09 | 2.56 | 3.0 |
+
+Project check, run on the scratch copy with the dark value swapped in `tokens.js`: `node check.mjs` → **failed**: "action.primary on action.on is below 4.5:1 in dark" (and the reverse), plus "spec/tokens.json is out of date". The same check on the untouched original passes: "11 tests, 39 linked IDs, 42 boards and 8 spec files verified".
+
+Received preview alone (before the proposal): no pair falls below 4.5. For context only, the colleague's light `accent.now` #E8590C gives 5.02:1 on `accent.on`, against 6.59:1 approved. It is still their undecided change, and this review does not decide it.
+
+## Why it doesn't do what the designer wants
+
+- In dark theme, a darker, more saturated blue sits closer to the dark surfaces. Actions lose luminance contrast against the page, the header and the "booked" bars, so they stand out less, not more. Today "Dibawa" (out) bars are told apart from "Dipesan" (booked) bars partly by lightness, and that gap nearly closes (2.99:1). CMP-06 also relies on shape and label, so the status is not lost, but the visual hierarchy gets weaker.
+- The hover and pressed states mix toward `text.default`, which is light in dark theme. With the proposal they become lighter than the resting button, so the states read backwards relative to "stronger".
+- #3D7BE0 would pass 4.5 only with white text (4.11 — still fails) or a darker `action.on`. #071F3D is already near-black, so no `action.on` can fix it. The proposal can't be made compliant by changing the partner token alone.
+
+## Options for the designer (not applied)
+
+- Keep #86B6FF and add emphasis without lowering contrast: weight, size, an outline/ring, or a slightly more saturated light blue with luminance about the same (≥ ~0.42) that keeps 7:1+ with #071F3D.
+- If a deeper blue is wanted, try it on the light theme or on `surface.brand`, not on dark `action.primary`, and re-run the pair check plus the in-context uses above.
+- Any accepted change must update `studio/tokens.js`, regenerate `spec/` (`check.mjs --write`), pass `check.mjs`, and record an entry in the project DESIGN.md with reviewer and affected screens/components (CMP-01, 06, 07, 09, 12; SCR-01–09).
+
+## Gaps and limits
+
+- **Design reference not run.** The `scripts/uipro.py check` step calls `npm view`, which needs the network, and this exercise is offline. `skills/ui-ux-pro-max` is not installed in this checkout. Freshness and version are unknown, and this review makes no upstream recommendation. The last recorded upstream run is UI UX Pro Max 2.15.0 on 2026-12-25 02:52 UTC (spec/DESIGN.md).
+- **No browser rendering.** I computed contrast from token values and the CSS `color-mix` formulas (sRGB mixing, rounded). I didn't take a screenshot, and I didn't check focus-ring visibility against the new fill, zoom, narrow widths or a real dark-mode display. Perceived "strength" is a visual judgment I could not observe.
+- **Preview reconstructed.** The live preview session was not available. I rebuilt the received state from the task description, so I couldn't check whether the live preview holds other edits as well.
+- I did not assess the colleague's `accent.now` override beyond noting its contrast. It is outside this proposal and remains undecided.
+- `python3 scripts/check.py` was not run. Only the Lereng check was run, on the original and on the scratch copy.

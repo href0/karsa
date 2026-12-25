@@ -2,6 +2,13 @@
 
 Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkpoint. Verify live state before choosing work.
 
+## Specialist evaluation v2 · 2026-12-25
+
+- **Done** — [v2 protocol](trials/v2/PROTOCOL.md) and key pre-registered in 9e2b401. The [first round at 8b123bf](trials/v2/8b123bf/README.md) ran 16 runs and 4 blind reviewers in hosted Claude Code subagents with manual entry.
+- **Result** — Oracle is at revise by rule, with one qualifying pair only. Invoker is pending, with 2 of 4 pairs. There were no critical errors and no token overhead. Direct skills stay the defaults.
+- **Still open** — Native Codex, a signed-in Claude Code CLI with discovery, a browser, at least five pairs per case, and a recalibrated O4 criterion 1. No merge or rebrand.
+- **Next** — Pre-register v3 cases and key, then run per client. Track this in #31.
+
 ## Blueprint and specialist pilots · 2026-12-25
 
 Karsa remains the working name. Branding exploration is paused and does not block delivery. See [role pilots](https://github.com/href0/karsa/issues/24) for the optional specialist work. Keep the direct functional skills available. The blueprint ends at a reviewed handoff for parallel client and service work.

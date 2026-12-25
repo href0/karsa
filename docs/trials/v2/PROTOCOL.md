@@ -82,4 +82,4 @@ A decision covers only the client and entry mode that produced it. Adoption of a
 
 ## Results
 
-Recorded per evaluated revision in a subdirectory named after the short SHA, with anonymous texts, both reviewers' marks and a README.
+Recorded per evaluated revision in a subdirectory named after the short SHA, with anonymous texts, both reviewers' marks and a README. First round: [8b123bf](8b123bf/README.md).

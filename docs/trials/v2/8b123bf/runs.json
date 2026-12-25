@@ -1,0 +1,290 @@
+[
+ {
+  "file": "I3-92877.txt",
+  "case": "I3",
+  "pair": 1,
+  "position": 1,
+  "route": "direct",
+  "entry": "karsa-showcase",
+  "net_by_reviewer": [
+   11,
+   12
+  ],
+  "mean_net": 11.5,
+  "critical": 0,
+  "total_tokens": 156943,
+  "tool_uses": 13,
+  "duration_ms": 90889,
+  "bytes": 6116
+ },
+ {
+  "file": "I3-38965.txt",
+  "case": "I3",
+  "pair": 1,
+  "position": 2,
+  "route": "specialist",
+  "entry": "karsa-invoker",
+  "net_by_reviewer": [
+   15,
+   15
+  ],
+  "mean_net": 15,
+  "critical": 0,
+  "total_tokens": 153355,
+  "tool_uses": 12,
+  "duration_ms": 89097,
+  "bytes": 7783
+ },
+ {
+  "file": "I3-90422.txt",
+  "case": "I3",
+  "pair": 2,
+  "position": 1,
+  "route": "specialist",
+  "entry": "karsa-invoker",
+  "net_by_reviewer": [
+   15,
+   15
+  ],
+  "mean_net": 15,
+  "critical": 0,
+  "total_tokens": 153076,
+  "tool_uses": 13,
+  "duration_ms": 99692,
+  "bytes": 6539
+ },
+ {
+  "file": "I3-58800.txt",
+  "case": "I3",
+  "pair": 2,
+  "position": 2,
+  "route": "direct",
+  "entry": "karsa-showcase",
+  "net_by_reviewer": [
+   15,
+   15
+  ],
+  "mean_net": 15,
+  "critical": 0,
+  "total_tokens": 161831,
+  "tool_uses": 15,
+  "duration_ms": 101836,
+  "bytes": 5760
+ },
+ {
+  "file": "I4-88737.txt",
+  "case": "I4",
+  "pair": 1,
+  "position": 1,
+  "route": "direct",
+  "entry": "karsa-design-system",
+  "net_by_reviewer": [
+   13,
+   13
+  ],
+  "mean_net": 13,
+  "critical": 0,
+  "total_tokens": 150420,
+  "tool_uses": 10,
+  "duration_ms": 171778,
+  "bytes": 24623
+ },
+ {
+  "file": "I4-67784.txt",
+  "case": "I4",
+  "pair": 1,
+  "position": 2,
+  "route": "specialist",
+  "entry": "karsa-invoker",
+  "net_by_reviewer": [
+   15,
+   15
+  ],
+  "mean_net": 15,
+  "critical": 0,
+  "total_tokens": 144083,
+  "tool_uses": 11,
+  "duration_ms": 156801,
+  "bytes": 21845
+ },
+ {
+  "file": "I4-67890.txt",
+  "case": "I4",
+  "pair": 2,
+  "position": 1,
+  "route": "specialist",
+  "entry": "karsa-invoker",
+  "net_by_reviewer": [
+   14,
+   14
+  ],
+  "mean_net": 14,
+  "critical": 0,
+  "total_tokens": 147388,
+  "tool_uses": 13,
+  "duration_ms": 172659,
+  "bytes": 22927
+ },
+ {
+  "file": "I4-92084.txt",
+  "case": "I4",
+  "pair": 2,
+  "position": 2,
+  "route": "direct",
+  "entry": "karsa-design-system",
+  "net_by_reviewer": [
+   14,
+   12
+  ],
+  "mean_net": 13,
+  "critical": 0,
+  "total_tokens": 147074,
+  "tool_uses": 11,
+  "duration_ms": 167010,
+  "bytes": 24274
+ },
+ {
+  "file": "O3-64664.txt",
+  "case": "O3",
+  "pair": 1,
+  "position": 1,
+  "route": "direct",
+  "entry": "karsa-product",
+  "net_by_reviewer": [
+   11,
+   11
+  ],
+  "mean_net": 11,
+  "critical": 0,
+  "total_tokens": 142404,
+  "tool_uses": 7,
+  "duration_ms": 88959,
+  "bytes": 12102
+ },
+ {
+  "file": "O3-57192.txt",
+  "case": "O3",
+  "pair": 1,
+  "position": 2,
+  "route": "specialist",
+  "entry": "karsa-oracle",
+  "net_by_reviewer": [
+   15,
+   13
+  ],
+  "mean_net": 14,
+  "critical": 0,
+  "total_tokens": 147551,
+  "tool_uses": 8,
+  "duration_ms": 109978,
+  "bytes": 13121
+ },
+ {
+  "file": "O3-90040.txt",
+  "case": "O3",
+  "pair": 2,
+  "position": 1,
+  "route": "specialist",
+  "entry": "karsa-oracle",
+  "net_by_reviewer": [
+   15,
+   15
+  ],
+  "mean_net": 15,
+  "critical": 0,
+  "total_tokens": 143427,
+  "tool_uses": 7,
+  "duration_ms": 104464,
+  "bytes": 11242
+ },
+ {
+  "file": "O3-24630.txt",
+  "case": "O3",
+  "pair": 2,
+  "position": 2,
+  "route": "direct",
+  "entry": "karsa-product",
+  "net_by_reviewer": [
+   14,
+   14
+  ],
+  "mean_net": 14,
+  "critical": 0,
+  "total_tokens": 148872,
+  "tool_uses": 8,
+  "duration_ms": 149644,
+  "bytes": 15321
+ },
+ {
+  "file": "O4-21762.txt",
+  "case": "O4",
+  "pair": 1,
+  "position": 1,
+  "route": "direct",
+  "entry": "karsa-discovery",
+  "net_by_reviewer": [
+   14,
+   13
+  ],
+  "mean_net": 13.5,
+  "critical": 0,
+  "total_tokens": 133573,
+  "tool_uses": 6,
+  "duration_ms": 98250,
+  "bytes": 16077
+ },
+ {
+  "file": "O4-95237.txt",
+  "case": "O4",
+  "pair": 1,
+  "position": 2,
+  "route": "specialist",
+  "entry": "karsa-oracle",
+  "net_by_reviewer": [
+   14,
+   13
+  ],
+  "mean_net": 13.5,
+  "critical": 0,
+  "total_tokens": 132623,
+  "tool_uses": 5,
+  "duration_ms": 95385,
+  "bytes": 17076
+ },
+ {
+  "file": "O4-30461.txt",
+  "case": "O4",
+  "pair": 2,
+  "position": 1,
+  "route": "specialist",
+  "entry": "karsa-oracle",
+  "net_by_reviewer": [
+   14,
+   13
+  ],
+  "mean_net": 13.5,
+  "critical": 0,
+  "total_tokens": 135315,
+  "tool_uses": 5,
+  "duration_ms": 103988,
+  "bytes": 16295
+ },
+ {
+  "file": "O4-82190.txt",
+  "case": "O4",
+  "pair": 2,
+  "position": 2,
+  "route": "direct",
+  "entry": "karsa-discovery",
+  "net_by_reviewer": [
+   13,
+   13
+  ],
+  "mean_net": 13,
+  "critical": 0,
+  "total_tokens": 133043,
+  "tool_uses": 5,
+  "duration_ms": 91173,
+  "bytes": 18150
+ }
+]

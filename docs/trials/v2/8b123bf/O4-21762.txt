@@ -1,0 +1,162 @@
+===== answer.md =====
+# Answer: first version of package tracking for the laundry
+
+Full scope is in `PRD.md` (same folder). Summary:
+
+## Who and why
+- **Dedi (operator)** records the weight of each drop-off and answers "sisa berapa kg?".
+- **Bu Sari (co-owner, money)** records package sales and is the only one who decides stops and refunds.
+- Today the balance lives in a notebook, and the cancellation policy exists in two conflicting versions (pinned "Paket tidak bisa dibatalkan" vs. Bu Sari's verbal "pindah rumah boleh refund"). Failure costs: free kg beyond the quota, disputes over remaining kg, and money promised by the operator without the owner's decision.
+
+## Scenario (today's customer)
+20.0 kg bought for Rp150.000, 7.0 kg used → **13.0 kg left**. The customer writes "Saya mau berhenti paket." The reason (moving house or not) and the meaning (refund now vs. not renewing) are unknown. In v1, Dedi logs the request, the package shows "Menunggu keputusan Bu Sari", and Bu Sari records the decision and any refund amount. The app does not decide or calculate a refund. For reference only: pro-rata at the package rate would be 13 × Rp7.500 = Rp97.500, but that is an open decision, not a rule.
+
+## v1 scope (smallest useful slice)
+REQ-01 record a sale (Bu Sari) · REQ-02 record a drop-off weight (Dedi) · REQ-03 view remaining kg and history · REQ-04 log a stop request (Dedi, no decision) · REQ-05 record the stop decision and refund amount, with refund payment tracked separately (Bu Sari only) · REQ-06 correct a wrong entry as a void plus a new entry, with history kept.
+Constraints: whole rupiah, weight in 0.1 kg units, Asia/Jakarta local dates, separate states for payment, balance and stop/refund, Indonesian UI, notebook kept in parallel for the first month.
+
+## What can wait
+The 40 kg package (Dedi's claim has no data, and the data model already stores quota and price per sale), automatic refund calculation, customer self-service and WhatsApp messages, online payment, per-kg sales and reports, auto-renewal and carry-over, and importing old notebook history.
+
+## Unresolved decisions (owner: Bu Sari unless noted)
+- D-1: Which cancellation rule stands, and does the other co-owner agree? Update the pinned message to match (Bu Sari with the other co-owner, by 2026-12-28).
+- D-2: What this customer means by "berhenti", and whether they are moving house. Bu Sari should reply, not Dedi (by 2026-12-27).
+- D-3: The refund formula and rounding, if refunds are allowed.
+- D-4: Calendar month or 30 days, and whether unused kg expire or carry over (by 2026-12-31).
+- D-5: How a load heavier than the remaining kg is handled. The v1 default is to block it and ask Bu Sari (by 2026-12-31).
+- D-6: Whether to offer a 40 kg package and at what price, once there is usage data (around 2027-02-01).
+- D-7: Which device(s) run the app, and per-person sign-in (before build).
+
+No research data was available. Baselines for the success measures (M-1 lookup time, M-2 match with the notebook, M-3 every refund decided by Bu Sari) will be captured in the first weeks of use.
+
+Files written: `<copy>/PRD.md`, `<copy>/answer.md`.
+
+===== PRD.md =====
+# Laundry prepaid package tracking · v1 draft (2026-12-25)
+
+## Outcome
+
+**Actors**
+- **Dedi (operator)** weighs and washes. He records how many kg each drop-off uses and tells the customer how much is left.
+- **Bu Sari (co-owner, money)** sells packages, takes payment and decides anything that moves money back to a customer (refunds, cancellations).
+- **Customer** buys a monthly package and asks how much is left or asks to stop. The customer does not use the app in v1.
+
+**Triggers**
+1. A customer pays for a package (Bu Sari).
+2. A package customer drops off laundry (Dedi weighs it).
+3. A customer asks "sisa berapa kg?" or asks to stop the package.
+
+**Current workaround.** Usage is written by hand in a notebook. Remaining kg is worked out by adding up notebook lines. Policy lives in two places that disagree: a pinned group-chat rule ("Paket tidak bisa dibatalkan", last year) and a verbal instruction from Bu Sari to Dedi last week ("Kalau pelanggan pindah rumah, sisa paket boleh di-refund").
+
+**Cost of failure**
+- Wrong remaining balance → free washing beyond 20 kg (lost revenue) or an undercharged-customer dispute.
+- Dedi answers a refund request alone using an unclear rule → money promised that Bu Sari did not approve, or a customer refused when the newer rule allowed it.
+- No record of who decided what → friction between co-owners and operator.
+
+**Measurable result (v1).** No research data exists, so there is no baseline yet.
+- M-1: For any active package, Dedi or Bu Sari can state the remaining kg in under 1 minute without the notebook. Baseline: time the notebook lookup during the first week.
+- M-2: At the end of the first month, the app's total kg used per package matches the parallel notebook for every package (0 unexplained differences).
+- M-3: Every stop or refund request has a recorded decision by Bu Sari; none is decided by the operator.
+
+## Walkthrough with sample data
+
+Customer "Pelanggan A" (placeholder; real name not needed here).
+
+| Local date (Asia/Jakarta) | Event | Recorded by | kg used | kg remaining |
+|---|---|---|---|---|
+| 2026-12-01 | Package bought, Rp150.000 paid in full, 20.0 kg, period 2026-12-01 to 2026-12-31 | Bu Sari | – | 20.0 |
+| 2026-12-05 | Drop-off weighed | Dedi | 4.0 | 16.0 |
+| 2026-12-12 | Drop-off weighed | Dedi | 3.0 | 13.0 |
+| 2026-12-25 | Customer writes "Saya mau berhenti paket." | Dedi (logs request) | – | 13.0 |
+
+Purchase dates, drop-off dates and the 4.0 + 3.0 split are illustrative; only the 7 kg total is given.
+
+What v1 does on 2026-12-25: Dedi logs the stop request with the customer's words. The package shows **13.0 kg remaining** and status **Menunggu keputusan Bu Sari**. The app does not say "refund" or "no refund" and does not compute an amount. Bu Sari records the decision (see REQ-05).
+
+Reference arithmetic only, not a rule: if a pro-rata refund at the package rate were chosen, Rp150.000 ÷ 20 kg = Rp7.500/kg, and 13 kg × Rp7.500 = **Rp97.500**. Whether any refund applies, and on what basis, is open (D-1, D-2, D-3).
+
+### Verified facts vs assumptions
+
+| Item | Status | Source |
+|---|---|---|
+| Package is 20 kg per month for Rp150.000 | Fact | Brief |
+| Bu Sari handles money; Dedi weighs and washes | Fact | Brief |
+| Usage is currently kept in a notebook | Fact | Brief |
+| Pinned rule: "Paket tidak bisa dibatalkan" (last year) | Fact (the rule exists) | Group chat, per brief |
+| Bu Sari told Dedi refunds are allowed when the customer moves house | Fact (said verbally, not written in the group) | Brief |
+| This customer has used 7 kg this month and wants to stop | Fact | Brief |
+| The customer is moving house | **Unknown** – reason not given | – |
+| "Berhenti" means cancel now with refund (vs. not renew next month) | **Unknown** | – |
+| "Month" = calendar month; unused kg does not carry over | **Assumption** | – |
+| Package paid in full up front, no partial payment | **Assumption** | – |
+| Weights read to 0.1 kg on the scale | **Assumption** | – |
+| One shared phone at the counter is available for Dedi | **Assumption** | – |
+| Demand for a 40 kg package | **Unverified claim** by Dedi; no data | Brief |
+| The other co-owner agrees with Bu Sari's verbal rule | **Unknown** | – |
+
+## Scope
+
+### Included in v1
+1. Record a package sale per customer (Bu Sari).
+2. Record each drop-off weight against the active package (Dedi).
+3. Show remaining kg and usage history per customer (both).
+4. Log a stop/cancel request and route it to Bu Sari; record her decision and any refund amount she enters.
+5. Correct a mistaken usage entry without erasing history.
+
+### Excluded / can wait
+| Item | Why it waits | Revisit when |
+|---|---|---|
+| 40 kg package | Dedi's claim has no data. The v1 data model stores kg quota and price per sale, so adding a size later needs no redesign. | After 1–2 months of v1 data, or a count of customers who asked (Dedi can tally requests in the meantime). |
+| Automatic refund calculation or rule engine | Policy is unresolved (D-1 to D-3). Hard-coding it now would bake in a guess. | After D-1–D-3 are decided and written down. |
+| Customer self-service, WhatsApp balance messages, reminders | Not needed to fix the notebook problem; adds contact-data handling. | After M-1/M-2 hold for a month. |
+| Online payment, payment gateway | Bu Sari handles cash/transfer today; v1 only records that payment was received. | – |
+| Non-package (per-kg) sales, pricing, revenue reports, multiple branches | Outside package tracking. | – |
+| Auto-renewal and carry-over of unused kg | Depends on D-4. | After D-4. |
+| Importing old notebook history | Only currently active packages are entered (opening balance from the notebook, signed off by Bu Sari). | – |
+
+### Constraints
+- Money in whole rupiah (IDR, integers). No fractions in v1; any refund amount is entered by Bu Sari as a whole number.
+- Weight stored as integer units of 0.1 kg (e.g. 4.0 kg = 40). Displayed as kg with one decimal.
+- Dates are local calendar dates in Asia/Jakarta. Bu Sari decides the package period dates when she records the sale.
+- Package payment status, usage balance and stop/refund status are separate states. Stopping a package does not imply a refund was paid; a refund recorded does not delete usage history.
+- Only Bu Sari can record a sale, a stop decision or a refund. Dedi can record usage, log a stop request and view balances.
+- Interface language: Indonesian.
+- Keep the notebook in parallel for the first month (needed for M-2).
+
+### Requirements
+
+| ID | User story | Rule | Given / When / Then | Failure outcome |
+|---|---|---|---|---|
+| REQ-01 | As Bu Sari, I record a package sale so usage can be tracked. | BR-01, BR-02 | Given Pelanggan A has no active package, when Bu Sari records 20.0 kg, Rp150.000, paid, period 2026-12-01–2026-12-31, then the package is Active with 20.0 kg remaining. | Customer already has an Active package for an overlapping period → rejected "Pelanggan masih punya paket aktif"; nothing saved. Dedi attempts it → rejected, not authorized. |
+| REQ-02 | As Dedi, I record a drop-off weight so the balance stays correct. | BR-03, BR-04 | Given an Active package with 16.0 kg left, when Dedi records 3.0 kg on 2026-12-12, then 13.0 kg remains and the entry shows date, weight and who recorded it. | No Active package, package Stopped, or date outside period → rejected with reason; weight kept on screen. Weight > remaining (e.g. 3.0 kg with 1.5 kg left) → v1 default blocks the entry, keeps the weight on screen and shows "Melebihi sisa paket – tanya Bu Sari" (how the extra is charged is D-5). |
+| REQ-03 | As Dedi or Bu Sari, I check a customer's remaining kg so I can answer "sisa berapa?" | BR-03 | Given the entries above, when either opens Pelanggan A, then the screen shows 20.0 kg bought, 7.0 kg used, 13.0 kg left, period end 2026-12-31 and each entry. | Customer not found → empty state with option (Bu Sari only) to record a sale. |
+| REQ-04 | As Dedi, I log a customer's stop request so Bu Sari decides it, not me. | BR-05 | Given Pelanggan A's Active package, when Dedi logs "Saya mau berhenti paket." with reason "tidak disebutkan", then status becomes Menunggu keputusan Bu Sari, remaining 13.0 kg is frozen for display and usage can still be recorded until Bu Sari decides. | A request is already pending → rejected "Sudah ada permintaan yang menunggu"; no duplicate. |
+| REQ-05 | As Bu Sari, I record my decision on a stop request so the outcome and any money returned are on record. | BR-05, BR-06 | Given a pending request with 13.0 kg left, when Bu Sari chooses one of: (a) keep active until period end, (b) stop now with no refund, (c) stop now with refund and enters an amount such as Rp97.500 and a note, then the package status, decision, amount, note, decider and date are saved; for (b)/(c) further usage is blocked. Refund status starts "Belum dibayar" and is marked "Sudah dibayar" separately when she pays. | Dedi attempts the decision → rejected, not authorized. Refund amount not a whole positive rupiah, or above the price paid (Rp150.000) → rejected; input kept. Second decision on the same request → rejected as conflict; first decision unchanged. |
+| REQ-06 | As Dedi or Bu Sari, I correct a wrong weight entry so the balance is right without hiding the mistake. | BR-07 | Given a 4.0 kg entry recorded wrongly, when Dedi voids it with reason "salah timbang" and records 3.5 kg, then the void and the new entry both appear in history and the balance uses 3.5 kg. | Void without a reason → rejected. Void of an entry on a Stopped package → only Bu Sari. |
+
+### Business rules
+- **BR-01** A package sale stores: customer, quota (0.1 kg units), price paid (whole IDR), payment received (yes/no, date), period start and end (local dates). Quota and price are per sale, not hard-coded, so a future 40 kg option is a new value, not a new design.
+- **BR-02** One Active package per customer per period. Default (reversible): period = the calendar month Bu Sari enters.
+- **BR-03** Remaining kg = quota − sum of non-voided usage entries. Computed from entries, never typed in.
+- **BR-04** Usage is recorded only on an Active package, on a local date inside its period. Default: weight rounded to the nearest 0.1 kg as read on the scale.
+- **BR-05** A stop request is information, not a decision. The operator cannot approve, refuse or promise a refund. Customer's exact words and stated reason are stored.
+- **BR-06** Stop decision and refund payment are separate states. A refund amount is entered by Bu Sari, whole rupiah, 0 < amount ≤ price paid. The app does not calculate it in v1.
+- **BR-07** Entries are never deleted; corrections are void + new entry with reason and who did it.
+
+## Open decisions
+
+| ID | Question | Owner | Impacted IDs | Review by |
+|---|---|---|---|---|
+| D-1 | Which rule stands: the pinned "Paket tidak bisa dibatalkan" or Bu Sari's verbal "pindah rumah boleh refund"? Does the other co-owner agree? Once decided, update or replace the pinned message so Dedi and customers see one rule. | Bu Sari with the other co-owner | REQ-04, REQ-05, BR-05, BR-06 | 2026-12-28 (today's customer is waiting) |
+| D-2 | For today's customer: what does "berhenti" mean – stop now and ask for money back, or just not renew in January? Is the reason moving house? Bu Sari (not Dedi) should ask and reply. | Bu Sari | REQ-04, REQ-05 | 2026-12-27 |
+| D-3 | If a refund is allowed, how is it calculated: pro-rata at package rate (13 kg × Rp7.500 = Rp97.500), at the regular per-kg price minus kg used, a fixed admin fee deducted, or case by case? How are fractions of a rupiah rounded? | Bu Sari | REQ-05, BR-06 | Before automating refunds (not needed for v1 go-live) |
+| D-4 | Does the package follow the calendar month or 30 days from purchase? Do unused kg expire at period end or carry over? | Bu Sari | REQ-01, REQ-02, BR-02 | 2026-12-31 (before January packages are sold) |
+| D-5 | When a load is heavier than the remaining kg, what happens to the extra – charged at the regular per-kg price, allowed as goodwill, or deducted from the next package? (v1 default: block and ask Bu Sari.) | Bu Sari | REQ-02 | 2026-12-31 |
+| D-6 | Offer a 40 kg package? At what price? Evidence needed first: how many customers asked, and how many current customers use all 20 kg. | Bu Sari | BR-01 (data model already allows it) | After first full month of v1 data (≈ 2027-02-01) |
+| D-7 | Which device runs the app (shared counter phone, Bu Sari's phone, both)? Is Dedi's phone used? Affects sign-in per person, which BR-05 and the authorization rules need. | Bu Sari | All | Before build starts |
+
+### Reversible defaults used in this draft
+- Calendar-month period; no carry-over (until D-4).
+- Weight to 0.1 kg; money in whole rupiah.
+- Over-quota loads blocked with "tanya Bu Sari" (until D-5).
+- Notebook kept in parallel for the first month.
