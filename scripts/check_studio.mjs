@@ -5,7 +5,9 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, wri
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { build, loadPage, readFiles } from "../studio/build.mjs";
+import { build, dataFile, loadPage, readFiles } from "../studio/build.mjs";
+import { impactOf, readSpec } from "../tools/trace/spec.mjs";
+import { openPage } from "./studio_page.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url)), at = (...p) => join(ROOT, ...p), text = (...p) => readFileSync(at(...p), "utf8");
 
@@ -43,6 +45,63 @@ for (const [name, least] of [["raka-pos", { req: 4, br: 4, scr: 5, op: 4, tc: 5 
 // The impact view follows docs/TRACEABILITY.md: ranges are spelled out and IDs left out on purpose are neither linked nor open.
 const traced = Studio.read({ "PRD.md": "| ID | Text |\n|---|---|\n| REQ-01 | a |\n| BR-01 | b |\n| BR-02 | c |\n", "TESTS.md": "## TC-01 · x\n- A: b\n\n## TC-02 · y\n- A: b\n\n## TC-03 · z\n- A: b\n", "TRACEABILITY.md": "| Requirement | Rule | Test | Owner |\n|---|---|---|---|\n| REQ-01 | BR-01 | TC-01 to TC-03 | x |\n\n## Left out\n\n| ID | Reason |\n|---|---|\n| BR-02 | Covered by BR-01 |\n" });
 assert.deepEqual(plain([traced.trace, traced.problems]), [[["REQ-01", "BR-01", "TC-01", "TC-02", "TC-03"]], []]);
+
+// A column holds one kind of ID and text in other columns links nothing. A name that no file defines stays in its row, so that the canvas can say so.
+const head = "| Requirement | Rule | Operation | Test | Owner |\n|---|---|---|---|---|\n", api = 'openapi: 3.0.3\npaths:\n  /a:\n    get: { operationId: getA, responses: {} }\n';
+const odd = Studio.read({ "PRD.md": "| ID | Text |\n|---|---|\n| REQ-01 | a |\n| REQ-02 | b |\n| BR-01 | c |\n| BR-02 | d |\n", "TESTS.md": "## TC-01 · x\n- A: b\n", "openapi.yaml": api, "TRACEABILITY.md": `${head}| REQ-01 | BR-01 | getA | TC-01 | Whoever owns BR-02 |\n| REQ-02 | – | getB | TC-09 | x |\n` });
+assert.deepEqual(plain([odd.trace, odd.problems]), [[["REQ-01", "BR-01", "getA", "TC-01"], ["REQ-02", "getB", "TC-09"]], ["the trace names getB, which no file defines", "the trace names TC-09, which no file defines", "BR-02 is not linked in TRACEABILITY.md"]]);
+
+// The canvas and `trace.mjs impact` give the same answer for every ID of every example. Lereng passes its own rows, the others are read from files.
+const template = at("templates/blueprint/index.html"), blank = "Studio.define(Studio.fromSpec({}));";
+const pages = { "raka-pos": ["", at("examples/raka-pos/blueprint/index.html")], "clinic-booking": ["", template, true], rantang: ["spec", at("examples/rantang/blueprint/index.html")], lereng: ["spec", at("examples/lereng/studio/index.html")] };
+let compared = 0;
+for (const [name, [folder, index, bare]] of Object.entries(pages)) {
+  const spec = await readSpec(at("examples", name, folder)), shared = Object.fromEntries(["icons", "text", "studio", "spec"].map((f) => [`../studio/${f}.js`, text("studio", `${f}.js`)]));
+  const page = loadPage(index, bare ? { ...shared, "data.js": dataFile(readFiles(at("examples", name))), "views.js": blank } : {}), x = page.project();
+  for (const [id, { kind }] of spec.defined) {
+    if (!["REQ", "BR", "SCR", "operation", "TC"].includes(kind)) continue;
+    const found = impactOf(spec, id), seen = page.impact(id), of = (k) => found.affected[k].map((a) => a.id).sort(), not = (k) => plain(seen[k]).filter((o) => o !== id).sort();
+    assert.deepEqual({ req: not("req"), br: not("br"), scr: not("scr"), op: not("op"), tc: not("tc") }, { req: of("requirements"), br: of("rules"), scr: of("screens"), op: of("operations"), tc: of("tests") }, `${name}: the canvas and trace.mjs disagree about ${id}`);
+    assert.equal(id in x.leftOut, !!found.leftOut, `${name}: the canvas and trace.mjs disagree about leaving out ${id}`);
+    compared++;
+  }
+}
+
+// Closing a filter brings the view back, with the key and with the button, also after a second ID and after the reader moved.
+for (const close of [(p) => p.key("Escape"), (p) => p.press("untrace")]) {
+  const p = openPage(at("examples/lereng/studio/index.html"));
+  p.press("open:scr-04"); p.press("in"); p.press("in");
+  const place = p.view(), side = p.markup("insp");
+  p.press("open:BR-03"); assert.match(p.markup("imp"), /Dampak BR-03: 1 kebutuhan, 4 layar, 1 operasi, 2 tes, 2 komponen</);
+  p.press("all"); p.press("open:BR-04"); p.press("out");
+  assert.notEqual(p.view(), place);
+  close(p);
+  assert.deepEqual([p.view(), p.markup("insp")], [place, side], "closing a filter does not bring the view back");
+  p.press("open:BR-03"); p.press("all"); p.press("open:scr-02");
+  const chosen = p.view(); p.key("Escape");
+  assert.equal(p.view(), chosen, "a screen that is chosen during a filter does not keep its place");
+}
+
+// Every reason for a missing link is told where the reader meets it.
+{
+  const files = { "PRD.md": "# Gaps\n\n| ID | Text |\n|---|---|\n| REQ-01 | a |\n| REQ-02 | b |\n| BR-01 | c |\n| BR-02 | d |\n| OQ-01 | Does BR-01 apply to BR-77? |\n", "DESIGN.md": "| Screen | Job |\n|---|---|\n| SCR-01 One | a |\n| SCR-02 Two | b |\n", "TESTS.md": "## TC-01 · x\n- A: b\n", "openapi.yaml": api, "TRACEABILITY.md": `${head.replace("| Owner |\n", "| Screen |\n")}| REQ-01 | BR-01 | getA, getB | TC-01 | SCR-01 |\n| REQ-02 | – | – | – | SCR-01 |\n\n| ID | Reason |\n|---|---|\n| SCR-02 | Shown <b>later</b>, see BR-01 |\n` };
+  const p = openPage(template, { ...Object.fromEntries(["icons", "text", "studio", "spec"].map((f) => [`../studio/${f}.js`, text("studio", `${f}.js`)])), "data.js": dataFile(files), "views.js": blank });
+  const says = (id, ...parts) => { p.press(`open:${id}`); if (id.startsWith("SCR")) p.press(`trace:${id}`); const bar = p.markup("imp"), side = p.markup("insp"); for (const t of parts) { assert.ok(bar.includes(t), `the bar for ${id} does not say "${t}": ${bar}`); assert.ok(side.replace(/<[^>]+>/g, "").includes(t), `the inspector for ${id} does not say "${t}"`); } p.press("untrace"); };
+  says("BR-01", "It is linked to getB, but no file defines getB.");
+  says("getB", "No file defines this ID. It is named together with REQ-01, BR-01, getA, TC-01, SCR-01.");
+  says("BR-77", "No file defines this ID. It is named together with OQ-01.");
+  says("BR-02", "No row of the trace table holds this ID.");
+  says("SCR-02", "Left out of the trace table on purpose. Shown &lt;b&gt;later&lt;/b&gt;, see BR-01");
+  says("REQ-02", "No rule shares a trace row with it.", "No operation shares a trace row with it.");
+  says("OQ-01", "Open decisions are not in the trace table.");
+  p.press("open:REQ-02"); assert.match(p.markup("imp"), /The inspector gives 1 more reason\./);
+  const board = p.Studio.project().boards["missing-links"].html().replace(/<[^>]+>/g, " ");
+  for (const id of ["getB", "BR-77", "BR-02", "SCR-02", "REQ-02"]) assert.ok(board.includes(` ${id} `), `the board leaves out ${id}`);
+  assert.ok(board.includes("3 IDs are not linked correctly."));
+  assert.match(p.html.find((h) => h.includes('id="wires"')), /<b>SCR-02<\/b> Two <em class="left">left out on purpose<\/em>/);
+  p.press("open:BR-77"); p.press("fithit"); assert.ok(!/NaN|Infinity/.test(p.view()), "a filter without a lit board loses the canvas");
+  p.find("getb"); assert.match(p.markup("list"), /getB<\/small><span>not defined/);
+}
 
 // A new project made from the templates builds, goes stale after an edit and names a broken link.
 const fresh = mkdtempSync(join(tmpdir(), "studio "));
@@ -86,4 +145,4 @@ try {
   assert.ok(Object.values(next.Studio.project().boards).some((b) => b.html().includes('to <span class="k-id" data-id="BR-01">BR-01</span> and')), "an ID in backticks is not linked");
   assert.ok(!build(fresh, { check: true }).open.some((x) => /out of date/.test(x)));
 } finally { rmSync(fresh, { recursive: true, force: true }); }
-console.log(`Studio: ${code.length} files, ${shape(words.en).length} words in two languages and a new project verified`);
+console.log(`Studio: ${compared} IDs of ${Object.keys(pages).length} examples linked as in trace.mjs, ${code.length} files, ${shape(words.en).length} words in two languages and a new project verified`);

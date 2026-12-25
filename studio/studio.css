@@ -64,6 +64,7 @@ body.play :is(#tree, #cv, #insp, #tbtn), body:not(.play) :is(#play, #side) { dis
 .k-lab b { font-weight: 600; color: var(--k-ink); }
 .k-lab.s { font-size: 14px; padding-bottom: 8px; }
 .k-lab.s b { font-size: 16px; }
+.k-lab em { font-style: normal; font-weight: 600; color: var(--k-acc); } .k-lab em.left { font-weight: 450; color: inherit; } .k-lab em::before { content: "· "; }
 .k-bw.on > .k-lab, .k-bw.on > .k-lab b { color: var(--k-acc); }
 #world.tr .k-bw:not(.hit) { opacity: .13; }
 #world.tr .k-doc [data-id] { opacity: .28; transition: opacity .2s; }
@@ -86,9 +87,9 @@ body.play :is(#tree, #cv, #insp, #tbtn), body:not(.play) :is(#play, #side) { dis
 #dock { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; align-items: center; background: var(--k-panel); border-radius: 12px; padding: 5px; box-shadow: 0 4px 18px rgb(0 0 0 / .18), 0 0 0 1px var(--k-line); z-index: 6; }
 #dock hr { width: 1px; height: 22px; border: 0; background: var(--k-line); margin: 0 4px; }
 #dock .z { min-width: 58px; padding: 0 4px; font-variant-numeric: tabular-nums; }
-#imp { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; background: var(--k-acc); color: var(--k-on); border-radius: 12px; padding: 5px 6px 5px 16px; box-shadow: 0 4px 18px rgb(0 0 0 / .24); z-index: 6; white-space: nowrap; font-weight: 550; max-width: calc(100% - 24px); }
+#imp { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; background: var(--k-acc); color: var(--k-on); border-radius: 12px; padding: 5px 6px 5px 16px; box-shadow: 0 4px 18px rgb(0 0 0 / .24); z-index: 6; white-space: nowrap; font-weight: 550; width: max-content; max-width: calc(100% - 24px); }
 #imp[hidden] { display: none; }
-#imp > span { overflow: hidden; text-overflow: ellipsis; }
+#imp p { margin: 0; padding-block: 6px; min-width: 0; white-space: normal; text-wrap: pretty; line-height: 1.35; } #imp small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; font-size: 13px; font-weight: 450; padding-top: 2px; }
 #imp .k-b:hover { background: rgb(0 0 0 / .16); }
 #imp :focus-visible { outline-color: currentColor; }
 
@@ -104,6 +105,7 @@ body.play :is(#tree, #cv, #insp, #tbtn), body:not(.play) :is(#play, #side) { dis
 .k-h { padding-top: 34px; }
 .k-note { color: var(--k-mut); padding-top: 18px; font-size: 16px; }
 .k-id { font: 600 14px/1 var(--mono); letter-spacing: -.3px; color: var(--k-acc); background: var(--k-weak); border-radius: 6px; padding: 5px 7px; white-space: nowrap; display: inline-block; cursor: pointer; justify-self: start; align-self: start; }
+.k-id.gap { background: none; outline: 1.5px dashed var(--k-acc); outline-offset: -1.5px; } .k-id.gap.left { color: var(--k-mut); outline-color: var(--k-mut); }
 .k-two { display: grid; grid-template-columns: 1fr 2fr; gap: 48px; }
 .k-two.k-wide { grid-template-columns: 1fr 1fr; }
 .k-tab { width: 100%; border-collapse: collapse; font-size: 16px; }

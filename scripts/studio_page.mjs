@@ -32,6 +32,10 @@ export function openPage(index, swap) {
   Studio.start();
   return {
     Studio, html, text: (id) => byId.get(id).textContent, markup: (id) => byId.get(id).innerHTML,
+    /** Where the canvas stands: its position and zoom. */
+    view: () => byId.get("world").style.transform,
+    /** Press a key while nothing on the page has focus. */
+    key(name) { onDocument.keydown.forEach((run) => run({ key: name, preventDefault: none })); },
     /** Press a control of the studio by its data-k value. */
     press(key) { const button = new Element(); button.dataset.k = key; onDocument.click.forEach((run) => run({ target: { closest: (s) => (s === "[data-k]" ? button : null) } })); },
     find(words) { const field = byId.get("find"); field.value = words; field.on.input.forEach((run) => run({ target: field })); },

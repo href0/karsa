@@ -17,7 +17,7 @@ Use Plus Jakarta Sans for the interface. Headings are 26 and 21 px, product labe
 [tokens.json](tokens.json) is the only place to change a color, size, radius or focus value. [TOKENS.md](TOKENS.md) lists every role with its use and measured contrast in both themes.
 
 1. Edit a value in tokens.json. Every color needs a light and a dark value. Sizes must stay on their scale.
-2. Run `node examples/raka-pos/check.mjs --write` from the repository root. It rewrites `studio/tokens.css`, `studio/tokens.js` and TOKENS.md. A second run changes nothing.
+2. Run `node examples/raka-pos/check.mjs --write` from the repository root. It rewrites `studio/tokens.css`, `studio/tokens.js`, TOKENS.md and the data of the blueprint page. A second run changes nothing.
 3. Run `python3 scripts/check.py`. It fails on stale files, on pairs below their contrast target, and on colors, type, radii, gaps or outlines written into the studio without a role.
 
 The studio opens straight from disk. Keep the studio folder together when copying or embedding it, because index.html loads the generated files, the font and the icons beside it.
