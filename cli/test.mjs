@@ -119,7 +119,28 @@ const tests = {
     const root = ready(), file = `${HOME}/LICENSE`, source = collect(); source.files.get(file).sha256 = "0".repeat(64);
     const steps = plan(root, source); assert.equal(steps.find((s) => s.path === file).action, "update"); put(root, file, "edited in between");
     assert.throws(() => write(root, steps), { code: "changed" }); assert.equal(get(root, file), "edited in between");
-    assert.deepEqual(walk(root).filter((p) => p.endsWith(".tmp")), []);
+    assert.deepEqual(walk(root).filter((p) => p.endsWith("-tmp")), []);
+  },
+
+  "a run that is cut off leaves whole files and can be repeated"() {
+    const whole = snapshot(ready()), bytes = (s) => s.split(" ").at(-1);
+    const root = target(fresh()), source = collect(), steps = plan(root, source), real = steps[40].item;
+    // The process dies while file 41 is being written: a part of it lies next to its place.
+    steps[40] = { ...steps[40], item: { get data() { throw new Error("cut"); } } };
+    assert.throws(() => write(root, steps), { message: "cut", written: 40 });
+    writeFileSync(`${steps[40].file}.${HOME}-tmp`, real.data.subarray(0, 5));
+    for (const [path, now] of Object.entries(snapshot(root))) if (!path.endsWith("-tmp")) assert.equal(bytes(now), bytes(whole[path]), path);
+    assert.equal(cli("init", root).code, 0);
+    assert.deepEqual(walk(root).filter((p) => p !== "blueprint/data.js"), Object.keys(whole).filter((p) => p !== "blueprint/data.js"));
+  },
+
+  "the revision names a checkout that differs from its commit"() {
+    const copy = join(base, "git checkout"), git = (...args) => assert.equal(spawnSync("git", ["-C", copy, "-c", "user.name=t", "-c", "user.email=t@example.invalid", ...args]).status, 0, args.join(" "));
+    for (const path of ["LICENSE", "cli", "docs", "licenses", "rules", "scripts", "skills", "studio", "templates", "tools", ".gitignore"]) cpSync(join(ROOT, path), join(copy, path), { recursive: true, filter: (f) => !/node_modules|trials|ui-ux-pro-max$/.test(f) });
+    git("init", "-q"); git("add", "-A"); git("commit", "-qm", "x");
+    const revision = () => { const root = fresh(), r = run(copy, "init", root), now = JSON.parse(get(root, MANIFEST)).revision; assert.equal(r.code, 0); assert.equal(r.out.includes(plain.dirty), now.endsWith("-dirty")); return now; };
+    assert.match(revision(), /^[0-9a-f]{40}$/); put(copy, "notes.txt", "not copied"); assert.match(revision(), /^[0-9a-f]{40}$/);
+    put(copy, "rules/draft.md", "copied, but in no commit\n"); assert.match(revision(), /^[0-9a-f]{40}-dirty$/);
   },
 
   "another checkout updates untouched files, adds new skills and reports old ones"() {
@@ -183,6 +204,9 @@ const tests = {
     r = cli("check", root); assert.equal(r.code, 3, r.all); assert.match(r.out, /still a starter prompt[^]*API contract: in order/);
     put(root, "spec/TRACEABILITY.md", "# Traceability\n\n| Requirement | Business rule | Screen | Operation | Test |\n|---|---|---|---|---|\n| REQ-01 | BR-01 | SCR-01 | getHealth | TC-01, TC-02 |\n");
     assert.match(cli("check", root).out, /data\.js is out of date/);
+    assert.equal(spawnSync(process.execPath, [`${HOME}/studio/build.mjs`, "."], { cwd: root }).status, 0);
+    r = cli("check", root); assert.equal(r.code, 3, "prompts are left"); assert.match(r.out, /spec\/PRD\.md has \d+ left, the first is <Product> in line 1\n/); assert.doesNotMatch(r.out, /TRACEABILITY\.md has/);
+    for (const f of readdirSync(join(root, "spec")).filter((f) => f.endsWith(".md"))) put(root, `spec/${f}`, get(root, `spec/${f}`).replace(/<[^<>\n]+>/g, "a real answer<br>"));
     assert.equal(spawnSync(process.execPath, [`${HOME}/studio/build.mjs`, "."], { cwd: root }).status, 0);
     const before = snapshot(root); r = cli("check", root); assert.equal(r.code, 0, r.all); assert.deepEqual(snapshot(root), before, "check wrote something");
     put(root, `${HOME}/studio/spec.js`, "broken"); rmSync(join(root, `.claude/skills/${TOOL.prefix}-oracle/SKILL.md`));

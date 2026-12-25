@@ -85,8 +85,8 @@ export function collect() {
   return { files, skills, studio: version("studio"), revision: revision() };
 }
 
-/** Commit of the checkout, with -dirty after a local change, or null for a copy without history. */
+/** Commit of the checkout, or null for a copy without history. -dirty says that something it copies, or the command itself, is not what that commit holds. */
 function revision() {
   const git = (...args) => execFileSync("git", ["-C", ROOT, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-  try { return realpathSync(git("rev-parse", "--show-toplevel")) === ROOT ? git("describe", "--always", "--dirty", "--abbrev=40", "--exclude=*") : null; } catch { return null; }
+  try { return realpathSync(git("rev-parse", "--show-toplevel")) === ROOT ? `${git("rev-parse", "HEAD")}${git("status", "--porcelain", "--", "cli", ...COPIED) ? "-dirty" : ""}` : null; } catch { return null; }
 }
