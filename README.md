@@ -1,0 +1,43 @@
+# Karsa
+
+**Plan a feature once. Build the client and server in parallel.**
+
+Karsa is a repository of instructions, reusable specifications and worked examples for developers and coding agents. Start with a user decision, make the interface visible, then agree on what travels over the wire.
+
+**0.1.0 · Foundation preview**  |  [Gallery](examples/README.md)  ·  [Skills](skills/README.md)  ·  [Roadmap](docs/ROADMAP.md)  ·  [Contribute](CONTRIBUTING.md)
+
+## Try Raka POS
+
+A cashier records a sale on credit. The warehouse ships it before the owner collects payment. Follow one order through [business rules](examples/raka-pos/PRD.md), [screens](examples/raka-pos/DESIGN.md), [OpenAPI](examples/raka-pos/openapi.yaml) and [acceptance checks](examples/raka-pos/TRACEABILITY.md).
+
+```sh
+git clone https://github.com/href0/karsa.git
+cd karsa
+python3 -m http.server 8000 --bind 127.0.0.1 --directory examples
+```
+
+Open [the local gallery](http://127.0.0.1:8000/). Select Raka POS, choose **Simpan draft**, then **Bayar → Tempo**. Switch **Kasir** to **Gudang** to ship the order. Switch to **Pemilik** to collect payment under **Piutang**. The Indonesian prototype resets on reload. It uses local demo data independently of the HTTP mock.
+
+## Start your own project
+
+1. Copy [templates](templates/) into your project's specification directory. Keep the original examples intact.
+2. Give your agent [AGENTS.md](AGENTS.md) and the relevant [skill](skills/README.md). For example, ask it to “Use karsa-discovery for an appointment scheduler. Identify double-booking rules and open decisions before generating screens.”
+3. Walk through a realistic failure as well as the happy path. Review design, permissions and API examples together.
+4. Record the agreed revision in the handoff. Split work using the [parallel delivery guide](docs/WORKFLOW.md).
+
+Skills are Markdown instructions read by an agent. There is no CLI to install in this preview.
+
+## Verify the example
+
+Use Python 3.10+ and Node 20+. The mock and smoke tests use the standard library.
+
+```sh
+python3 scripts/check.py
+python3 scripts/mock.py
+```
+
+In another shell run `curl -H 'X-Demo-Role: cashier' http://127.0.0.1:4010/orders/1049`. See [contract exercises](examples/raka-pos/README.md) for write operations and optional schema validation.
+
+[Product requirements](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) · [Design principles](docs/DESIGN.md) · [Review rules](rules/README.md) · [Session handoff](docs/HANDOFF.md)
+
+Third-party notices for the embedded font and icons live alongside the [studio](examples/raka-pos/studio/).

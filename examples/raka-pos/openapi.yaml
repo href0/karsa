@@ -1,0 +1,388 @@
+openapi: 3.0.3
+info:
+  title: Raka POS order lifecycle
+  version: 0.1.0
+  description: Local demonstration. All amounts are whole IDR. Every command returns
+    the updated order. A repeated successful command returns 409. Read the order before
+    retrying.
+servers:
+- url: http://127.0.0.1:4010
+paths:
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      summary: Read a stored order
+      parameters:
+      - name: id
+        required: true
+        schema:
+          type: integer
+          example: 1049
+        in: path
+      - name: X-Demo-Role
+        required: true
+        description: Simulated identity for local testing only.
+        schema:
+          type: string
+          enum:
+          - cashier
+          - warehouse
+          - owner
+        in: header
+      responses:
+        '200':
+          description: Order snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              example:
+                id: 1049
+                customer_id: sinar-jaya
+                status: DRAFT
+                payment: UNPAID
+                total: 164500
+                change: 0
+                due_date: null
+        '403':
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: NOT_FOUND
+  /orders/{id}/confirm:
+    post:
+      operationId: confirmOrder
+      summary: Confirm a draft with cash or credit
+      parameters:
+      - name: id
+        required: true
+        schema:
+          type: integer
+          example: 1049
+        in: path
+      - name: X-Demo-Role
+        required: true
+        description: Simulated identity for local testing only.
+        schema:
+          type: string
+          enum:
+          - cashier
+          - owner
+        in: header
+      responses:
+        '200':
+          description: Order snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              example:
+                id: 1049
+                customer_id: sinar-jaya
+                status: PROCESSING
+                payment: CREDIT
+                total: 164500
+                change: 0
+                due_date: '2027-01-08'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: NOT_FOUND
+        '400':
+          description: INVALID_REQUEST
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: INVALID_REQUEST
+        '409':
+          description: INVALID_STATE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: INVALID_STATE
+        '422':
+          description: INVALID_PAYMENT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: INVALID_PAYMENT
+      requestBody:
+        required: true
+        description: Cash must cover the total. Credit requires a registered buyer
+          and a date after the business date.
+        content:
+          application/json:
+            schema:
+              oneOf:
+              - $ref: '#/components/schemas/Cash'
+              - $ref: '#/components/schemas/Credit'
+            example:
+              method: CREDIT
+              due_date: '2027-01-08'
+  /orders/{id}/ship:
+    post:
+      operationId: shipOrder
+      summary: Ship a processing order without changing payment
+      parameters:
+      - name: id
+        required: true
+        schema:
+          type: integer
+          example: 1049
+        in: path
+      - name: X-Demo-Role
+        required: true
+        description: Simulated identity for local testing only.
+        schema:
+          type: string
+          enum:
+          - warehouse
+          - owner
+        in: header
+      responses:
+        '200':
+          description: Order snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              example:
+                id: 1049
+                customer_id: sinar-jaya
+                status: SHIPPED
+                payment: CREDIT
+                total: 164500
+                change: 0
+                due_date: '2027-01-08'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: NOT_FOUND
+        '400':
+          description: INVALID_REQUEST
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: INVALID_REQUEST
+        '409':
+          description: INVALID_STATE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: INVALID_STATE
+  /orders/{id}/settle:
+    post:
+      operationId: settleOrder
+      summary: Pay an outstanding credit sale in cash
+      parameters:
+      - name: id
+        required: true
+        schema:
+          type: integer
+          example: 1049
+        in: path
+      - name: X-Demo-Role
+        required: true
+        description: Simulated identity for local testing only.
+        schema:
+          type: string
+          enum:
+          - cashier
+          - owner
+        in: header
+      responses:
+        '200':
+          description: Order snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              example:
+                id: 1049
+                customer_id: sinar-jaya
+                status: SHIPPED
+                payment: PAID
+                total: 164500
+                change: 35500
+                due_date: null
+        '403':
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+        '404':
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: NOT_FOUND
+        '400':
+          description: INVALID_REQUEST
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: INVALID_REQUEST
+        '409':
+          description: INVALID_STATE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: INVALID_STATE
+        '422':
+          description: INVALID_PAYMENT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: INVALID_PAYMENT
+      requestBody:
+        required: true
+        description: Cash must cover the total. Credit requires a registered buyer
+          and a date after the business date.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cash'
+            example:
+              method: CASH
+              received: 200000
+components:
+  schemas:
+    Order:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - customer_id
+      - status
+      - payment
+      - total
+      - change
+      - due_date
+      properties:
+        id:
+          type: integer
+        customer_id:
+          type: string
+        status:
+          type: string
+          enum:
+          - DRAFT
+          - PROCESSING
+          - SHIPPED
+        payment:
+          type: string
+          enum:
+          - UNPAID
+          - CREDIT
+          - PAID
+        total:
+          type: integer
+          minimum: 0
+          maximum: 1000000000
+        change:
+          type: integer
+          minimum: 0
+          maximum: 1000000000
+        due_date:
+          type: string
+          format: date
+          nullable: true
+    Cash:
+      type: object
+      additionalProperties: false
+      required:
+      - method
+      - received
+      properties:
+        method:
+          type: string
+          enum:
+          - CASH
+        received:
+          type: integer
+          minimum: 0
+          maximum: 1000000000
+    Credit:
+      type: object
+      additionalProperties: false
+      required:
+      - method
+      - due_date
+      properties:
+        method:
+          type: string
+          enum:
+          - CREDIT
+        due_date:
+          type: string
+          format: date
+    Error:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - INVALID_REQUEST
+          - FORBIDDEN
+          - NOT_FOUND
+          - INVALID_STATE
+          - INVALID_PAYMENT

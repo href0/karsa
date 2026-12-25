@@ -1,0 +1,27 @@
+---
+name: karsa-audit
+description: Review proposed changes for drift across requirements, mockups, API contracts and tests.
+---
+
+# audit
+
+Use the current project brief and [review rules](../../rules/README.md). Treat unconfirmed details as assumptions. Preserve earlier decisions unless current evidence changes them.
+
+## Inputs
+
+Current diff, previous baseline and linked specifications.
+
+## Procedure
+
+1. Trace each changed rule through screens, schema, mock and tests. Flag orphaned references.
+2. Reproduce the highest risk failure. Record expected and observed behavior with exact paths.
+3. Separate blockers from improvements and rank findings by user impact.
+4. Run available checks, list untested claims and recommend the smallest repair.
+
+## Deliverables
+
+Write or update REVIEW.md, TRACEABILITY.md in the target project. Use the relevant [starter files](../../templates/) when available. List the paths changed and any unresolved decisions.
+
+## Completion check
+
+Every finding has evidence, a severity and an actionable fix.

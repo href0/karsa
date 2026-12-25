@@ -1,0 +1,11 @@
+# Gallery
+
+Start the local server in the [quickstart](../README.md) or open index.html directly in a browser.
+
+| Example | Scope | Try |
+|---|---|---|
+| [Raka POS](raka-pos/README.md) | Reference project with a standalone studio and separate HTTP mock | Dispatch a credit order and collect payment |
+| [Clinic booking](index.html#booking) | Interaction study | Choose a time and simulate a competing reservation |
+| [Team expenses](index.html#expenses) | Interaction study | Compare self-approval and manager review |
+
+The two interaction studies use synthetic, in-memory state. Reload to reset them. Only Raka POS includes a contract and test suite.

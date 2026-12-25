@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Karsa · Example gallery</title>
+    <style>
+      @font-face {
+        font-family: Jak;
+        src: url(raka-pos/studio/font.woff2);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        max-width: 1140px;
+        padding: 32px 5vw 80px;
+        background: #f7f8f5;
+        color: #1c3029;
+        font:
+          500 16px/1.6 Jak,
+          sans-serif;
+      }
+      header,
+      section,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        padding-bottom: 22px;
+        border-bottom: 1px solid #d6dfdb;
+      }
+      header b {
+        font-size: 24px;
+        letter-spacing: -1px;
+      }
+      span,
+      small {
+        font-size: 14px;
+        color: #43645a;
+      }
+      h1 {
+        font-size: clamp(34px, 6vw, 64px);
+        letter-spacing: -0.055em;
+        line-height: 1.12;
+        margin: 46px 0 18px;
+      }
+      h2 {
+        margin: 8px 0;
+        font-size: 26px;
+        letter-spacing: -1px;
+      }
+      p {
+        margin: 0 0 24px;
+        max-width: 570px;
+      }
+      section,
+      article {
+        border: 1px solid #dbe2dd;
+        border-radius: 22px;
+        padding: 28px;
+        background: white;
+      }
+      section {
+        margin: 32px 0 20px;
+        background: #113d34;
+        color: white;
+      }
+      section span {
+        color: #aaeacb;
+      }
+      section p {
+        max-width: 410px;
+      }
+      a,
+      button {
+        display: inline-block;
+        text-decoration: none;
+        padding: 10px 15px;
+        font: inherit;
+        font-weight: 700;
+        font-size: 14px;
+        border-radius: 10px;
+        border: 1px solid #d3dfda;
+        cursor: pointer;
+        color: #18382d;
+        background: white;
+      }
+      a,
+      button[aria-pressed="true"],
+      button:hover {
+        background: #ccf899;
+        border-color: #ccf899;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      .ticket {
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        color: #18382d;
+        flex: 1;
+        max-width: 340px;
+        min-width: 220px;
+      }
+      .ticket strong {
+        display: block;
+        font-size: 28px;
+        margin: 10px 0;
+      }
+      .ticket span {
+        color: #126451;
+        background: #e1f6ef;
+        padding: 5px 9px;
+        border-radius: 6px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+        gap: 20px;
+      }
+      article .row {
+        justify-content: start;
+        margin: 14px 0;
+      }
+      output {
+        display: block;
+        padding: 12px;
+        background: #f1f5f3;
+        border-radius: 10px;
+        font-size: 14px;
+        min-height: 68px;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #764eda;
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <header><b>✳ Karsa</b><small>Example gallery · 0.1</small></header>
+    <h1>One rule, two outcomes.</h1>
+    <p>
+      Explore how a change in payment, availability or permission affects the
+      next action on screen.
+    </p>
+    <section>
+      <div>
+        <span>Reference project · Indonesian UI</span>
+        <h2>Raka POS</h2>
+        <p>
+          Ship a wholesale order on credit, then collect the balance from a
+          different role.
+        </p>
+        <a href="raka-pos/studio/index.html">Open POS studio</a>
+      </div>
+      <div class="ticket">
+        <div class="row">#1049 <small>Toko Sinar Jaya</small></div>
+        <strong>Rp164.500</strong>
+        <div class="row"><span>Dikirim</span><span>Tempo</span></div>
+      </div>
+    </section>
+    <main>
+      <article id="booking">
+        <small>Interaction study · Availability</small>
+        <h2>Clinic booking</h2>
+        <p>
+          Choose a slot for Monday. The 09:30 slot was just taken by another
+          visitor.
+        </p>
+        <div class="row" id="times"></div>
+        <output id="notice">Select a time to continue.</output>
+        <div class="row">
+          <button id="reserve" disabled>Book visit</button
+          ><button onclick="slots()">Reset</button>
+        </div>
+      </article>
+      <article id="expenses">
+        <small>Interaction study · Permissions</small>
+        <h2>Team expenses</h2>
+        <p>
+          Ari submitted a travel expense of Rp325.000. Only another team member
+          with manager access can approve it.
+        </p>
+        <div class="row">
+          <button id="ari" onclick="review(false)">Ari · Submitter</button
+          ><button id="lia" onclick="review(true)">Lia · Manager</button>
+        </div>
+        <output id="decision"></output>
+        <div class="row">
+          <button id="approve">Approve</button
+          ><button onclick="review(false, true)">Reset</button>
+        </div>
+      </article>
+    </main>
+    <script>
+      const el = (id) => document.getElementById(id);
+      function slots() {
+        const list = el("times"),
+          go = el("reserve"),
+          note = el("notice");
+        list.replaceChildren();
+        go.disabled = true;
+        note.value = "Select a time to continue.";
+        for (const time of ["09:00", "09:30", "10:00"]) {
+          const b = document.createElement("button");
+          b.textContent = time;
+          b.setAttribute("aria-pressed", "false");
+          list.append(b);
+          b.onclick = () => {
+            for (const x of list.children)
+              x.setAttribute("aria-pressed", String(x === b));
+            go.disabled = false;
+            note.value = "Selected Monday at " + time;
+            go.onclick = () => {
+              go.disabled = true;
+              if (time === "09:30") {
+                b.disabled = true;
+                b.setAttribute("aria-pressed", "false");
+                note.value = "09:30 is unavailable. Choose another time.";
+              } else {
+                note.value = "Booked for Monday at " + time;
+                for (const x of list.children) x.disabled = true;
+              }
+            };
+          };
+        }
+      }
+      let approved = false;
+      function review(manager, reset) {
+        if (reset) approved = false;
+        el("ari").setAttribute("aria-pressed", String(!manager));
+        el("lia").setAttribute("aria-pressed", String(manager));
+        el("approve").disabled = approved || !manager;
+        el("decision").value = approved
+          ? "Approved by Lia."
+          : manager
+            ? "Pending review. You can approve this claim."
+            : "Pending review. You cannot approve your own claim.";
+      }
+      el("approve").onclick = () => {
+        approved = true;
+        review(true);
+      };
+      slots();
+      review(false);
+    </script>
+  </body>
+</html>

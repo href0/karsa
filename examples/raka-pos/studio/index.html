@@ -1,0 +1,1380 @@
+<!doctype html>
+<html lang="id">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Raka POS · Studio UI</title>
+  <script src="icons.js"></script>
+  <style>
+    @font-face {
+      font-family: Jak;
+      src: url(font.woff2);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font:
+        500 16px Jak,
+        Arial;
+      color: #1b2431;
+      --p: #007d65;
+      --l: #e1f6ef;
+      --b: #e3e6eb;
+      --m: #697383;
+      --v: #6949ea;
+      overflow: hidden;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      font-size: 14px;
+      font-weight: 650;
+      background: white;
+      border: 1px solid var(--b);
+      padding: 0 15px;
+      height: 42px;
+      border-radius: 10px;
+      outline-offset: 2px;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button,
+    .row,
+    header,
+    nav,
+    .dock {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    button {
+      justify-content: center;
+      white-space: nowrap;
+      transition: 0.15s;
+    }
+    button:hover {
+      background: #f1f3f6;
+      border-color: #cdd2da;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+    button:disabled {
+      opacity: 0.48;
+      cursor: default;
+    }
+    svg.lucide {
+      width: 19px;
+      height: 19px;
+      stroke-width: 1.9;
+      flex-shrink: 0;
+    }
+    header {
+      height: 66px;
+      padding: 0 25px;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--b);
+      position: relative;
+      z-index: 3;
+      background: white;
+    }
+    .logo {
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.7px;
+    }
+    .logo svg {
+      width: 32px;
+      height: 32px;
+    }
+    .slash {
+      margin: 0 4px;
+      color: #c3c5ce;
+    }
+    .muted,
+    small {
+      color: var(--m);
+      font-size: 14px;
+      font-weight: 550;
+    }
+    small {
+      display: block;
+      margin-top: 5px;
+      font-size: 13px;
+    }
+    nav,
+    .dock {
+      background: white;
+      border-radius: 12px;
+      padding: 5px;
+      gap: 3px;
+    }
+    nav {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #f2f3f6;
+    }
+    nav button,
+    .dock button,
+    .flat {
+      background: transparent;
+      border: 0;
+      color: #5e6573;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 8px;
+    }
+    nav .on,
+    .dock .on {
+      color: var(--v);
+      background: white;
+      box-shadow: 0 1px 4px #1c1e3720;
+    }
+    .violet,
+    .violet:hover {
+      background: var(--v);
+      color: white;
+      border: none;
+      height: 39px;
+    }
+    #space {
+      height: calc(100dvh - 66px);
+      position: relative;
+      background:
+        radial-gradient(#ced1dd 0.9px, transparent 1px) 0 0/18px 18px,
+        #f1f2f6;
+      touch-action: none;
+      overflow: hidden;
+    }
+    #board {
+      position: absolute;
+      transform-origin: top left;
+      width: 1200px;
+      height: 740px;
+    }
+    #frame {
+      height: 100%;
+      background: #f7f9fa;
+      overflow: hidden;
+      border-radius: 17px;
+      box-shadow:
+        0 6px 24px #2531550d,
+        0 0 0 1px #dce0e6;
+      position: relative;
+    }
+    #caption {
+      position: absolute;
+      bottom: calc(100% + 11px);
+      width: 100%;
+      font-size: 14px;
+      font-weight: 700;
+      color: #575f71;
+    }
+    #caption span {
+      margin-left: auto;
+      color: #737b8a;
+      font-weight: 500;
+    }
+    .dock {
+      position: absolute;
+      bottom: 16px;
+      box-shadow:
+        0 3px 12px #20264112,
+        0 0 0 1px #dfe1e8;
+      z-index: 2;
+    }
+    .dock button {
+      padding: 0 10px;
+    }
+    .dock .on {
+      background: #eeeaff;
+      box-shadow: none;
+    }
+    .dock.mid {
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .grow {
+      flex: 1;
+    }
+    .sep {
+      height: 21px;
+      width: 1px;
+      background: var(--b);
+      margin: 0 3px;
+    }
+    #pick {
+      position: absolute;
+      bottom: 73px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: white;
+      box-shadow: 0 6px 30px #26305224;
+      border-radius: 14px;
+      padding: 8px;
+      z-index: 5;
+    }
+    #pick button {
+      width: 100%;
+      justify-content: start;
+    }
+    .bar {
+      background: white;
+      height: 78px;
+      border-bottom: 1px solid var(--b);
+      padding: 0 28px;
+      gap: 9px;
+    }
+    .brand {
+      font-size: 26px;
+      font-weight: 850;
+      letter-spacing: -1.3px;
+      margin-right: 42px;
+    }
+    .mark {
+      display: grid;
+      place-items: center;
+      background: var(--p);
+      border-radius: 12px;
+      width: 39px;
+      height: 39px;
+      color: white;
+    }
+    .mark svg {
+      width: 25px;
+      height: 25px;
+    }
+    .bar button {
+      height: 43px;
+      font-size: 15px;
+      padding: 0 18px;
+    }
+    .bar .active,
+    .soft {
+      background: var(--l);
+      color: var(--p);
+      border-color: transparent;
+    }
+    .avatar {
+      border-radius: 50%;
+      width: 39px;
+      height: 39px;
+      background: #ffebd4;
+      color: #92461d;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    select {
+      appearance: none;
+      padding-right: 36px;
+      background: white
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 20 20'%3E%3Cpath d='m4 7 6 6 6-6' fill='none' stroke='%23536271' stroke-width='2'/%3E%3C/svg%3E")
+        no-repeat right 12px center;
+    }
+    .bar select {
+      border: 0;
+      padding-left: 0;
+      font-size: 15px;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 26px;
+      letter-spacing: -1px;
+    }
+    h2 {
+      font-size: 21px;
+      letter-spacing: -0.65px;
+    }
+    h3 {
+      font-size: 17px;
+    }
+    .pos {
+      display: grid;
+      grid-template-columns: 1fr 397px;
+      height: 662px;
+    }
+    .catalog {
+      padding: 25px 27px;
+      min-width: 0;
+    }
+    .search {
+      position: relative;
+    }
+    .search svg {
+      position: absolute;
+      left: 14px;
+      color: var(--m);
+    }
+    .search input {
+      padding-left: 42px;
+      width: 295px;
+      font-weight: 500;
+    }
+    .chips {
+      margin: 19px 0;
+      gap: 9px;
+    }
+    .chips button {
+      border-radius: 30px;
+      height: 38px;
+      padding: 0 17px;
+    }
+    .primary {
+      background: var(--p);
+      color: white;
+      border-color: transparent;
+    }
+    .primary:hover {
+      background: #006450;
+      color: white;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      max-height: 498px;
+      overflow: auto;
+      scrollbar-width: thin;
+    }
+    .product {
+      display: block;
+      text-align: left;
+      padding: 10px;
+      height: 238px;
+      border-radius: 16px;
+      box-shadow: 0 2px 3px #22345305;
+    }
+    .product:hover {
+      background: white;
+      border-color: var(--p);
+    }
+    .art {
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+    .art svg {
+      height: 100%;
+      width: 100%;
+      position: absolute;
+    }
+    .product .art {
+      height: 132px;
+    }
+    .product .desc {
+      padding: 12px 5px 0;
+    }
+    .product b {
+      font-size: 16px;
+    }
+    .price {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--p);
+      margin-top: 8px;
+    }
+    .plus {
+      border-radius: 50%;
+      background: var(--l);
+      padding: 6px;
+      display: flex;
+      margin-left: auto;
+    }
+    .product:hover .plus {
+      color: white;
+      background: var(--p);
+    }
+    .ticket {
+      background: white;
+      border-left: 1px solid var(--b);
+      padding: 26px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .ticket select {
+      width: 100%;
+      padding-left: 43px;
+    }
+    .count {
+      background: var(--l);
+      color: var(--p);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .items {
+      flex: 1;
+      overflow: auto;
+      scrollbar-width: thin;
+      min-height: 0;
+    }
+    .ticket {
+      min-height: 0;
+    }
+    .line {
+      padding: 14px 0;
+      border-bottom: 1px solid #eef0f2;
+      gap: 13px;
+      font-size: 14px;
+    }
+    .line:first-child {
+      padding-top: 0;
+    }
+    .line .art {
+      width: 64px;
+      height: 68px;
+    }
+    .line b {
+      font-size: 15px;
+    }
+    .qty {
+      margin-top: 9px;
+      gap: 12px;
+    }
+    .qty button {
+      height: 28px;
+      width: 28px;
+      border-radius: 8px;
+      padding: 0;
+    }
+    .qty svg {
+      width: 15px;
+    }
+    .total {
+      padding-top: 15px;
+      border-top: 1px dashed #ccd2d8;
+      font-size: 18px;
+    }
+    .total strong {
+      margin-left: auto;
+      font-size: 24px;
+      color: var(--p);
+      letter-spacing: -0.7px;
+    }
+    .actions button {
+      height: 51px;
+      font-size: 16px;
+    }
+    .pad {
+      padding: 30px;
+    }
+    .panel {
+      background: white;
+      border: 1px solid var(--b);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .scroll {
+      overflow: auto;
+      max-height: 490px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      text-align: left;
+      font-size: 15px;
+    }
+    td,
+    th {
+      padding: 17px 15px;
+      border-bottom: 1px solid var(--b);
+    }
+    th {
+      background: #f6f8fa;
+      color: var(--m);
+      font-size: 14px;
+    }
+    .badge {
+      display: inline-flex;
+      border-radius: 7px;
+      font-weight: 700;
+      padding: 6px 10px;
+      font-size: 14px;
+    }
+    #veil {
+      inset: 0;
+      position: absolute;
+      background: #11213055;
+      display: grid;
+      place-items: center;
+      z-index: 4;
+    }
+    #veil:empty,
+    #pick:empty {
+      display: none;
+    }
+    .modal {
+      width: 480px;
+      max-height: 700px;
+      overflow: auto;
+      box-shadow: 0 18px 50px #13213130;
+    }
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 17px;
+    }
+    .modal input,
+    .modal select {
+      width: 100%;
+      margin-top: 7px;
+    }
+    .modal .items {
+      flex: auto;
+      max-height: 285px;
+    }
+    .modal .primary {
+      min-height: 45px;
+    }
+    .empty {
+      text-align: center;
+      padding: 65px 10px;
+      color: var(--m);
+      grid-column: 1/-1;
+    }
+    .kit {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 24px;
+    }
+    .kit .panel {
+      min-height: 278px;
+    }
+    .kit .row {
+      flex-wrap: wrap;
+    }
+    .swatch {
+      flex: 1;
+      font-size: 14px;
+    }
+    .swatch div {
+      height: 88px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+    }
+    .play #space {
+      background: #f7f9fa;
+      overflow: auto;
+      touch-action: auto;
+    }
+    .play .dock,
+    .play #caption,
+    .play nav {
+      display: none;
+    }
+    .play #frame {
+      border-radius: 0;
+    }
+    .hand #board {
+      pointer-events: none;
+    }
+    .hand {
+      cursor: grab;
+    }
+    @media (max-width: 920px) {
+      header {
+        padding: 0 10px;
+      }
+      .logo span,
+      nav button svg.lucide,
+      .hide {
+        display: none;
+      }
+      nav button {
+        padding: 0 8px;
+      }
+      .dock {
+        bottom: 10px;
+      }
+    }
+    @media (max-width: 700px) {
+      header {
+        height: 105px;
+        align-items: flex-start;
+        padding-top: 9px;
+      }
+      nav {
+        top: 55px;
+        width: max-content;
+      }
+      #space {
+        height: calc(100dvh - 105px);
+      }
+      .dock.mid {
+        bottom: 68px;
+      }
+      #pick {
+        bottom: 121px;
+      }
+      .play header {
+        height: 59px;
+      }
+      .play #space {
+        height: calc(100dvh - 59px);
+      }
+      .play #board {
+        width: 100%;
+        height: auto;
+      }
+      .play #frame {
+        min-height: 100dvh;
+      }
+      .play .bar {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 12px;
+        gap: 4px;
+      }
+      .play .bar button {
+        order: 2;
+        padding: 0 7px;
+        font-size: 13px;
+      }
+      .play .brand {
+        margin-right: 0;
+      }
+      .play .bar .sep {
+        display: none;
+      }
+      .play .pos {
+        display: block;
+        height: auto;
+      }
+      .play .catalog,
+      .play .ticket,
+      .play .pad {
+        padding: 14px;
+      }
+      .play .catalog > .row:first-child {
+        flex-wrap: wrap;
+      }
+      .play .chips {
+        overflow: auto;
+      }
+      .play .grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        max-height: 430px;
+      }
+      .play .product {
+        height: 202px;
+        padding: 6px;
+      }
+      .play .product .art {
+        height: 100px;
+      }
+      .play .product b,
+      .play .price {
+        font-size: 13px;
+      }
+      .play #veil {
+        position: fixed;
+        top: 59px;
+      }
+      .play .modal {
+        width: 96%;
+        max-height: 88dvh;
+        padding: 16px;
+      }
+      .play .kit {
+        display: block;
+      }
+      .play .kit > * {
+        margin-bottom: 10px;
+      }
+      .play .pad > .row {
+        flex-wrap: wrap;
+      }
+    }
+    @media (max-width: 700px) {
+      .play #board {
+        transform: none !important;
+        position: relative;
+      }
+      .play .pad > .row > .panel {
+        min-width: 100%;
+      }
+      .play .bar .grow {
+        min-width: 25px;
+      }
+      .play .bar .brand {
+        min-width: 43%;
+      }
+      .play .bar button {
+        font-size: 12px;
+      }
+      .play .modal .row {
+        flex-wrap: wrap;
+      }
+      .play .modal .line {
+        flex-wrap: nowrap;
+      }
+      .play .scroll {
+        padding: 8px;
+      }
+    }
+  </style>
+  <header>
+    <div class="row logo">
+      <svg viewBox="0 0 32 32" fill="#6949ea">
+        <path
+          d="M16 1 32 10 16 19 0 10Z M0 16l4-2 12 7 12-7 4 2-16 9Z M0 22l4-2 12 7 12-7 4 2-16 9Z"
+        /></svg
+      >Raka POS<span class="slash">/</span><span class="muted">UI Studio</span>
+    </div>
+    <nav id="tabs"></nav>
+    <button class="violet" id="run" onclick="toggle()"></button>
+  </header>
+  <div id="space">
+    <div id="board">
+      <div class="row" id="caption"></div>
+      <div id="frame">
+        <div id="content"></div>
+        <div id="veil"></div>
+      </div>
+    </div>
+    <div class="dock" style="left: 16px" id="tools"></div>
+    <div class="dock mid" id="pager"></div>
+    <div id="pick"></div>
+    <div class="dock" style="right: 16px" id="zoom"></div>
+  </div>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      ic = (n) => '<i data-lucide="' + n + '"></i>',
+      icons = () => lucide.createIcons(),
+      rp = (n) => "Rp" + n.toLocaleString("id-ID"),
+      btn = (n, t, a, c = "", title = t) =>
+        `<button title="${title}" aria-label="${title}" class="${c}" onclick="${a}">${n ? ic(n) : ""}${t}</button>`,
+      gap = '<div class="grow"></div>',
+      sep = '<div class="sep"></div>';
+    const products = [
+      ["Beras Pandan 5 kg", 74000, 1, "#e3f2e6", "#148454", "PANDAN", "5 kg"],
+      ["Minyak Goreng 2 L", 36500, 1, "#fff1d3", "#e85518", "Surya", "2 L"],
+      ["Gula Pasir 1 kg", 17500, 1, "#e1effb", "#1974b7", "MANIS", "1 kg"],
+      ["Susu UHT 1 L", 19500, 2, "#e9e6fa", "#5951b2", "MILKO", "1 L"],
+      ["Kopi Bubuk 200 g", 27000, 2, "#f6e6da", "#613325", "KOPI", "200 g"],
+      ["Mi Goreng 5 pcs", 15500, 3, "#ffe6df", "#cb3323", "Mi Enak", "5 pcs"],
+    ];
+    function art(i) {
+      let [, , , bg, c, name, unit] = products[i],
+        oil = i === 1,
+        milk = i === 3,
+        mi = i === 5,
+        coffee = i === 4;
+      let path = oil
+        ? "M88 24H112V31Q134 41 131 60L128 72L131 84V113Q131 120 123 120H77Q69 120 69 113V84L72 72L69 60Q66 41 88 31Z"
+        : milk
+          ? "M67 31L78 12H131L141 31V113L126 121H67Z"
+          : mi
+            ? "M33 30L167 30L163 42Q169 70 163 98L167 108H33L37 98Q31 70 37 42Z"
+            : "M57 12H143L140 22Q151 63 142 109L145 120H55L58 109Q49 63 60 22Z";
+      return `<div class="art" style="background:${bg}"><svg viewBox="0 0 200 134"><defs><linearGradient id="shine"><stop stop-opacity=".24"/><stop offset=".14" stop-color="white" stop-opacity=".23"/><stop offset=".26" stop-opacity="0"/><stop offset=".7" stop-opacity="0"/><stop offset=".89" stop-color="white" stop-opacity=".22"/><stop offset="1" stop-opacity=".3"/></linearGradient><radialGradient id="shadow"><stop stop-opacity=".26"/><stop offset="1" stop-opacity="0"/></radialGradient></defs><ellipse cx="102" cy="${mi ? 111 : 121}" rx="63" ry="8" fill="url(#shadow)"/><g transform="rotate(${[-7, 6, -6, 5, -6, 7][i]} 100 67)">
+<path d="${path}" fill="${oil ? "#ffbd0c" : coffee ? "#42271e" : mi ? "#ffd94a" : "#fffdf3"}"/>
+${oil ? '<rect x="87" y="12" width="26" height="15" rx="3" fill="#db4516"/><path d="M77 55Q76 44 93 35M78 90V111" stroke="#fff9" stroke-width="5" stroke-linecap="round"/>' : milk ? '<path fill="#817cd4" d="M67 31L78 12H131L126 31Z"/><path fill="#b2abe8" d="M126 31L131 12L141 31V113L126 121Z"/><rect x="79" y="9" width="19" height="8" rx="3" fill="#fff"/>' : mi ? '<path fill="#bb2818" d="M33 30H167L164 41H36ZM33 108H167L164 96H36Z"/>' : `<path fill="${c}" d="M57 12H143L141 21H59ZM55 120H145L142 109H58Z"/><path stroke="#fff6" d="M60 16H140M58 115H142"/>`}
+<g transform="translate(${milk ? -4 : 0} 0)"><path d="M${milk || oil ? 71 : 56} 54Q100 26 ${milk || oil ? 129 : 144} 54V83Q100 99 ${milk || oil ? 71 : 56} 83Z" fill="${coffee ? "#bb783d" : c}"/>
+<circle cx="100" cy="42" r="8" fill="#ffcd50" stroke="white" stroke-width="2"/><path d="M95 44q5-11 10 0" fill="#4b983f"/>
+<text x="100" y="68" fill="white" font-family="Georgia" font-size="${milk ? 14 : oil ? 17 : 18}" font-weight="bold" text-anchor="middle">${name}</text>
+<text x="100" y="80" font-family="Arial" font-size="6" fill="#fff" text-anchor="middle" letter-spacing="1">PREMIUM</text>
+${coffee ? '<g fill="#392016" stroke="#d4a26a" stroke-width="1.5"><ellipse cx="94" cy="93" rx="8" ry="12" transform="rotate(-30 94 93)"/><ellipse cx="108" cy="96" rx="7" ry="10" transform="rotate(40 108 96)"/><path d="M89 84l10 18m14-13-10 14"/></g>' : mi ? '<ellipse fill="white" cx="100" cy="91" rx="30" ry="12"/><ellipse fill="#db8526" cx="100" cy="89" rx="25" ry="10"/><ellipse fill="#fff" cx="107" cy="87" rx="12" ry="7"/><circle cx="107" cy="86" r="5" fill="#ffb300"/>' : `<path fill="${c}" opacity=".8" d="M${milk || oil ? 71 : 57} 100Q85 86 102 101T${milk || oil ? 129 : 143} 94V110H${milk || oil ? 71 : 57}Z"/><text x="100" y="105" font-size="8" fill="#fff" text-anchor="middle">${unit}</text>`}</g>
+<path d="${path}" fill="url(#shine)"/></g></svg></div>`;
+    }
+    const names = [
+        "Kasir",
+        "Pesanan",
+        "Piutang",
+        "Laporan",
+        "Komponen",
+        "Fondasi",
+      ],
+      sym = [
+        "store",
+        "clipboard-list",
+        "wallet",
+        "chart-no-axes-column",
+        "component",
+        "palette",
+      ],
+      roles = ["Kasir", "Gudang", "Pemilik"],
+      people = [
+        "Pelanggan umum",
+        "Toko Sinar Jaya",
+        "Warung Bu Rini",
+        "Kedai Melati",
+        "Toko Berkah",
+      ],
+      states = ["Draft", "Diproses", "Dikirim"],
+      access = [[0, 1, 2], [1], [0, 1, 2, 3]],
+      sum = (c) => c.reduce((s, n, i) => s + n * products[i][1], 0),
+      qty = (c) => c.reduce((a, b) => a + b, 0),
+      date = (d) =>
+        new Date(
+          Date.now() + 86400000 * d - 60000 * new Date().getTimezoneOffset(),
+        )
+          .toISOString()
+          .slice(0, 10),
+      fmt = (d) =>
+        new Date(d + "T12:00").toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        });
+    let page = 0,
+      role = 0,
+      cart = [1, 2, 1, 0, 0, 0],
+      customer = 1,
+      cat = 0,
+      q = "",
+      edit = null,
+      filter = 0,
+      play = false,
+      hand = false,
+      z = 1,
+      x = 0,
+      y = 0,
+      drag,
+      mode = 0;
+    let orders = [
+      [2, 0, 0, 1],
+      [3, 1, 2, 3],
+      [4, 2, 1, 2],
+      [1, 2, 2, 4],
+      [2, 1, 1, 1],
+    ].map(([c, s, m, n], i) => ({
+      id: 1048 - i,
+      c,
+      s,
+      m,
+      a: [n, 1, i, 0, 1, 0],
+      due: date(i === 3 ? -2 : 7),
+    }));
+    function options(a, k) {
+      return a
+        .map(
+          (n, i) =>
+            `<option value="${i}" ${k == i ? "selected" : ""}>${n}</option>`,
+        )
+        .join("");
+    }
+    function switchRole(i) {
+      role = i;
+      go(access[role].includes(page) ? page : 1);
+    }
+    function bar() {
+      return `<div class="row bar"><div class="row brand"><div class="mark">${ic("store")}</div>Raka</div>${access[role].map((i) => btn(sym[i], names[i], "go(" + i + ")", "flat " + (page === i ? "active" : ""))).join("")}${gap}<span class="row muted hide">${ic("map-pin")}Bandung Pusat</span>${sep}<span class="avatar">${["AP", "BW", "DS"][role]}</span><select aria-label="Ganti peran" onchange="switchRole(+this.value)">${options(roles, role)}</select></div>`;
+    }
+    function chips(a, f, v) {
+      return (
+        '<div class="chips row">' +
+        a
+          .map((t, i) =>
+            btn("", t, f + "(" + i + ")", v === i ? "primary" : ""),
+          )
+          .join("") +
+        "</div>"
+      );
+    }
+    function cash() {
+      return `<div class="pos"><div class="catalog"><div class="row"><h1>Katalog produk</h1>${gap}<div class="row search">${ic("search")}<input placeholder="Cari nama produk..." aria-label="Cari produk" oninput="q=this.value;list()"></div></div>${chips(["Semua", "Sembako", "Minuman", "Makanan"], "category", cat)}<div class="grid" id="list"></div></div><div class="ticket" id="ticket"></div></div>`;
+    }
+    function category(i) {
+      cat = i;
+      render();
+    }
+    function list() {
+      $("list").innerHTML =
+        products
+          .map(([n, p, k], i) =>
+            (!cat || k === cat) && n.toLowerCase().includes(q.toLowerCase())
+              ? `<button class="product" onclick="change(${i},1)">${art(i)}<div class="desc"><b>${n}</b><div class="row price">${rp(p)}<span class="plus">${ic("plus")}</span></div></div></button>`
+              : "",
+          )
+          .join("") || '<div class="empty">Produk tidak ditemukan</div>';
+      icons();
+    }
+    function lines(a, editable = false) {
+      return (
+        '<div class="items">' +
+        a
+          .map((n, i) =>
+            n
+              ? `<div class="row line">${art(i)}<div class="grow"><b>${products[i][0]}</b>${editable ? `<div class="row qty">${btn("minus", "", "change(" + i + ",-1)", "", "Kurangi")}${n}${btn("plus", "", "change(" + i + ",1)", "", "Tambah")}</div>` : "<small>" + n + " × " + rp(products[i][1]) + "</small>"}</div><b>${rp(n * products[i][1])}</b></div>`
+              : "",
+          )
+          .join("") +
+        "</div>"
+      );
+    }
+    function change(i, n) {
+      cart[i] = Math.max(0, cart[i] + n);
+      ticket();
+    }
+    function clearCart() {
+      cart = products.map(() => 0);
+      edit = null;
+      customer = 0;
+    }
+    function ticket() {
+      let a = sum(cart);
+      $("ticket").innerHTML =
+        `<div class="row"><h2>${edit ? "Draft #" + edit : "Keranjang"}</h2><span class="count">${qty(cart)} item</span>${gap}${btn("trash-2", "", "clearCart();ticket()", "flat", "Kosongkan keranjang")}</div><div class="row search">${ic("user-round")}<select aria-label="Pelanggan" onchange="customer=+this.value">${options(people, customer)}</select></div>${a ? lines(cart, true) : '<div class="empty grow">Pilih produk dari katalog</div>'}<div class="row muted">Subtotal ${gap}${rp(a)}</div><div class="row total">Total<strong>${rp(a)}</strong></div><div class="row actions">${btn("bookmark", "Simpan draft", "save(0)", "", "Simpan draft")}${btn("wallet", "Bayar", "pay(0)", "primary grow")}</div>`;
+      document
+        .querySelectorAll(".actions button")
+        .forEach((b) => (b.disabled = !a));
+      icons();
+    }
+    function badge(n) {
+      let colors = [
+        ["#edf0f5", "#555f72"],
+        ["#e4efff", "#2354ad"],
+        ["#eee9ff", "#6343c2"],
+        ["#e0f6eb", "#087656"],
+        ["#fff1ce", "#905808"],
+        ["#ffe5e5", "#bd283e"],
+      ][n];
+      return `<span class="badge" style="background:${colors[0]};color:${colors[1]}">${[...states, "Lunas", "Tempo", "Terlambat"][n]}</span>`;
+    }
+    const find = (id) => orders.find((o) => o.id === id),
+      status = (o) =>
+        o.m === 2
+          ? badge(o.due < date(0) ? 5 : 4)
+          : o.m
+            ? badge(3)
+            : "Belum dibayar";
+    function closeBox() {
+      $("veil").innerHTML = "";
+    }
+    function modal(t, h) {
+      $("veil").innerHTML =
+        `<div role="dialog" aria-label="${t}" class="modal panel stack"><div class="row"><h2>${t}</h2>${gap}${btn("x", "", "closeBox()", "flat", "Tutup")}</div>${h}</div>`;
+      icons();
+    }
+    function total(a) {
+      return (
+        '<div class="row total">Total<strong>' + rp(sum(a)) + "</strong></div>"
+      );
+    }
+    function save(m, id = 0) {
+      let o = id
+        ? find(id)
+        : { id: edit || orders[0].id + 1, a: cart.slice(), c: customer, s: 0 };
+      if (m === 2) {
+        if (!o.c || !$("due").value || $("due").value < date(1)) return;
+        o.due = $("due").value;
+      }
+      if (m === 1) {
+        let cash = +$("cash").value;
+        if (cash < sum(o.a) || !Number.isSafeInteger(cash)) return;
+        o.change = cash - sum(o.a);
+      }
+      o.m = m;
+      if (m && o.s === 0) o.s = 1;
+      if (id && edit === id) clearCart();
+      if (!id) {
+        orders = [o, ...orders.filter((v) => v.id !== o.id)];
+        clearCart();
+      }
+      go(1);
+      detail(
+        o.id,
+        m === 1
+          ? "Pembayaran berhasil"
+          : m === 2
+            ? "Tempo tercatat"
+            : "Draft disimpan",
+      );
+    }
+    function pay(id, m = 0) {
+      if (
+        id &&
+        id === edit &&
+        JSON.stringify([cart, customer]) !==
+          JSON.stringify([find(id).a, find(id).c])
+      )
+        return modal(
+          "Draft sedang diedit",
+          "Simpan perubahan di kasir sebelum membayar." +
+            btn("", "Buka kasir", "go(0)", "primary"),
+        );
+      let o = id ? find(id) : { a: cart, c: customer },
+        s = sum(o.a);
+      modal(
+        o.m === 2 ? "Lunasi #" + id : "Pembayaran",
+        `<div class="row">${ic("user-round")}${people[o.c]}</div>${total(o.a)}
+${o.m === 2 ? "" : `<div class="row">${btn("banknote", "Tunai", "pay(" + id + ")", "grow " + (!m ? "soft" : ""))}${btn("calendar-days", "Tempo", "pay(" + id + ",1)", "grow " + (m ? "soft" : ""))}</div>`}
+${m ? (o.c ? `<label>Jatuh tempo<input type="date" id="due" min="${date(1)}" value="${date(14)}" onchange="document.querySelector('#veil .primary').disabled=!this.value||!this.validity.valid"></label><div class="row">${[7, 14, 30].map((n) => btn("", n + " hari", "$('due').value=date(" + n + ");$('due').onchange()")).join("")}</div>${btn("check", "Catat tempo", "save(2," + id + ")", "primary")}` : "Pilih pelanggan terdaftar di keranjang sebelum menggunakan tempo.") : `<label>Uang diterima (Rp)<input id="cash" type="number" min="${s}" value="${s}" oninput="recalc(${s})"></label><div class="row">${[s, ...new Set([50000, 100000].map((n) => (Math.floor(s / n) + 1) * n))].map((n, i) => btn("", i ? rp(n) : "Uang pas", "$('cash').value=" + n + ";recalc(" + s + ")")).join("")}</div><div class="row" id="change">Kembalian ${gap}Rp0</div>${btn("check", "Konfirmasi pembayaran", "save(1," + id + ")", "primary")}`}`,
+      );
+    }
+    function recalc(s) {
+      let n = +$("cash").value,
+        ok = n >= s && Number.isSafeInteger(n);
+      $("change").innerHTML = ok
+        ? "Kembalian" + gap + rp(n - s)
+        : "Masukkan nominal rupiah yang cukup";
+      document.querySelector("#veil .primary").disabled = !ok;
+    }
+    function resume(id) {
+      if (qty(cart) && edit !== id)
+        return modal(
+          "Ganti isi keranjang?",
+          "Isi keranjang saat ini akan diganti dengan draft #" +
+            id +
+            "." +
+            btn("", "Buka draft", "loadDraft(" + id + ")", "primary"),
+        );
+      loadDraft(id);
+    }
+    function loadDraft(id) {
+      let o = find(id);
+      cart = o.a.slice();
+      customer = o.c;
+      edit = id;
+      go(0);
+    }
+    function detail(id, t = "Detail pesanan") {
+      let o = find(id);
+      modal(
+        t,
+        `<div class="row"><b>#${id} · ${people[o.c]}</b>${gap}${badge(o.s)}</div>${lines(o.a)}${total(o.a)}<div class="row">Pembayaran${gap}${o.m === 1 ? "Tunai " : ""}${status(o)}</div>${o.m === 2 ? "Jatuh tempo " + fmt(o.due) : o.change != null ? "Kembalian " + rp(o.change) : ""}
+${role !== 1 && !o.m ? btn("pencil", "Edit draft", "resume(" + id + ")") + btn("wallet", "Bayar", "pay(" + id + ")", "primary") : ""}
+${role !== 1 && o.m === 2 ? btn("banknote", "Lunasi tunai", "pay(" + id + ")", "primary") : ""}
+${role !== 0 && o.s === 1 ? btn("truck", "Tandai dikirim", "ship(" + id + ")", "primary") : ""}
+${role === 0 && o.s === 1 ? "<small>Staf gudang atau pemilik dapat menandai pesanan ini sebagai dikirim.</small>" : ""}`,
+      );
+    }
+    function ship(id) {
+      find(id).s = 2;
+      closeBox();
+      render();
+      detail(id, "Pesanan dikirim");
+    }
+    function setFilter(i) {
+      filter = i;
+      render();
+    }
+    function records() {
+      let debt = page === 2,
+        rows = orders.filter((o) =>
+          debt
+            ? o.m === 2 && (!filter || (o.due < date(0) ? 2 : 1) === filter)
+            : !filter || o.s === filter - 1,
+        );
+      return `<div class="pad"><div class="row"><h1>${debt ? "Piutang pelanggan" : "Daftar pesanan"}</h1>${gap}${debt ? "<h2>" + rp(rows.reduce((a, o) => a + sum(o.a), 0)) + "</h2>" : role !== 1 ? btn("plus", "Buka kasir", "go(0)", "primary") : ""}</div>${chips(debt ? ["Semua", "Belum jatuh tempo", "Terlambat"] : ["Semua", ...states], "setFilter", filter)}<div class="panel scroll"><table><thead><tr>${["Pesanan", "Pelanggan", "Total", debt ? "Jatuh tempo" : "Status", "Pembayaran", ""].map((n) => "<th>" + n + "</th>").join("")}</tr></thead><tbody>${rows.map((o) => `<tr><td><b>#${o.id}</b></td><td>${people[o.c]}</td><td>${rp(sum(o.a))}</td><td>${debt ? fmt(o.due) : badge(o.s)}</td><td>${status(o)}</td><td>${btn("", "Detail", "detail(" + o.id + ")")}</td></tr>`).join("")}</tbody></table>${rows.length ? "" : '<div class="empty">Tidak ada pesanan di kategori ini.</div>'}</div></div>`;
+    }
+    function report() {
+      let r = orders.filter((o) => o.m),
+        v = r.map((o) => sum(o.a)),
+        a = products.map((p, i) => r.reduce((s, o) => s + o.a[i] * p[1], 0));
+      return `<div class="pad stack"><h1>Laporan penjualan</h1><div class="row">${["Total penjualan", "Tunai diterima", "Piutang aktif"].map((n, i) => '<div class="grow panel stack">' + n + "<h1>" + rp(r.reduce((s, o, j) => s + (!i || o.m === i ? v[j] : 0), 0)) + "</h1></div>").join("")}</div><div class="panel stack"><h2>Penjualan per produk</h2>${a.map((n, i) => '<div class="row"><span style="width:200px">' + products[i][0] + '</span><div class="grow"><div style="background:var(--p);height:20px;border-radius:5px;width:' + (100 * n) / Math.max(...a) + '%"></div></div><b style="width:150px;text-align:right">' + rp(n) + "</b></div>").join("")}<small>Semua transaksi simulasi, termasuk tempo. Draft dikecualikan.</small></div></div>`;
+    }
+    function kit() {
+      let panel = (n, h) =>
+          '<div class="panel stack"><h2>' + n + "</h2>" + h + "</div>",
+        row = (h) => '<div class="row">' + h + "</div>";
+      return (
+        '<div class="pad"><h1>' +
+        names[page] +
+        ' · Raka POS</h1><div class="kit">' +
+        (page === 4
+          ? panel(
+              "Tombol & aksi",
+              row(
+                btn("wallet", "Bayar", "sample()", "primary") +
+                  btn("bookmark", "Simpan draft", "sample()") +
+                  btn("plus", "Tambah", "sample()", "soft"),
+              ) +
+                row(
+                  '<button disabled>Nonaktif</button><button class="primary" disabled>Memproses…</button>',
+                ) +
+                row(
+                  "<small>Arahkan kursor, tekan Tab, atau klik untuk mencoba.</small>",
+                ),
+            ) +
+            panel(
+              "Input & pilihan",
+              row(
+                '<div class="row search">' +
+                  ic("search") +
+                  '<input placeholder="Cari produk"></div><select>' +
+                  options(roles, 0) +
+                  "</select>",
+              ) +
+                row(
+                  '<input type="date" value="' +
+                    date(0) +
+                    '"><label class="row"><input type="checkbox" checked> Cetak struk</label>',
+                ) +
+                '<input style="border-color:#c53545" placeholder="Nominal wajib diisi">',
+            ) +
+            panel(
+              "Status & notifikasi",
+              row([0, 1, 2, 3, 4, 5].map(badge).join("")) +
+                row(
+                  '<div class="soft panel row">' +
+                    ic("circle-check") +
+                    " Pembayaran berhasil</div>",
+                ) +
+                btn("panels-top-left", "Coba dialog", "sample()"),
+            ) +
+            panel("Item keranjang", lines([1, 2, 0, 0, 0, 0]))
+          : panel(
+              "Warna utama",
+              row(
+                ["#005644", "#007D65", "#27AB8E", "#A4E5D1", "#E1F6EF"]
+                  .map(
+                    (c) =>
+                      '<div class="swatch"><div style="background:' +
+                      c +
+                      '"></div>' +
+                      c +
+                      "</div>",
+                  )
+                  .join(""),
+              ) +
+                "<small>Hijau tua untuk aksi utama, hijau muda untuk pilihan aktif.</small>",
+            ) +
+            panel(
+              "Tipografi · Plus Jakarta Sans",
+              "<h1>Katalog produk · 26 px</h1><h2>Keranjang · 21 px</h2><p>Beras Pandan 5 kg · 16 px</p><small>Harga per satuan · 13 px</small>",
+            ) +
+            panel(
+              "Jarak & sudut",
+              row(
+                [4, 8, 12, 16, 24, 32]
+                  .map(
+                    (n) =>
+                      '<div class="swatch"><div style="height:' +
+                      n +
+                      'px;background:#89d5bf"></div>' +
+                      n +
+                      " px</div>",
+                  )
+                  .join(""),
+              ) +
+                row(
+                  [6, 10, 16, 30]
+                    .map(
+                      (n) =>
+                        '<span class="panel soft" style="border-radius:' +
+                        n +
+                        'px">' +
+                        n +
+                        " px</span>",
+                    )
+                    .join(""),
+                ),
+            ) +
+            panel(
+              "Ikon & ilustrasi",
+              row(
+                [
+                  ...sym,
+                  "truck",
+                  "banknote",
+                  "user-round",
+                  "bookmark",
+                  "check",
+                  "calendar-days",
+                ]
+                  .map(ic)
+                  .join(""),
+              ) +
+                row(
+                  products
+                    .slice(0, 4)
+                    .map((p, i) => '<div class="line">' + art(i) + "</div>")
+                    .join(""),
+                ) +
+                "<small>Lucide · Garis 1,9 px</small>",
+            )) +
+        "</div></div>"
+      );
+    }
+    function sample() {
+      modal(
+        "Contoh dialog",
+        "Perubahan pada contoh ini tidak memengaruhi transaksi." +
+          btn("check", "Selesai", "closeBox()", "primary"),
+      );
+    }
+    function go(i) {
+      if (i < 4 && !access[role].includes(i)) role = 2;
+      page = i;
+      filter = cat = 0;
+      q = "";
+      closeBox();
+      $("pick").innerHTML = "";
+      render();
+      fit();
+    }
+    function render() {
+      $("content").innerHTML =
+        page >= 4
+          ? kit()
+          : bar() + (page === 0 ? cash() : page === 3 ? report() : records());
+      if (page === 0) {
+        document.querySelector(".catalog input").value = q;
+        list();
+        ticket();
+      }
+      $("caption").innerHTML =
+        ic("frame") + names[page] + "<span>1200 × 740</span>";
+      $("tabs").innerHTML = ["Layar POS", "Komponen", "Fondasi"]
+        .map((t, i) =>
+          btn(
+            ["panels-top-left", "component", "palette"][i],
+            t,
+            "go(" + [0, 4, 5][i] + ")",
+            (page < 4 ? 0 : page - 3) === i ? "on" : "",
+          ),
+        )
+        .join("");
+      $("run").innerHTML =
+        ic(play ? "layout-grid" : "play") +
+        (play ? "Kembali ke kanvas" : "Prototipe");
+      $("pager").innerHTML =
+        btn(
+          "chevron-left",
+          "",
+          "go(" + ((page + 5) % 6) + ")",
+          "",
+          "Sebelumnya",
+        ) +
+        sep +
+        btn(
+          "layout-grid",
+          names[page] + "　" + (page + 1) + " / 6",
+          "picker()",
+        ) +
+        sep +
+        btn(
+          "chevron-right",
+          "",
+          "go(" + ((page + 1) % 6) + ")",
+          "",
+          "Berikutnya",
+        );
+      toolsUI();
+      icons();
+    }
+    function picker() {
+      $("pick").innerHTML = $("pick").innerHTML
+        ? ""
+        : names
+            .map((n, i) =>
+              btn(
+                sym[i],
+                n + (i === 3 ? " · Pemilik" : ""),
+                "go(" + i + ")",
+                "flat",
+              ),
+            )
+            .join("");
+      icons();
+    }
+    function toolsUI() {
+      $("tools").innerHTML =
+        btn("mouse-pointer-2", "", "pan(false)", hand ? "" : "on", "Pilih") +
+        btn("hand", "", "pan(true)", hand ? "on" : "", "Geser kanvas");
+      icons();
+    }
+    function pan(v) {
+      hand = v;
+      $("space").classList.toggle("hand", v);
+      toolsUI();
+    }
+    function toggle() {
+      play = !play;
+      document.body.classList.toggle("play", play);
+      pan(false);
+      go(page >= 4 ? 0 : page);
+    }
+    const area = $("space");
+    function apply() {
+      $("board").style.transform =
+        "translate(" + x + "px," + y + "px) scale(" + z + ")";
+      $("zoom").innerHTML =
+        btn("minus", "", "zoomBy(.85)", "", "Perkecil") +
+        btn("", Math.round(z * 100) + "%", "fit()", "", "Pas ke layar") +
+        btn("plus", "", "zoomBy(1/.85)", "", "Perbesar") +
+        sep +
+        btn("maximize", "", "fit()", "", "Pas ke layar");
+      icons();
+    }
+    function fit() {
+      let w = area.clientWidth,
+        h = area.clientHeight;
+      z = play
+        ? innerWidth <= 700
+          ? 1
+          : w / 1200
+        : Math.min(
+            (w - 36) / 1200,
+            (h - (innerWidth <= 700 ? 176 : 128)) / 740,
+            1.3,
+          );
+      z = Math.max(0.15, z);
+      x = play ? 0 : (w - 1200 * z) / 2;
+      y = play ? 0 : (h - 740 * z - (innerWidth <= 700 ? 94 : 30)) / 2;
+      area.scrollTop = 0;
+      apply();
+    }
+    function zoomBy(k, a = area.clientWidth / 2, b = area.clientHeight / 2) {
+      let next = Math.max(0.18, Math.min(2, z * k));
+      x = a - ((a - x) * next) / z;
+      y = b - ((b - y) * next) / z;
+      z = next;
+      apply();
+    }
+    area.onwheel = (e) => {
+      if (play || (!e.ctrlKey && e.target.closest(".items,.scroll,.grid")))
+        return;
+      e.preventDefault();
+      zoomBy(
+        e.deltaY > 0 ? 0.93 : 1.075,
+        e.clientX,
+        e.clientY - area.offsetTop,
+      );
+    };
+    area.onpointerdown = (e) => {
+      if (!e.target.closest("#pick,#pager")) $("pick").innerHTML = "";
+      if (play || e.target !== area) return;
+      drag = [e.clientX - x, e.clientY - y];
+      area.setPointerCapture(e.pointerId);
+    };
+    area.onpointermove = (e) => {
+      if (drag) {
+        x = e.clientX - drag[0];
+        y = e.clientY - drag[1];
+        apply();
+      }
+    };
+    area.onpointerup = area.onpointercancel = () => (drag = null);
+    document.onkeydown = (e) => {
+      if (e.key === "Escape") {
+        closeBox();
+        $("pick").innerHTML = "";
+        pan(false);
+      }
+    };
+    window.onresize = fit;
+    go(0);
+  </script>
+</html>

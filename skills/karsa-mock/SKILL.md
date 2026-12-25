@@ -1,0 +1,27 @@
+---
+name: karsa-mock
+description: Implement a local mock from an API contract for frontend integration and regression exercises.
+---
+
+# mock
+
+Use the current project brief and [review rules](../../rules/README.md). Treat unconfirmed details as assumptions. Preserve earlier decisions unless current evidence changes them.
+
+## Inputs
+
+OpenAPI, synthetic fixtures and transition table.
+
+## Procedure
+
+1. Bind a local server to loopback with deterministic initial records and reset instructions.
+2. Use contract field names and status codes. Support stateful commands, reads and at least one conflict.
+3. Replay each worked example. Confirm rejected requests leave state unchanged.
+4. Document differences from production including storage, identity and concurrency.
+
+## Deliverables
+
+Write or update mock.py, fixtures.json in the target project. Use the relevant [starter files](../../templates/) when available. List the paths changed and any unresolved decisions.
+
+## Completion check
+
+A clean start reproduces both a successful transition and a rejected one.

@@ -1,0 +1,27 @@
+---
+name: karsa-showcase
+description: Build a browsable component gallery when reviewers need to inspect a visual system.
+---
+
+# showcase
+
+Use the current project brief and [review rules](../../rules/README.md). Treat unconfirmed details as assumptions. Preserve earlier decisions unless current evidence changes them.
+
+## Inputs
+
+Design tokens, component inventory, representative records.
+
+## Procedure
+
+1. Group foundations, primitives and composed controls into named sections.
+2. Render actual components side by side, including variants and a realistic error state.
+3. Provide a reset and usable navigation. Keep review controls distinct from product actions.
+4. Open the result locally and verify keyboard access, readability and no broken asset paths.
+
+## Deliverables
+
+Write or update DESIGN.md, showcase.html in the target project. Use the relevant [starter files](../../templates/) when available. List the paths changed and any unresolved decisions.
+
+## Completion check
+
+A reviewer can locate a component, compare its states and reset the example.

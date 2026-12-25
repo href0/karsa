@@ -1,0 +1,37 @@
+# Karsa architecture
+
+Karsa is file-based. Git records revisions. An agent or contributor applies a skill, renders output in a project directory and runs local checks. No hosted service is required.
+
+```mermaid
+flowchart TD
+  Brief --> Discovery
+  Discovery --> Rules[Domain rules]
+  Rules --> Design[Design and prototype]
+  Rules --> Contract[OpenAPI and fixtures]
+  Design --> Review
+  Contract --> Review
+  Review --> Client[Client and mock]
+  Review --> Service[Service and tests]
+  Client --> Integration
+  Service --> Integration
+```
+
+## Boundaries
+
+| Area | Owns | Depends on |
+|---|---|---|
+| skills | Agent tasks, inputs, procedures and completion conditions | Rules and templates |
+| rules | Cross-project review criteria | Documented engineering decisions |
+| templates | Copyable starter files | Stable section names and identifiers |
+| examples | Product-specific decisions and runnable demonstrations | Explicitly versioned contracts |
+| scripts | Local example validation and simulation | Python standard library and Node syntax checks |
+
+Product rules own intent. The API owns serialized types and operation names. Design owns presentation and interaction. The trace table connects these sources. If they disagree, document the conflict and update all affected artifacts together.
+
+## Decisions
+
+- ADR-001 · Use portable text and static HTML to keep reviews possible without a particular IDE.
+- ADR-002 · Separate the standalone visual demo from the HTTP mock. Independent review works offline, but both implementations can drift. Use matching scenarios and add adapter tests before integrating a real client.
+- ADR-003 · Scope the mock to one order lifecycle. It stores state in process memory and binds to loopback. Restarting resets it. No external services, persistent customer records or production credentials are involved.
+
+A new example owns its own contract and data. Keep shared validation independent of its product vocabulary. Extract shared code when a second real use case demonstrates the need.

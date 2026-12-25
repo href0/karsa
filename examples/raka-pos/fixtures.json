@@ -1,0 +1,9 @@
+{
+  "business_date": "2026-12-25",
+  "order": {
+    "id": 1049, "customer_id": "sinar-jaya", "status": "DRAFT",
+    "payment": "UNPAID", "total": 164500, "change": 0, "due_date": null
+  },
+  "credit": {"method":"CREDIT","due_date":"2027-01-08"},
+  "cash": {"method":"CASH","received":200000}
+}
