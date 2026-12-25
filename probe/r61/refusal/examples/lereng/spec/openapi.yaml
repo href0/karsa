@@ -1,0 +1,798 @@
+openapi: "3.0.3"
+info:
+  title: Lereng, sewa alat gunung
+  version: "0.1.0"
+  description: "Blueprint. Uang dalam rupiah bulat. Tanggal kalender di zona Asia/Jakarta."
+servers:
+  - url: "http://127.0.0.1:4010"
+    description: Server tiruan lokal
+security:
+  - session: []
+paths:
+  /availability:
+    get:
+      operationId: getAvailability
+      summary: "Jumlah unit yang bisa dipesan untuk satu rentang tanggal."
+      description: "Peran yang boleh: penyewa, petugas, pemilik."
+      parameters:
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Availability"
+              example:
+                from: "2026-12-26"
+                to: "2026-12-28"
+                gear:
+                  - gear: T4
+                    rate: 60000
+                    available: 1
+                  - gear: T2
+                    rate: 40000
+                    available: 0
+                  - gear: CR
+                    rate: 35000
+                    available: 0
+                  - gear: SB
+                    rate: 15000
+                    available: 2
+                  - gear: SM
+                    rate: 20000
+                    available: 1
+                  - gear: LK
+                    rate: 10000
+                    available: 1
+        "403":
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: FORBIDDEN
+        "422":
+          description: INVALID_DATES
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: INVALID_DATES
+  /bookings:
+    get:
+      operationId: listBookings
+      summary: "Pesanan yang menyentuh rentang tanggal, untuk papan konter."
+      description: "Peran yang boleh: petugas, pemilik."
+      parameters:
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingList"
+              example:
+                today: "2026-12-25"
+                bookings:
+                  - code: L-0398
+                    renter: Dimas Prayogo
+                    from: "2026-12-22"
+                    to: "2026-12-24"
+                    nights: 2
+                    units: [T4-2, SB-1, SM-1]
+                    goods: OUT
+                    deposit: HELD
+                    rent: 190000
+                    deposit_amount: 300000
+                    returned_on: null
+                    late_days: 0
+                    late_fee: 0
+                    damage_fee: 0
+                    refund: null
+                    outstanding: 0
+                  - code: L-0404
+                    renter: Bagas Nugroho
+                    from: "2026-12-29"
+                    to: "2026-12-30"
+                    nights: 1
+                    units: [T2-1, LK-1]
+                    goods: BOOKED
+                    deposit: NONE
+                    rent: 50000
+                    deposit_amount: 300000
+                    returned_on: null
+                    late_days: 0
+                    late_fee: 0
+                    damage_fee: 0
+                    refund: null
+                    outstanding: 0
+        "403":
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: FORBIDDEN
+        "422":
+          description: INVALID_DATES
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: INVALID_DATES
+    post:
+      operationId: createBooking
+      summary: "Menyimpan pesanan dan mengunci unitnya sekaligus, atau menolak utuh."
+      description: "Peran yang boleh: penyewa, petugas, pemilik."
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: "Kunci sama dan isi sama mengembalikan jawaban yang sama."
+          schema:
+            type: string
+            maxLength: 200
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingInput"
+            example:
+              renter: Laras Widya
+              from: "2026-12-26"
+              to: "2026-12-28"
+              items:
+                - gear: T4
+                  qty: 1
+                - gear: SB
+                  qty: 2
+                - gear: SM
+                  qty: 1
+      responses:
+        "201":
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+              example:
+                code: L-0408
+                renter: Laras Widya
+                from: "2026-12-26"
+                to: "2026-12-28"
+                nights: 2
+                units: [T4-3, SB-2, SB-4, SM-2]
+                goods: BOOKED
+                deposit: NONE
+                rent: 220000
+                deposit_amount: 300000
+                returned_on: null
+                late_days: 0
+                late_fee: 0
+                damage_fee: 0
+                refund: null
+                outstanding: 0
+        "400":
+          description: INVALID_REQUEST
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: INVALID_REQUEST
+        "403":
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: FORBIDDEN
+        "409":
+          description: UNIT_UNAVAILABLE, IDEMPOTENCY_CONFLICT
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: UNIT_UNAVAILABLE
+        "422":
+          description: INVALID_DATES
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: INVALID_DATES
+  /bookings/{code}/payment:
+    post:
+      operationId: recordPayment
+      summary: "Menerima sewa dan jaminan sekaligus, tunai."
+      description: "Peran yang boleh: petugas, pemilik."
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^L-[0-9]{4}$"
+          example: L-0398
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: "Kunci sama dan isi sama mengembalikan jawaban yang sama."
+          schema:
+            type: string
+            maxLength: 200
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Payment"
+            example:
+              method: CASH
+              received: 375000
+      responses:
+        "200":
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+              example:
+                code: L-0403
+                renter: Nadia Rahma
+                from: "2026-12-26"
+                to: "2026-12-27"
+                nights: 1
+                units: [T2-2, CR-3]
+                goods: BOOKED
+                deposit: HELD
+                rent: 75000
+                deposit_amount: 300000
+                returned_on: null
+                late_days: 0
+                late_fee: 0
+                damage_fee: 0
+                refund: null
+                outstanding: 0
+        "400":
+          description: INVALID_REQUEST
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: INVALID_REQUEST
+        "403":
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: FORBIDDEN
+        "404":
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: NOT_FOUND
+        "409":
+          description: INVALID_STATE, IDEMPOTENCY_CONFLICT
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: INVALID_STATE
+        "422":
+          description: INVALID_AMOUNT
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: INVALID_AMOUNT
+  /bookings/{code}/handover:
+    post:
+      operationId: handOver
+      summary: "Menyerahkan alat setelah semua unit dicentang."
+      description: "Peran yang boleh: petugas, pemilik."
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^L-[0-9]{4}$"
+          example: L-0398
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: "Kunci sama dan isi sama mengembalikan jawaban yang sama."
+          schema:
+            type: string
+            maxLength: 200
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Handover"
+            example:
+              units: [T4-1, CR-1, CR-2]
+      responses:
+        "200":
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+              example:
+                code: L-0402
+                renter: Yoga Pratama
+                from: "2026-12-25"
+                to: "2026-12-27"
+                nights: 2
+                units: [T4-1, CR-1, CR-2]
+                goods: OUT
+                deposit: HELD
+                rent: 260000
+                deposit_amount: 300000
+                returned_on: null
+                late_days: 0
+                late_fee: 0
+                damage_fee: 0
+                refund: null
+                outstanding: 0
+        "400":
+          description: INVALID_REQUEST
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: INVALID_REQUEST
+        "403":
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: FORBIDDEN
+        "404":
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: NOT_FOUND
+        "409":
+          description: INVALID_STATE, DEPOSIT_REQUIRED, TOO_EARLY, IDEMPOTENCY_CONFLICT
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: INVALID_STATE
+        "422":
+          description: CHECKLIST_INCOMPLETE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: CHECKLIST_INCOMPLETE
+  /bookings/{code}/return:
+    post:
+      operationId: returnGear
+      summary: "Mencatat alat kembali hari ini dan menghitung denda terlambat."
+      description: "Peran yang boleh: petugas, pemilik."
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^L-[0-9]{4}$"
+          example: L-0398
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: "Kunci sama dan isi sama mengembalikan jawaban yang sama."
+          schema:
+            type: string
+            maxLength: 200
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Empty"
+            example: {}
+      responses:
+        "200":
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+              example:
+                code: L-0398
+                renter: Dimas Prayogo
+                from: "2026-12-22"
+                to: "2026-12-24"
+                nights: 2
+                units: [T4-2, SB-1, SM-1]
+                goods: RETURNED
+                deposit: HELD
+                rent: 190000
+                deposit_amount: 300000
+                returned_on: "2026-12-25"
+                late_days: 1
+                late_fee: 95000
+                damage_fee: 0
+                refund: null
+                outstanding: 0
+        "400":
+          description: INVALID_REQUEST
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: INVALID_REQUEST
+        "403":
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: FORBIDDEN
+        "404":
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: NOT_FOUND
+        "409":
+          description: INVALID_STATE, IDEMPOTENCY_CONFLICT
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: INVALID_STATE
+  /bookings/{code}/settlement:
+    post:
+      operationId: settleDeposit
+      summary: "Memotong denda dan kerusakan, lalu mencairkan sisa jaminan."
+      description: "Peran yang boleh: petugas, pemilik."
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^L-[0-9]{4}$"
+          example: L-0398
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: "Kunci sama dan isi sama mengembalikan jawaban yang sama."
+          schema:
+            type: string
+            maxLength: 200
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Settlement"
+            example:
+              damage_fee: 50000
+      responses:
+        "200":
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+              example:
+                code: L-0398
+                renter: Dimas Prayogo
+                from: "2026-12-22"
+                to: "2026-12-24"
+                nights: 2
+                units: [T4-2, SB-1, SM-1]
+                goods: RETURNED
+                deposit: SETTLED
+                rent: 190000
+                deposit_amount: 300000
+                returned_on: "2026-12-25"
+                late_days: 1
+                late_fee: 95000
+                damage_fee: 50000
+                refund: 155000
+                outstanding: 0
+        "400":
+          description: INVALID_REQUEST
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: INVALID_REQUEST
+        "403":
+          description: FORBIDDEN, OWNER_APPROVAL_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: FORBIDDEN
+        "404":
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: NOT_FOUND
+        "409":
+          description: INVALID_STATE, IDEMPOTENCY_CONFLICT
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: INVALID_STATE
+        "422":
+          description: INVALID_AMOUNT
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: INVALID_AMOUNT
+components:
+  securitySchemes:
+    session:
+      type: http
+      scheme: bearer
+      description: "Peran dibaca dari sesi di server, tidak pernah dari klien."
+  schemas:
+    Booking:
+      type: object
+      additionalProperties: false
+      required: [code, renter, from, to, nights, units, goods, deposit, rent, deposit_amount, returned_on, late_days, late_fee, damage_fee, refund, outstanding]
+      properties:
+        code:
+          type: string
+        renter:
+          type: string
+          maxLength: 80
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        nights:
+          type: integer
+          minimum: 1
+          maximum: 14
+        units:
+          type: array
+          items:
+            type: string
+            enum: [T4-1, T4-2, T4-3, T2-1, T2-2, CR-1, CR-2, CR-3, SB-1, SB-2, SB-3, SB-4, SM-1, SM-2, LK-1, LK-2]
+        goods:
+          type: string
+          enum: [BOOKED, OUT, RETURNED]
+        deposit:
+          type: string
+          enum: [NONE, HELD, SETTLED]
+        rent:
+          type: integer
+          minimum: 0
+          maximum: 100000000
+        deposit_amount:
+          type: integer
+          minimum: 0
+          maximum: 100000000
+        returned_on:
+          type: string
+          format: date
+          nullable: true
+        late_days:
+          type: integer
+          minimum: 0
+        late_fee:
+          type: integer
+          minimum: 0
+          maximum: 100000000
+        damage_fee:
+          type: integer
+          minimum: 0
+          maximum: 100000000
+        refund:
+          type: integer
+          minimum: 0
+          maximum: 100000000
+          nullable: true
+        outstanding:
+          type: integer
+          minimum: 0
+          maximum: 100000000
+    BookingInput:
+      type: object
+      additionalProperties: false
+      required: [renter, from, to, items]
+      properties:
+        renter:
+          type: string
+          minLength: 1
+          maxLength: 80
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        items:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            required: [gear, qty]
+            properties:
+              gear:
+                type: string
+                enum: [T4, T2, CR, SB, SM, LK]
+              qty:
+                type: integer
+                minimum: 1
+    BookingList:
+      type: object
+      additionalProperties: false
+      required: [today, bookings]
+      properties:
+        today:
+          type: string
+          format: date
+        bookings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Booking"
+    Availability:
+      type: object
+      additionalProperties: false
+      required: [from, to, gear]
+      properties:
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        gear:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [gear, rate, available]
+            properties:
+              gear:
+                type: string
+                enum: [T4, T2, CR, SB, SM, LK]
+              rate:
+                type: integer
+                minimum: 0
+                maximum: 100000000
+              available:
+                type: integer
+                minimum: 0
+    Payment:
+      type: object
+      additionalProperties: false
+      required: [method, received]
+      properties:
+        method:
+          type: string
+          enum: [CASH]
+        received:
+          type: integer
+          minimum: 0
+          maximum: 100000000
+    Handover:
+      type: object
+      additionalProperties: false
+      required: [units]
+      properties:
+        units:
+          type: array
+          items:
+            type: string
+            enum: [T4-1, T4-2, T4-3, T2-1, T2-2, CR-1, CR-2, CR-3, SB-1, SB-2, SB-3, SB-4, SM-1, SM-2, LK-1, LK-2]
+    Empty:
+      type: object
+      additionalProperties: false
+    Settlement:
+      type: object
+      additionalProperties: false
+      required: [damage_fee]
+      properties:
+        damage_fee:
+          type: integer
+          minimum: 0
+          maximum: 10000000
+    Error:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code:
+          type: string
+          enum: [INVALID_REQUEST, FORBIDDEN, OWNER_APPROVAL_REQUIRED, NOT_FOUND, UNIT_UNAVAILABLE, IDEMPOTENCY_CONFLICT, INVALID_STATE, DEPOSIT_REQUIRED, TOO_EARLY, INVALID_DATES, INVALID_AMOUNT, CHECKLIST_INCOMPLETE]
+        short:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [gear, requested, available]
+            properties:
+              gear:
+                type: string
+                enum: [T4, T2, CR, SB, SM, LK]
+              requested:
+                type: integer
+              available:
+                type: integer
+        due:
+          type: integer
+          minimum: 0
+          maximum: 100000000
+        limit:
+          type: integer
+          minimum: 0
+          maximum: 100000000

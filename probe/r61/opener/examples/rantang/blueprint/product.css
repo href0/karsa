@@ -1,0 +1,21 @@
+/* Look of Rantang. Colors and sizes come from spec/tokens.json. */
+.rt { width: 390px; min-height: 700px; padding: 36px 20px 24px; display: flex; flex-direction: column; gap: 18px; font: 450 16px/1.4 system-ui, sans-serif; text-align: left; color: var(--text-default); background: var(--surface-page); }
+.rt.k-cell { width: auto; min-height: 0; padding: 0; display: block; }
+.rt :is(h1, p, ul) { margin: 0; padding: 0; }
+.rt h1 { font-size: 30px; line-height: 1.15; letter-spacing: -.6px; font-weight: 700; margin: 2px 0 8px; }
+.rt :is(small, header p) { color: var(--text-muted); font-size: 15px; }
+.meals { display: grid; gap: 10px; }
+.meal { font: inherit; color: inherit; text-align: left; width: 100%; min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px var(--space-row); border: 0; border-radius: var(--radius-control); background: var(--surface-sunken); cursor: pointer; }
+.meal b { display: block; font-weight: 650; font-size: 17px; }
+.meal em { font-style: normal; font-weight: 650; color: var(--action-primary); }
+.meal.on { background: var(--choice-bg); box-shadow: inset 0 0 0 2px var(--action-primary); }
+.meal.on small { color: var(--text-default); }
+.meal:disabled { cursor: default; }
+.rt footer { margin-top: auto; }
+.go { font: inherit; font-weight: 650; width: 100%; min-height: 52px; border: 0; border-radius: var(--radius-control); background: var(--action-primary); color: var(--action-on); cursor: pointer; }
+.go:disabled { background: var(--surface-sunken); color: var(--text-muted); cursor: default; }
+.no { padding: 14px var(--space-row); border-radius: var(--radius-control); background: var(--status-refused-bg); color: var(--status-refused-fg); }
+.no b { font-weight: 650; }
+.rt .sum { list-style: none; display: flex; gap: 10px; } .sum li { flex: 1; padding: 12px var(--space-row); border-radius: var(--radius-control); background: var(--surface-sunken); } .sum b { display: block; font-size: 26px; line-height: 1.2; }
+.rt table { border-collapse: collapse; width: 100%; } .rt :is(th, td) { text-align: left; font-weight: 450; padding: 11px 0; border-top: 1px solid var(--surface-sunken); } .rt th { font-weight: 650; }
+.rt :focus-visible, .rt .is-focus { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
