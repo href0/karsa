@@ -85,7 +85,7 @@ async function run(project, size, label) {
 
   const find = async (words) => { if (slim) { if (!doc.body.classList.contains("tree")) await press("#tbtn"); await slide(); at("contents: opening moves to the search field", "#find"); } await type("#find", words); };
   await find("SCR-01");
-  if (slim) { fits("contents", "#tree"); $("#cv").focus(); await step(); ok(!doc.body.classList.contains("tree"), "contents: moving on closes the panel"); await slide(); await press("#tbtn"); await slide(); await key("Escape"); await slide(); at("contents: Escape returns to its button", "#tbtn"); await find("SCR-01"); }
+  if (slim) { fits("contents", "#tree"); $("#cv").focus(); await step(); ok(!doc.body.classList.contains("tree"), "contents: moving on closes the panel"); await slide(); await press("#tbtn"); await slide(); await key("Escape"); ok($("#find").value === "" && on() === $("#find"), "contents: the first Escape clears the search"); await key("Escape"); await slide(); at("contents: Escape returns to its button", "#tbtn"); await find("SCR-01"); }
   $("#find").focus(); await key("Enter"); await wait(300);
   at("search: Enter opens the first result and stays on the canvas", slim ? "#cv" : "#find"); ok(/SCR-01/.test($("#insp").textContent), "search: the inspector shows the screen");
   $("#cv").focus(); await key("Enter"); const first = said(); ok(/^CMP-\d+ .*, 1 (dari|of) \d+$/.test(first), "canvas: Enter selects the first component", first);

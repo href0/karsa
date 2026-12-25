@@ -126,9 +126,10 @@ const Studio = (() => {
   }
   let backTo = "";
   function pop(d) { backTo = spot(document.activeElement); d.showModal(); d.append(voice); }
+  /* The browser returns focus to the element that had it. If the panel was drawn again meanwhile, that element is gone. */
   function bindDialog(d, closed) {
     d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
-    d.addEventListener("close", () => { document.body.append(voice); closed?.(); if (backTo && (document.activeElement || document.body) === document.body) document.querySelector(backTo)?.focus({ preventScroll: true }); });
+    d.addEventListener("close", () => { document.body.append(voice); closed?.(); const a = document.activeElement; if (backTo && (!a || a === document.body || d.contains(a))) document.querySelector(backTo)?.focus({ preventScroll: true }); });
   }
   const MARK = '<svg class="mk" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 5h18v18H5Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.500 2.500h5v5h-5Zm18 0h5v5h-5Zm-18 18h5v5h-5Zm18 0h5v5h-5Z" fill="currentColor"/><path d="M11 9.500v9M17.500 9.500 11.500 14l6 4.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const shell = () => `<header id="bar">
@@ -771,7 +772,7 @@ const Studio = (() => {
     const D = X.prototype.devices, all = devs(), tabs = document.querySelector(".k-tabs"), box = $("play"), w = box.clientWidth, h = box.clientHeight, on = P.dev, set = {};
     const [a, b] = all, mixed = all.length === 2 && D[a].phone && !D[b].phone, thin = w < (mixed ? 1000 : 760), W = (d) => D[d].width, Hh = (d) => D[d].height;
     if (thin) {
-      const H = h - 156, r = Math.min(1, (w - 44) / W(on), H / Hh(on)), c = Math.max(0.6, Math.min(1, (w - 24) / W(on)));
+      const H = h - 156, r = Math.min(1, (w - 44) / W(on), H / Hh(on)), c = Math.max(0.8, Math.min(1, (w - 24) / W(on))); // smaller than this, its controls are hard to hit
       set[on] = D[on].phone ? [(w - W(on) * r) / 2, 24, Math.max(r, 0.72)] : [12, 20, c];
       if (D[on].phone && r < 0.72) set[on][0] = (w - W(on) * 0.72) / 2;
     } else if (mixed) {
