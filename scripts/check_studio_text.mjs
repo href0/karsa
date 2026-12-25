@@ -23,9 +23,9 @@ const markdown = (file, text) => {
     return /^\s*\|/.test(l) ? l.replace(/\s\|(?=\s|$)/g, (bar, pos) => (l.slice(0, pos).trim() ? ` ${mark(at)}${bar}` : bar)) : `${l} ${mark(at)}`;
   }).join("\n");
 };
-/* Contract: every text and every name, apart from the words that OpenAPI itself defines */
+/* Contract: every text and every name, apart from the words that OpenAPI itself defines and the name that ties a parameter to its address */
 const OWN = /^(openapi|info|title|version|paths|get|put|post|patch|delete|components|schemas|responses|parameters|requestBody|content|examples?|value|summary|description|operationId|schema|\$ref|in|name|required|type|properties|application\/json|servers|url|security|tags|items|enum|format)$/;
-const contract = (v, path = "openapi.yaml") => (typeof v === "string" ? (/\$ref$|\.(openapi|in|type|format)$/.test(path) ? v : `${v} ${mark(path)}`) : Array.isArray(v) ? v.map((x, i) => contract(x, `${path}[${i}]`)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [OWN.test(k) || !/^openapi\.yaml\.(paths|components\.examples)/.test(path) ? k : `${k} ${mark(`${path}, name ${k}`)}`, contract(x, `${path}.${k}`)])) : v);
+const contract = (v, path = "openapi.yaml") => (typeof v === "string" ? (/\$ref$|\.(openapi|in|type|format)$|\.parameters\[\d+\]\.name$/.test(path) ? v : `${v} ${mark(path)}`) : Array.isArray(v) ? v.map((x, i) => contract(x, `${path}[${i}]`)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [OWN.test(k) || !/^openapi\.yaml\.(paths|components\.examples)/.test(path) ? k : `${k} ${mark(`${path}, name ${k}`)}`, contract(x, `${path}.${k}`)])) : v);
 
 try {
   cpSync(join(ROOT, "templates/blueprint"), join(dir, "blueprint"), { recursive: true });

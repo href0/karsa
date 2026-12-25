@@ -177,6 +177,7 @@ const tests = {
     for (const f of spec) for (const code of get(ROOT, `templates/${f}`).match(/^```[\s\S]*?^```|`[^`\n]+`/gm) || []) assert.doesNotMatch(code, prompt, `templates/${f} has a prompt in code, which check cannot see`);
     for (const f of spec) for (const [tag] of get(ROOT, `templates/${f}`).matchAll(prompt)) assert.doesNotMatch(tag, /^<(a|abbr|b|br|code|dd|del|details|div|dl|dt|em|hr|i|img|ins|kbd|li|mark|ol|p|pre|q|s|samp|small|span|strong|sub|summary|sup|table|td|th|tr|u|ul|var)>$/i, `templates/${f} has a prompt that is also an HTML tag`);
     for (const f of spec) put(root, `spec/${f}`, get(root, `spec/${f}`).replace(prompt, "a real answer"));
+    put(root, "AGENTS.md", "# Ours\n");
     assert.match(cli("check", root).out, /Starter prompts: in order/);
     put(root, "spec/DOMAIN.md", `${get(root, "spec/DOMAIN.md")}\n<code>BOOKED</code>, \`/orders/<name>\` and \`\`a \` <role>\`\`\n\n\`\`\`text\n/orders/<name>\n\`\`\`\n\n~~~\n<role>\n~~~\n`);
     assert.match(cli("check", root).out, /Starter prompts: in order/);
@@ -243,11 +244,12 @@ const tests = {
     let r = cli("check", root); assert.equal(r.code, 3, r.all); assert.match(r.out, /not run, install the packages first/);
     symlinkSync(join(ROOT, "tools/contract/node_modules"), pack);
     r = cli("check", root); assert.equal(r.code, 3, r.all); assert.match(r.out, /Links between IDs: not filled in yet[^]*still a starter prompt[^]*API contract: in order/);
-    put(root, "spec/TRACEABILITY.md", "# Traceability\n\n| Requirement | Business rule | Screen | Operation | Test |\n|---|---|---|---|---|\n| REQ-01 | BR-01 | SCR-01 | getHealth | TC-01, TC-02 |\n");
+    put(root, "spec/TRACEABILITY.md", "# Traceability\n\n| Requirement | Business rule | Screen | Operation | Test |\n|---|---|---|---|---|\n| REQ-01 | BR-01 | SCR-01 | listItems, takeItem | TC-01, TC-02 |\n");
     assert.match(cli("check", root).out, /data\.js is out of date/);
     assert.equal(spawnSync(process.execPath, [`${HOME}/studio/build.mjs`, "."], { cwd: root }).status, 0);
     r = cli("check", root); assert.equal(r.code, 3, "prompts are left"); assert.match(r.out, /spec\/PRD\.md has \d+ left, the first is <Product> in line 1\n/); assert.doesNotMatch(r.out, /TRACEABILITY\.md has/);
     for (const f of readdirSync(join(root, "spec")).filter((f) => /\.(md|yaml)$/.test(f))) put(root, `spec/${f}`, get(root, `spec/${f}`).replace(/<[^<>\n]+>/g, "a real answer<br>"));
+    assert.match(cli("check", root).out, /AGENTS\.md has 1 left, the first is <What this project is/); put(root, "AGENTS.md", "# Ours\n");
     assert.equal(spawnSync(process.execPath, [`${HOME}/studio/build.mjs`, "."], { cwd: root }).status, 0);
     const before = snapshot(root); r = cli("check", root); assert.equal(r.code, 0, r.all); assert.deepEqual(snapshot(root), before, "check wrote something");
     put(root, `${HOME}/studio/spec.js`, "broken"); rmSync(join(root, `.claude/skills/${TOOL.prefix}-oracle/SKILL.md`));
@@ -259,11 +261,12 @@ const tests = {
     const root = ready(), handoff = "spec/HANDOFF.md", cases = JSON.parse(get(root, "spec/contract-cases.json")), own = (...args) => { const r = spawnSync(process.execPath, [`${HOME}/cli/main.mjs`, ...args], { cwd: root, encoding: "utf8" }); return { code: r.status, out: r.stdout, err: r.stderr }; };
     symlinkSync(join(ROOT, "tools/contract/node_modules"), join(root, HOME, "tools/contract/node_modules"));
     assert.match(cli("check", root).out, /Handoff: not filled in yet/);
-    put(root, "spec/TRACEABILITY.md", "# Traceability\n\n| Requirement | Business rule | Screen | Operation | Test |\n|---|---|---|---|---|\n| REQ-01 | BR-01 | SCR-01 | getHealth | TC-01, TC-02 |\n");
+    put(root, "spec/TRACEABILITY.md", "# Traceability\n\n| Requirement | Business rule | Screen | Operation | Test |\n|---|---|---|---|---|\n| REQ-01 | BR-01 | SCR-01 | listItems, takeItem | TC-01, TC-02 |\n");
     for (const f of readdirSync(join(root, "spec")).filter((f) => /\.(md|yaml)$/.test(f))) put(root, `spec/${f}`, get(root, `spec/${f}`).replace(/<[^<>\n]+>/g, "a real answer<br>"));
+    put(root, "AGENTS.md", "# Ours\n");
     const build = () => assert.equal(spawnSync(process.execPath, [`${HOME}/studio/build.mjs`, "."], { cwd: root }).status, 0), good = get(root, handoff);
     const says = (code, ...lines) => { build(); const r = cli("check", root); assert.equal(r.code, code, r.all); for (const line of lines) assert.ok(r.out.includes(line), `${line}\n${r.out}`); return r.out; };
-    assert.doesNotMatch(says(0, "Fixtures: 1 entry named for the contract check\n", "Handoff: in order\n  work packages: Frontend, Backend, QA\n", "Not run or not looked at:\n  - the canvas in a browser"), /not compared|provider-cases|journeys/);
+    assert.doesNotMatch(says(0, "Fixtures: 1 entry named for the contract check\n  not compared: /start/people, /start/items/1\n", "Handoff: in order\n  work packages: Frontend, Backend, QA\n", "Not run or not looked at:\n  - the canvas in a browser"), /provider-cases|journeys/);
 
     // The copy inside the project checks the same and cannot write.
     assert.deepEqual([own("check", ".").code, own("check", ".").out], [0, cli("check", root).out]);
@@ -280,12 +283,13 @@ const tests = {
     put(root, handoff, good.replace(/^(- Next action:).*$/m, "$1\n  - build the first screen").replace(/^- Checks:.*$/m, "- **Checks:** `npm test`").replace(/\n## Lanes[^]*?(?=\n## Waiting)/, "").replace(/\n## Integration[^]*$/, "\n")); says(0, "no work packages");
     put(root, handoff, good);
 
-    const record = { status: "ok" }, valid = (...at) => put(root, "spec/contract-cases.json", JSON.stringify({ ...cases, valid: at.map((a) => ({ name: a, schema: "Health", file: "fixtures.json", at: a })) }));
+    const record = { code: "TAKEN" }, valid = (...at) => put(root, "spec/contract-cases.json", JSON.stringify({ ...cases, valid: at.map((a) => ({ name: a, schema: "Error", file: "fixtures.json", at: a })) }));
     put(root, "spec/fixtures.json", JSON.stringify({ people: ["Ana"], states: { up: record, "a/b": record } }));
     valid(); says(3, "Fixtures: open points\n  - nothing compares spec/fixtures.json");
+    put(root, "spec/provider-cases.json", '{"seeds": {"a": {"$from": "fixtures.json#/states"}}}'); assert.doesNotMatch(says(0, "Fixtures: spec/provider-cases.json compares what the mock answers from them\n", "provider.mjs spec --url"), /not compared/); rmSync(join(root, "spec/provider-cases.json"));
     valid("/states/up"); says(0, "Fixtures: 1 entry named for the contract check\n  not compared: /people, /states/a~1b\n");
     valid("/states/up", "/states/a~1b"); put(root, "spec/provider-cases.json", "{}"); put(root, "spec/journeys.json", "{}"); says(0, "not compared: /people\n", "provider.mjs spec --url", "journey.mjs spec");
-    put(root, "spec/fixtures.json", JSON.stringify({ states: { up: { state: "ok" }, "a/b": record } })); says(3, "API contract: open points", "/states/up: fails /status required");
+    put(root, "spec/fixtures.json", JSON.stringify({ states: { up: { state: "ok" }, "a/b": record } })); says(3, "API contract: open points", "/states/up: fails /code required");
     put(root, "spec/fixtures.json", "{"); const broken = cli("check", root); assert.equal(broken.code, 3, broken.all); assert.match(broken.out, /spec\/fixtures\.json is not valid JSON/);
   },
 

@@ -1,3 +1,9 @@
 {
-  "start": {"status": "ok"}
+  "start": {
+    "people": {"ana": "member", "ben": "member"},
+    "items": [
+      {"id": "I-1", "name": "Ladder", "taken_by": null},
+      {"id": "I-2", "name": "Drill", "taken_by": null}
+    ]
+  }
 }

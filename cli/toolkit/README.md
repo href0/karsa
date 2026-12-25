@@ -29,7 +29,9 @@ One feature needs about a quarter of the text in this folder. Read [the review r
 | 7. Tests and links | [testing](../../skills/karsa-testing/SKILL.md) | `TESTS.md`, `TRACEABILITY.md` |
 | 8. Work packages | [planning](../../skills/karsa-planning/SKILL.md), [handoff](../../skills/karsa-handoff/SKILL.md) | `HANDOFF.md` |
 
-After each step run `node studio/build.mjs .`, then `node cli/main.mjs check .`. The open prompts of that step are gone, and after step 8 the check ends with code 0.
+After each step run `node studio/build.mjs .`, then `node cli/main.mjs check .`. The open prompts of that step are gone, except for an operation or a test that a later step names, such as `<TC>`. After step 8 the check ends with code 0.
+
+Without a browser, the look, the layout, keyboard focus and the scenarios stay unproven. The build only shows that every board can be drawn. Write “never seen in a browser” behind “Not checked” in `HANDOFF.md`, so that somebody looks before others build on it.
 
 Delete what does not apply, by [the list of what can be left out](../../templates/README.md#what-can-be-left-out). Open a guide in `docs/` only when a skill sends you there for something that you are doing. Before changing a rule, list what it touches and keep its ID.
 

@@ -1,7 +1,10 @@
 /* Look of the product. Colors and sizes come from tokens.json: action.primary becomes --action-primary. */
 .product { font: 500 16px/1.45 system-ui, sans-serif; color: var(--text-default); background: var(--surface-page); }
 .product h1 { font-size: 26px; line-height: 1.2; margin: 0 0 8px; }
+.product h2 { font-size: 18px; margin: 0 0 8px; }
+.product section { margin: 0 0 24px; }
 .product p { margin: 0 0 20px; color: var(--text-muted); }
+.product .refused { padding: 12px var(--space-control); border-radius: var(--radius-control); background: var(--status-refused-bg); color: var(--status-refused-fg); }
 .screen { width: 390px; min-height: 700px; padding: 32px 20px; }
 .button { font: inherit; font-weight: 600; min-height: 44px; padding: 0 var(--space-control); border: 0; border-radius: var(--radius-control); background: var(--action-primary); color: var(--action-on); cursor: pointer; }
 .button:disabled { background: var(--surface-sunken); color: var(--text-muted); cursor: default; }

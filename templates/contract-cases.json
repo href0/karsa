@@ -1,12 +1,13 @@
 {
   "valid": [
-    {"name": "Healthy service", "schema": "Health", "file": "fixtures.json", "at": "/start"}
+    {"name": "Free item", "schema": "Item", "file": "fixtures.json", "at": "/start/items/0"},
+    {"name": "Taken item", "schema": "Item", "value": {"id": "I-1", "name": "Ladder", "taken_by": "ana"}}
   ],
   "invalid": [
-    {"name": "Unknown status", "schema": "Health", "error": "/status enum", "value": {"status": "fine"}},
-    {"name": "Missing status", "schema": "Health", "error": "/status required", "value": {}}
+    {"name": "Unknown code", "schema": "Error", "error": "/code enum", "value": {"code": "OTHER"}},
+    {"name": "Missing person", "schema": "Item", "error": "/taken_by required", "value": {"id": "I-1", "name": "Ladder"}}
   ],
   "breaking": [
-    {"name": "Status is no longer guaranteed", "rule": "required", "set": {"/components/schemas/Health/required": null}}
+    {"name": "The person is no longer guaranteed", "rule": "required", "set": {"/components/schemas/Item/required": ["id", "name"]}}
   ]
 }

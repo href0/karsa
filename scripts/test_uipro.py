@@ -46,7 +46,10 @@ class UpstreamTests(unittest.TestCase):
         with patch.object(u, "latest", return_value=self.lock):
             self.invoke("check")
         with patch.object(u, "latest", return_value=("999.0.0", "new")):
-            with self.assertRaisesRegex(ValueError, "stale"):
+            with self.assertRaisesRegex(ValueError, "uipro.py sync"):
+                self.invoke("check")
+        with patch.object(u, "latest", return_value=self.lock), patch.object(u, "installed", return_value=None):
+            with self.assertRaisesRegex(ValueError, "Missing.*uipro.py install"):
                 self.invoke("check")
         with patch.object(u, "latest", side_effect=OSError("offline")) as lookup:
             self.invoke("install")

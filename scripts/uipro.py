@@ -148,7 +148,8 @@ def main():
         print("Shared skill matches the selected release.")
         return
     if action == "check":
-        raise ValueError("Missing or stale. Run python3 scripts/uipro.py sync")
+        raise ValueError("Missing. Run python3 scripts/uipro.py install" if current is None else
+                         "Not the newest release. Go on with it, or upgrade with python3 scripts/uipro.py sync")
     with tempfile.TemporaryDirectory(dir=ROOT, prefix=".uipro-stage-") as tmp:
         work = Path(tmp)
         skill = stage(work, expected)
