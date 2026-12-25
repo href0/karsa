@@ -11,14 +11,14 @@ Read the brief, named revision, approved requirements, unresolved choices and [r
 
 ## Procedure
 
-1. Identify one actor, decision and cost of a mistake. Separate observed evidence, user statements and assumptions. Never invent interviews, usage metrics or owner approval.
-2. If the problem or actor is unclear, follow [discovery](../karsa-discovery/SKILL.md). If scope is already agreed, go directly to [product](../karsa-product/SKILL.md). Use both only if the request covers both stages and the scope decision is available.
-3. For one consequential uncertainty, compare the current behavior and a concrete alternative using the same scenario. Explain who benefits and who bears failure costs. Ask only for a missing choice that changes the outcome. Preserve the current baseline until the owner decides.
-4. Trace one success, denial and recovery to stable IDs. Check that no downstream behavior relies on an unapproved branch. Stop before design, implementation or contract edits.
+1. Identify one actor, decision and cost of a mistake. Separate observed evidence, user statements and assumptions. Carry forward explicit non-goals and open decisions with their owners. Never invent interviews, usage metrics or owner approval.
+2. If the actor, problem or scope is unclear, follow [discovery](../karsa-discovery/SKILL.md). If scope is already agreed, go directly to [product](../karsa-product/SKILL.md). Use both only if the request covers both stages and the scope decision is available.
+3. Only when an unresolved choice materially affects the outcome, compare the current behavior and a concrete alternative using the same scenario. Explain who benefits and who bears failure costs. Ask only for a missing choice that changes the outcome. Preserve the current baseline until the owner decides.
+4. For agreed requirements, trace one success, denial and recovery to stable IDs. During discovery, use a concrete scenario without inventing approved IDs or policy. Check that no downstream behavior relies on an unapproved branch. Stop before design, implementation or contract edits.
 
 ## Deliverables
 
-Update the target PRD.md and, for agreed requirements, TRACEABILITY.md through the project's source of truth. For review-only requests return proposed changes inline. Report affected IDs, decision owner, known gaps, checks and next action.
+Use the selected procedure’s deliverables. Record the scope and exclusions in PRD.md. For agreed requirements, maintain TRACEABILITY.md through the project’s source of truth. For review-only requests return proposed changes inline. Hand off the evidence, affected IDs if any, unresolved choices and owners, known gaps, checks and next action.
 
 ## Completion check
 
