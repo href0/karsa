@@ -10,7 +10,7 @@ The adapter selects the core skill from the distribution and normalizes its head
 
 ## Raka POS assets
 
-- Lucide 0.468.0 icon subset, ISC. Lucide Contributors 2022, portions Cole Bemis 2013-2022 as part of Feather (MIT). [Notice](examples/raka-pos/studio/icons-license.txt). The Feather MIT text is in the [Lereng notice](examples/lereng/studio/icons-license.txt)
+- Lucide 0.468.0 icon subset, ISC. Lucide Contributors 2022, portions Cole Bemis 2013-2022 as part of Feather (MIT). [Notice](examples/raka-pos/studio/icons-license.txt), with the Feather MIT text added
 - Plus Jakarta Sans 2.071, SIL OFL 1.1. Copyright 2020 The Plus Jakarta Sans Project Authors. [License](examples/raka-pos/studio/font-license.txt). The [example gallery](examples/index.html) loads the same file
 
 ## Lereng assets
