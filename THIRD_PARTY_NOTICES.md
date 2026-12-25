@@ -20,4 +20,4 @@ The adapter selects the core skill from the distribution and normalizes its head
 - Barlow Semi Condensed 1.408, SIL OFL 1.1. Copyright 2017 The Barlow Project Authors. [License](examples/lereng/studio/fonts/barlow-semi-condensed-license.txt)
 - Geist 1.800, SIL OFL 1.1. Copyright 2024 The Geist Project Authors. [License](examples/lereng/studio/fonts/geist-license.txt)
 
-These notices cover their respective works. The owner has not selected a license for Karsa's original work. Track [issue #22](https://github.com/href0/karsa/issues/22) for that decision.
+These notices cover their respective works. Karsa's original work is under the [MIT license](LICENSE), and `templates/` is under [MIT-0](templates/LICENSE). Neither replaces the terms above.

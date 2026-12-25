@@ -39,7 +39,8 @@ Karsa remains the working name. Branding exploration is paused and does not bloc
 ## Licensing inventory · #22 · 2026-12-25
 
 - **Done** — The [inventory](LICENSING.md) covers bundled fonts, icons and notices, all checked at their sources.
-- **Next** — The owner chooses the project license. The open gaps are listed in the inventory.
+- **Decision** — The owner chose MIT, with MIT-0 for templates. See ADR-006.
+- **Next** — Work through the open gaps listed in the inventory.
 
 ## Planning checkpoint · 2026-12-25
 
@@ -48,7 +49,7 @@ Karsa remains the working name. Branding exploration is paused and does not bloc
 - **Next candidate** — [#2 · component inventory](https://github.com/href0/karsa/issues/2). At planning time no implementation PR was open. Check the issue, comments and PRs again before starting. If superseded, use [#1](https://github.com/href0/karsa/issues/1) and [the plan](PLAN.md).
 - **First action** — Compare [Raka design](../examples/raka-pos/DESIGN.md) against the [studio](../examples/raka-pos/studio/index.html). Record observed states and keyboard behavior in a reusable matrix. Keep fixes separate.
 - **Decisions** — English repository guidance, Indonesian POS copy, separate shipment and payment status, offline studio and isolated HTTP mock. Raka is the full reference. Booking and expenses are interaction studies.
-- **Open decisions** — License selection requires the owner. Agent support and compatibility policy need evidence. The optional adapter must preserve offline use.
+- **Open decisions** — Agent support and compatibility policy need evidence. The optional adapter must preserve offline use.
 
 ## Shared agent setup · partial progress on [#19](https://github.com/href0/karsa/issues/19)
 

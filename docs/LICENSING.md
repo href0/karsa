@@ -2,7 +2,18 @@
 
 Checked on 25 December 2026 at revision 409d4b2 for [issue #22](https://github.com/href0/karsa/issues/22). This page records facts and open questions. It is not legal advice. The notices themselves are listed in [third-party notices](../THIRD_PARTY_NOTICES.md).
 
-**The owner has not chosen a license for Karsa's own work.** Until that choice is recorded in the [decision log](DECISIONS.md), nothing in this repository states one.
+## Project license
+
+The owner chose the license on 25 December 2026. The decision is recorded in ADR-006 of the [decision log](DECISIONS.md).
+
+| Material | License | What a user does |
+|---|---|---|
+| Karsa's own files, including skills, rules, scripts, examples and docs | [MIT](../LICENSE) | Keep the copyright and license notice with copies or substantial portions |
+| Everything in `templates/` | [MIT-0](../templates/LICENSE) | Nothing. No notice is needed |
+| Specifications, designs and code that users produce with the skills | Not covered by Karsa's license | Nothing, unless a substantial part of Karsa's MIT files is copied into them |
+| Third-party files listed below | Their own licenses | See [what a redistributor must keep](#what-a-redistributor-must-keep) |
+
+Neither license mentions names or marks. See [names that belong to others](#names-that-belong-to-others).
 
 ## Redistributed files
 
@@ -51,19 +62,20 @@ Everything else was written for this repository by the owner or by coding agents
 - **Fonts.** Ship the copyright line, the license notice and the OFL text with each font. Fonts stay under the OFL and may not be sold by themselves. Pages, screenshots and other works made with them are not covered by the OFL. See the [OFL FAQ](https://openfontlicense.org/ofl-faq/), questions 1.3, 1.13 and 1.20.
 - **Icons.** Ship the ISC notice, and the MIT notice for icons that come from Feather.
 - **UI UX Pro Max.** Ship the MIT notice with copies or substantial portions.
-- **Any project license** covers Karsa's own files only. It does not replace the terms above.
+- **Karsa.** Ship the [MIT notice](../LICENSE) with copies or substantial portions. Files from `templates/` need none.
 
 ## Packaging check
 
-`git archive` of this branch was compared with the table above. There is no published package yet, so repeat this when the CLI in [#18](https://github.com/href0/karsa/issues/18) defines one.
+`git archive` was compared with the table above. There is no published package yet, so repeat this when the CLI in [#18](https://github.com/href0/karsa/issues/18) defines one.
 
-| Copied unit | Third-party notices present |
+| Copied unit | Notices present |
 |---|---|
-| Whole repository | Yes |
+| Whole repository | Yes, with `LICENSE` and `templates/LICENSE` |
 | `examples/` | Yes, for its fonts and icons |
 | `examples/lereng/studio/` | Yes |
 | `examples/raka-pos/studio/` | Yes, except the Feather MIT text in gap 1 |
-| `templates/`, `skills/`, `rules/` | Contain no third-party files |
+| `templates/` | Contains no third-party files. Its MIT-0 text is inside the folder |
+| `skills/`, `rules/`, `scripts/` or an example on its own | No Karsa license inside. Copy the root `LICENSE` too |
 | `examples/index.html` with only `font.woff2` | No. Copy `font-license.txt` too |
 
 ## Gaps and open questions
@@ -84,20 +96,3 @@ No Dota artwork, audio, icon or font file was found in the repository. The names
 - Brand exploration states that no affiliation with Valve is intended. The README carries no such statement.
 - **Open.** The owner keeps the lore as a core concept. Before a public release, decide with qualified advice how hero names may appear in skill names, product naming and promotion.
 - UI UX Pro Max, Figma, Storybook, Codex and Claude Code are named to describe sources, references or supported tools. The name Karsa itself has had no trademark search, as [brand exploration](BRANDING.md) records.
-
-## Decision for the owner
-
-Two answers are needed. Which license covers Karsa's own work, and what applies to files that users copy out of `templates/` or produce with the skills.
-
-| Option | For people who use Karsa | For files they copy from templates |
-|---|---|---|
-| MIT | Use, change and sell. Keep the copyright and license notice | The notice travels with substantial copies |
-| Apache-2.0 | As MIT, with an explicit patent grant. State changes and keep NOTICE content | The same duties travel with copies |
-| MIT, with MIT-0 for `templates/` | As MIT | No notice needed |
-| MPL-2.0 | Changed Karsa files stay open when distributed. Other files may use other terms | Copied template files stay under MPL |
-| AGPL-3.0 | Distributed or hosted derivatives must share source under the same license | Copies may bring the same duty into a user's project |
-| No license | GitHub users can view and fork. No general permission to use or change | The README invites copying, but no permission is stated |
-
-The third-party files keep their own licenses under every option. Sources: [choosealicense.com](https://choosealicense.com/licenses/), its page on [no license](https://choosealicense.com/no-permission/) and the OSI text of [MIT-0](https://opensource.org/license/mit-0).
-
-After the choice, add the license file, record the decision in the [log](DECISIONS.md), state the coverage of templates and output in the README, and update the contribution terms.

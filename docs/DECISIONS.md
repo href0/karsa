@@ -12,7 +12,9 @@ Support Codex and Claude Code through the existing shared skills directory. Stag
 
 ## ADR-006 · Attribution and licensing
 
-Keep the upstream MIT notice and asset-specific licenses distinct. The project owner still decides the license for original Karsa work under [issue #22](https://github.com/href0/karsa/issues/22).
+Keep the upstream MIT notice and asset-specific licenses distinct. Third-party files keep their own terms.
+
+On 25 December 2026 the owner chose the [MIT license](../LICENSE) for Karsa's original work and [MIT-0](../templates/LICENSE) for `templates/`, under [issue #22](https://github.com/href0/karsa/issues/22). Templates are made to be copied into other projects, so they carry no notice duty. Apache-2.0, MPL-2.0, AGPL-3.0, MIT for everything and no license were considered. See the [coverage table](LICENSING.md).
 
 ## ADR-007 · Lereng is the target reference
 
