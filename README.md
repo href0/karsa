@@ -27,7 +27,7 @@ UI UX Pro Max is distributed under the [MIT license](licenses/ui-ux-pro-max-MIT.
 
 ## Codex and Claude Code
 
-Both tools use the same [skills](skills/README.md), [review rules](rules/README.md) and [instructions](AGENTS.md) through repository symlinks. Start in a Git checkout with symlink support. See [setup, verification and usage](docs/AGENT_SETUP.md).
+Both tools use the same [skills](skills/README.md), [review rules](rules/README.md) and [instructions](AGENTS.md) through repository symlinks. Start in a Git checkout with symlink support. See [setup and verification](docs/AGENT_SETUP.md) for this repository and [agent support](docs/AGENT_SUPPORT.md) for your own project, with what was tested in which version.
 
 ### Set up design recommendations
 

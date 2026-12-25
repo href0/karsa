@@ -17,6 +17,10 @@ Use the Karsa repository root, [upstream policy](../../docs/UPSTREAM.md), the cu
 4. For recommendations run `python3 -B skills/ui-ux-pro-max/scripts/search.py "product audience task constraints" --design-system -p "Project"` with a sanitized, descriptive query. Apply the [review procedure](../../docs/DESIGN_INTELLIGENCE.md). Never silently replace an accepted design.
 5. Report version, verification time in UTC, query, relevant recommendations, decisions and any limitation. A fresh session may be needed to register a newly installed native skill. The search script works directly after install.
 
+## Deliverables
+
+The generated reference in `skills/ui-ux-pro-max/` and, after a sync, the two pin files in `tools/uipro/`. Record the version, the query and the decisions it changed in DESIGN.md of the target project. For a read-only review report them inline.
+
 ## Completion check
 
 Both agent paths resolve to the same generated skill. Report either a verified npm release, an explicitly pinned run with unknown freshness, or a blocker. Keep attribution and the upstream license with any redistributed substantial portion.
