@@ -66,7 +66,7 @@ Neither side can go first without care, because each old side stops at something
 
 1. **Service with 0.2.0.** It migrates its data. Old web pages keep working, because they have no button to close a report.
 2. **Web with 0.2.0**, for everybody at once.
-3. **Before the first report is closed**, pages that were open have to be loaded again. Otherwise a tenant with an old page loses the whole list until then. The product has no way to force this. It is an open point, not solved here.
+3. **Before the first report is closed**, pages that were open have to be loaded again. Otherwise a tenant with an old page loses the whole list until then. The product has no way to force this, and its service has no way to hold the closing of a report back until then. A real product needs one. It is an open point, not solved here.
 
 ## Migration and rollback
 

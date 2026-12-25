@@ -111,10 +111,10 @@ Merging both lanes is not enough. For a while old and new programs run side by s
 
 | Command | Says | If it lists something |
 |---|---|---|
-| `compare old.yaml new.yaml` | What stops a client that is still old on the new server | The server must not produce it until every client is new. A page that is open in a browser stays old until it is loaded again |
+| `compare old.yaml new.yaml` | What stops a client that is still old on the new server | Until every client is new, the server must not return a new value, must keep a removed field or operation, and must still accept an old request. A page that is open in a browser stays old until it is loaded again |
 | `compare new.yaml old.yaml` | What stops a new client on a server that is still old. It also ends with a version that went back, which is expected here | The server goes first |
 
-If both list something, the server goes first and keeps the new value back until the clients have followed. Write down as well how stored records get back to the old version, and from which moment something is lost on that way. [Kos Beres](https://github.com/href0/karsa/tree/main/examples/kos-beres/changes/2-close-without-repair) is a worked example.
+If both list something, the server goes first in a form that serves old and new clients. It returns the new value, drops what was removed and refuses old requests only after the clients have followed, so it needs a switch or a second release for that. Write down as well how stored records get back to the old version, and from which moment something is lost on that way. [Kos Beres](https://github.com/href0/karsa/tree/main/examples/kos-beres/changes/2-close-without-repair) is a worked example.
 
 ## Limits
 
