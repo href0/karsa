@@ -14,7 +14,7 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 
 - **Done** — [`cli/`](../cli/main.mjs) sets up a project from a checkout, updates it and checks it. See [the usage page](CLI.md) and ADR-013 in the [decision log](DECISIONS.md). `python3 scripts/check.py` runs its tests.
 - **Still open** — macOS and Windows are untested. Publication, a global install and hero personas are separate work.
-- **Next** — #19 can build on the skill files that both agents already find in a new project.
+- **Next** — See agent support below.
 
 ## Specialist evaluation v3 · 2026-12-25
 
@@ -71,9 +71,12 @@ Karsa remains the working name. Branding exploration is paused and does not bloc
 - **Decisions** — English repository guidance, Indonesian POS copy, separate shipment and payment status, offline studio and isolated HTTP mock. Raka is the full reference. Booking and expenses are interaction studies.
 - **Open decisions** — Agent support and compatibility policy need evidence. The optional adapter must preserve offline use.
 
-## Shared agent setup · partial progress on [#19](https://github.com/href0/karsa/issues/19)
+## Agent support · #19 · 2026-12-25
 
-Project-local links expose the same skills and rules in both CLIs. See [agent setup](AGENT_SETUP.md) for checks. This targeted change leaves #2 as the next general roadmap candidate. Distribution via the future CLI and a full discovery-to-handoff exercise remain open.
+- **Done** — [Agent support](AGENT_SUPPORT.md) covers finding, calling and removing the skills in Claude Code and Codex, a way without discovery, and a table of what was tested. `scripts/check_skills.py` compares the files that skills declare with the starter pack. See ADR-014 in the [decision log](DECISIONS.md).
+- **Evidence** — Installed clients ran without a sign-in against a scripted model. Two hosted Claude Code sessions took a new project from discovery to handoff.
+- **Still open** — Codex with a real model, a signed-in installed Claude Code, macOS and Windows.
+- **Next** — Two rough edges of the starter files: the trace check during discovery, and a handoff lane for work that waits for its owner.
 
 ## Design source checkpoint
 

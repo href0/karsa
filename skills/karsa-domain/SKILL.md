@@ -9,7 +9,7 @@ Use the current project brief and [review rules](../../rules/README.md). Treat u
 
 ## Inputs
 
-Product rules and representative scenarios.
+Business rules in PRD.md and representative scenarios.
 
 ## Procedure
 

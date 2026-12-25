@@ -15,7 +15,7 @@ Work from top to bottom. Each fact has one home. Other files refer to its ID.
 | Outcome and scope | [PRD.md](PRD.md) | [karsa-discovery](../skills/karsa-discovery/SKILL.md) | product |
 | Requirements, business rules, open decisions, omitted sections | [PRD.md](PRD.md) | [karsa-product](../skills/karsa-product/SKILL.md) | domain, testing |
 | Role matrix, entities, ERD, data dictionary, lifecycles, calendar | [DOMAIN.md](DOMAIN.md) | [karsa-domain](../skills/karsa-domain/SKILL.md) | architecture, contract, prototype |
-| Error mapping | [DOMAIN.md](DOMAIN.md) | [karsa-domain](../skills/karsa-domain/SKILL.md) | contract, mock, design |
+| Error mapping | [DOMAIN.md](DOMAIN.md) | [karsa-domain](../skills/karsa-domain/SKILL.md) | contract, mock, design-system |
 | Non-functional requirements, paths, transaction boundaries, server-owned invariants | [ARCHITECTURE.md](ARCHITECTURE.md) | [karsa-architecture](../skills/karsa-architecture/SKILL.md) | contract, planning, testing |
 | Critical path trace, production controls and mock behavior, ADR | [ARCHITECTURE.md](ARCHITECTURE.md) | [karsa-architecture](../skills/karsa-architecture/SKILL.md) | mock, planning, testing |
 | Interface specification, components of a new interface | [DESIGN.md](DESIGN.md) | [karsa-design-system](../skills/karsa-design-system/SKILL.md) | showcase, prototype |
@@ -23,9 +23,14 @@ Work from top to bottom. Each fact has one home. Other files refer to its ID.
 | Component inventory and state matrix | [COMPONENTS.md](COMPONENTS.md) | [karsa-design-system](../skills/karsa-design-system/SKILL.md) | showcase, prototype |
 | Operations, schemas, examples | [openapi.yaml](openapi.yaml) | [karsa-contract](../skills/karsa-contract/SKILL.md) | mock, planning, testing |
 | Data that must match or be refused | [contract-cases.json](contract-cases.json), explained in [the contract rules](../docs/CONTRACTS.md) | [karsa-contract](../skills/karsa-contract/SKILL.md) | mock, testing |
+| Accepted contract to compare a new version with | openapi.accepted.yaml, a copy that is made when a version is accepted | [karsa-contract](../skills/karsa-contract/SKILL.md) | audit |
+| Local mock and its synthetic records | mock.py and fixtures.json, without a starter | [karsa-mock](../skills/karsa-mock/SKILL.md) | prototype, testing |
 | Drawn components, screens and prototype | [blueprint/views.js](blueprint/views.js) | [karsa-showcase](../skills/karsa-showcase/SKILL.md) and [karsa-prototype](../skills/karsa-prototype/SKILL.md) | testing, planning |
+| Component gallery of a project without the studio | showcase.html, without a starter | [karsa-showcase](../skills/karsa-showcase/SKILL.md) | prototype |
+| Prototype of a project without the studio | prototype.html, without a starter | [karsa-prototype](../skills/karsa-prototype/SKILL.md) | testing, planning |
 | Acceptance tests | [TESTS.md](TESTS.md) | [karsa-testing](../skills/karsa-testing/SKILL.md) | planning, audit |
-| The same tests over HTTP for the mock and every service | provider-cases.json without a starter, explained in [provider tests](../docs/PROVIDER_TESTS.md) | [karsa-testing](../skills/karsa-testing/SKILL.md) | mock, audit |
+| The same tests over HTTP for the mock and every service | provider-cases.json, without a starter, explained in [provider tests](../docs/PROVIDER_TESTS.md) | [karsa-testing](../skills/karsa-testing/SKILL.md) | mock, audit |
+| Findings of a review | REVIEW.md, without a starter | [karsa-audit](../skills/karsa-audit/SKILL.md) | whoever made the change |
 | Trace table, the only home of links between IDs | [TRACEABILITY.md](TRACEABILITY.md), explained in [the trace rules](../docs/TRACEABILITY.md) | Started by [karsa-product](../skills/karsa-product/SKILL.md). Each later skill fills its column | audit |
 | Work lanes and next action | [HANDOFF.md](HANDOFF.md) | [karsa-planning](../skills/karsa-planning/SKILL.md) and [karsa-handoff](../skills/karsa-handoff/SKILL.md) | whoever resumes |
 

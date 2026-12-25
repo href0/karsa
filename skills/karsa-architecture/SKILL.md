@@ -9,7 +9,7 @@ Use the current project brief and [review rules](../../rules/README.md). Treat u
 
 ## Inputs
 
-PRD, domain transitions, operational constraints.
+PRD.md, the lifecycles in DOMAIN.md and operational constraints.
 
 ## Procedure
 

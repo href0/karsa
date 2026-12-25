@@ -9,7 +9,7 @@ Use the current project brief and [review rules](../../rules/README.md). Treat u
 
 ## Inputs
 
-OpenAPI, synthetic fixtures and transition table.
+openapi.yaml, synthetic fixtures and the lifecycles in DOMAIN.md.
 
 ## Procedure
 

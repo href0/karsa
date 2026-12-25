@@ -9,7 +9,7 @@ Use the current project brief and [review rules](../../rules/README.md). Treat u
 
 ## Inputs
 
-Requirements, contract examples and mock reset procedure.
+Requirements in PRD.md, examples in openapi.yaml and contract-cases.json, and the reset procedure of the mock.
 
 ## Procedure
 

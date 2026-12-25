@@ -88,6 +88,22 @@ Links between IDs appeared in several files, and a deleted test or a renamed ope
 
 **Reconsider** when a release is decided, or when projects ask to choose their own folder names.
 
+## ADR-014 · Real clients against a scripted model, real sessions reported apart
+
+[#19](https://github.com/href0/karsa/issues/19) asks for a compatibility table with tested and untested cases. The owner chose cloud runs only, and no client there is signed in.
+
+| Choice | Reason | Alternative left out |
+|---|---|---|
+| `scripts/try_agents.mjs` runs the installed clients with a local server in place of the model | Finding, loading, reading, writing and removing are decided by the client, not by the model. The request shows exactly what a model would receive. No account, no cost, and a new version is checked in seconds | Reading only the client's own list of skills, which does not show what the model gets |
+| Two hosted sessions with a real model are reported in a table of their own | A scripted answer proves nothing about following a skill, and one run proves little | One table with a single "works" column |
+| The script is not part of `scripts/check.py` | A contributor may have neither client, and a client update must not break an unrelated change | A required check that skips silently |
+| The declared files of each skill are part of `scripts/check.py` | The first run found six files that a skill promised and the starter pack did not know | A review by hand |
+| Removal is a short script in the documentation that moves files and deletes none. `scripts/test_removal.mjs` runs it exactly as written | A first version deleted `karsa` and `karsa-*`. That also took a project's own `karsa-rooms` skill, and a whole Karsa checkout when run one folder too high. After a move, a mistake can be undone | Deleting by name. A `remove` command, which could compare each file with the manifest and work on Windows. It is the better home once the CLI is worked on again |
+
+**What it changed.** Codex shows its model only the names of skills since version 0.176.0. "Oracle" and "Invoker" do not say what they do, so the documentation asks people to call a skill by name, and a new project's `AGENTS.md` says what the two are for. The CLI could write a setting for Codex into the project. That needs a trusted folder and changes how all skills of the project appear, so it is left to the project.
+
+**Reconsider** when a client can be tested signed in, or when a third client is to be supported.
+
 ## ADR-015 · A filter on the canvas gives the view back and names what is missing
 
 [#27](https://github.com/href0/karsa/issues/27) asks to filter by ID, restore the prior view and explain missing links, with the same relationships as the trace output. This completes the canvas of [ADR-011](#adr-011--one-shared-studio-copied-whole-and-filled-from-specification-files).
