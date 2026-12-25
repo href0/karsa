@@ -1,0 +1,56 @@
+# The checks that also run by hand, see CONTRIBUTING.md. It reads the repository and nothing else: no secrets, no publishing.
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repository:
+    name: Repository, Node ${{ matrix.node }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20.20.2, 22.24.0]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: npm ci --prefix tools/contract --ignore-scripts
+      - run: npm ci --prefix tools/typescript --ignore-scripts
+      - run: python3 --version && python3 scripts/check.py
+
+  browser:
+    name: Browser, ${{ matrix.page }}, ${{ matrix.theme }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { page: studio_regression.html, theme: light }
+          - { page: studio_regression.html, theme: dark }
+          - { page: gallery_regression.html, theme: light } # switches to dark by itself
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.24.0
+          package-manager-cache: false
+      - run: node scripts/browser_check.mjs google-chrome ${{ matrix.page }} ${{ matrix.theme }}

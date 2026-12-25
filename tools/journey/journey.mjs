@@ -53,7 +53,7 @@ async function readJourneys(dir) {
 }
 
 /** Start a server on a free port, or take one that runs. Both have to offer the reset, because each journey needs its own seed. */
-async function open(dir, name, { url, start }, tryReset, stops) {
+async function open(dir, name, { url, start }, tryReset, stops, again = 3) {
   if (url) { await tryReset(url); return { url, started: false, ended: () => undefined }; }
   const port = await new Promise((done, no) => { const s = createServer(); s.once("error", no); s.listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => done(port)); }); });
   if (stops.over) throw new Error("The run is over");
@@ -69,6 +69,8 @@ async function open(dir, name, { url, start }, tryReset, stops) {
   for (;;) {
     let trouble;
     try { await tryReset(base); } catch (e) { trouble = e; }
+    // Another program can take the free port before the server does.
+    if (over && again && /EADDRINUSE|address already in use/i.test(said)) return open(dir, name, { start }, tryReset, stops, again - 1);
     if (over) throw new Error(`${name} did not start, ${why()}`);
     if (!trouble) return { url: base, started: true, ended: () => over && `${name} stopped during the run, ${why()}` };
     if (!/^No answer/.test(trouble.message) || Date.now() > last) throw new Error(`${name} did not start, ${trouble.message}${said ? `\n${said.trim()}` : ""}`);

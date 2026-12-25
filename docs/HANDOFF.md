@@ -7,6 +7,12 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 - **Decision** — The remaining work proves Karsa on a new project. The examples are frozen, and so are the typed client, the provider tests and the journeys. See [the focus until 1.0](PLAN.md#focus-until-10).
 - **Next** — The cold trial for [#16](https://github.com/href0/karsa/issues/16), then #16 itself. #15 and #17 follow on the same trial project. Sections below record finished work. Where their status differs from GitHub, GitHub counts.
 
+## Automatic checks · #21 · 2026-12-25
+
+- **Done** — [A workflow](../.github/workflows/check.yml) runs `scripts/check.py` and both regression pages on pull requests. See [what runs where](../CONTRIBUTING.md). An update of an older project was [rehearsed](CLI.md#update).
+- **Still open** — Chrome is not pinned. A failed check does not block a merge until the owner requires it in the repository settings.
+- **Next** — #23 can repeat the rehearsal with the release candidate.
+
 ## Shared studio · #27, #25 · 2026-12-25
 
 - **Done** — [`studio/`](../studio/README.md) shows any project's specification, screens, contract, tests and work packages on one canvas. Lereng runs on it. [Rantang](../examples/rantang/README.md) is a second project in another domain, and [Raka](../examples/raka-pos/README.md) has a page from its specification. Opening an ID leaves only what depends on it lit. Closing the filter restores the earlier view. A board lists missing links with their reason. See ADR-011 and ADR-015 in the [decision log](DECISIONS.md).
