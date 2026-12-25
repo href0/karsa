@@ -99,11 +99,22 @@ Base64 inside JSON works with every tool, but it is a third larger and has to fi
 ## Accept a version
 
 1. Edit `openapi.yaml` and raise its version. Update the fixtures, mock, tests and trace table in the same change.
-2. Run `compare` with the accepted file and put the list of breaking changes in the pull request.
+2. Run `compare` with the accepted file and put the list of breaking changes in the pull request. Run [`impact`](TRACEABILITY.md#what-the-impact-report-shows) for each operation in it, because a new value of a field reaches every screen that reads it.
 3. Agree on it with whoever builds the client and the server.
 4. Copy `openapi.yaml` over `openapi.accepted.yaml` and run the check again. A changed accepted file in a diff means a new baseline, so review it as a decision.
 
 While both files differ, the lower version stays the baseline and the higher one is a proposal.
+
+## Deliver a breaking version
+
+Merging both lanes is not enough. For a while old and new programs run side by side, and [the typed client](CLIENT.md) refuses a whole answer for one value that it does not know. One record with a new state can then hide a whole list. Compare in both directions before you choose the order.
+
+| Command | Says | If it lists something |
+|---|---|---|
+| `compare old.yaml new.yaml` | What stops a client that is still old on the new server | Until every client is new, the server must not return a new value, must keep a removed field or operation, and must still accept an old request. A page that is open in a browser stays old until it is loaded again |
+| `compare new.yaml old.yaml` | What stops a new client on a server that is still old. It also ends with a version that went back, which is expected here | The server goes first |
+
+If both list something, the server goes first in a form that serves old and new clients. It returns the new value, drops what was removed and refuses old requests only after the clients have followed, so it needs a switch or a second release for that. Write down as well how stored records get back to the old version, and from which moment something is lost on that way. [Kos Beres](https://github.com/href0/karsa/tree/main/examples/kos-beres/changes/2-close-without-repair) is a worked example.
 
 ## Limits
 

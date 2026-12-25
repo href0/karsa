@@ -5,6 +5,7 @@ import { PEOPLE, ROLES } from "./people.js";
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const rp = (n) => "Rp" + String(n).replace(/\B(?=(\d{3})+$)/g, ".");
 const size = (s) => [...s.trim()].length; // karakter, bukan unit UTF-16, sama dengan server
+const refused = (r) => r.work === "ASSIGNED" && r.approval === "REJECTED"; // hanya di sini laporan boleh ditutup, BR-10
 const allowed = (r) => ["NOT_REQUIRED", "APPROVED"].includes(r.approval);
 
 /* DESIGN.md, Status per peran. "!" berarti giliran orang itu. */
@@ -18,6 +19,7 @@ const STATUS = {
 };
 export function status(r, role) {
   if (r.work === "CONFIRMED") return ["Beres", "done"];
+  if (r.work === "DECLINED") return ["Tidak diperbaiki", "closed"];
   const words = STATUS[r.work === "ASSIGNED" ? (allowed(r) ? "READY" : r.approval) : r.work][role] || "–";
   return words[0] === "!" ? [words.slice(1), "turn"] : [words, "wait"];
 }
@@ -57,7 +59,7 @@ const row = (name, value) => (value === null ? "" : `<dt>${name}</dt><dd>${esc(v
 
 const uuid = () => crypto.randomUUID();
 const blank = () => ({ key: uuid(), description: "", photo: null, photoBad: "" });
-const inputs = (r) => ({ technician_id: r?.technician_id || "", estimate: r?.estimate == null ? "" : String(r.estimate), reason: "", note: "", asking: false });
+const inputs = (r) => ({ technician_id: r?.technician_id || "", estimate: r?.estimate == null ? "" : String(r.estimate), reason: "", note: "", why: "", asking: false });
 
 /**
  * show(html, focus) menggambar layar. main({ text, off }) memperbarui tombol utama selagi orang mengetik, tanpa menggambar ulang isiannya.
@@ -80,6 +82,7 @@ export function createApp({ show, main, say = (_) => {}, remember = (_) => {}, s
     if (p.view === "new") return { text: p.busy ? "Memproses" : p.msg === "CREATE_LOST" ? "Kirim lagi" : "Kirim laporan", act: "create", off: !p.form.photo, busy: p.busy };
     const { record: r, busy, fresh, doubt } = p.rec.state, b = (act, text, off = false) => ({ act, text: busy ? "Memproses" : text, off, busy: !!busy });
     if (!r || !fresh) return b("refresh", doubt ? "Cek laporan" : "Muat ulang");
+    if (role() === "manager" && refused(r) && p.form.asking) return b("decline", "Tutup laporan");
     if (role() === "manager" && ["REPORTED", "ASSIGNED"].includes(r.work)) return b("assign", Number(p.form.estimate) > r.approval_limit ? "Simpan dan minta persetujuan" : "Simpan pilihan", !p.form.technician_id || !p.form.estimate.trim());
     if (role() === "owner" && r.approval === "PENDING") return p.form.asking ? b("reject", "Tolak biaya") : b("approve", `Setujui ${rp(r.estimate)}`);
     if (role() === "technician" && r.work === "IN_PROGRESS") return b("finish", "Tandai selesai");
@@ -112,7 +115,7 @@ export function createApp({ show, main, say = (_) => {}, remember = (_) => {}, s
       const { record: r, busy, fresh, doubt } = p.rec.state, go = mainButton(p), title = { tenant: "Laporanmu", manager: "Pilih teknisi", owner: "Putuskan biaya", technician: "Kerjakan" }[role()];
       const told = p.msg ? message(WORDS[p.msg]) : "", second = (text, act) => button({ text, act, off: !!busy }, "second");
       if (!r) return `${head(title, "")}${told || note("Memuat laporan")}${p.msg ? foot(button(go)) : ""}`;
-      const facts = `<div class="shot">${image(seen(r.id), "Foto kerusakan") || `<span class="muted">${p.noPhoto ? "Foto belum bisa dimuat" : "Memuat foto"}</span>`}</div><dl>${row("Kerusakan", r.description)}${row("Kamar", `${r.room}, ${r.house_name}`)}${row("Pelapor", r.reporter_name)}${row("Teknisi", r.technician_name)}${role() === "tenant" || r.estimate === null ? "" : row("Perkiraan", rp(r.estimate))}${row("Hasil", r.finish_note)}${row("Belum beres", r.reopen_note)}</dl>`;
+      const facts = `<div class="shot">${image(seen(r.id), "Foto kerusakan") || `<span class="muted">${p.noPhoto ? "Foto belum bisa dimuat" : "Memuat foto"}</span>`}</div><dl>${row("Kerusakan", r.description)}${row("Kamar", `${r.room}, ${r.house_name}`)}${row("Pelapor", r.reporter_name)}${row("Teknisi", r.technician_name)}${role() === "tenant" || r.estimate === null ? "" : row("Perkiraan", rp(r.estimate))}${row("Hasil", r.finish_note)}${row("Belum beres", r.reopen_note)}${row("Alasan ditutup", r.decline_reason)}</dl>`;
       const top = `${head(title, tag(status(r, role())))}${told}${!fresh && !doubt && !["LOAD", "OLD"].includes(p.msg) && !busy ? message(WORDS.OLD) : ""}`;
       // Selama laporan terbaru belum terbaca, isian tetap terlihat tetapi tombolnya hanya memuat ulang.
       return top + BODY[role()](p, r, facts, go, second);
@@ -121,11 +124,12 @@ export function createApp({ show, main, say = (_) => {}, remember = (_) => {}, s
 
   const BODY = {
     manager(p, r, facts, go, second) {
-      const refused = r.reject_reason ? message(["Pemilik menolak biayanya", r.reject_reason, true]).replace(' data-focus="msg"', "") : "";
-      if (!["REPORTED", "ASSIGNED"].includes(r.work)) return `${facts}${note("Pekerjaan sudah dimulai, jadi pilihan tidak bisa diganti.")}${go ? foot(button(go)) : ""}`;
+      const told = r.reject_reason ? message(["Pemilik menolak biayanya", r.reject_reason, true]).replace(' data-focus="msg"', "") : "";
+      if (!["REPORTED", "ASSIGNED"].includes(r.work)) return `${facts}${note(r.work === "DECLINED" ? "Laporan ini ditutup tanpa perbaikan." : "Pekerjaan sudah dimulai, jadi pilihan tidak bisa diganti.")}${go ? foot(button(go)) : ""}`;
+      if (refused(r) && p.form.asking) return `${told}${facts}${field("Kenapa tidak diperbaiki?", "why", p.form.why, p.bad)}${note("Penghuni membaca alasan ini. Laporan yang ditutup tidak bisa dibuka lagi.")}${foot(button(go), second("Batal", "cancel"))}`;
       const choice = (t) => { const on = p.form.technician_id === t.id; return `<button type="button" class="pick" data-act="tech:${esc(t.id)}" aria-pressed="${on}"><span>${esc(t.name)}</span>${on ? "<span>Dipilih</span>" : ""}</button>`; };
       const crew = p.techs ? `<div class="stack" role="group" aria-label="Teknisi">${p.techs.map(choice).join("")}</div>` : p.noTechs ? `<div class="stack">${note("Daftar teknisi belum bisa dimuat.")}${second("Muat daftar teknisi", "techs")}</div>` : note("Memuat daftar teknisi");
-      return `${refused}${facts}${crew}${field("Perkiraan biaya", "estimate", p.form.estimate, p.bad, true)}${note(`Di atas ${rp(r.approval_limit)} pemilik harus setuju dulu.`)}${foot(button(go))}`;
+      return `${told}${facts}${crew}${field("Perkiraan biaya", "estimate", p.form.estimate, p.bad, true)}${note(`Di atas ${rp(r.approval_limit)} pemilik harus setuju dulu.`)}${foot(button(go), refused(r) ? second("Tutup tanpa perbaikan", "ask") : "")}`;
     },
     owner(p, r, facts, go, second) {
       if (r.approval !== "PENDING") return `${facts}${note(r.approval === "APPROVED" ? "Kamu sudah menyetujui biaya ini." : r.approval === "REJECTED" ? `Kamu menolak: ${esc(r.reject_reason)}` : "Tidak ada biaya yang perlu kamu putuskan.")}${go ? foot(button(go)) : ""}`;
@@ -133,10 +137,10 @@ export function createApp({ show, main, say = (_) => {}, remember = (_) => {}, s
     },
     technician(p, r, facts, go) {
       if (r.work === "IN_PROGRESS") return `${facts}${field("Apa yang kamu kerjakan?", "note", p.form.note, p.bad)}${foot(button(go))}`;
-      return `${facts}${foot(go ? button(go) : "", r.work !== "ASSIGNED" ? note("Penghuni yang memastikan hasilnya.") : allowed(r) ? "" : note("Belum bisa dimulai sebelum pemilik kos setuju."))}`;
+      return `${facts}${foot(go ? button(go) : "", r.work !== "ASSIGNED" ? note(r.work === "DECLINED" ? "Laporan ini ditutup tanpa perbaikan." : "Penghuni yang memastikan hasilnya.") : allowed(r) ? "" : note("Belum bisa dimulai sebelum pemilik kos setuju."))}`;
     },
     tenant(p, r, facts, go, second) {
-      if (r.work !== "DONE") return `${facts}${note(r.work === "CONFIRMED" ? "Laporan ini sudah selesai." : "Kamu akan diminta mengecek setelah teknisi selesai.")}${go ? foot(button(go)) : ""}`;
+      if (r.work !== "DONE") return `${facts}${note(r.work === "CONFIRMED" ? "Laporan ini sudah selesai." : r.work === "DECLINED" ? "Pengelola menutup laporan ini tanpa perbaikan. Kalau masih perlu, buat laporan baru." : "Kamu akan diminta mengecek setelah teknisi selesai.")}${go ? foot(button(go)) : ""}`;
       return p.form.asking ? `${facts}${field("Apa yang masih rusak?", "note", p.form.note, p.bad)}${foot(button(go), second("Batal", "cancel"))}` : `${facts}${foot(button(go), second("Belum beres", "ask"))}`;
     },
   };
@@ -244,6 +248,7 @@ export function createApp({ show, main, say = (_) => {}, remember = (_) => {}, s
     },
     approve: () => command("approve", api.decideCost, (r) => r.approval === "PENDING", { decision: "APPROVE", reason: null }),
     reject: () => words(page.form.reason, "Tulis alasannya supaya pengelola tahu", (reason) => command("reject", api.decideCost, (r) => r.approval === "PENDING", { decision: "REJECT", reason })),
+    decline: () => words(page.form.why, "Tulis alasannya supaya penghuni tahu", (reason) => command("decline", api.declineRepair, refused, { reason })),
     start: () => command("start", api.startRepair, (r) => r.work === "ASSIGNED" && allowed(r), {}),
     finish: () => words(page.form.note, "Tulis apa yang sudah dikerjakan", (text) => command("finish", api.finishRepair, (r) => r.work === "IN_PROGRESS", { note: text })),
     fixed: () => command("fixed", api.confirmRepair, (r) => r.work === "DONE", { result: "FIXED", note: null }),

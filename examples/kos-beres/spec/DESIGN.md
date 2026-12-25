@@ -21,10 +21,10 @@ Hijau kebiruan untuk satu tindakan utama di setiap layar. Kuning hanya untuk "gi
 |---|---|---|---|---|---|---|
 | SCR-01 · Laporkan kerusakan | Penghuni | Tulis keterangan, pilih foto, kirim | CMP-01, CMP-02, CMP-03, CMP-07 | Kosong, terisi, memproses, isian salah, tanpa jawaban | createReport | Isian dan foto tetap ada. Kirim lagi memakai kunci yang sama |
 | SCR-02 · Daftar laporan | Penghuni, Pengelola, Pemilik, Teknisi | Buka satu laporan, penghuni juga bisa melapor | CMP-01, CMP-04, CMP-05, CMP-07 | Kosong, berisi, gagal dimuat | listReports | Muat ulang |
-| SCR-03 · Pilih teknisi | Pengelola | Pilih teknisi, isi perkiraan, simpan | CMP-01, CMP-02, CMP-05, CMP-06, CMP-07 | Belum dipilih, menunggu pemilik, ditolak pemilik, baru berubah, terkunci setelah dimulai | getReport, getReportPhoto, listTechnicians, assignTechnician | Pilihan tetap ada. Muat laporan terbaru lalu simpan lagi |
+| SCR-03 · Pilih teknisi | Pengelola | Pilih teknisi, isi perkiraan, simpan. Setelah biaya ditolak juga: tutup tanpa perbaikan dengan alasan | CMP-01, CMP-02, CMP-05, CMP-06, CMP-07 | Belum dipilih, menunggu pemilik, ditolak pemilik, menutup, baru berubah, terkunci setelah dimulai, ditutup | getReport, getReportPhoto, listTechnicians, assignTechnician, declineRepair | Pilihan tetap ada. Muat laporan terbaru lalu simpan lagi |
 | SCR-04 · Putuskan biaya | Pemilik | Setujui, atau tolak dengan alasan | CMP-01, CMP-02, CMP-05, CMP-07 | Menunggu keputusan, menolak, baru berubah, sudah diputuskan | getReport, getReportPhoto, decideCost | Tampilkan perkiraan baru sebelum bisa memutuskan lagi |
 | SCR-05 · Kerjakan | Teknisi | Mulai, lalu selesai dengan catatan | CMP-01, CMP-02, CMP-05, CMP-07 | Menunggu pemilik, siap, dikerjakan, dikembalikan, selesai | getReport, getReportPhoto, startRepair, finishRepair | Baca laporan dulu. Catatan tetap ada |
-| SCR-06 · Pastikan hasilnya | Penghuni | Sudah beres, atau belum beres dengan catatan | CMP-01, CMP-02, CMP-05, CMP-07 | Menunggu, perlu dicek, belum beres, beres | getReport, getReportPhoto, confirmRepair | Baca laporan dulu. Catatan tetap ada |
+| SCR-06 · Pastikan hasilnya | Penghuni | Sudah beres, atau belum beres dengan catatan | CMP-01, CMP-02, CMP-05, CMP-07 | Menunggu, perlu dicek, belum beres, beres, tidak diperbaiki dengan alasan | getReport, getReportPhoto, confirmRepair | Baca laporan dulu. Catatan tetap ada |
 
 ## Status per peran
 
@@ -39,16 +39,17 @@ Kata yang dilihat orang untuk setiap gabungan status. Tebal berarti giliran oran
 | IN_PROGRESS | Sedang dikerjakan | Sedang dikerjakan | Sedang dikerjakan | **Selesaikan** |
 | DONE | **Cek hasilnya** | Menunggu penghuni | Menunggu penghuni | Menunggu penghuni |
 | CONFIRMED | Beres | Beres | Beres | Beres |
+| DECLINED | Tidak diperbaiki | Tidak diperbaiki | Tidak diperbaiki | Tidak diperbaiki |
 
 ## Components
 
 | ID | Component | Family | Variants | Sizes | States | Rule of use |
 |---|---|---|---|---|---|---|
 | CMP-01 | Tombol | Tindakan | Utama, Kedua | – | Normal, Fokus, Nonaktif, Memproses | Satu Utama per layar. Nama tombol menyebut hasilnya. Saat memproses tidak bisa ditekan lagi |
-| CMP-02 | Isian | Isian | Teks, Rupiah | – | Kosong, Terisi, Fokus, Salah, Nonaktif | Label selalu terlihat. Kesalahan ditulis di bawah isian dan isinya tidak dihapus. Batas dari BR-01, BR-06 dan BR-07 |
+| CMP-02 | Isian | Isian | Teks, Rupiah | – | Kosong, Terisi, Fokus, Salah, Nonaktif | Label selalu terlihat. Kesalahan ditulis di bawah isian dan isinya tidak dihapus. Batas dari BR-01, BR-06, BR-07 dan BR-10 |
 | CMP-03 | Pemilih foto | Isian | – | – | Kosong, Terpilih, Fokus, Terlalu besar | Menerima satu foto, BR-01. Foto dari HP dikecilkan sebelum dikirim |
-| CMP-04 | Kartu laporan | Laporan | – | – | Giliranmu, Menunggu, Beres, Fokus | Foto kecil, keterangan, kamar dan rumah kos, status. Seluruh kartu membuka laporan. Biaya tidak ditulis untuk penghuni, OQ-06 |
-| CMP-05 | Label status | Laporan | – | – | Giliranmu, Menunggu, Beres | Kata dari tabel Status per peran. Tidak bisa ditekan |
+| CMP-04 | Kartu laporan | Laporan | – | – | Giliranmu, Menunggu, Beres, Ditutup, Fokus | Foto kecil, keterangan, kamar dan rumah kos, status. Seluruh kartu membuka laporan. Biaya tidak ditulis untuk penghuni, OQ-06 |
+| CMP-05 | Label status | Laporan | – | – | Giliranmu, Menunggu, Beres, Ditutup | Kata dari tabel Status per peran. Tidak bisa ditekan |
 | CMP-06 | Pilihan teknisi | Isian | – | – | Normal, Dipilih, Fokus, Nonaktif | Satu pilihan. Tanda dan kata, bukan hanya warna, BR-03 |
 | CMP-07 | Pesan | Pesan | – | – | Ditolak, Baru berubah, Tanpa jawaban, Daftar kosong | Menyebut apa yang terjadi, apa yang masih tersimpan, dan langkah berikutnya. BR-04, BR-09 |
 

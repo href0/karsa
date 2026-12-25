@@ -59,8 +59,16 @@ Reported by the three lanes. All could work without asking, by assuming.
 | Which records the joint scenario starts from, and the first new ID | Both servers agreed only because backend had read the mock | "Starts from" under Integration |
 | The package told frontend to decide from the state alone whether a command may be repeated. That is wrong for a command that keeps the state | Frontend and QA each added the version | Nothing yet. It concerns [the typed client](../../CLIENT.md) |
 
+## A breaking change
+
+Asked by [#15](https://github.com/href0/karsa/issues/15). One rule of the project was changed from the request to the review, in one session. [The impact report](../../../examples/kos-beres/changes/2-close-without-repair/README.md) holds payloads, migration, rollback and what each check noticed.
+
+- The contract check found the change and asked for a new version. The trace check and the canvas named what was not linked or drawn yet.
+- The rules said nothing about the order of delivery. One report in the new state hid the whole list from a page that was still old. [The contract rules](../../CONTRACTS.md#deliver-a-breaking-version) now cover it.
+- `impact` led nowhere from an open decision, and it missed screens that only read the changed field. The first is fixed, the second is explained in [the trace rules](../../TRACEABILITY.md#limits).
+
 ## Open
 
-- The changed starter files have not been used by a fresh agent. #15 and #17 are the next occasion.
+- The changed starter files have not been used by a fresh agent. #17 and a second trial are the next occasion.
 - Canvas, prototype and web were never seen in a browser. No Codex, no person, no macOS or Windows.
 - Ten decisions of the product wait for an owner who does not exist: from which amount a repair is expensive, who estimates it, what happens when the cost turns out higher or the tenant never confirms, how many photos and how large, who sees the cost, closing without a repair, how long data is kept, notifications, and the account system.

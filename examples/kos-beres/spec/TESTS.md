@@ -2,7 +2,7 @@
 
 Semua tes mulai dari benih di `provider-cases.json` dan orang buatan: Rani (kamar 12, Kos Melati), Joko (kamar 3, Kos Kenanga), pengelola Sari, pemilik Wati (Kos Melati) dan Hadi (Kos Kenanga), teknisi Anton dan Budi. Laporan 101 milik Rani. "Tiruan" berarti `spec/provider-cases.json` dijalankan pada `spec/mock.py`. "Perjalanan" berarti `web/client/journeys.mjs`.
 
-`node tests/check.mjs` menjalankan semuanya: kasus, batas ukuran, perjalanan, dan tiga salinan tiruan yang dirusak. Kasus, batas dan perjalanan yang sama dijalankan juga pada service, dan semuanya lulus pada 2026-12-25. Tes milik service: `python3 api/test_server.py`. Skenario gabungan lewat kode layar, tanpa browser: `node web/check/scenario.mjs --api <alamat service dengan --test>`.
+`node tests/check.mjs` menjalankan semuanya: kasus, batas ukuran, perjalanan, dan empat salinan tiruan yang dirusak. Kasus, batas dan perjalanan yang sama dijalankan juga pada service, dan semuanya lulus pada 2026-12-25. Tes milik service: `python3 api/test_server.py`. Skenario gabungan lewat kode layar, tanpa browser: `node web/check/scenario.mjs --api <alamat service dengan --test>`.
 
 | ID | Requirement | Scenario | Expected response and stored state | Evidence |
 |---|---|---|---|---|
@@ -23,8 +23,10 @@ Semua tes mulai dari benih di `provider-cases.json` dan orang buatan: Rani (kama
 | TC-17 | REQ-02 | Setiap perintah oleh peran yang salah dan tanpa sesi. Hadi, Budi dan Joko pada laporan di luar jangkauannya. Dua kesalahan sekaligus | 401, 403, 404. Yang dijawab adalah kesalahan pertama menurut Error mapping di DOMAIN.md | tiruan |
 | TC-18 | REQ-05 | Setiap perintah pada status yang salah, dengan versi lama, dan setelah CONFIRMED | 409 INVALID_STATE atau STALE_VERSION. STALE_VERSION lebih dulu | tiruan |
 | TC-19 | REQ-06 | Catatan 2 dan 501 karakter, catatan pada Sudah beres. Belum beres pada perbaikan yang sudah disetujui, lalu dikerjakan lagi | 422. Persetujuan dan catatan hasil lama tetap, reopen_note dikosongkan oleh Selesai | tiruan |
-| TC-20 | REQ-02 | Empat laporan, yang terbaru CONFIRMED. Sari membuka daftar. Lalu 51 laporan | Yang belum selesai lebih dulu, lalu id terbesar. 50 laporan dengan total 51 | tiruan. 51 laporan: tests/check.mjs |
+| TC-20 | REQ-02, REQ-07 | Lima laporan, yang dua terbaru CONFIRMED dan DECLINED. Sari membuka daftar. Lalu 51 laporan | Yang belum selesai lebih dulu, lalu id terbesar. 50 laporan dengan total 51 | tiruan. 51 laporan: tests/check.mjs |
 | TC-21 | REQ-01 | Laporan dengan kunci dan isi yang sama tiba dua kali bersamaan | 201 dan 200, jumlah naik satu | tiruan satu per satu, service bersamaan |
+| TC-22 | REQ-07 | 101 ditolak pemilik. Sari menutup dengan alasan di antara spasi tepi. Rani membuka daftar. Setelah itu setiap perintah dicoba | 200 DECLINED, approval tetap REJECTED, alasan tanpa spasi tepi. Rani membaca alasannya. 409 STALE_VERSION untuk versi lama, INVALID_STATE untuk perintah lain. Laporan tidak berubah lagi | tiruan, perjalanan |
+| TC-23 | REQ-07 | Sari menutup sebelum pemilik memutuskan. Setelah ditolak: Rani, Wati, Anton dan penelepon tanpa sesi mencoba, lalu alasan 2 dan 501 karakter dan kosong, versi lama, laporan yang tidak ada. Sari memilih Budi dengan Rp400.000, lalu mencoba menutup | 409 INVALID_STATE. 403, 401, 422, 409 STALE_VERSION, 404. Setelah pilihan baru 409 INVALID_STATE | tiruan |
 
 ## TC-09 · Pemilik menyetujui saat pengelola mengganti perkiraan
 - Seed and actors: 101 PENDING Rp750.000 version 2. Wati dan Sari sudah melihat version 2
@@ -33,6 +35,13 @@ Semua tes mulai dari benih di `provider-cases.json` dan orang buatan: Rani (kama
 - Expected stored state: version 3. Rp750.000 dengan APPROVED, atau Rp900.000 dengan PENDING. Tidak pernah Rp900.000 dengan APPROVED
 - Two at once: pada tiruan satu per satu. Pada service dua koneksi harus benar-benar bertumpuk, dan tes harus gagal kalau pemeriksaan version dilepas
 - Evidence: tiruan, service. Dua koneksi yang bertumpuk dan salinan tanpa pemeriksaan version: api/test_server.py
+
+## TC-24 · Tutup dan pilihan baru bersamaan
+- Seed and actors: 101 REJECTED version 3. Sari di dua HP
+- Actions in order: bersamaan, declineRepair version 3 dan assignTechnician version 3 dengan Budi dan Rp400.000
+- Expected response: satu 200, satu 409 STALE_VERSION, urutan mana pun
+- Expected stored state: version 4. DECLINED dengan alasan, atau ASSIGNED dengan Budi. Tidak pernah DECLINED dengan Budi
+- Evidence: tiruan satu per satu, service bersamaan
 
 ## TC-13 · Jawaban hilang tidak membuat langkah ganda
 - Seed and actors: 101 IN_PROGRESS version 4, Anton

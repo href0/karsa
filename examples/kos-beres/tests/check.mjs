@@ -55,6 +55,7 @@ const cases = async (url) => { const { code, out } = await run(["../../tools/pro
 
 /** Setiap kerusakan mengganti tepat satu tempat di salinan tiruan. */
 const BROKEN = [
+  ["menutup sebelum pemilik menolak", ' and report["approval"] == "REJECTED"', ""],
   ["tanpa pemeriksaan version", 'if body["version"] != report["version"]:', "if False:"],
   ["batas digeser satu rupiah", 'body["estimate"] > LIMIT', 'body["estimate"] > LIMIT + 1'],
   ["pemilik rumah kos lain boleh menyetujui", "report = self.find(person, number)\n        if body", 'report = self.reports[number] if action == "decision" else self.find(person, number)\n        if body'],

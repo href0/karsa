@@ -15,6 +15,7 @@ const run = (what, command, args, cwd = HERE) => {
 };
 run("client", "node", ["tools/client/client.mjs", "examples/kos-beres/spec", "examples/kos-beres/web/client", "--check"], ROOT);
 run("cases, limits, journeys and damaged mocks", "node", ["tests/check.mjs"]);
+run("change 2", "node", ["changes/2-close-without-repair/check.mjs"]);
 run("service", "python3", ["-B", "api/test_server.py"]);
 run("web on the mock", "node", ["web/check/scenario.mjs"]);
 
