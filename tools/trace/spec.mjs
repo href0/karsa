@@ -19,7 +19,12 @@ const ID = `(?<![\\w-])(?:${KINDS})-\\d+(?![\\w-])`;
 const STARTS = new RegExp(`^(${ID})(.*)$`);
 const RANGE = new RegExp(`(${ID})\\s*(?:to|through|until|sampai|hingga|–|—|\\.{2,3})\\s*(${ID})`, "g");
 const NOTHING = /^(?:[-–—]*|n\/a)$/i;
-const PROMPT = /<(?!\/?(?:br|b|i|em|strong|code|kbd|small|sub|sup)\s*\/?>)[^<>]+>/i;
+/**
+ * A starter prompt, such as <role>, <file#/pointer>, <403 FORBIDDEN> or <1. actor and command>. Everything else in angle brackets is
+ * content: "< 5 or > 10", "<5, >3", List<Item>, an address and an HTML tag.
+ */
+const TAG = "(?:a|b|br|code|dd|del|details|div|dl|dt|em|hr|i|img|ins|kbd|li|mark|ol|p|pre|q|s|small|span|strong|sub|summary|sup|table|td|th|tr|u|ul)";
+export const PROMPT = new RegExp(`(?<!\\w)<(?!${TAG}\\s*/?>)(?=[A-Za-z]|\\d+\\. |\\d{3} [A-Z])(?![^<>]*(?:=|@|\\w:\\S))[^<>]*[^<>\\s]>`, "i");
 /** Whether a line still holds a starter prompt. Text in code spans is no prompt. */
 const isOpen = (text) => PROMPT.test(text.replace(/(`+)[^`]+\1/g, " "));
 const kindOf = (id) => id.match(/^([A-Z]+)-\d+$/)?.[1];
