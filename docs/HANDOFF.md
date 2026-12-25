@@ -7,13 +7,13 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 - **Done** — [v3 protocol](trials/v3/PROTOCOL.md), key, inputs and harness pre-registered in 4753286. The [hosted Claude Code round](trials/v3/8b123bf/claude-code-hosted/README.md) ran 40 runs, five pairs per case, with eight blind reviewers.
 - **Result for that client only** — Oracle is at revise (O3 +1.8, O4 −0.3). Invoker is pending (I3 +1.4, I4 +0.2). There were no critical errors and no token overhead. Direct skills stay the defaults. Do not compare with [v2](trials/v2/8b123bf/README.md), because the cases and the model changed.
 - **Revised since** — The checks that made the specialists score higher moved into [karsa-product](../skills/karsa-product/SKILL.md) and [karsa-showcase](../skills/karsa-showcase/SKILL.md) in e7ca9e1. The [v4 test](trials/v4/RESULTS.md) on new cases found karsa-product improved (+2.1 of 18) and karsa-showcase not shown (+0.2, little room). After the revision neither specialist added a visible gain.
-- **Decision** — The owner removed the Oracle and Invoker entry points from #33 on 2026-12-25. The evidence in docs/trials and the [role notes](SPECIALISTS.md) stay. The revised direct skills stay.
+- **Decision** — #33 removed the Oracle and Invoker entry points on 2026-12-25. The owner then clarified that lore-based roles are the product concept, so both are restored as optional entry points. See ADR-009 in the [decision log](DECISIONS.md). The evidence in docs/trials and the revised direct skills stay.
 - **Still open** — Native Claude Code and native Codex are untested, and the owner chose hosted runs only. The visual procedure has no offline exception for its npm version check. No browser evidence. No merge or rebrand.
-- **Next** — Review #33. Its description and the v4 checkpoint in #31 are up to date as of 933491a. Merging is the owner's step. [Native steps](trials/v3/NATIVE.md) stay available.
+- **Next** — #33 is merged. Continue the studio track with #2. [Native steps](trials/v3/NATIVE.md) stay available.
 
 ## Blueprint and specialist pilots · 2026-12-25
 
-Karsa remains the working name. Branding exploration is paused and does not block delivery. See [role pilots](https://github.com/href0/karsa/issues/24) for the specialist work, whose two pilots are removed. Use the direct functional skills. The blueprint ends at a reviewed handoff for parallel client and service work.
+Karsa remains the working name. Branding exploration is paused and does not block delivery. See [role pilots](https://github.com/href0/karsa/issues/24) for the optional specialist work. Keep the direct functional skills available. The blueprint ends at a reviewed handoff for parallel client and service work.
 
 ## Target blueprint checkpoint · 2026-12-25
 

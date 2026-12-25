@@ -18,3 +18,10 @@ Read the relevant SKILL.md alongside the repository rules. These are project ins
 - [karsa-handoff](karsa-handoff/SKILL.md) — Prepare or resume a development session using repository context and recorded decisions.
 
 Example sequence for a new checkout flow: discovery, product, domain, design-system and architecture, contract and prototype, mock, testing, planning, audit, handoff. Reuse an existing brief when it already answers the discovery questions.
+
+## Optional specialist roles
+
+- [Oracle](karsa-oracle/SKILL.md) selects discovery or product work for consequential product choices.
+- [Invoker](karsa-invoker/SKILL.md) selects design system or showcase work for component review.
+
+These roles come from Dota 2 lore, which is the product concept recorded in [ADR-009](../docs/DECISIONS.md). Use [role boundaries](../docs/SPECIALISTS.md) for routing and the [trial protocol](../docs/SPECIALIST_TRIALS.md) to compare with direct use. There is no automatic dispatch. In hosted Claude Code the [v4 test](../docs/trials/v4/RESULTS.md) found no visible gain over the direct skills. Native clients are untested.
