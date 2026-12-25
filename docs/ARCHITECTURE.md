@@ -23,6 +23,7 @@ flowchart TD
 | skills | Agent tasks, inputs, procedures and completion conditions | Rules and templates |
 | rules | Cross-project review criteria | Documented engineering decisions |
 | templates | Copyable starter files | Stable section names and identifiers |
+| studio | Canvas, inspector, prototype stage and the readers for specification files | Template file names and identifiers, nothing from a product |
 | examples | Product-specific decisions and runnable demonstrations | Explicitly versioned contracts |
 | scripts | Local example validation and simulation | Python standard library and Node syntax checks |
 | tools/contract | Generic validation and comparison of API contracts | Pinned npm packages, see [the contract rules](CONTRACTS.md) |

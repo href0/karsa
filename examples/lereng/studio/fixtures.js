@@ -15,7 +15,7 @@ function shiftDates(db, r) {
   }
   return null;
 }
-const world = (dev, db, c, r) => ({ dev, db, c: counter(db, c), r: phone(db, r) });
+const world = (dev, db, c, r) => ({ dev, db, c: counter(db, c), r: phone(db, r), mine: r?.booking?.code || "" });
 
 const FX = {
   "SCR-06": () => world("r", seed()),

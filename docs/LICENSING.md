@@ -23,14 +23,14 @@ These files come from someone else and are stored in this repository.
 |---|---|---|---|---|
 | `examples/lereng/studio/fonts/barlow-latin-{500,600,700}-normal.woff2` | [Barlow](https://github.com/jpt/barlow) 1.408, Latin subset from npm @fontsource/barlow 5.3.1 | OFL-1.1. Copyright 2017 The Barlow Project Authors | [barlow-license.txt](../examples/lereng/studio/fonts/barlow-license.txt) | Byte-identical to the package |
 | `examples/lereng/studio/fonts/barlow-semi-condensed-latin-{500,600}-normal.woff2` | [Barlow](https://github.com/jpt/barlow) Semi Condensed 1.408, Latin subset from npm @fontsource/barlow-semi-condensed 5.3.1 | OFL-1.1. Copyright 2017 The Barlow Project Authors | [barlow-semi-condensed-license.txt](../examples/lereng/studio/fonts/barlow-semi-condensed-license.txt) | Byte-identical to the package |
-| `examples/lereng/studio/fonts/geist-latin-wght-normal.woff2` | [Geist](https://github.com/vercel/geist-font) 1.800, variable Latin subset from npm @fontsource-variable/geist 5.3.1 | OFL-1.1. Copyright 2024 The Geist Project Authors | [geist-license.txt](../examples/lereng/studio/fonts/geist-license.txt) | Byte-identical to the package |
+| `studio/fonts/geist-latin-wght-normal.woff2` | [Geist](https://github.com/vercel/geist-font) 1.800, variable Latin subset from npm @fontsource-variable/geist 5.3.1 | OFL-1.1. Copyright 2024 The Geist Project Authors | [geist-license.txt](../studio/fonts/geist-license.txt) | Byte-identical to the package |
 | `examples/raka-pos/studio/font.woff2`, also loaded by `examples/index.html` and `examples/clinic-booking/index.html` | [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) 2.071, variable Latin subset from npm @fontsource-variable/plus-jakarta-sans 5.3.1 | OFL-1.1. Copyright 2020 The Plus Jakarta Sans Project Authors | [font-license.txt](../examples/raka-pos/studio/font-license.txt) | Byte-identical to the package |
-| `examples/lereng/studio/icons.js`, 55 icons | [Lucide](https://lucide.dev/license) 1.96.0 | ISC. Copyright (c) 2026 Lucide Icons and Contributors. MIT for icons derived from Feather, Copyright (c) 2013-present Cole Bemis | [icons-license.txt](../examples/lereng/studio/icons-license.txt) | Shapes match lucide-static 1.96.0. Notice matches upstream |
+| `studio/icons.js`, 22 icons, and `examples/lereng/studio/icons.js`, 23 icons | [Lucide](https://lucide.dev/license) 1.96.0 | ISC. Copyright (c) 2026 Lucide Icons and Contributors. MIT for icons derived from Feather, Copyright (c) 2013-present Cole Bemis | [icons-license.txt](../studio/icons-license.txt), and [the same text](../examples/lereng/studio/icons-license.txt) in Lereng | Shapes match lucide-static 1.96.0. Notice matches upstream |
 | `examples/raka-pos/studio/icons.js`, 35 icons | [Lucide](https://lucide.dev/license) 0.468.0 | ISC. Lucide Contributors 2022, portions Cole Bemis 2013-2022 as part of Feather (MIT) | [icons-license.txt](../examples/raka-pos/studio/icons-license.txt) | Shapes match lucide-static 0.468.0. Notice matches upstream at that version. Karsa added the Feather MIT text, which Lucide published later |
 
 The license texts were compared with the upstream repositories on the same day. All seven font files carry their copyright line and license address in their own metadata. None of the three font projects declares a Reserved Font Name. The Geist repository has since moved its line to 2026. The line stored here matches the font file that is stored here.
 
-`tools/uipro/package-lock.json` and `tools/contract/package-lock.json` hold npm metadata and no package code. The renderer at the end of Raka's `icons.js` and the icon wrapper in Lereng are Karsa code.
+`tools/uipro/package-lock.json` and `tools/contract/package-lock.json` hold npm metadata and no package code. The renderer at the end of Raka's `icons.js` and the icon wrapper in the studio are Karsa code.
 
 ## Used but not redistributed
 
@@ -52,10 +52,10 @@ Everything else was written for this repository by the owner or by coding agents
 | Area | Content |
 |---|---|
 | `skills/karsa-*`, `rules/`, `templates/` | Instructions and starter files that users are invited to copy |
-| `scripts/`, `examples/**/*.{js,mjs,css,html}` except the files above | Code and prototypes |
+| `scripts/`, `studio/`, `examples/**/*.{js,mjs,css,html}` except the files above | Code and prototypes |
 | `docs/`, root Markdown, `examples/**/spec`, contracts and fixtures | Documentation and synthetic data |
 | `docs/trials/` | Prompts, scores and model output from the role evaluations |
-| Gear drawings in Lereng, product drawings in Raka, both studio marks | Inline SVG written in the source. None of its fixed paths matches a path in Lucide or Simple Icons. See gaps 1 and 2 |
+| Gear drawings in Lereng, product drawings in Raka, the marks of both studios | Inline SVG written in the source. None of its fixed paths matches a path in Lucide or Simple Icons. See gaps 1 and 2 |
 | `examples/lereng/preview.jpg` | Screenshot of the Lereng studio. It shows the fonts and icons listed above |
 
 ## What a redistributor must keep
@@ -73,7 +73,9 @@ Everything else was written for this repository by the owner or by coding agents
 |---|---|
 | Whole repository | Yes, with `LICENSE` and `templates/LICENSE` |
 | `examples/` | Yes, for its fonts and icons |
-| `examples/lereng/studio/` | Yes |
+| `studio/` | Yes. Its `LICENSE` is a copy of the root file, and `check_studio.mjs` compares the two |
+| `examples/lereng/studio/` | Yes, for its own fonts and icons. The page needs `studio/` from the root |
+| `examples/rantang/` | Contains no third-party files. The page needs `studio/` from the root |
 | `examples/raka-pos/studio/` | Yes |
 | `templates/` | Contains no third-party files. Its MIT-0 text is inside the folder |
 | `skills/`, `rules/`, `scripts/` or an example on its own | No Karsa license inside. Copy the root `LICENSE` too |

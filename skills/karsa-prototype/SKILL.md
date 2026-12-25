@@ -22,7 +22,7 @@ Screen inventory, fixtures, role matrix and design rules.
 
 ## Deliverables
 
-Write or update DESIGN.md, prototype.html in the target project. Use the relevant [starter files](../../templates/) when available. List the paths changed and any unresolved decisions.
+Write or update DESIGN.md in the target project. Build the flow in blueprint/views.js on the [shared studio](../../studio/README.md), or in prototype.html when the project does not use it. Use the relevant [starter files](../../templates/) when available. List the paths changed and any unresolved decisions.
 
 ## Completion check
 

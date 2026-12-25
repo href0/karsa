@@ -24,7 +24,7 @@ Design tokens, component inventory, representative records.
 
 ## Deliverables
 
-Write or update DESIGN.md, showcase.html in the target project. Use the relevant [starter files](../../templates/) when available. List the paths changed and any unresolved decisions.
+Write or update DESIGN.md and tokens.json in the target project. Draw the components in blueprint/views.js on the [shared studio](../../studio/README.md), or in showcase.html when the project does not use it. Use the relevant [starter files](../../templates/) when available. List the paths changed and any unresolved decisions.
 
 ## Completion check
 

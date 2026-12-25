@@ -48,8 +48,23 @@ This is a dependency map. GitHub issues and PRs carry live status. Version numbe
 | Contract examples checked against schemas | #10 |
 | Impact of one rule across screens, operations and tests | #14 |
 | Work packages per lane | #16 |
-| Brief, rules, contract and tests on the same canvas | [#27](https://github.com/href0/karsa/issues/27) |
+| Brief, rules, contract and tests on the same canvas | [#27](https://github.com/href0/karsa/issues/27), see [`studio/`](../studio/README.md) |
 | Two clients sharing one in-page mock | [#25](https://github.com/href0/karsa/issues/25), see [ADR-008](DECISIONS.md) |
+
+## Proposed order after the shared studio
+
+The table above is still in force. It places the CLI (#18) behind the reference service, typed client, traceability and session recovery, and most of stage 0.2 improves the Raka studio only. The owner stated on 25 December 2026 that the toolkit comes first and Raka is an example. This is the change to make once the owner agrees to edit the issues.
+
+| Item | Now | Proposed | Reason |
+|---|---|---|---|
+| [#27](https://github.com/href0/karsa/issues/27) Shared canvas | Outside the table | 0.4, P0, needs #8 | Delivered in part by [`studio/`](../studio/README.md). The CLI copies it |
+| #18 Minimal CLI | 0.7, needs #8, #10, #17 | 0.4, P0, needs #8, #10, #27 | Copying templates and the studio does not depend on session recovery |
+| #19 Agent integrations | 0.7 | 0.5, still needs #18 | Follows the CLI |
+| #14 Traceability check | 0.5 | Unchanged | The studio already lists unknown and unlinked IDs. #14 adds change impact and runs without a canvas |
+| #4, #6, #7 Raka studio | 0.2 | 0.8, with the same dependencies | They improve one example. Decide first whether Raka moves to the shared studio |
+| #17 Session recovery | 0.6 | Unchanged | No longer holds the CLI |
+
+Edits needed together: [plan.json](plan.json), the table above, the title, priority and dependency line of #18 and #27, the title of #4, #6, #7 and #19, and the checklist in #1. Until then `python3 scripts/next.py --live` reports the table above.
 
 ## Parallel delivery
 

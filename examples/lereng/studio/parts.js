@@ -1,5 +1,5 @@
 /* Product components shared by the canvas, the inspector and the prototype. */
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const { esc, attr } = Studio;
 const rp = (n) => "Rp" + Number(n).toLocaleString("id-ID");
 const DAYS = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"], LONG = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 const MON = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
@@ -8,7 +8,6 @@ const fDay = (s) => { const p = parts(s); return `${DAYS[p.w]} ${p.d} ${p.m}`; }
 const fRange = (a, b) => { const p = parts(a), q = parts(b); return p.m === q.m ? `${p.d}–${q.d} ${q.m}` : `${p.d} ${p.m} – ${q.d} ${q.m}`; };
 const monday = (s) => day(s) - ((parts(s).w + 6) % 7);
 const ic = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ""}</svg>`;
-const attr = (o) => Object.entries(o).map(([k, v]) => (v === false || v == null || v === "" ? "" : v === true ? ` ${k}` : ` ${k}="${esc(v)}"`)).join("");
 
 function btn(t, { v = "sec", i = "", act = "", st = "", off = false, busy = false, wide = false } = {}) {
   return `<button type="button" class="b ${v} ${st}${wide ? " wide" : ""}" data-c="CMP-01"${attr({ "data-act": act, disabled: off || busy, "aria-busy": busy && "true" })}>${busy ? '<span class="spin"></span>' : i ? ic(i) : ""}<span>${t}</span></button>`;

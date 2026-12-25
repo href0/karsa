@@ -1,5 +1,4 @@
 /* Single source for screens, mock, tests and generated specification. All names and amounts are synthetic. */
-const TOOL = { name: "Karsa", prefix: "karsa" }; // working name of the toolkit, see docs/BRANDING.md
 const GEAR = [
   { id: "T4", n: "Tenda 4 orang", rate: 60000, units: 3, cek: "Rangka, 12 pasak, flysheet" },
   { id: "T2", n: "Tenda 2 orang", rate: 40000, units: 2, cek: "Rangka, 8 pasak, flysheet" },

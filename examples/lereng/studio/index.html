@@ -7,49 +7,26 @@
 <meta name="claude:search" content="Studio blueprint interaktif ala Figma untuk Lereng, aplikasi sewa alat gunung fiktif. Satu kanvas berisi brief, aturan, token, komponen, sembilan layar, kontrak API, dan hasil tes. Klik komponen untuk mengubah tokennya, klik ID untuk melihat dampaknya, atau mainkan prototipe ponsel dan konter yang memakai satu server tiruan. Interactive UI blueprint, design canvas, clickable prototype.">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="product.css">
-<link rel="stylesheet" href="studio.css">
-<style id="tok"></style>
+<link rel="stylesheet" href="../../../studio/studio.css">
+<link rel="stylesheet" href="boards.css">
 </head>
 <body>
-<header id="bar">
-  <button class="k-b ico" id="tbtn" aria-label="Isi blueprint" aria-expanded="false"></button>
-  <svg class="mk" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 5h18v18H5Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.500 2.500h5v5h-5Zm18 0h5v5h-5Zm-18 18h5v5h-5Zm18 0h5v5h-5Z" fill="currentColor"/><path d="M11 9.500v9M17.500 9.500 11.500 14l6 4.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <h1>Lereng<span>Sewa alat gunung, revisi 1</span></h1>
-  <div class="k-seg" role="group" aria-label="Mode"><button class="k-b" id="mCanvas">Kanvas</button><button class="k-b" id="mPlay">Prototipe</button></div>
-  <button class="k-b" id="theme"></button>
-  <button class="k-b" id="files"></button>
-</header>
-<main>
-  <nav id="tree" aria-label="Isi blueprint">
-    <div class="k-find"><input id="find" type="search" placeholder="Cari layar, aturan, token" aria-label="Cari layar, aturan, atau token" autocomplete="off"></div>
-    <div id="list"></div>
-    <p class="k-foot" id="about"></p>
-  </nav>
-  <section id="cv" tabindex="0" aria-label="Kanvas blueprint. Panah untuk menggeser, plus dan minus untuk zoom.">
-    <div id="world"></div>
-    <div id="ov"></div>
-    <div id="imp" role="status" hidden></div>
-    <div id="dock" role="toolbar" aria-label="Alat kanvas"></div>
-  </section>
-  <aside id="insp" aria-label="Inspektor"></aside>
-  <section id="play" aria-label="Prototipe"><div class="k-tabs"></div><div id="stage"></div></section>
-  <aside id="side" aria-label="Skenario dan catatan server"></aside>
-</main>
-<dialog id="dlg" aria-labelledby="dlgT"></dialog>
-<p id="say" role="status"></p>
+<script src="../../../studio/icons.js"></script>
+<script src="../../../studio/text.js"></script>
+<script src="../../../studio/studio.js"></script>
 <script src="icons.js"></script>
 <script src="data.js"></script>
 <script src="mock.js"></script>
 <script src="tests.js"></script>
 <script src="art.js"></script>
 <script src="tokens.js"></script>
-<script src="state.js"></script>
 <script src="parts.js"></script>
 <script src="views.js"></script>
 <script src="fixtures.js"></script>
 <script src="boards.js"></script>
 <script src="files.js"></script>
-<script src="studio.js"></script>
 <script src="proto.js"></script>
+<script src="project.js"></script>
+<script>Studio.start();</script>
 </body>
 </html>
