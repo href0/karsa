@@ -205,18 +205,13 @@
     </section>
     <main>
       <article id="booking">
-        <small>Interaction study · Availability</small>
+        <small>Worked specification · Availability</small>
         <h2>Clinic booking</h2>
         <p>
-          Choose a slot for Monday. The 09:30 slot was just taken by another
-          visitor.
+          Two phones ask for the last seat at 09:30. One gets it, the other
+          books the nearest open time. Includes a full specification.
         </p>
-        <div class="row" id="times"></div>
-        <output id="notice">Select a time to continue.</output>
-        <div class="row">
-          <button id="reserve" disabled>Book visit</button
-          ><button onclick="slots()">Reset</button>
-        </div>
+        <a href="clinic-booking/index.html">Open booking study</a>
       </article>
       <article id="expenses">
         <small>Interaction study · Permissions</small>
@@ -238,37 +233,6 @@
     </main>
     <script>
       const el = (id) => document.getElementById(id);
-      function slots() {
-        const list = el("times"),
-          go = el("reserve"),
-          note = el("notice");
-        list.replaceChildren();
-        go.disabled = true;
-        note.value = "Select a time to continue.";
-        for (const time of ["09:00", "09:30", "10:00"]) {
-          const b = document.createElement("button");
-          b.textContent = time;
-          b.setAttribute("aria-pressed", "false");
-          list.append(b);
-          b.onclick = () => {
-            for (const x of list.children)
-              x.setAttribute("aria-pressed", String(x === b));
-            go.disabled = false;
-            note.value = "Selected Monday at " + time;
-            go.onclick = () => {
-              go.disabled = true;
-              if (time === "09:30") {
-                b.disabled = true;
-                b.setAttribute("aria-pressed", "false");
-                note.value = "09:30 is unavailable. Choose another time.";
-              } else {
-                note.value = "Booked for Monday at " + time;
-                for (const x of list.children) x.disabled = true;
-              }
-            };
-          };
-        }
-      }
       let approved = false;
       function review(manager, reset) {
         if (reset) approved = false;
@@ -285,7 +249,6 @@
         approved = true;
         review(true);
       };
-      slots();
       review(false);
     </script>
   </body>

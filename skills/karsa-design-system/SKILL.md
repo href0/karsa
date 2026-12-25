@@ -1,6 +1,6 @@
 ---
 name: karsa-design-system
-description: Define visual directions, semantic tokens and reusable component behavior for a product interface.
+description: Define visual directions, semantic tokens and reusable component behavior for a product interface. Procedure behind karsa-invoker, the usual entry point. Also works on its own when named.
 ---
 
 # design system
@@ -22,7 +22,7 @@ Primary user tasks, device constraints and brand assets.
 
 ## Deliverables
 
-Write or update DESIGN.md, tokens.json in the target project. Use the relevant [starter files](../../templates/) when available. List the paths changed and any unresolved decisions.
+Write or update DESIGN.md, COMPONENTS.md and tokens.json in the target project. Use the relevant [starter files](../../templates/) when available. List the paths changed and any unresolved decisions.
 
 ## Completion check
 

@@ -1,6 +1,6 @@
 # Brand exploration · Karsa
 
-**Paused on 25 December 2026.** Keep Karsa while evaluating blueprint roles. Earlier suggestions below remain exploratory. No name, domain, tagline, logo or migration has been approved.
+**Paused on 25 December 2026.** Karsa stays the working name. Agent roles built from Dota 2 lore are a settled product concept under [ADR-009](DECISIONS.md). This page is about the product name and look. Earlier suggestions below remain exploratory. No name, domain, tagline, logo or migration has been approved.
 
 ## Earlier finalists · Oracle and Arc Warden
 
@@ -58,7 +58,7 @@ Aim for a memorable name, ideally 5–9 letters, easy to pronounce in Indonesian
 
 ## Dota lore and product interpretations
 
-The linked Valve biographies are the lore references. The mappings are creative interpretations. Neither Valve affiliation nor a Dota-themed product is intended.
+The linked Valve biographies are the lore references. The mappings are creative interpretations. Agent roles take their stories from these heroes, see [hero roles](SPECIALISTS.md). No affiliation with Valve is claimed. Whether the product name or visual identity should also refer to Dota is not decided.
 
 ### Arc Warden · Zet
 
@@ -76,7 +76,7 @@ The most meaningful connection to the old name is **ThirdWill**. “Third” evo
 | [Enigma](https://www.dota2.com/workshop/requirements/enigma) | A mysterious force associated with the void and gravity. Origin stories are uncertain. | A singularity suggests a shared center for scattered requirements, context and contracts. |
 | [Tinker · Boush](https://www.dota2.com/workshop/requirements/tinker) | A rational investigator and inventor. Rearm suggests reuse. | Build repeatable generators, validation and automation that make the process reproducible. |
 
-One possible internal story assigns Oracle to discovery, Invoker to knowledge, Rubick to the skill registry, Enigma to shared context, Tinker to tooling and Arc Warden to coordination. These are metaphors, not approved module names or architecture changes.
+An earlier sketch assigned Oracle to discovery, Invoker to knowledge, Rubick to the skill registry, Enigma to shared context, Tinker to tooling and Arc Warden to coordination. It helped the name search and is superseded for agent roles by the [ownership map](SPECIALISTS.md#ownership-map), where Enigma has no role.
 
 ### Earlier direction · Spectre
 

@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Clinic booking · Last seat study</title>
+    <style>
+      @font-face {
+        font-family: Jak;
+        src: url(../raka-pos/studio/font.woff2);
+      }
+      :root {
+        --page: #f4f8f7;
+        --surface: #ffffff;
+        --ink: #16302f;
+        --muted: #47605e;
+        --action: #0f5f58;
+        --on-action: #ffffff;
+        --selected: #dff3ef;
+        --good: #dcf3e2;
+        --bad: #fde6dc;
+        --border: #d3e0dd;
+        --border-control: #6b8481;
+        --focus: #764eda;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        max-width: 1320px;
+        padding: 24px 4vw 64px;
+        background: var(--page);
+        color: var(--ink);
+        font:
+          500 16px/1.5 Jak,
+          sans-serif;
+      }
+      h1 {
+        margin: 24px 0 8px;
+        font-size: clamp(28px, 4vw, 40px);
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+      }
+      h2 {
+        margin: 0;
+        font-size: 20px;
+      }
+      h3 {
+        margin: 20px 0 8px;
+        font-size: 16px;
+      }
+      p {
+        margin: 0 0 12px;
+        max-width: 68ch;
+      }
+      small,
+      .muted {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .panel {
+        min-width: 0;
+        padding: 20px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--surface);
+      }
+      .controls,
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+      }
+      .controls {
+        margin: 20px 0;
+        align-items: end;
+      }
+      .controls h2 {
+        flex-basis: 100%;
+      }
+      .views {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+        align-items: start;
+        gap: 20px;
+      }
+      label.field {
+        display: grid;
+        gap: 4px;
+        font-size: 14px;
+      }
+      button,
+      select,
+      a.back {
+        min-height: 44px;
+        padding: 8px 14px;
+        border: 1px solid var(--border-control);
+        border-radius: 10px;
+        background: var(--surface);
+        color: var(--ink);
+        font: inherit;
+        font-size: 15px;
+      }
+      button {
+        cursor: pointer;
+        font-weight: 700;
+      }
+      button:hover {
+        background: var(--selected);
+      }
+      button:disabled {
+        border-style: dashed;
+        background: none;
+        color: var(--muted);
+        cursor: default;
+      }
+      button.main,
+      button.main:hover {
+        border-color: var(--action);
+        background: var(--action);
+        color: var(--on-action);
+      }
+      a.back {
+        display: inline-flex;
+        align-items: center;
+      }
+      select {
+        max-width: 100%;
+      }
+      :focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 2px;
+      }
+      fieldset {
+        margin: 0 0 16px;
+        padding: 0;
+        border: 0;
+      }
+      legend {
+        padding: 0;
+        margin-bottom: 8px;
+      }
+      .time,
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 44px;
+      }
+      .time {
+        margin-bottom: 8px;
+        padding: 8px 12px;
+        border: 1px solid var(--border-control);
+        border-radius: 10px;
+      }
+      .time:has(:checked) {
+        border-color: var(--action);
+        background: var(--selected);
+        box-shadow: inset 0 0 0 1px var(--action);
+      }
+      .time:has(:disabled) {
+        border-style: dashed;
+      }
+      .time b,
+      .time small {
+        display: block;
+      }
+      .time span:last-child {
+        margin-left: auto;
+        white-space: nowrap;
+        font-size: 14px;
+      }
+      input {
+        flex: none;
+        width: 20px;
+        height: 20px;
+        accent-color: var(--action);
+      }
+      .message {
+        margin: 16px 0 0;
+      }
+      .message:not(:empty) {
+        padding: 12px 14px;
+        border-radius: 10px;
+        border-left: 4px solid var(--action);
+        background: var(--good);
+      }
+      .message.bad:not(:empty) {
+        border-left-color: var(--ink);
+        background: var(--bad);
+      }
+      .message p {
+        margin: 0;
+      }
+      .message .row {
+        margin-top: 10px;
+      }
+      .quiet {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .row + ul:not(:empty) {
+        margin-top: 12px;
+      }
+      li {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px 12px;
+        padding: 8px 0;
+        border-top: 1px solid var(--border);
+      }
+    </style>
+  </head>
+  <body>
+    <a class="back" href="../index.html">Back to the gallery</a>
+    <h1>Two people want the last seat</h1>
+    <p>
+      Both phones show one seat left at 09:30. The first request that reaches
+      the clinic gets it. The other person books nothing and is offered the
+      nearest open times.
+    </p>
+    <p class="muted">
+      A simulation in this page with invented people. No clinic receives
+      anything, and there is no place to enter health information. The rules,
+      domain, architecture and contract are in the files beside this page.
+    </p>
+
+    <section class="panel controls" aria-labelledby="controls">
+      <h2 id="controls">Test controls</h2>
+      <label class="field"
+        >Reaches the clinic first
+        <select id="first">
+          <option value="ayu">Ayu</option>
+          <option value="bima">Bima</option>
+        </select>
+      </label>
+      <button class="main" id="race">Send both requests for 09:30</button>
+      <label class="field"
+        >Clinic clock
+        <select id="now">
+          <option value="2026-12-25T10:00:00+08:00">Friday 10:00 WITA</option>
+          <option value="2026-12-28T07:30:00+08:00">
+            Monday 07:30:00, two hours before 09:30
+          </option>
+          <option value="2026-12-28T07:30:01+08:00">
+            Monday 07:30:01, one second later
+          </option>
+          <option value="2026-12-28T09:30:00+08:00">
+            Monday 09:30:00, the visit starts
+          </option>
+        </select>
+      </label>
+      <label class="check"
+        ><input type="checkbox" id="lose" /> Lose the next answer to a
+        phone</label
+      >
+      <button id="reset">Reset</button>
+    </section>
+
+    <main class="views">
+      <section class="panel" id="ayu" aria-label="Phone of Ayu"></section>
+      <section class="panel" id="bima" aria-label="Phone of Bima"></section>
+      <section class="panel" id="desk" aria-label="Front desk"></section>
+    </main>
+
+    <p class="quiet" id="live" role="status"></p>
+
+    <script src="fixtures.js"></script>
+    <script src="mock.js"></script>
+    <script src="client.js"></script>
+    <script>
+      const el = (id) => document.getElementById(id);
+      const ZONE = CLINIC_FIXTURE.time_zone;
+      const DAY = { date: CLINIC_FIXTURE.day };
+      let clinic, phones, desk;
+
+      const make = (tag, props = {}, ...children) => {
+        const node = Object.assign(document.createElement(tag), props);
+        node.append(...children);
+        return node;
+      };
+      const at = (time) => clock(time, ZONE);
+      const seats = (n) => n + (n === 1 ? " seat left" : " seats left");
+      const label = { FULL: "Full", CLOSED: "Closed" };
+
+      // Drawing again must not lose the keyboard position.
+      function draw(view, ...children) {
+        const root = el(view.id);
+        const key = root.contains(document.activeElement)
+          ? document.activeElement.dataset.key
+          : null;
+        root.replaceChildren(...children);
+        if (view.focus) root.querySelector(".message").focus();
+        else if (key)
+          (
+            root.querySelector(`[data-key="${key}"]:not(:disabled)`) ||
+            root.querySelector(".message")
+          ).focus();
+        view.focus = false;
+      }
+      const button = (key, text, onclick, props = {}) => {
+        const node = make(
+          "button",
+          { type: "button", onclick, ...props },
+          text,
+        );
+        node.dataset.key = key;
+        return node;
+      };
+      const message = (view, ...extra) =>
+        make(
+          "div",
+          { className: "message" + (view.bad ? " bad" : ""), tabIndex: -1 },
+          ...(view.text ? [make("p", {}, view.text), ...extra] : []),
+        );
+      // The answer to a phone's own action takes the focus. Others are announced.
+      function say(view, text, bad = false, focus = true) {
+        Object.assign(view, { text, bad, options: [], focus });
+        if (!focus)
+          el("live").append(make("span", {}, ` ${view.name}: ${text}`));
+      }
+
+      function reload(phone) {
+        phone.unknown = false;
+        phone.slots = clinic.send(phone.actor, "listSlots", DAY).body.slots;
+        phone.bookings = clinic.send(
+          phone.actor,
+          "listBookings",
+          DAY,
+        ).body.bookings;
+      }
+      function ask(phone, operation, input) {
+        const answer = clinic.send(phone.actor, operation, input);
+        if (!el("lose").checked) return answer;
+        el("lose").checked = false;
+        return null;
+      }
+      function answered(phone, answer, done, focus = true) {
+        if (!answer) {
+          say(phone, MESSAGES.NO_ANSWER, true, focus);
+          phone.unknown = true;
+          return;
+        }
+        reload(phone);
+        if (answer.status < 400)
+          return say(phone, done(answer.body), false, focus);
+        const taken = ["SLOT_FULL", "SLOT_CLOSED"].includes(answer.body.code);
+        const options = taken
+          ? nearestOpen(
+              phone.slots,
+              phone.slots.find((s) => s.id === phone.chosen),
+            )
+          : [];
+        const hint = !taken
+          ? ""
+          : options.length
+            ? " Nearest open times:"
+            : " No other time is open on this day.";
+        say(phone, MESSAGES[answer.body.code] + hint, true, focus);
+        phone.options = options;
+      }
+      function book(phone, focus = true) {
+        if (!phone.chosen) return say(phone, "Choose a time first.", true);
+        answered(
+          phone,
+          ask(phone, "createBooking", { slot_id: phone.chosen }),
+          (b) => `Booked: ${at(b.starts_at)} WITA in ${b.room}.`,
+          focus,
+        );
+      }
+      function cancel(phone, booking) {
+        answered(
+          phone,
+          ask(phone, "cancelBooking", { booking_id: booking.id }),
+          (b) => `Cancelled: ${at(b.starts_at)} WITA. The seat is free again.`,
+        );
+      }
+
+      function drawPhone(phone) {
+        const own = (time) =>
+          phone.zone === ZONE
+            ? ""
+            : ` · ${clock(time, phone.zone)} ${ZONE_NAMES[phone.zone]}`;
+        const act = (run) => () => {
+          run();
+          drawPhone(phone);
+          drawDesk();
+        };
+        const choose = (id) => () => {
+          phone.chosen = id;
+          drawPhone(phone);
+        };
+        const times = phone.slots.map((slot) => {
+          const radio = make("input", {
+            type: "radio",
+            name: phone.id,
+            checked: phone.chosen === slot.id,
+            // A chosen time that just filled up stays selected and visible.
+            disabled: slot.state !== "OPEN" && phone.chosen !== slot.id,
+            onchange: choose(slot.id),
+          });
+          radio.dataset.key = slot.id;
+          return make(
+            "label",
+            { className: "time" },
+            radio,
+            make(
+              "span",
+              {},
+              make("b", {}, `${at(slot.starts_at)} to ${at(slot.ends_at)}`),
+              make("small", {}, slot.room + own(slot.starts_at)),
+            ),
+            make("span", {}, label[slot.state] || seats(slot.free)),
+          );
+        });
+        const options = phone.options.map((slot) =>
+          button(
+            "option-" + slot.id,
+            `${at(slot.starts_at)} · ${slot.room}`,
+            () => {
+              phone.chosen = slot.id;
+              say(
+                phone,
+                `${at(slot.starts_at)} is selected. Book it to keep it.`,
+                false,
+                false,
+              );
+              drawPhone(phone);
+              el(phone.id).querySelector('[data-key="book"]').focus();
+            },
+          ),
+        );
+        if (phone.unknown)
+          options.push(
+            button(
+              "check",
+              "Check my bookings",
+              act(() => {
+                reload(phone);
+                const n = phone.bookings.length;
+                say(
+                  phone,
+                  n
+                    ? `The clinic holds ${n === 1 ? "this booking" : "these bookings"} for you. See the list below.`
+                    : "The clinic holds no booking for you on this day.",
+                );
+              }),
+            ),
+          );
+        const next = options.length
+          ? [make("div", { className: "row" }, ...options)]
+          : [];
+        const bookings = phone.bookings.map((b) =>
+          make(
+            "li",
+            {},
+            `${at(b.starts_at)} WITA · ${b.room}`,
+            button(
+              "cancel-" + b.id,
+              "Cancel",
+              act(() => cancel(phone, b)),
+              {
+                ariaLabel: `Cancel ${at(b.starts_at)}`,
+              },
+            ),
+          ),
+        );
+        draw(
+          phone,
+          make("h2", {}, phone.name),
+          make("small", {}, `Phone set to ${phone.zone.split("/")[1]} time`),
+          make("h3", {}, longDay(CLINIC_FIXTURE.slots[0].starts_at, ZONE)),
+          make(
+            "fieldset",
+            {},
+            make("legend", {}, "Choose a time. Times are clinic time (WITA)."),
+            ...times,
+          ),
+          make(
+            "div",
+            { className: "row" },
+            button(
+              "book",
+              "Book this time",
+              act(() => book(phone)),
+              {
+                className: "main",
+              },
+            ),
+            button(
+              "reload",
+              "Reload times",
+              act(() => {
+                reload(phone);
+                say(phone, "Times are up to date.", false, false);
+              }),
+            ),
+          ),
+          message(phone, ...next),
+          make("h3", {}, "My bookings"),
+          bookings.length
+            ? make("ul", {}, ...bookings)
+            : make(
+                "small",
+                {},
+                phone.unknown
+                  ? "Not checked since the last request"
+                  : "None on this day",
+              ),
+        );
+      }
+
+      function drawDesk() {
+        const { slots } = clinic.send(desk.actor, "listSlots", DAY).body;
+        const { bookings } = clinic.send(desk.actor, "listBookings", DAY).body;
+        const act = (operation, input, done) => () => {
+          const { status, body } = clinic.send(desk.actor, operation, input);
+          say(
+            desk,
+            status < 400 ? done(body) : MESSAGES[body.code],
+            status >= 400,
+            false,
+          );
+          drawDesk();
+        };
+        const role = make(
+          "select",
+          {
+            onchange: (event) => {
+              desk.actor = { role: event.target.value };
+              desk.text = "";
+              drawDesk();
+            },
+          },
+          make("option", { value: "receptionist" }, "Receptionist"),
+          make("option", { value: "manager" }, "Manager"),
+        );
+        role.value = desk.actor.role;
+        role.dataset.key = "role";
+        const seat = (slot, by, sign, word) =>
+          button(
+            `seat${by}-${slot.id}`,
+            sign,
+            act(
+              "changeCapacity",
+              { slot_id: slot.id, capacity: slot.capacity + by },
+              (s) =>
+                `${at(s.starts_at)} in ${s.room} now has ${s.capacity} ${s.capacity === 1 ? "seat" : "seats"}.`,
+            ),
+            {
+              ariaLabel: `${word} one seat at ${at(slot.starts_at)}`,
+              disabled: slot.capacity + by < 0 || slot.capacity + by > 10,
+            },
+          );
+        draw(
+          desk,
+          make("h2", {}, "Front desk"),
+          make("small", {}, "What the clinic has stored"),
+          make(
+            "div",
+            { className: "row", style: "margin: 12px 0" },
+            make("label", { className: "field" }, "Signed in as", role),
+          ),
+          message(desk),
+          ...slots.flatMap((slot) => [
+            make("h3", {}, `${at(slot.starts_at)} · ${slot.room}`),
+            make(
+              "div",
+              { className: "row" },
+              make(
+                "span",
+                {},
+                slot.capacity
+                  ? `${slot.capacity - slot.free} of ${slot.capacity} booked`
+                  : "Closed, no seats",
+              ),
+              seat(slot, -1, "−", "Remove"),
+              seat(slot, 1, "+", "Add"),
+            ),
+            make(
+              "ul",
+              {},
+              ...bookings
+                .filter((b) => b.slot_id === slot.id)
+                .map((b) =>
+                  make(
+                    "li",
+                    {},
+                    b.visitor_name,
+                    button(
+                      "desk-cancel-" + b.id,
+                      "Cancel",
+                      act(
+                        "cancelBooking",
+                        { booking_id: b.id },
+                        (x) =>
+                          `Cancelled the ${at(x.starts_at)} booking of ${x.visitor_name}.`,
+                      ),
+                      {
+                        ariaLabel: `Cancel ${at(b.starts_at)} for ${b.visitor_name}`,
+                      },
+                    ),
+                  ),
+                ),
+            ),
+          ]),
+        );
+      }
+
+      function reset() {
+        clinic = createClinic(CLINIC_FIXTURE);
+        const phone = (id, name, zone) => ({
+          id,
+          name,
+          zone,
+          actor: { role: "visitor", visitor_id: "v-" + id },
+          chosen: "A-0930",
+          options: [],
+          text: "",
+        });
+        phones = {
+          ayu: phone("ayu", "Ayu", "Asia/Jakarta"),
+          bima: phone("bima", "Bima", "Asia/Makassar"),
+        };
+        desk = {
+          id: "desk",
+          name: "Front desk",
+          actor: { role: "receptionist" },
+          text: "",
+        };
+        el("now").value = CLINIC_FIXTURE.now;
+        el("lose").checked = false;
+        el("live").replaceChildren();
+        for (const p of Object.values(phones)) {
+          reload(p);
+          drawPhone(p);
+        }
+        drawDesk();
+      }
+      el("race").onclick = () => {
+        el("live").replaceChildren();
+        const order =
+          el("first").value === "ayu" ? ["ayu", "bima"] : ["bima", "ayu"];
+        for (const id of order) {
+          const p = phones[id];
+          p.chosen = "A-0930";
+          book(p, false);
+        }
+        for (const id of order) drawPhone(phones[id]);
+        drawDesk();
+      };
+      el("now").onchange = (event) => {
+        clinic.setNow(event.target.value);
+        drawDesk();
+      };
+      el("reset").onclick = reset;
+      reset();
+    </script>
+  </body>
+</html>

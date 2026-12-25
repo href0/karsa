@@ -2,6 +2,19 @@
 
 Read the relevant SKILL.md alongside the repository rules. These are project instructions. Select by task and use only the steps needed for that task. Copy the matching starter files from [templates](../templates/) to the target project. Keep handoffs in the project rather than in the skill directory.
 
+## Start with a hero
+
+Karsa builds its agent roles from Dota 2 lore, as recorded in [ADR-009](../docs/DECISIONS.md). A hero is the entry point for its kind of work. It picks the procedure below that fits and keeps the decisions reviewable.
+
+| Entry point | Use it to | Procedures behind it |
+|---|---|---|
+| [karsa-oracle](karsa-oracle/SKILL.md) | Scope a product idea, write or revise requirements and business rules | [karsa-discovery](karsa-discovery/SKILL.md), [karsa-product](karsa-product/SKILL.md) |
+| [karsa-invoker](karsa-invoker/SKILL.md) | Define visual direction, tokens and components, build or review a component gallery | [karsa-design-system](karsa-design-system/SKILL.md), [karsa-showcase](karsa-showcase/SKILL.md) |
+
+For all other work start with the functional skill below. You can also call any functional skill by name. See [hero roles](../docs/SPECIALISTS.md) for authority and limits.
+
+## Functional skills
+
 - [karsa-upstream](karsa-upstream/SKILL.md) — Verify and synchronize UI UX Pro Max for Codex and Claude Code.
 - [karsa-discovery](karsa-discovery/SKILL.md) — Turn a product idea into a scoped brief when the actor, problem or constraints are unclear.
 - [karsa-product](karsa-product/SKILL.md) — Write or revise requirements, business rules and acceptance criteria for an agreed feature.
@@ -17,4 +30,4 @@ Read the relevant SKILL.md alongside the repository rules. These are project ins
 - [karsa-audit](karsa-audit/SKILL.md) — Review proposed changes for drift across requirements, mockups, API contracts and tests.
 - [karsa-handoff](karsa-handoff/SKILL.md) — Prepare or resume a development session using repository context and recorded decisions.
 
-Example sequence for a new checkout flow: discovery, product, domain, design-system and architecture, contract and prototype, mock, testing, planning, audit, handoff. Reuse an existing brief when it already answers the discovery questions.
+Example sequence for a new checkout flow: Oracle for discovery and product, domain, Invoker for the design system alongside architecture, contract and prototype, mock, testing, planning, audit, handoff. Reuse an existing brief when it already answers the discovery questions.

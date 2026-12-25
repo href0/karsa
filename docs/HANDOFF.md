@@ -5,22 +5,22 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 ## Specialist evaluation v3 · 2026-12-25
 
 - **Done** — [v3 protocol](trials/v3/PROTOCOL.md), key, inputs and harness pre-registered in 4753286. The [hosted Claude Code round](trials/v3/8b123bf/claude-code-hosted/README.md) ran 40 runs, five pairs per case, with eight blind reviewers.
-- **Result for that client only** — Oracle is at revise (O3 +1.8, O4 −0.3). Invoker is pending (I3 +1.4, I4 +0.2). There were no critical errors and no token overhead. Direct skills stay the defaults. Do not compare with [v2](trials/v2/8b123bf/README.md), because the cases and the model changed.
+- **Result for that client only** — Oracle is at revise (O3 +1.8, O4 −0.3). Invoker is pending (I3 +1.4, I4 +0.2). There were no critical errors and no token overhead. Do not compare with [v2](trials/v2/8b123bf/README.md), because the cases and the model changed.
 - **Revised since** — The checks that made the specialists score higher moved into [karsa-product](../skills/karsa-product/SKILL.md) and [karsa-showcase](../skills/karsa-showcase/SKILL.md) in e7ca9e1. The [v4 test](trials/v4/RESULTS.md) on new cases found karsa-product improved (+2.1 of 18) and karsa-showcase not shown (+0.2, little room). After the revision neither specialist added a visible gain.
-- **Decision** — The owner removed the Oracle and Invoker entry points from #33 on 2026-12-25. The evidence in docs/trials and the [role notes](SPECIALISTS.md) stay. The revised direct skills stay.
+- **Decision** — #33 removed Oracle and Invoker on 2026-12-25. The owner then clarified that lore-based roles are the product concept. Both are restored in #35 and are the entry points for discovery, product, design-system and showcase work, with those four skills behind them. See ADR-009 in the [decision log](DECISIONS.md).
 - **Still open** — Native Claude Code and native Codex are untested, and the owner chose hosted runs only. The visual procedure has no offline exception for its npm version check. No browser evidence. No merge or rebrand.
-- **Next** — Review #33. Its description and the v4 checkpoint in #31 are up to date as of 933491a. Merging is the owner's step. [Native steps](trials/v3/NATIVE.md) stay available.
+- **Next** — The other eight heroes in the [ownership map](SPECIALISTS.md) stay a map until the owner asks for one. [Native steps](trials/v3/NATIVE.md) stay available.
 
 ## Blueprint and specialist pilots · 2026-12-25
 
-Karsa remains the working name. Branding exploration is paused and does not block delivery. See [role pilots](https://github.com/href0/karsa/issues/24) for the specialist work, whose two pilots are removed. Use the direct functional skills. The blueprint ends at a reviewed handoff for parallel client and service work.
+Karsa remains the working name. Branding exploration is paused and does not block delivery. See [role pilots](https://github.com/href0/karsa/issues/24) for the role work. Keep the functional skills callable by name. The blueprint ends at a reviewed handoff for parallel client and service work.
 
 ## Target blueprint checkpoint · 2026-12-25
 
 - **Done** — [Lereng](../examples/lereng/README.md) is stored as the approved target with its own specification and check. See ADR-007 and ADR-008 in the [decision log](DECISIONS.md).
 - **Design source** — UI UX Pro Max 2.15.0 matched npm latest. The comparison is recorded in [the Lereng design notes](../examples/lereng/spec/DESIGN.md).
 - **Still open** — Screen readers, real touch devices, Safari and Firefox. See [the plan](PLAN.md) for the two reusable studio follow-ups.
-- **Next** — See the studio inventory below. For specialist work start with #26.
+- **Next** — See the studio inventory below. Role work is tracked in #24.
 
 ## Studio canvas · #5 · 2026-12-25
 
@@ -70,6 +70,13 @@ The [upstream adapter](UPSTREAM.md) and [decision log](DECISIONS.md) record the 
 - **Done** — The [starter pack](../templates/README.md) covers rules, roles, states, data, errors, architecture and what a small scope may omit. Raka has a [domain](../examples/raka-pos/DOMAIN.md) and a proposed [architecture](../examples/raka-pos/ARCHITECTURE.md).
 - **Still open** — Eleven owner decisions in [the Raka PRD](../examples/raka-pos/PRD.md#open-decisions). OQ-01, OQ-02, OQ-03 and OQ-09 affect the contract in #10. Provider behavior is untested.
 - **Next** — #9 can use the starter pack. #10 can start with the error mapping and those four decisions.
+
+## Clinic booking · #9 · 2026-12-25
+
+- **Done** — [Clinic booking](../examples/clinic-booking/README.md) is a second worked specification, with a study that reproduces a race for the last seat and a safe alternative.
+- **Template findings** — Eight places where the starter pack did not fit a schedule are in [its README](../examples/clinic-booking/README.md#where-the-starter-pack-did-not-fit). The templates are unchanged.
+- **Still open** — A race against a real service, HTTP, screen readers, touch, Safari and Firefox.
+- **Next** — Decide which findings change the templates. #14 and #20 can use this example.
 
 ## Cold start
 

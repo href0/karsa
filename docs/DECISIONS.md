@@ -23,3 +23,15 @@ The owner approved the [Lereng blueprint](../examples/lereng/README.md) on 25 De
 ## ADR-008 · A prototype may run the contract mock in the page
 
 ADR-002 separates the Raka studio from its HTTP mock, so both can drift. In Lereng the screens, prototype, contract examples and tests share one in-page mock. A rule change becomes visible everywhere and the page still works offline. HTTP behavior, concurrent requests and real authorization stay untested. Reconsider when [#12](https://github.com/href0/karsa/issues/12) offers an adapter that can point the same screens at an HTTP mock or a provider. ADR-002 continues to apply to Raka.
+
+## ADR-009 · Agent roles come from Dota 2 lore
+
+The owner stated on 25 December 2026 that Karsa takes its philosophy from the world of Dota 2 and builds agent roles from its lore, and that this concept stays. It is a product decision and does not depend on a trial score. A trial can show that a role needs revision. Its result alone does not remove a role. Removal needs an explicit decision by the owner.
+
+**Heroes are the entry points.** Later that day the owner chose the heroes as the front door, with the functional skills behind them. [Oracle](../skills/karsa-oracle/SKILL.md) covers discovery and product work. [Invoker](../skills/karsa-invoker/SKILL.md) covers the design system and the component gallery. The hero picks a procedure. The functional skill holds the steps and still works when called by name. Work without a hero skill starts at its functional skill.
+
+**Alternative considered.** The four functional skills could have been merged into the two heroes. That would load two procedures for every request and discard the wording that the v4 test had just measured.
+
+**What the evidence says.** [#33](https://github.com/href0/karsa/pull/33) had removed both roles after the [v4 test](trials/v4/RESULTS.md) found no visible gain over the revised functional skills. They were restored after the owner clarified the concept. The finding still stands and covers hosted Claude Code only. The [v3 protocol](trials/v3/PROTOCOL.md) asked for a Keep result in two clients before a role becomes the default. No role has reached that. The trials also measured the earlier role text, before it carried its story and became an entry point, and whether a client picks the hero by itself is untested. The heroes are the entry points because they are the product's concept, not because they score better.
+
+**Still open.** The other eight names in the [ownership map](SPECIALISTS.md) have no skill. Karsa remains the working name. Karsa claims no affiliation with Valve. How hero names may appear in released skills is an open question in the [licensing inventory](LICENSING.md#names-that-belong-to-others).
