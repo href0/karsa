@@ -108,6 +108,7 @@ for (const [name, index] of drawn) {
 
   // Hand-over: a short amount is refused in the field, corrected, and only then the gear may leave.
   p.press("sc:penuh"); p.use("stage", { act: "next", dev: "r" }); p.use("stage", { act: "book", dev: "r" }); p.settle();
+  for (const [d, { width }] of Object.entries(devices)) assert.ok(p.html.some((h) => h.includes(`data-dev="${d}" style="width:${width}px"`)), `device ${d} may grow beyond its width`);
   const mine = state.mine, due = state.db.bookings.find((b) => b.code === mine); assert.ok(mine);
   p.press("help:ambil"); assert.equal(both(mine), "BOOKED NONE");
   type("pay", "1000"); assert.match(show(), /data-error/); assert.match(show(), /aria-invalid="true"/); assert.match(show(), /data-act="paid" disabled/);
