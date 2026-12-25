@@ -26,17 +26,28 @@ This is a dependency map. GitHub issues and PRs carry live status. Version numbe
 | 0.4 | [#12](https://github.com/href0/karsa/issues/12) Generate a typed client and connect a frontend adapter to the mock | P0 | #10 |
 | 0.4 | [#13](https://github.com/href0/karsa/issues/13) Run the same checkout journey against mock and provider | P0 | #11, #12 |
 | 0.5 | [#14](https://github.com/href0/karsa/issues/14) Validate traceability and report change impact | P0 | #9, #10 |
-| 0.5 | [#15](https://github.com/href0/karsa/issues/15) Rehearse a breaking requirement change from brief to review | P1 | #13, #14 |
 | 0.5 | [#19](https://github.com/href0/karsa/issues/19) Document and test portable coding-agent integrations | P1 | #18 |
 | 0.6 | [#16](https://github.com/href0/karsa/issues/16) Package independent frontend, backend and QA assignments | P0 | #13, #14 |
+| 0.6 | [#15](https://github.com/href0/karsa/issues/15) Rehearse a breaking requirement change from brief to review | P1 | #14, #16 |
 | 0.6 | [#17](https://github.com/href0/karsa/issues/17) Test session recovery with stale and interrupted work | P0 | #16 |
 | 0.8 | [#4](https://github.com/href0/karsa/issues/4) Render the interactive component and state showcase | P0 | #2, #3 |
 | 0.8 | [#6](https://github.com/href0/karsa/issues/6) Inspect component properties and preview token edits | P1 | #3, #4, #5 |
 | 0.8 | [#7](https://github.com/href0/karsa/issues/7) Fix keyboard, dialog and responsive behavior in the shared studio | P0 | #4, #5 |
 | 0.8 | [#20](https://github.com/href0/karsa/issues/20) Build a searchable gallery and complete the expense example | P1 | #7, #9, #14 |
-| 0.9 | [#21](https://github.com/href0/karsa/issues/21) Automate regression checks and rehearse upgrades | P0 | #6, #7, #15, #19, #20 |
+| 0.9 | [#21](https://github.com/href0/karsa/issues/21) Automate regression checks and rehearse upgrades | P0 | #6, #7, #19, #20 |
 | 1.0 | [#22](https://github.com/href0/karsa/issues/22) Decide licensing and document contribution boundaries | P0 | — |
-| 1.0 | [#23](https://github.com/href0/karsa/issues/23) Review the stable release candidate and migration guide | P0 | #21, #22 |
+| 1.0 | [#23](https://github.com/href0/karsa/issues/23) Review the stable release candidate and migration guide | P0 | #16, #17, #21, #22 |
+
+## Focus until 1.0
+
+The owner decided on 25 December 2026 that the remaining work has to prove Karsa on a new project, from a short brief to work packages that others can start from. Examples are not refined for their own sake.
+
+1. **Cold trial.** A fresh agent takes a short brief in a new domain through the command line, the templates and the skills. It does not open the examples or this repository. Where it gets stuck decides what is fixed next. The trial is the evidence for #16.
+2. **#16, then #15, then #17, on the same trial project.** #16 freezes a contract and splits the work. #15 changes one rule of that project. #17 can use this change as its case of a contract that moved. #17 needs only #16, so it can start earlier with another case.
+3. **#21 runs the checks that exist on pull requests.** It no longer waits for #15.
+4. **#23 needs #16 and #17.** Its criteria already ask for a parallel delivery, and a new contributor who can continue without a transcript is the promise in [the vision](VISION.md). #15 does not hold back a release.
+
+**Frozen.** Raka, Lereng, Rantang, clinic booking and expenses. So are the typed client, the provider tests, the journeys and Raka's reference service, which only Raka uses so far. They stay, and their checks keep running. Change them only when a fault blocks the toolkit, or when the trial shows that a new project needs more. A new project can leave the three tools out until it has a server.
 
 ## Target reference
 

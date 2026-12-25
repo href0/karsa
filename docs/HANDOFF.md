@@ -2,6 +2,11 @@
 
 Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkpoint. Verify live state before choosing work.
 
+## Direction · 2026-12-25
+
+- **Decision** — The remaining work proves Karsa on a new project. The examples are frozen, and so are the typed client, the provider tests and the journeys. See [the focus until 1.0](PLAN.md#focus-until-10).
+- **Next** — The cold trial for [#16](https://github.com/href0/karsa/issues/16), then #16 itself. #15 and #17 follow on the same trial project. Sections below record finished work. Where their status differs from GitHub, GitHub counts.
+
 ## Shared studio · #27, #25 · 2026-12-25
 
 - **Done** — [`studio/`](../studio/README.md) shows any project's specification, screens, contract, tests and work packages on one canvas. Lereng runs on it. [Rantang](../examples/rantang/README.md) is a second project in another domain, and [Raka](../examples/raka-pos/README.md) has a page from its specification. Opening an ID leaves only what depends on it lit. Closing the filter restores the earlier view. A board lists missing links with their reason. See ADR-011 and ADR-015 in the [decision log](DECISIONS.md).
@@ -18,7 +23,7 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 - **Done** — [The gallery](../examples/README.md) can be searched and filtered by domain, role and level, and an empty result offers a way out. Its descriptions are in [gallery.js](../examples/gallery.js) and `scripts/check_gallery.mjs` compares them with the files. [Team expenses](../examples/expenses/README.md) is a complete project with a denied self-approval, a decision by another manager and a safe repeat. See ADR-021 in the [decision log](DECISIONS.md).
 - **Checked in hosted Chromium** — [scripts/gallery_regression.html](../scripts/gallery_regression.html) at 360, 768 and 1440 px in both themes, with every example opened from its card. [scripts/studio_regression.html](../scripts/studio_regression.html) now includes the expense prototype.
 - **Still open** — Real touch, screen readers, Safari and Firefox. The expense tests run on the in-page mock only.
-- **Next** — #21 can open both regression pages with a browser driver. It also needs #15.
+- **Next** — #21 can open both regression pages with a browser driver.
 
 ## Command line · #18 · 2026-12-25
 
@@ -51,20 +56,20 @@ Karsa remains the working name. Branding exploration is paused and does not bloc
 
 - **Done** — [Lereng](../examples/lereng/README.md) is stored as the approved target with its own specification and check. See ADR-007 and ADR-008 in the [decision log](DECISIONS.md).
 - **Design source** — UI UX Pro Max 2.15.0 matched npm latest. The comparison is recorded in [the Lereng design notes](../examples/lereng/spec/DESIGN.md).
-- **Still open** — Screen readers, real touch devices, Safari and Firefox. See [the plan](PLAN.md) for the two reusable studio follow-ups.
+- **Still open** — Screen readers, real touch devices, Safari and Firefox. Done since: the reusable studio follow-ups.
 - **Next** — See the studio inventory below. Role work is tracked in #24.
 
 ## Studio canvas · #5 · 2026-12-25
 
 - **Done** — The Raka studio shows all six artboards on one canvas with pan, zoom, fit and keyboard control. One artboard is live and the rest are previews that cannot write. See [the design](../examples/raka-pos/DESIGN.md) and [the inventory](../examples/raka-pos/COMPONENTS.md), where CF-15 to CF-17 are resolved.
 - **Still open** — 390 px in a real browser, a real wheel or trackpad, touch, screen readers, Safari and Firefox.
-- **Next** — Review the branch, then [#4](https://github.com/href0/karsa/issues/4). #6 and #7 wait for both.
+- **Next** — Done since: #4, #6 and #7, in the shared studio.
 
 ## Studio tokens and themes · #3 · 2026-12-25
 
 - **Done** — [tokens.json](../examples/raka-pos/tokens.json) drives the Raka studio in a light and a dark theme. `check.mjs` generates the CSS and the [contrast table](../examples/raka-pos/TOKENS.md). The dark palette is provisional until the owner reviews it.
 - **Still open** — 360 px, 200% zoom, touch, screen readers, Safari, Firefox and forced colors.
-- **Next** — Review the branch, then start [#4](https://github.com/href0/karsa/issues/4) or [#5](https://github.com/href0/karsa/issues/5).
+- **Next** — Done since: #4 and #5.
 
 ## Studio component inventory · #2 · 2026-12-25
 
@@ -72,7 +77,7 @@ Karsa remains the working name. Branding exploration is paused and does not bloc
 - **Evidence** — Draft, credit, shipment and settlement passed with keyboard and with pointer in a hosted Chromium at 1440 × 813. Narrow checks at 500 and 768 px.
 - **Main findings** — Product search did not filter while typing (CF-01, fixed in 777f73b). Dialogs and redrawn controls lose focus (CF-02, CF-03). The order action is out of view at 500 px (CF-09).
 - **Still open** — 360 px, 200% zoom, touch, screen readers, Safari and Firefox.
-- **Next** — Review the inventory, then start [#3](https://github.com/href0/karsa/issues/3) with the border and focus tokens in CF-13.
+- **Next** — Done since: #3.
 
 ## Licensing inventory · #22 · 2026-12-25
 
@@ -84,8 +89,7 @@ Karsa remains the working name. Branding exploration is paused and does not bloc
 
 - **Implemented baseline** — [08fe659](https://github.com/href0/karsa/commit/08fe659bed47412d8336a91354dece1795523a11) introduced the 0.1 foundation, 13 skills, templates, three examples and the order lifecycle mock. The planning change adds the issue map and session workflow. It implements no 0.2 feature.
 - **Observed evidence** — `python3 scripts/check.py` passed on the foundation. The suite checks local references, skill structure, JS syntax and five HTTP scenarios. Browser accessibility and the real provider remain unverified.
-- **Next candidate** — [#2 · component inventory](https://github.com/href0/karsa/issues/2). At planning time no implementation PR was open. Check the issue, comments and PRs again before starting. If superseded, use [#1](https://github.com/href0/karsa/issues/1) and [the plan](PLAN.md).
-- **First action** — Compare [Raka design](../examples/raka-pos/DESIGN.md) against the [studio](../examples/raka-pos/studio/index.html). Record observed states and keyboard behavior in a reusable matrix. Keep fixes separate.
+- **Next** — Done since: #2, the first candidate.
 - **Decisions** — English repository guidance, Indonesian POS copy, separate shipment and payment status, offline studio and isolated HTTP mock. Raka is the full reference. Booking and expenses are interaction studies.
 - **Open decisions** — Agent support and compatibility policy need evidence. The optional adapter must preserve offline use.
 
@@ -94,24 +98,24 @@ Karsa remains the working name. Branding exploration is paused and does not bloc
 - **Done** — [Agent support](AGENT_SUPPORT.md) covers finding, calling and removing the skills in Claude Code and Codex, a way without discovery, and a table of what was tested. `scripts/check_skills.py` compares the files that skills declare with the starter pack. See ADR-014 in the [decision log](DECISIONS.md).
 - **Evidence** — Installed clients ran without a sign-in against a scripted model. Two hosted Claude Code sessions took a new project from discovery to handoff.
 - **Still open** — Codex with a real model, a signed-in installed Claude Code, macOS and Windows.
-- **Next** — Two rough edges of the starter files: the trace check during discovery, and a handoff lane for work that waits for its owner.
+- **Next** — Done since: both rough edges of the starter files, the trace check during discovery and a place in the handoff for work that waits for its owner.
 
 ## Design source checkpoint
 
-The [upstream adapter](UPSTREAM.md) and [decision log](DECISIONS.md) record the original UI UX Pro Max reference and the two-agent setup. The initial pin is 2.15.0. Verify the live registry before recommending changes. Fresh clones contain the adapter and lock. Use the setup instructions to generate the shared skill locally. Keep #2 as the next general candidate. The upstream MIT notice does not settle #22.
+The [upstream adapter](UPSTREAM.md) and [decision log](DECISIONS.md) record the original UI UX Pro Max reference and the two-agent setup. The initial pin is 2.15.0. Verify the live registry before recommending changes. Fresh clones contain the adapter and lock. Use the setup instructions to generate the shared skill locally.
 
 ## Specification starter pack · #8 · 2026-12-25
 
 - **Done** — The [starter pack](../templates/README.md) covers rules, roles, states, data, errors, architecture and what a small scope may omit. Raka has a [domain](../examples/raka-pos/DOMAIN.md) and a proposed [architecture](../examples/raka-pos/ARCHITECTURE.md).
 - **Still open** — Seven owner decisions in [the Raka PRD](../examples/raka-pos/PRD.md#open-decisions). None blocks the contract. Provider behavior is untested.
-- **Next** — #9 can use the starter pack. See the contract entry below for #10.
+- **Next** — Done since: #9 and #10.
 
 ## Contract rules and validation · #10 · 2026-12-25
 
 - **Done** — [Compatibility and version rules](CONTRACTS.md) and a generic check in `tools/contract/`, required by `scripts/check.py`. Run `npm ci --prefix tools/contract --ignore-scripts` once per clone.
 - **Baseline** — Raka contract 0.2.0 in [openapi.accepted.yaml](../examples/raka-pos/openapi.accepted.yaml), with the decisions on OQ-01, OQ-02, OQ-03 and OQ-09.
 - **Still open** — OpenAPI 3.1, recursive schemas and split files are refused. Changed meaning behind the same schema needs a reviewer. No provider was tested. The Raka studio shows neither the collector nor the new error codes.
-- **Next** — #11 and #12 build on 0.2.0.
+- **Next** — Done since: #11 and #12.
 
 ## Clinic booking · #9 · 2026-12-25
 
@@ -125,7 +129,7 @@ The [upstream adapter](UPSTREAM.md) and [decision log](DECISIONS.md) record the 
 - **Done** — [Trace rules](TRACEABILITY.md) and a generic check in `tools/trace/`, required by `scripts/check.py`. `impact` lists what one ID touches.
 - **Examples corrected** — Raka now has [TESTS.md](../examples/raka-pos/TESTS.md), and SCR-05 is left out with a reason. The clinic row for BR-06 now names listSlots, which its front desk screen already listed.
 - **Still open** — A reworded rule behind the same ID needs a reviewer. Lereng has no Fixture column, because its files are generated from studio code.
-- **Next** — #18 can call both commands with `--json`. #15 can use `impact` for its rehearsal.
+- **Next** — Done since: #18. #15 can use `impact` for its rehearsal.
 
 ## Reference service and provider tests · #11 · 2026-12-25
 
@@ -139,7 +143,7 @@ The [upstream adapter](UPSTREAM.md) and [decision log](DECISIONS.md) record the 
 - **Done** — [Journeys](JOURNEYS.md): `tools/journey/` starts the servers named in a project's `journeys.json`, follows the same journeys through the project's own client on each and compares every answer, what the client told and the stored records. [Raka's nine journeys](../examples/raka-pos/README.md#the-same-journey-on-both) pass on the mock and the reference service. See ADR-020 in the [decision log](DECISIONS.md).
 - **Baseline** — Raka contract 0.2.0, unchanged. One accepted difference, the offset in which a payment time is written.
 - **Still open** — The page with a server behind it in a real browser, macOS, Windows, and a client that a project other than Raka wrote.
-- **Next** — #15 can keep its proposal in a separate folder with its own openapi.yaml, seeds and journeys.json. With `openapi.accepted.yaml` beside it, answers of the proposal are held against the old contract and fail. Without it they are judged by the proposal itself. `$from` cannot leave the folder, so it needs its own fixtures.json, while `journeys` may name a module elsewhere. #16 can give `client/` to the frontend, `service/` to the backend, and `journeys.json`, `client/journeys.mjs` and `provider-cases.json` to QA.
+- **Next** — #15 runs on the trial project. If that project has journeys, #15 can keep its proposal in a separate folder with its own openapi.yaml, seeds and journeys.json. With `openapi.accepted.yaml` beside it, answers of the proposal are held against the old contract and fail. Without it they are judged by the proposal itself. `$from` cannot leave the folder, so it needs its own fixtures.json, while `journeys` may name a module elsewhere.
 
 ## Cold start
 
