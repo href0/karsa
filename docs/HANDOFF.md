@@ -22,6 +22,12 @@ Karsa remains the working name. Branding exploration is paused and does not bloc
 - **Still open** — Screen readers, real touch devices, Safari and Firefox. See [the plan](PLAN.md) for the two reusable studio follow-ups.
 - **Next** — See the studio inventory below. For specialist work start with #26.
 
+## Studio tokens and themes · #3 · 2026-12-25
+
+- **Done** — [tokens.json](../examples/raka-pos/tokens.json) drives the Raka studio in a light and a dark theme. `check.mjs` generates the CSS and the [contrast table](../examples/raka-pos/TOKENS.md). The dark palette is provisional until the owner reviews it.
+- **Still open** — 360 px, 200% zoom, touch, screen readers, Safari, Firefox and forced colors.
+- **Next** — Review the branch, then start [#4](https://github.com/href0/karsa/issues/4) or [#5](https://github.com/href0/karsa/issues/5).
+
 ## Studio component inventory · #2 · 2026-12-25
 
 - **Done** — A reusable [component matrix](../templates/COMPONENTS.md) and the [Raka inventory](../examples/raka-pos/COMPONENTS.md), 27 components on the five POS screens and the studio shell. No UI or API change.

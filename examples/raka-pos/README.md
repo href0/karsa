@@ -1,6 +1,6 @@
 # Raka POS · reference slice
 
-[Studio](studio/index.html) · [Product](PRD.md) · [Design](DESIGN.md) · [Components](COMPONENTS.md) · [Contract](openapi.yaml) · [Trace table](TRACEABILITY.md)
+[Studio](studio/index.html) · [Product](PRD.md) · [Design](DESIGN.md) · [Tokens](TOKENS.md) · [Components](COMPONENTS.md) · [Contract](openapi.yaml) · [Trace table](TRACEABILITY.md)
 
 ## Reproduce the lifecycle
 
