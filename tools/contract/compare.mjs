@@ -66,7 +66,7 @@ function basePath({ url, variables = {} }) {
 }
 
 /** The error codes a 4xx, 5xx or default response documents: those of its examples and the schema's codes named in its description. */
-function codes(status, response) {
+export function codes(status, response) {
   const found = new Set();
   if (!/^[45d]/.test(status)) return [];
   for (const media of Object.values(response.content || {})) {

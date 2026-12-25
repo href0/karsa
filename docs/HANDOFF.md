@@ -109,6 +109,13 @@ The [upstream adapter](UPSTREAM.md) and [decision log](DECISIONS.md) record the 
 - **Still open** — A reworded rule behind the same ID needs a reviewer. Lereng has no Fixture column, because its files are generated from studio code.
 - **Next** — #18 can call both commands with `--json`. #15 can use `impact` for its rehearsal.
 
+## Reference service and provider tests · #11 · 2026-12-25
+
+- **Done** — [Provider tests](PROVIDER_TESTS.md) replay the cases of a specification on any server, with a generic runner in `tools/provider/`. Raka has a [reference service](../examples/raka-pos/service/server.py) that passes the same 16 cases as the mock. See ADR-016 in the [decision log](DECISIONS.md).
+- **Baseline** — Raka contract 0.2.0, unchanged. The service test fails if another version is accepted.
+- **Still open** — Real sign-in, loss of power, load and other operating systems. No browser client calls either server yet.
+- **Next** — #12 connects a client to the mock. #13 can point it at port 4011 and use the same reset. The mock and the service allow no other browser origin so far.
+
 ## Cold start
 
 Use the GitHub connector to read main, the selected issue, its newest comments and linked PRs. With a local checkout and authenticated GitHub CLI, the equivalent checks include

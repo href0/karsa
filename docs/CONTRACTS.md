@@ -95,4 +95,4 @@ While both files differ, the lower version stays the baseline and the higher one
 
 ## Limits
 
-Only OpenAPI 3.0 is supported. References to other files and recursive schemas stop the check with a message. A renamed path parameter counts as a removed operation. A matching contract says nothing about a running server. Provider tests cover that.
+Only OpenAPI 3.0 is supported. References to other files and recursive schemas stop the check with a message. A renamed path parameter counts as a removed operation. A matching contract says nothing about a running server. [Provider tests](PROVIDER_TESTS.md) cover that.

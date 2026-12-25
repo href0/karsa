@@ -5,20 +5,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { compare, operations, pointer, resolve, versionProblem } from "./compare.mjs";
-import { find, reader } from "./read.mjs";
+import { errors, find, reader } from "./read.mjs";
 
-const { ajv, load } = await reader().catch((e) => stop(e.message));
-const where = (e) => `${e.instancePath}${e.params.missingProperty ? "/" + e.params.missingProperty : e.params.additionalProperty ? "/" + e.params.additionalProperty : ""} ${e.keyword}`;
-const errors = (validate, value) => (validate(value) ? [] : validate.errors.map(where));
-
-/** Compile one resolved schema. Misspelled formats and impossible schemas are errors. */
-function compiler() {
-  const known = new Set();
-  const a = ajv({ strictSchema: true, strictTypes: false, strictTuples: false });
-  const learn = (node) => { if (node && typeof node === "object") for (const [key, value] of Object.entries(node)) { if (key.startsWith("x-") && !known.has(key)) { known.add(key); a.addKeyword(key); } learn(value); } };
-  a.addVocabulary(["example", "discriminator", "xml", "externalDocs", "readOnly", "writeOnly", "deprecated"].filter((key) => !a.getKeyword(key)));
-  return (schema) => { learn(schema); return a.compile(schema); };
-}
+const { compiler, load } = await reader().catch((e) => stop(e.message));
 
 function checkContract(file) {
   const problems = [], notes = [], count = { examples: 0, data: 0, rejected: 0 };
