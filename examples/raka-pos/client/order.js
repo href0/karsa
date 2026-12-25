@@ -66,7 +66,7 @@ function explain(outcome, { record, fresh }, command, body = {}) {
   if (behind && cash && fresh && record?.payment === "CREDIT") return { tone: "warn", text: `Uang ini belum tercatat, karena pesanan sudah dikonfirmasi dengan tempo. Catat lewat Lunasi tunai.${typed}` };
   if (result === "changed") return { tone: "warn", text: cash ? now + typed : `Perintah ini, atau perintah orang lain, sudah tercatat. ${now}` };
   if (result === "unknown") return { tone: "bad", text: `Hasil belum diketahui.${cash ? " Periksa pesanan sebelum menerima uang lagi." : " Periksa pesanan sebelum mengirim lagi."}` };
-  if (answer?.kind !== "refused") return { tone: "bad", text: "Server tidak menjawab. Data yang terlihat mungkin sudah lama." };
+  if (answer?.kind !== "refused") return { tone: "bad", text: `Server tidak menjawab. ${record ? "Data yang terlihat mungkin sudah lama." : "Periksa pesanan lagi sebentar lagi."}` };
   if (behind) return { tone: "warn", text: `${REFUSED.INVALID_STATE} ${now}${typed}` };
   if (answer.code === "INVALID_PAYMENT") return { tone: "bad", field: true, text: cash ? "Masukkan nominal rupiah yang cukup." : "Tempo memerlukan pelanggan terdaftar dan tanggal setelah hari ini, menurut tanggal server." };
   return { tone: "bad", text: REFUSED[/** @type {keyof typeof REFUSED} */ (answer.code)] || "Permintaan ditolak." };
