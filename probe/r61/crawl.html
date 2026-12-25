@@ -1,0 +1,27 @@
+<!DOCTYPE html><meta charset="utf-8"><title>crawl</title><style>body{margin:4px;font:12px monospace}iframe{border:1px solid;display:block}pre{white-space:pre-wrap;margin:0}</style><pre id="o">running</pre><script>
+const q=new URLSearchParams(location.search),o=document.getElementById("o"),wait=(m)=>new Promise(r=>setTimeout(r,m)),L=[],log=(...a)=>{L.push(a.join(" "));o.textContent=L.join("\n")};
+const P={lereng:"base/examples/lereng/studio/index.html",rantang:"base/examples/rantang/blueprint/index.html"};
+const nm=(n,d)=>!n||n===d.body?"BODY":n.tagName.toLowerCase()+"."+(n.id||n.dataset.act||n.dataset.k||n.dataset.in||n.dataset.panel||n.getAttribute("role")||n.className)+(n.disabled?" DISABLED":"");
+(async()=>{for(const p of (q.get("p")||"lereng,rantang").split(","))for(const w of (q.get("w")||"1440,390").split(","))for(const dark of [0,1]){
+ const f=document.createElement("iframe");f.width=w;f.height=w>1000?850:800;document.body.append(f);await new Promise(r=>{f.onload=r;f.src=P[p]});const W=f.contentWindow,d=f.contentDocument;for(let i=0;i<100&&!d.querySelector("#insp *");i++)await wait(50);await d.fonts.ready;W.focus();
+ const st=d.createElement("style");st.textContent="*{transition-duration:0s!important}";d.head.append(st);if(dark)d.getElementById("theme").click();
+ const cmd=(k)=>{const b=d.createElement("button");b.dataset.k=k;d.body.append(b);b.click();b.remove()};
+ const vis=(n)=>n.checkVisibility({visibilityProperty:true})&&!n.closest("[inert]");
+ const scr=[...new Set([...d.querySelectorAll(".k-bw.t-scr")].map(b=>b.dataset.b))],bad=new Map(),count={n:0,same:0,panel:0,region:0,side:0};
+ const S=W.eval("Studio").project().prototype,starts=[...Object.values(W.eval("Studio").project().boards).filter(b=>b.kind==="scr"&&S.from(b.id)).map(b=>"play:"+b.id),...Object.keys(S.scenes).map(k=>"sc:"+k)];
+ for(const s of [...new Set(starts)]){cmd("play:"+s.replace(/^\w+:/,""));if(s.startsWith("sc:"))cmd(s);await wait(20);
+  const list=()=>[...d.querySelectorAll('.k-dev.on [data-act]')].filter(n=>!n.disabled&&vis(n));const n0=list().length,acts=list().map((n,i)=>[n.dataset.act,i]);
+  const seen=new Set();for(const [a,i] of acts){const gen=a.replace(/[:].*(\d{3,}|\d{4}-\d\d-\d\d).*/,":#");if(seen.has(gen)&&seen.size>0&&/#$/.test(gen))continue;seen.add(gen);
+   if(s.startsWith("sc:"))cmd(s);else cmd(s);await wait(5);const n=list()[i];if(!n||n.dataset.act!==a)continue;n.focus();if(d.activeElement!==n)continue;count.n++;
+   n.dispatchEvent(new W.KeyboardEvent("keydown",{key:"Enter",bubbles:true,cancelable:true}));n.click();await wait(5);const mid=nm(d.activeElement,d),midA=d.activeElement;await wait(500>0&&d.querySelector('[aria-busy="true"]')?460:5);const e=d.activeElement,k=nm(e,d);
+   const other=e?.matches?.("button,input")&&e.dataset.act!==a;
+   if(k==="BODY"||mid==="BODY"||!vis(e)||e.disabled||e.id==="cv")bad.set(`${s} ${a}: mid ${mid} end ${k}`,1);
+   else if(other)bad.set(`(moved) ${s} ${a}: mid ${mid} end ${k}`,1);
+   const r=e.getBoundingClientRect();if(e!==d.body&&(r.bottom<0||r.top>W.innerHeight||r.right<0||r.left>W.innerWidth))bad.set(`(offscreen) ${s} ${a}: ${k} ${Math.round(r.left)},${Math.round(r.top)}`,1);
+  }}
+ // side panel
+ cmd("play:"+starts[0].replace(/^\w+:/,""));d.body.classList.add("sheet");const sides=[...d.querySelectorAll("#side [data-k]")].map(n=>n.dataset.k).filter(k=>k!=="sheet");
+ for(const k of sides){cmd(starts.at(-1));d.body.classList.add("sheet");const n=d.querySelector(`#side [data-k="${k}"]`);if(!n||n.disabled)continue;n.focus();n.click();await wait(20);await wait(d.querySelector('[aria-busy="true"]')?460:0);count.side++;const e=d.activeElement;if(!e||e===d.body||e.disabled||!vis(e))bad.set(`side ${k}: ${nm(e,d)}`,1)}
+ log(p,w,dark?"dark":"light",JSON.stringify(count),bad.size?"\n   "+[...bad.keys()].slice(0,40).join("\n   "):"nothing lost");f.remove()}
+log("END")})().catch(e=>log("ERR",e.stack));
+</script>
