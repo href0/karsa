@@ -137,6 +137,9 @@ async function run(project, size, label) {
   const twice = async (name, what) => { const before = log(); strike(act(name)); /* no wait, the answer is on its way */ const n = $(act(name)); ok(n?.disabled && n.getAttribute("aria-busy") === "true", `${what}: the button waits for the answer`); at(`${what}: focus waits beside the button`, inDevice); n?.click(); on().dispatchEvent(new win.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })); await answer(); ok(log() === before + 1, `${what}: a second press sends nothing`, `${log() - before} requests`); };
   await press("#mPlay"); fits("prototype");
   if (slim) { await press("#side #grab"); fits("scenarios"); await press("#side #grab"); }
+  /* A product may set no width of its own and draw a line that is far too long. Its device keeps the width it was given, or it would cover the next one. */
+  const { devices } = win.eval("Studio").project().prototype;
+  for (const n of all(".k-dev")) { const product = n.querySelector(".k-sh > *"), shown = n.style.display, wide = doc.createElement("p"); n.style.display = ""; product.style.width = "auto"; wide.style.whiteSpace = "nowrap"; wide.textContent = "wide ".repeat(400); product.append(wide); ok(n.offsetWidth === devices[n.dataset.dev].width, `device ${n.dataset.dev}: a long line does not widen it`, `${n.offsetWidth} px`); wide.remove(); product.style.width = ""; n.style.display = shown; }
 
   if (project === "rantang") {
     await press(act("pick:pecel")); at("lunch: focus stays on the meal", act("pick:pecel"));
