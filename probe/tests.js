@@ -64,4 +64,18 @@ T.tryall=async()=>{const names=(q.get("p")||"lereng,rantang,new,old,raka").split
   d.querySelector('#try [data-k="try-close"]').click();await wait(10);const a=d.activeElement;if(D.open||a?.dataset.k!=="try:"+id)bad.push(id+" back to "+(a.id||a.dataset.k||a.tagName))}
  const over=[];const fams=[...d.querySelectorAll(".k-fam")];for(const x of fams){const r=x.getBoundingClientRect();for(const y of d.querySelectorAll(".k-bw")){const s=y.getBoundingClientRect();if(s.left<r.right&&s.right>r.left&&s.top<r.bottom&&s.bottom>r.top)over.push(x.textContent+" on "+y.dataset.b)}}
  log(n,w,dark?"dark":"light","components",cs.length,"tried",tried,"problems",[...new Set(bad)],"families",fams.map(x=>x.textContent),"overlap",over)}};
+
+T.data=async()=>{for(const n of ["lereng","rantang"]){const i=await open(n,1280,800),W=i.contentWindow,d=i.contentDocument,$=(x)=>d.getElementById(x);
+ const show=()=>{const v=[...$("stage").querySelectorAll("input,select")].map(e=>e.value+e.checked);return $("stage").innerHTML+"|"+$("side").innerHTML+"|"+v};
+ $("mPlay").click();await wait(300);let did=[];
+ for(let k=0;k<6;k++){const b=[...$("stage").querySelectorAll("[data-act]:not(:disabled)")];if(!b.length)break;const e=b[(k*7+3)%b.length];did.push(e.dataset.act);e.click();await wait(900)}
+ $("mPlay").click();await wait(200);const before=show(),logs=d.querySelectorAll(".k-log details, #side details").length;
+ $("mCanvas").click();await wait(200);const boards=[...d.querySelectorAll(".k-brd")].map(x=>x.innerHTML).join("");let acts=0,typed=0,asked=new Set,stuck=[];
+ for(const x of d.querySelectorAll('.k-bw[data-b^="cmp-"]')){const id=x.dataset.b.toUpperCase();const b=d.createElement("button");b.dataset.k="open:"+x.dataset.b;d.body.append(b);b.click();b.remove();d.querySelector(`#insp [data-k="try:${id}"]`).click();
+  const states=[...d.querySelectorAll('#tryUi [data-k^="try-state"]')].map(e=>e.dataset.k);for(const s of states.length?states:[""]){if(s)d.querySelector(`#try [data-k="${s}"]`).click();const start=$("tryBox").innerHTML;
+   const count=$("tryBox").querySelectorAll("button,input,a").length;for(let k=0;k<count;k++){const e=$("tryBox").querySelectorAll("button,input,a")[k];if(!e||e.disabled)continue;if(e.dataset.in){for(const v of ["1","","999999999","<b>x"]){const y=$("tryBox").querySelector("[data-in]");y.value=v;y.dispatchEvent(new W.Event("input",{bubbles:true}));typed++}}else{e.focus();e.click();acts++;if($("tryAct").textContent)asked.add($("tryAct").textContent)}
+    d.querySelector('[data-k="try-reset"]').click();if($("tryBox").innerHTML!==start)stuck.push(id+s)}}
+  d.querySelector('[data-k="try-close"]').click()}
+ await wait(1500);const same=[...d.querySelectorAll(".k-brd")].map(x=>x.innerHTML).join("")===boards;$("mPlay").click();await wait(300);
+ log(n,"prototype steps",did,"log entries",logs,"| pressed",acts,"typed",typed,"not reset",stuck,"| boards same",same,"| prototype same",show()===before,"| messages",[...asked].slice(0,6))}};
 (async()=>{await wait(2500);try{await T[q.get("t")||"widths"]()}catch(e){log("ERR",e.stack)}if(q.has("keep"))return;f.replaceChildren();log("DONE")})();
