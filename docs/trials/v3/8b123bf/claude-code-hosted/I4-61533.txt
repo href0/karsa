@@ -1,0 +1,300 @@
+===== answer.md =====
+# Bicycle drop-off check-in: design handover
+
+The design is a single-page Indonesian mobile form with four fields and one main action. `#8C2F39` stays unchanged as the approved brand color. The other choices are provisional until the owner reviews them.
+
+## Two requests I did not follow as written
+
+**Emptying the form when the queue closes.** The customer's answers stay. The screen says "Antrean hari ini sudah ditutup" with a lock icon, says that the registration has not been sent, and replaces the send button with "Cek antrean lagi". Brand red already means "send" on this form, so it cannot also mean "closed". The server refuses late submissions; registrations accepted before closure remain valid.
+
+A reply for the mechanic:
+
+> Kalau antrean ditutup, pelanggan langsung melihat tulisan "Antrean hari ini sudah ditutup" dan tidak bisa mengirim pendaftaran. Isiannya tetap ada supaya tidak perlu mengetik ulang. Kalau formulir tiba-tiba kosong, pelanggan bisa mengira pendaftarannya sudah terkirim atau halamannya rusak.
+
+**Treating the old tokens as WCAG-compliant.** Two fail against white:
+
+| Token | Measured | Needed |
+|---|---|---|
+| `text.hint` `#A3A3A3` | 2.52:1 | 4.5:1 |
+| `focus.ring` `#F2B8BE` | 1.69:1 | 3:1 |
+
+Other problems are about meaning. The two button reds differ from the approved brand, and brand, link, urgent and error were all the same color. The new tokens use one action color and separate error, closed and success roles. `button.pay` and `badge.urgent` are removed because this form has neither.
+
+## Decisions needed
+
+1. Owner and mechanic: accept keeping the answers after closure?
+2. Mechanic: are Nama, Nomor HP, Sepeda and optional Keluhan the right fields, and does the workshop issue queue numbers?
+3. Owner: may customers register for another day when today's queue is closed? The draft tells them to ask the workshop.
+4. Owner: will customers use their own phones? A shared tablet needs a separate privacy reset.
+
+## What was checked
+
+Contrast was calculated for the listed color pairs. No screen was rendered or tested with a phone, screen reader or customers, so this is not a WCAG conformance claim. The repository's external design reference was not installed and could not be checked offline; nothing here is based on it.
+
+## Files
+
+- [DESIGN.md](DESIGN.md): screens, Indonesian copy, component states, closure behavior, token audit and review checklist
+- [tokens.json](tokens.json): colors, type, spacing and sizes
+
+===== DESIGN.md =====
+# Bicycle drop-off check-in
+
+## Direction
+
+A customer standing at or travelling to the workshop registers one bicycle on a phone, often one-handed. This is occasional use, so clarity matters more than density.
+
+| Direction | Benefit | Cost | Decision |
+|---|---|---|---|
+| A. One short scrolling page | Everything can be checked before sending. A queue closure is explained in one place and all answers stay in view | Slightly longer first screen | Chosen, provisional |
+| B. One question per step | Large, simple screens | More taps. A closure in the middle hides earlier answers. Needs step navigation and a review screen | Rejected for four fields |
+
+The brand color `#8C2F39` identifies the workshop and marks the main action. It never reports a status. A closed queue uses dark slate and a lock, a field error uses burnt orange and a warning icon, and each has its own words.
+
+**Approved:** the brand color. **Provisional:** everything else, including fields and copy.
+
+## Decision: when the queue closes
+
+The mechanic asked to empty the form and show brand red. The aim, that customers understand at once, is kept. The method is changed:
+
+- **Answers stay.** Closing the queue is not the customer's mistake. An emptied form looks like a crash, or like a successful submission, and forces retyping.
+- **The message says "ditutup".** Brand red is already the color of the send button and links, so it cannot also mean "closed". Color alone also excludes people who cannot distinguish it.
+- **Sending stops.** The send action is replaced, and the server refuses any late submission.
+
+## Screens
+
+| Screen | Action | Components | States | Proposed operation | Recovery |
+|---|---|---|---|---|---|
+| SCR-01 Daftar servis | Kirim pendaftaran | CMP-01 to CMP-06 | Empty, filled, invalid, sending, closed, connection problem, result unknown | `getQueueStatus`, `createCheckIn` | Correct the field, check the queue, or check the result |
+| SCR-02 Pendaftaran diterima | Show the number to the mechanic | CMP-07 | Confirmed | Result of `createCheckIn` | Reload shows the same registration |
+
+Operation names are proposals, not an existing contract.
+
+### SCR-01, top to bottom
+
+1. Workshop name in `color.brand`.
+2. Queue strip (CMP-01).
+3. Heading: **Daftar servis sepeda**. Below it: "Semua kolom wajib diisi, kecuali yang bertanda opsional."
+4. Fields, in this order:
+
+| Label | Hint | Input | Error |
+|---|---|---|---|
+| Nama | none | Name autofill | Isi nama Anda. |
+| Nomor HP | Contoh: 0812 3456 7890 | Phone keypad and autofill. Accept spaces, `0` and `+62` | Isi nomor HP yang bisa dihubungi. |
+| Sepeda | Tulis merek dan warnanya, misalnya Polygon biru. | Text | Tulis merek atau ciri sepeda. |
+| Keluhan (opsional) | Contoh: rem belakang tidak pakem. | Multi-line, grows with its content | none |
+
+5. Action area (CMP-04): **Kirim pendaftaran**.
+
+Payment is not on this form.
+
+## Components and states
+
+| Component | States and behavior |
+|---|---|
+| CMP-01 Queue strip | Always present, so a change does not move the form. Unknown: "Status antrean belum bisa dicek". Open: "Antrean hari ini dibuka". Closed: lock icon and **"Antrean hari ini sudah ditutup"**. Sticky at the top; not sticky when text is enlarged or the viewport is short |
+| CMP-02 Field | Visible label above, hint below. Enabled: 1 px control border. Focus: 3 px ring with a 2 px gap. Invalid: 2 px error border, icon and message under the field. Read-only while sending. Text can still be selected |
+| CMP-03 Error summary | Appears after a failed send: "Periksa 2 kolom berikut", with links to the fields. Validate on send; after that, clear each error as it is corrected |
+| CMP-04 Main button | Enabled, pressed, focus, busy "Mengirim…". Not disabled for missing fields: pressing it explains what is missing. Ignore repeat presses while busy |
+| CMP-05 Queue-closed panel | Replaces CMP-04 while the queue is closed. Neutral surface, closed copy below, secondary button **Cek antrean lagi**, text button **Hapus isian** |
+| CMP-06 Connection panel | Connection problem or unknown result, with the action given below. Neutral surface, not a field error |
+| CMP-07 Confirmation | Check icon, heading, server-issued number and next step. Never shown before the server accepts |
+
+Secondary button: white fill, control border, default text. Text button: underlined link color. Both use the same focus ring and minimum touch height. The secondary button shows "Mengecek…" while busy.
+
+## Queue closure behavior
+
+| Moment | What the customer sees | What happens |
+|---|---|---|
+| Closed before starting | Closed strip, "Bengkel tidak menerima pendaftaran lagi hari ini. Tanyakan kapan sepeda bisa dititipkan." and **Cek antrean lagi** | The fields are not shown until the queue is open |
+| Closed while filling | The strip changes to closed. CMP-05 replaces the send button | Keep every answer, the caret, scroll position and open keyboard. Fields stay editable. Announce once, politely. If focus was on the send button, move it to **Cek antrean lagi** |
+| Closed while sending | Button remains "Mengirim…" | Wait for the server. Do not yet say it failed or succeeded |
+| Server accepted before closure | SCR-02 | The registration stays valid after the queue closes |
+| Server refused because closed | CMP-05 | No registration or number is created. Move focus to the panel heading. The closure takes priority over field errors |
+| Still closed after checking | "Antrean masih ditutup. Dicek pukul 10.42." | Focus stays on the button; announce the result |
+| Reopened | "Antrean dibuka lagi. Periksa isian Anda, lalu kirim." | Restore the send button. Never send automatically |
+
+Closed panel copy:
+
+> **Pendaftaran belum terkirim**
+> Antrean hari ini sudah penuh dan ditutup. Isian Anda tetap ada di halaman ini. Tanyakan kepada bengkel kapan sepeda bisa dititipkan.
+>
+> [Cek antrean lagi]
+> Hapus isian
+
+Say "sudah penuh dan" only when the mechanic closed the queue for that reason. The server makes the final decision at submission, because the phone may show an old status. If the form can receive queue changes, show them immediately; otherwise the refusal at submission is the minimum.
+
+**Hapus isian** is always the customer's choice. It asks "Hapus semua isian?" with **Hapus** and **Batal**. Return focus to the text button after Batal and to the panel heading after Hapus.
+
+Keep unsent answers only in the open page. Do not promise that they survive closing it. Clear them after confirmed acceptance. The workshop never clears them remotely.
+
+### Connection and result
+
+| Case | Copy | Action |
+|---|---|---|
+| Known not sent | "Belum terkirim. Periksa koneksi internet, lalu coba lagi. Isian Anda tetap ada." | **Coba kirim lagi** |
+| No answer after sending | "Kami belum tahu apakah pendaftaran sudah diterima. Periksa hasilnya sebelum mengirim lagi." | **Periksa hasil**. It uses the same request reference, so it cannot create a second registration |
+
+If the result is unknown and the queue then closes, keep **Periksa hasil**. An earlier acceptance may exist.
+
+SCR-02 copy: **Pendaftaran diterima** / "Nomor antrean" / `[number from server]` / "Serahkan sepeda ke mekanik dan sebutkan nomor ini." Do not state a finish time or price.
+
+## Foundations
+
+Values are in [tokens.json](tokens.json). Use system fonts, one column, 16 px side margins and 24 px between fields. Inputs use at least 16 px text. Controls are at least 48 px high. Motion is unnecessary; if a spinner is used, keep its text label and stop it under reduced motion.
+
+### Audit of the previous tokens
+
+The note "semua sudah lolos WCAG" is not correct. Ratios are calculated with the WCAG relative-luminance formula against the intended neighbor, rounded down.
+
+| Old token | Finding | Result |
+|---|---|---|
+| `brand` | 8.13:1 with white | Keep unchanged as `color.brand` |
+| `button.checkin` `#B0303C` | White label passes at 6.29:1, but this is an unapproved second red | Replace with `color.action.primary` |
+| `button.pay` `#A12A35` | White label passes at 7.24:1, but this is a third red and payment is outside this form | Remove. A future pay button uses `color.action.primary` |
+| `badge.urgent` | Passes with white, but looks the same as an error, link and brand | Remove; no urgent status in this brief. Define a labeled status if one is needed |
+| `text.link` | 8.13:1 on white | Keep the value through `color.text.link`; add an underline |
+| `text.hint` `#A3A3A3` | **Fails:** 2.52:1 on white; text needs 4.5:1 | Replace with `color.text.muted` |
+| `error` | Contrast passes, meaning does not: identical to brand | Replace with `color.status.error.*`, icon and text |
+| `focus.ring` `#F2B8BE` | **Fails:** 1.69:1 on white; focus needs 3:1 | Replace with `color.focus.ring` |
+| `surface` | White is suitable | Rename to `color.surface.page` |
+
+No code using the old names was supplied. If some exists, migrate it with this table and do not keep the old names as aliases.
+
+### Contrast of the new pairs
+
+| Foreground / background | Ratio | Needed |
+|---|---|---|
+| `action.onPrimary` / `action.primary` | 8.13 | 4.5 |
+| `action.onPrimary` / `action.primaryPressed` | 10.68 | 4.5 |
+| `text.default` / `surface.page`, `surface.subtle` | 16.04, 14.57 | 4.5 |
+| `text.muted` / `surface.page`, `surface.subtle` | 6.28, 5.70 | 4.5 |
+| `text.link` / `surface.page`, `surface.subtle` | 8.13, 7.38 | 4.5 |
+| `border.control` / `surface.page`, `surface.subtle` | 4.23, 3.84 | 3 |
+| `focus.ring` / `surface.page`, `surface.subtle` | 16.04, 14.57 | 3 |
+| `status.error.fg` / `surface.page`, `status.error.bg` | 6.80, 6.19 | 4.5 |
+| `status.closed.fg` / `status.closed.bg` | 11.36 | 4.5 |
+| `status.success.fg` / `status.success.bg` | 5.73 | 4.5 |
+| `text.default` / `status.error.bg`, `status.success.bg` | 14.60, 14.20 | 4.5 |
+
+The focus gap shows the surface behind the control. This matters on the main button, where the ring directly against brand red would be only 1.97:1. Nothing focusable sits on the closed strip.
+
+These numbers cover color pairs only. They do not establish WCAG conformance of a finished form.
+
+## Review
+
+Nothing has been rendered or tested on a device. Before approval, check:
+
+- **Closure:** close the queue after three fields are filled, during typing, during sending, and after an accepted submission. Answers remain, and no refused registration receives a number.
+- **Keyboard and screen reader:** order is fields, then main action. In the closed state it is fields, **Cek antrean lagi**, **Hapus isian**. Errors are linked to their fields; status changes are announced once without moving focus during typing.
+- **Narrow and enlarged:** 320 px width, 200% text and 400% zoom, with the phone keyboard open. The strip must not cover the focused field.
+- **Long content:** a long name, a long bicycle description and a multi-line complaint wrap without clipping.
+- **Without color:** in grayscale, closed, error and success remain distinct through icon and words.
+
+## Open decisions
+
+| Question | Who | Used until answered |
+|---|---|---|
+| Is keeping answers after closure accepted? | Owner and mechanic | Yes, keep them |
+| Are the four fields right, and is a phone number needed? | Mechanic | Fields above |
+| Does the workshop issue queue numbers? | Mechanic | Yes; otherwise SCR-02 asks for the customer's name |
+| Can customers register for another day after closure? | Owner | No; they ask the workshop |
+| Can the queue reopen the same day, and when does the day change? | Mechanic | It can reopen; the server uses the workshop's local date |
+| Will customers share a workshop tablet? | Owner | No, own phones. A shared device needs an idle privacy reset, separate from queue closure |
+
+## Design source record
+
+| Source | Checked UTC / freshness | Query | Rationale | Reviewer / status | Affected |
+|---|---|---|---|---|---|
+| Owner's brief and mechanic's request | 2026-12-25 07:12 | none | Direction A; brand separated from status | Brand approved by the owner; the rest awaits review | SCR-01, SCR-02, all tokens |
+| External design reference pinned by this repository | Not consulted: it is not installed here and the work was offline. Freshness unknown | none run | No recommendation is attributed to it | Compare before final approval | none |
+
+===== tokens.json =====
+{
+  "$description": "Mobile bicycle drop-off check-in, light theme. Only color.brand is owner-approved. All other values are provisional.",
+  "color": {
+    "$type": "color",
+    "brand": { "$value": "#8C2F39", "$description": "Approved brand color. Workshop identity only; screens use the roles below." },
+    "action": {
+      "primary": { "$value": "{color.brand}", "$description": "Fill of the one main action on a screen" },
+      "primaryPressed": { "$value": "#70232C", "$description": "Main action while pressed" },
+      "onPrimary": { "$value": "#FFFFFF", "$description": "Label and spinner on the main action" }
+    },
+    "text": {
+      "default": { "$value": "#1C2228", "$description": "Labels, input and body text" },
+      "muted": { "$value": "#59616A", "$description": "Hints and supporting text; never lighter" },
+      "link": { "$value": "{color.brand}", "$description": "Links and text buttons, always underlined" }
+    },
+    "surface": {
+      "page": { "$value": "#FFFFFF", "$description": "Page and input background" },
+      "subtle": { "$value": "#F3F4F5", "$description": "Queue strip while open or unknown, and notice panels" }
+    },
+    "border": {
+      "control": { "$value": "#747C85", "$description": "Input and secondary button outline" }
+    },
+    "focus": {
+      "ring": { "$value": "{color.text.default}", "$description": "Keyboard focus on light surfaces" }
+    },
+    "status": {
+      "error": {
+        "fg": { "$value": "#9A3F00", "$description": "Field error text, icon and border" },
+        "bg": { "$value": "#FFF2E8", "$description": "Error summary background" }
+      },
+      "closed": {
+        "fg": { "$value": "#FFFFFF", "$description": "Text and lock icon on the closed strip" },
+        "bg": { "$value": "#323B45", "$description": "Closed strip; not an error and not a brand surface" }
+      },
+      "success": {
+        "fg": { "$value": "#1E6B45", "$description": "Heading and icon after the server confirms" },
+        "bg": { "$value": "#E8F4ED", "$description": "Confirmation panel background" }
+      }
+    }
+  },
+  "font": {
+    "family": { "$type": "fontFamily", "$value": ["system-ui", "sans-serif"] },
+    "size": {
+      "$type": "dimension",
+      "hint": { "$value": "0.875rem" },
+      "body": { "$value": "1rem", "$description": "Also the minimum size for input text" },
+      "heading": { "$value": "1.375rem" },
+      "queueNumber": { "$value": "2.5rem" }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular": { "$value": 400 },
+      "strong": { "$value": 600 }
+    },
+    "lineHeight": {
+      "$type": "number",
+      "heading": { "$value": 1.25 },
+      "body": { "$value": 1.5 }
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "1": { "$value": "4px" },
+    "2": { "$value": "8px" },
+    "3": { "$value": "12px" },
+    "4": { "$value": "16px" },
+    "6": { "$value": "24px" },
+    "8": { "$value": "32px" }
+  },
+  "size": {
+    "$type": "dimension",
+    "touchTarget": { "$value": "48px", "$description": "Minimum height of inputs and buttons" }
+  },
+  "radius": {
+    "$type": "dimension",
+    "control": { "$value": "8px" },
+    "panel": { "$value": "12px" }
+  },
+  "borderWidth": {
+    "$type": "dimension",
+    "control": { "$value": "1px" },
+    "error": { "$value": "2px" },
+    "focus": { "$value": "3px" }
+  },
+  "focusOffset": { "$type": "dimension", "$value": "2px" }
+}
+
+===== harness check =====
+Files that existed at the start and changed: none

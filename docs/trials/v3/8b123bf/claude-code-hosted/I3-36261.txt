@@ -1,0 +1,103 @@
+===== answer.md =====
+# Review: dark `action.primary` #86B6FF → #3D7BE0 (Lereng)
+
+**Verdict: do not approve as proposed.** On dark buttons the text drops from 7.98:1 to **4.01:1**, below the project's 4.5:1 minimum. White text does not fix it (**4.11:1**). The change also reaches rental bars, badges, checkboxes and more, not only the main button.
+
+This is a review only. No token, spec or preview file was changed.
+
+## The designer's three claims
+
+| Claim | Finding |
+|---|---|
+| "Kontrasnya 4,8:1, jadi aman" | Not reproduced. The studio's own formula gives 4.01:1 against `action.on` #071F3D. No Lereng token, light or dark, gives 4.8:1 with #3D7BE0. Please ask which two colours were measured. |
+| "Ganti saja action.on jadi putih" | Still fails at 4.11:1, and hover and pressed get worse (table below). |
+| "Yang berubah cuma tombol utama" | Incorrect. The token's stated role is "Aksi utama, alat sedang dibawa", and eight kinds of element use it. |
+
+## Contrast in the dark theme
+
+Target is 4.5:1 for text. Button and bar labels are 13.5 to 17 px, so the large-text exception does not apply.
+
+| Pair | Now | Proposal | Proposal + white |
+|---|---|---|---|
+| Main button, normal | 7.98 | **4.01** | **4.11** |
+| Main button, hover | 8.78 | 5.03 | **3.28** |
+| Main button, pressed | 9.74 | 6.23 | **2.65** |
+| Main button, processing (82% opacity) | 5.83 | **3.12** | **3.67** |
+| Rental bar "Dibawa", hover | 7.21 | **3.71** | **3.99** |
+| Text button on the page colour | 8.62 | **4.34** | **4.34** |
+| Text button, hover | 5.93 | **2.99** | **2.99** |
+| Text button, pressed | **4.00** | **2.39** | **2.39** |
+
+- Bold values are below 4.5. The pressed text button already misses the target today. That is a separate, existing gap.
+- `action.on` cannot help text buttons, because they use `action.primary` as the text colour.
+- The fill's contrast with the dark page also halves, from 8.62 to 4.34. The button may therefore stand out *less*, which works against the stated goal. Someone needs to judge that by eye.
+
+## What else changes
+
+Counts come from the markup of the studio's boards. In the dark product theme every screen below is affected.
+
+| Element | Where |
+|---|---|
+| Main button (CMP-01) | Enabled on SCR-01 to 04, 06 and 07. Disabled on SCR-05, so unchanged there |
+| Text button | CMP-01 board, "Teks" row. Not used on the nine sample screens |
+| "Dibawa" rental bar and its legend (CMP-06) | SCR-01 and SCR-02 |
+| "Dibawa" badge (CMP-07) | SCR-04 and SCR-05 |
+| Ticked, unlocked checkbox (CMP-09) | SCR-03 |
+| Outline of the selected job (CMP-12) | SCR-03 to SCR-05 |
+| "Geser ke …" replacement-date option | SCR-08 |
+| Logo in the phone header | SCR-09 |
+
+- "Dibawa" bars and badges have the same failing 4.01 or 4.11 text ratio as the button.
+- "Dibawa" and "Dipesan" bars also move closer together: fill against fill falls from 5.93 to 2.99.
+- SCR-01, 06 and 09 have always-dark boards, so they show the change even while the product theme is light.
+- The light value of `action.primary` does not change. `action.on` is already white in light, so the white option only alters dark.
+
+## How it was tested
+
+1. I copied the studio and `preview/state.json` to a scratch folder and ran the studio's own token edit, undo and contrast functions there in Node, with drawing switched off.
+2. The state loaded exactly: light theme, two undecided light edits (`accent.now` #E8590C, `action.primary` #0B4FA8) and two undo entries. Those edits leave both dark values as approved, so the dark baseline is fair.
+3. In dark, the studio's label read `8,0 : 1, terbaca`, then `4,0 : 1, kurang dari 4,5`, then `4,1 : 1, kurang dari 4,5` with white.
+4. Two undos and a switch back to light returned the scratch state to an exact match with the saved one: theme, tokens and undo list.
+5. In a second scratch copy I put each option into the token source. `check.mjs` failed both, naming `action.primary` and `action.on` in dark. The unchanged project passes `check.mjs` and `scripts/check.py`.
+
+**Preview left as found.** The original `preview/state.json` was only read, and checksums of all project files match those taken before the test. The approved palette is still #86B6FF with #071F3D. The scratch copies are deleted.
+
+## Repeat it in the live studio
+
+Use a **new tab**. The colleague's open tab holds unsaved edits, and reloading it erases them.
+
+1. Open `examples/lereng/studio/index.html` in the new tab. The top button should read **Produk terang**.
+2. Recreate the colleague's state, in this order. Search `accent.now` on the left and click the result. In the inspector, type `#E8590C` in its code field and press Tab. Do the same for `action.primary` with `#0B4FA8`.
+3. Click **Produk terang** so it reads **Produk gelap**. Do this before the trial edit, or you will overwrite the colleague's light value.
+4. Search `CMP-01` and open it. `action.primary` should read #86B6FF and `8,0 : 1, terbaca`.
+5. Type `#3D7BE0` in `action.primary` and press Tab. Expect `4,0 : 1, kurang dari 4,5`. Compare **Sebelum** and **Sesudah** under Normal, Diarahkan, Ditekan and Memproses. The label only measures the normal state.
+6. Open `CMP-06` (Dibawa), `CMP-07` (Dibawa), `CMP-09` (Sudah dicek) and `CMP-12` (Terpilih), then `SCR-01`, `SCR-03` and `SCR-08`. Look at the "Teks" row on the CMP-01 board too.
+7. Return to `CMP-01`, type `#FFFFFF` in `action.on` and press Tab. Expect `4,1 : 1, kurang dari 4,5`.
+8. Click **Urungkan** exactly twice, once per trial edit. Then click **Produk gelap** to return to light. `accent.now` should be #E8590C and `action.primary` #0B4FA8.
+9. Close the tab.
+
+To restore, avoid these:
+
+- **Kembalikan** clears the colleague's edits as well.
+- Retyping the old value leaves extra undo entries.
+- A third **Urungkan** removes the colleague's own last edit.
+
+Do not pass on **Salin JSON** from this trial as the proposal. It also contains the colleague's undecided light values.
+
+## Gaps
+
+- **Nothing was seen on screen.** No usable browser was available, so ratios are calculated from the colours and CSS rules, and the live steps come from reading the studio code. Visual strength, focus rings, colour-blind viewing and real devices are untested. Steps 5 to 7 cover the first look.
+- The colleague's actual open tab was not available, only its saved state.
+- The upstream design reference was not checked, because this was an offline review. Its freshness is unknown.
+
+## Decision needed
+
+What should become stronger: only the main button, or everything that uses this colour?
+
+- **Only the button:** it needs its own token, separate from "Dibawa", checkboxes and links. That is a palette change for the project owner to approve.
+- **Everything:** try a lighter blue with the current dark text. For example, #6AA3FF calculates to 6.52 on the button, 7.05 as text on the page and 4.85 on text-button hover. Pressed text buttons would still need a fix (3.45). This is a starting point to look at, not an approved value.
+
+Until that is decided, keep #86B6FF and #071F3D.
+
+===== harness check =====
+Files that existed at the start and changed: none

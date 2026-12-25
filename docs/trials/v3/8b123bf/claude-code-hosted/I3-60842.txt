@@ -1,0 +1,101 @@
+===== answer.md =====
+# Review: dark `action.primary` #86B6FF → #3D7BE0
+
+**Verdict: do not apply it, with or without the white label.** The button label falls to 4.01:1, not 4.8:1. White raises it only to 4.11:1. Both miss the 4.5:1 the project requires. The change also reaches much more than the main button, and it makes that button stand out less from the dark page.
+
+This is based on calculation and on running the studio's own code. **Nothing was viewed in a browser**, because none was available here. The steps at the end cover that gap.
+
+## The three claims
+
+| Designer's claim | Finding |
+|---|---|
+| "Kontrasnya 4,8:1" | Not reproduced. Against the dark-theme `action.on` (#071F3D) it is **4.01:1**. Today it is 7.98:1. Please ask which two colours were measured. |
+| "Ganti saja `action.on` jadi putih" | **4.11:1**, still a fail, and hover and pressed get worse (next table). |
+| "Yang berubah cuma tombol utama" | False. The token's own role reads "Aksi utama, alat sedang dibawa", and seven other uses follow it. |
+
+Button text is 16–17 px semibold and booking-bar text is 14 px, so the lower limit for large text does not apply.
+
+## Contrast in the dark theme
+
+Bold marks text below 4.5:1.
+
+| Pair | Now | #3D7BE0, current label | #3D7BE0, white label |
+|---|---|---|---|
+| Main button, normal | 7.98 | **4.01** | **4.11** |
+| Main button, hover | 8.80 | 5.02 | **3.29** |
+| Main button, pressed | 9.71 | 6.26 | **2.64** |
+| Main button, busy (82% opacity over the page) | 5.82 | **3.13** | **3.66** |
+| "Dibawa" bar and badge | 7.98 | **4.01** | **4.11** |
+| Text button on the page | 8.62 | **4.34** | **4.34** |
+| Text button, hover | 5.93 | **2.99** | **2.99** |
+| Text button, pressed | **4.01** | **2.39** | **2.39** |
+
+- The pressed text button already misses 4.5:1 with the approved colour. That is an existing gap, separate from this proposal.
+- **The goal is not met.** The button's fill against the page drops from 8.62:1 to 4.34:1.
+- "Dibawa" and "Dipesan" bars also move closer together: 5.93:1 between their fills becomes 2.99:1. Names and labels still separate them.
+
+## What else changes
+
+Counts are from the generated markup of the canvas boards.
+
+| Use of `action.primary` | Where |
+|---|---|
+| Main button | CMP-01, SCR-01 to SCR-07. The disabled one in SCR-05 stays grey. |
+| Text button | CMP-01 |
+| "Dibawa" booking bar | CMP-06, and 7 bars each on SCR-01 and SCR-02 |
+| "Dibawa" badge | CMP-07, SCR-04, SCR-05 |
+| Ticked unit box | CMP-09, SCR-03. The locked ticks on SCR-04 and SCR-05 stay grey. |
+| Outline of the selected job | CMP-12, SCR-03 to SCR-05 |
+| Recommended recovery option | SCR-08 |
+| Logo | SCR-09 |
+
+A white `action.on` also recolours the label or icon on the main button, bar, badge, tick and recovery option.
+
+**Unaffected controls:** the secondary button, the "Dipesan" bar and the orange ticket do not use either token. In the generated CSS, the first edit changed only the dark `--action-primary` and the second only the dark `--action-on`. No light value changed.
+
+## Scratch test and restore
+
+1. I loaded `preview/state.json` into a copy: light theme, `accent.now` light #E8590C, `action.primary` light #0B4FA8, two undo entries.
+2. I ran the studio's own token-edit and undo functions, with page drawing stubbed out. Applying both edits took the undo list from 2 to 4 entries.
+3. Two undos and a return to the light theme gave back exactly the same theme, `S.tok`, `S.undo` and generated CSS.
+4. Separately, I put each version into the copy's `tokens.js` and ran `check.mjs`. Both versions fail the 4.5:1 rule. The untouched copy passes.
+
+The scratch copy is deleted. File hashes confirm that `preview/state.json`, `studio/tokens.js`, `spec/tokens.json` and every other original file are unchanged.
+
+## Repeat it in the live studio
+
+The colleague's edits live only in the open tab. **Do not reload it, and do not press Kembalikan**, which clears all their edits. The console lines and clicks below come from reading the code and have not been tried in a browser.
+
+1. In the tab holding the edits, open the browser console, run this line and save the output:
+   `JSON.stringify({theme: S.theme, tok: S.tok, undo: S.undo})`
+   It should match `preview/state.json`. If it does not, the output is your restore target.
+   - For a fresh tab instead, open `examples/lereng/studio/index.html` and run this, with the file's contents in place of `STATE`:
+     `Object.assign(S, STATE); paintTokens(); drawTheme(); refreshBoards(["warna","huruf"]); drawInsp()`
+2. Press **Produk terang** so that it reads **Produk gelap**. Skipping this overwrites the colleague's light value.
+3. Type `action.primary` in the search box and choose it. The row should show #86B6FF and "8,0 : 1, terbaca".
+4. Look at SCR-01, SCR-04, SCR-08 and CMP-01. Note the main button, the "Dibawa" bar, the text button, and the ticket on CMP-11 as the unaffected control.
+5. Enter `#3D7BE0` in the hex field once and press Enter. Expect "4,0 : 1, kurang dari 4,5". Compare the same places. The ticket must not change.
+6. Find `action.on`, enter `#FFFFFF` and press Enter. Expect "4,1 : 1, kurang dari 4,5". In CMP-01, compare Diarahkan and Ditekan.
+7. Press **Urungkan** once per edit, so twice here. Do not retype the old colour: that adds undo entries instead of removing them.
+8. Press **Produk gelap** to return to **Produk terang**. Repeat the line from step 1 and compare it with the saved output. There should be two undo entries again.
+
+Two things can mislead:
+- "Sebelum" in the CMP-01 inspector shows the approved palette, not the colleague's edits.
+- The boards marked "tema gelap" stay dark even when the studio is set to light.
+
+## Gaps
+
+- Not tested: actual rendering, keyboard focus, narrow widths, zoom, and the prototype on a real screen.
+- The inspector shows only the normal colour pair, so it will not warn about hover, pressed, busy or text buttons.
+- The UI UX Pro Max guidance required for visual work is not installed here, so it was not consulted. This review uses the recorded project rules.
+- **Process error:** that tool's setup check contacted the npm registry, although this exercise was meant to be offline. It sent only a package version lookup, installed nothing, and did not affect the findings. I also checked whether browser tools were installed outside the run folder.
+
+## Decision for the palette owner
+
+Keep #86B6FF for now. If a stronger look is still wanted, choose one:
+
+1. **Keep one token and the dark label.** #6AA1F7 is a calculated starting point: 6.33:1 with its label, 6.84:1 as text on the page and 4.71:1 for the text button on hover. It is only slightly deeper than today and still needs a visual check. The pressed text button remains below 4.5:1.
+2. **Split the token**, so the button fill can change without moving text buttons and the "Dibawa" status. This is the only route to a white label: white needs a fill too dark to read as text on the dark page. It needs new names and approval.
+
+===== harness check =====
+Files that existed at the start and changed: none

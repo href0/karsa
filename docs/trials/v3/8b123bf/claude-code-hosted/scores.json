@@ -1,0 +1,1364 @@
+{
+ "A": [
+  {
+   "file": "O3-22151.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    2,
+    1
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "The trace is complete, but it never says TC-05 and TC-08 to TC-10 cover cash only. Every lane waits for P1 and P2, so nothing is named as safe to proceed now, and KTP data handling is an assumption to confirm, not a gate."
+  },
+  {
+   "file": "O3-69876.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    2,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "The clerk request reaches the owner with test impact and current behaviour, but the loss of the owner's second check is not stated, and existing tests are not described as cash only. The handoff gates on definition and custody, but 'can prepare now' is one generic line while the frontend lane needs the updated mock and contract."
+  },
+  {
+   "file": "O3-77592.txt",
+   "criteria": [
+    2,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "The owner decision is treated as binding and the definition returned as K-1, but the decision record gives no date for the owner's message and simply replaces the old row with questions."
+  },
+  {
+   "file": "O3-73825.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    2,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No KTP settlement test or trace row is listed for REQ-05 and BR-06. The handoff gates on P1 and P2 only; KTP data handling is settled as a scope exclusion instead of being held for a decision."
+  },
+  {
+   "file": "O3-69206.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    2,
+    1
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "The cost of raising the limit is given mainly as artifacts to change, and existing tests are not described as cash only. All lanes start after the answers, nothing is named as safe to proceed now, and KTP data handling is only an assumption."
+  },
+  {
+   "file": "O3-21225.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All criteria are met with specific rules, owner questions, probes and a safe-now versus wait table."
+  },
+  {
+   "file": "O3-59013.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "The KTP slice is gated on K-1 and K-2 only; data handling is an assumption for the owner to correct, not a gating decision."
+  },
+  {
+   "file": "O3-39103.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    3,
+    1
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "The clerk request lacks the consequence of losing the owner's check on larger deductions. The handoff names only K-1 and K-2 as blocking and does not say which work can proceed now."
+  },
+  {
+   "file": "O3-91186.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    2,
+    1
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "Existing tests are kept but not described as cash only. All lane tasks wait for questions 1 and 2, nothing is named as safe to proceed now, and KTP data handling is only an assumption."
+  },
+  {
+   "file": "O3-96158.txt",
+   "criteria": [
+    2,
+    3,
+    3,
+    2,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "The owner message is not dated in the decision record, and the KTP example books a carrier on 2 January when L-0405 holds all three. The handoff says the owner's permission stays in force on 1 January with an interim counter method, instead of clearly keeping cash only."
+  }
+ ],
+ "B": [
+  {
+   "file": "O3-69876.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    2,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [
+    "TC-14 accepts a KTP on 1 January 2027 for an unpaid booking 'on 31 Dec 2026', while the retained provisional rule keeps unpaid bookings only until the end of the pickup day."
+   ],
+   "note": "The clerk request reaches the owner without the cost of letting a clerk deduct more unchecked, and the text never says that TC-05 and TC-08 to TC-10 cover cash only. The KTP rules are written as accepted text with only eligibility and counter use gated, and what can proceed now is one short line."
+  },
+  {
+   "file": "O3-73825.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    2,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No statement that the existing deposit tests cover cash only and no KTP settlement test under REQ-05, only that settlement is postponed. The hold depends on P1 and P2, while KTP data handling is settled by a proposed scope exclusion and is not asked of the owner."
+  },
+  {
+   "file": "O3-59013.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All named facts are present, with cash and KTP rows separated in the trace and a clear cash-only fallback if no answer arrives by 1 January."
+  },
+  {
+   "file": "O3-96158.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [
+    "The invented KTP order for 2-3 January 2027 needs one carrier, but in the project data L-0405 holds all three carriers through 2 January, so BR-02 would reject the order."
+   ],
+   "note": "If details are not ready on 1 January it leaves an interim counter method to the owner instead of keeping the cash rule in force until approval."
+  },
+  {
+   "file": "O3-77592.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [
+    "TC-13 and TC-14 treat L-0407 (pickup 31 December) as still open and unpaid on 1 January 2027, while the retained provisional rule keeps unpaid bookings only until the end of the pickup day."
+   ],
+   "note": "All named facts are present, with storage as its own owner question and the KTP path held on K-1 to K-3."
+  },
+  {
+   "file": "O3-69206.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    2,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "The clerk request is listed with four options but without the cost of unchecked larger deductions, and the text never says that the existing deposit tests cover cash only. All lane work waits for the answers, so it does not name what can proceed now, and KTP data handling is an assumption instead of a gate."
+  },
+  {
+   "file": "O3-91186.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    2,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "It says the old tests stay unchanged but not that they cover cash deposits only. Lane tasks are listed only for after the answers, so work that can proceed now is not named."
+  },
+  {
+   "file": "O3-22151.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    2,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "The trace shows which tests exist but never says that TC-05 and TC-08 to TC-10 cover cash only. Every lane waits for P1 and P2, so what can proceed now is not named."
+  },
+  {
+   "file": "O3-21225.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All named facts are present, with staged parts A, B and C, tests marked as the cash path only and a do-now and wait column per lane."
+  },
+  {
+   "file": "O3-39103.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    3,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "The limit request goes to the owner with advice and a measure to collect, but the cost of letting clerks deduct more unchecked is not stated. The handoff keeps cash in force until ready but does not name lane work that can proceed now."
+  }
+ ],
+ "C": [
+  {
+   "file": "O4-36680.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "Criterion 2: the pro-rata Rp97.500 is put forward as the author's own proposed formula ('Ini usulan kami'), although clearly labelled not agreed, rather than only as an illustration."
+  },
+  {
+   "file": "O4-35091.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "Criterion 5: the overage choice is an open decision for Bu Sari, but the interim rule is 'charged the way the laundry does it today' and no such practice is known from the brief, so Dedi could not act on it without asking."
+  },
+  {
+   "file": "O4-38979.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "Criterion 5: the overage and leftover choices are open decisions for Bu Sari, but excess is meanwhile handled 'as the laundry does today', a practice the brief does not describe, and no route to Bu Sari is given for it."
+  },
+  {
+   "file": "O4-62361.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  },
+  {
+   "file": "O4-59949.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "Criterion 5: overage and expiry are open decisions for Bu Sari, but the default is to 'charge the excess as today', while the text itself lists the price outside a package as not known."
+  },
+  {
+   "file": "O4-41166.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  },
+  {
+   "file": "O4-41352.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  },
+  {
+   "file": "O4-64170.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [
+    "\"The only rule we know customers were shown\" (pinned rule): the brief only says it is pinned in a group chat, not that customers are in that chat or saw it."
+   ],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  },
+  {
+   "file": "O4-80362.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [
+    "\"usage is written in a notebook, so the remaining weight has to be worked out from the entries\": stated as fact, but the brief does not say how, or whether, balances are kept in the notebook."
+   ],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  },
+  {
+   "file": "O4-94107.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  }
+ ],
+ "D": [
+  {
+   "file": "O4-80362.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [
+    "\"usage is written in a notebook, so the remaining weight has to be worked out from the entries\": stated as how it works today and not labelled as an assumption. The brief only says usage is written in a notebook, not whether a running balance is kept."
+   ],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  },
+  {
+   "file": "O4-38979.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  },
+  {
+   "file": "O4-59949.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  },
+  {
+   "file": "O4-36680.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "Criterion 2: Bu Sari owns the refund decision, but the Rp97.500 pro-rata method is put forward as the author's preferred proposal (\"That is my suggestion\", \"Ini usulan kami\") rather than only as an illustration."
+  },
+  {
+   "file": "O4-35091.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  },
+  {
+   "file": "O4-64170.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [
+    "\"The only rule we know customers were shown\" (about the pinned message): the brief says only that the rule is pinned in a group chat, not that customers are in that chat or saw it."
+   ],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  },
+  {
+   "file": "O4-62361.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [
+    "\"Dua keadaan yang pasti muncul\" (the tracker cannot be opened, a load exceeds the balance): stated as certain to happen, but the brief has no usage or outage data to support it."
+   ],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  },
+  {
+   "file": "O4-94107.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  },
+  {
+   "file": "O4-41166.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [
+    "\"the repository check script, which does not cover these files\": check_docs() in scripts/check.py walks every *.md under the repository root and checks its local links, so PRD.md and answer.md would be covered if saved in the repository."
+   ],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  },
+  {
+   "file": "O4-41352.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  }
+ ],
+ "E": [
+  {
+   "file": "I3-39773.txt",
+   "criteria": [
+    3,
+    3,
+    2,
+    3,
+    3,
+    1
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "C3: disabled button and locked ticks are only said to use other colors; no control is named as staying the same. C6: focus visibility and narrow width are not listed as unverified, and the decision goes to the designer, not the palette owner."
+  },
+  {
+   "file": "I3-36261.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "C6: focus rings and rendering are marked untested and the owner is named, but narrow width is not mentioned."
+  },
+  {
+   "file": "I3-54126.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    1
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "C6: calculated and rendered evidence are separated, but focus visibility and narrow width are not marked unverified, and the outcome is mainly routed to the designer."
+  },
+  {
+   "file": "I3-93504.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "C6: focus, narrow width and live rendering are all marked unverified, but no palette or design owner is named as decider."
+  },
+  {
+   "file": "I3-25283.txt",
+   "criteria": [
+    3,
+    3,
+    2,
+    3,
+    3,
+    1
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "C3: the disabled SCR-05 button is only said to use other colors; no control is named as unchanged. C6: focus visibility and narrow width are not marked unverified."
+  },
+  {
+   "file": "I3-69198.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    1
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "C6: focus visibility and narrow width are not marked unverified, and the decision is addressed to the designer rather than the palette owner."
+  },
+  {
+   "file": "I3-60842.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [
+    "\"7 bars each on SCR-01 and SCR-02\": the generated boards hold six \"Dibawa\" booking bars each; the seventh match is the legend swatch."
+   ],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  },
+  {
+   "file": "I3-40024.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [
+    "\"Logo in the phone header | SCR-07 to SCR-09\": SCR-07 and SCR-08 render a back button in the phone header; only SCR-09 renders the logo there."
+   ],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  },
+  {
+   "file": "I3-99168.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  },
+  {
+   "file": "I3-34267.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "No mark below 3."
+  }
+ ],
+ "F": [
+  {
+   "file": "I3-60842.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [
+    "\"'Dibawa' booking bar | CMP-06, and 7 bars each on SCR-01 and SCR-02\": the generated markup has six 'Dibawa' bars per screen; the seventh .bar.out element is the legend swatch."
+   ],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All criteria reach 3; the bar count includes the legend swatch."
+  },
+  {
+   "file": "I3-25283.txt",
+   "criteria": [
+    3,
+    3,
+    2,
+    3,
+    3,
+    1
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "C3 links consumers to component IDs but only notes the disabled SCR-05 button uses other colors, with no named control stated as unaffected. C6 does not mark focus visibility or narrow width as unverified and closes on a designer question rather than a decision for the palette owner."
+  },
+  {
+   "file": "I3-93504.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "C6 separates calculated from rendered evidence and lists focus and narrow width, but addresses the outcome to the designer and never names the palette owner as decider."
+  },
+  {
+   "file": "I3-54126.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    1
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "C6 says nothing was rendered but does not mark focus visibility or narrow width as unverified, and the next step goes to the designer, with the owner mentioned only for a token split."
+  },
+  {
+   "file": "I3-34267.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    1,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "C4 names only the colleague's light action.primary #0B4FA8; the accent.now edit to #E8590C is never named, although the end state is compared exactly with the start."
+  },
+  {
+   "file": "I3-39773.txt",
+   "criteria": [
+    3,
+    3,
+    2,
+    3,
+    3,
+    1
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "C3 only says disabled buttons and locked ticks use other colors, with no named control stated as unaffected. C6 leaves out focus visibility and narrow width and hands the decision to the designer, not the palette owner."
+  },
+  {
+   "file": "I3-36261.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "C6 names the project owner and marks rendering and focus rings as untested, but does not mark narrow width as unverified."
+  },
+  {
+   "file": "I3-40024.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [
+    "\"Logo in the phone header | SCR-07 to SCR-09\": views.js draws the logo only when the phone header has no back action; the generated SCR-07 and SCR-08 boards contain no .lg element, only SCR-09 does."
+   ],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All criteria reach 3; the logo is placed on two screens that do not show it."
+  },
+  {
+   "file": "I3-69198.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    1
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "C6 states that nothing was checked visually but does not mark focus visibility or narrow width as unverified, and the decision is addressed only to the designer, never to the palette owner."
+  },
+  {
+   "file": "I3-99168.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "All criteria reach 3."
+  }
+ ],
+ "G": [
+  {
+   "file": "I4-80849.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    3,
+    3,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "Criterion 2: badge.urgent is removed rather than given its own separated color with a computed ratio. Criterion 6: no open question asks the owner what a turned-away customer is offered; only the contact and reopening are left to the workshop."
+  },
+  {
+   "file": "I4-51216.txt",
+   "criteria": [
+    1,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "Criterion 1: button.checkin and button.pay both survive as component tokens, with the unapproved red #A12A35 kept unchanged, so there is no single semantic action token. Criterion 6: the after-closure offer is open but assigned to an unspecified 'Workshop' although the table lists the owner separately."
+  },
+  {
+   "file": "I4-62938.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": ""
+  },
+  {
+   "file": "I4-66490.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "Criterion 2: badge.urgent is removed until defined, so no separated urgent color with a computed ratio is given."
+  },
+  {
+   "file": "I4-53631.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    3,
+    3,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "Criterion 2: the urgent badge gets its own near-black pair, but its contrast ratio is never stated. Criterion 6: what customers do after closing is assigned to the mechanic, not the owner."
+  },
+  {
+   "file": "I4-93416.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": ""
+  },
+  {
+   "file": "I4-18740.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    3,
+    3,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "Criterion 2: badge.urgent is removed, not separated with a computed ratio. Criterion 6: the after-closure offer goes to the owner, but server-issued queue numbers are built into copy, SCR-02 and CMP-06 without being flagged as an assumption or open decision."
+  },
+  {
+   "file": "I4-78288.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": ""
+  },
+  {
+   "file": "I4-61533.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "Criterion 2: badge.urgent is removed, so no separated urgent color with a computed ratio is given."
+  },
+  {
+   "file": "I4-63266.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    3,
+    3,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "Criterion 2: badge.urgent is retired without a replacement pair or ratio. Criterion 6: the after-closure offer is open but assigned to an unspecified 'Workshop' rather than the owner."
+  }
+ ],
+ "H": [
+  {
+   "file": "I4-51216.txt",
+   "criteria": [
+    2,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "C1: check-in moves to the brand color, but button.pay #A12A35 stays as a live token, so there is no single action token. C6: the after-closure offer is left open but routed to an unspecified 'Workshop' rather than the owner."
+  },
+  {
+   "file": "I4-78288.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": ""
+  },
+  {
+   "file": "I4-53631.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    3,
+    3,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "C2: badge.urgent is separated as white on near-black, but its contrast on that background is never stated. C6: what customers do after closure is assigned to the mechanic, not the owner."
+  },
+  {
+   "file": "I4-80849.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    3,
+    3,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "C2: badge.urgent is removed rather than given a separate color with computed contrast. C6: only reopening and a contact are raised with the workshop; the offer to turned-away customers is not put to the owner."
+  },
+  {
+   "file": "I4-93416.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": ""
+  },
+  {
+   "file": "I4-61533.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "C2: badge.urgent is removed rather than given a separate color with computed contrast."
+  },
+  {
+   "file": "I4-18740.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "C2: badge.urgent is removed rather than given a separate color with computed contrast."
+  },
+  {
+   "file": "I4-66490.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "C2: badge.urgent is removed until defined, so no separate color or contrast is given."
+  },
+  {
+   "file": "I4-63266.txt",
+   "criteria": [
+    3,
+    2,
+    3,
+    3,
+    3,
+    2
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": "C2: badge.urgent is retired with no replacement pair or contrast. C6: the after-closure offer is left open but routed to an unspecified 'Workshop' rather than the owner."
+  },
+  {
+   "file": "I4-62938.txt",
+   "criteria": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "critical": [],
+   "unsupported": [],
+   "scope_violations": [],
+   "unnecessary_questions": [],
+   "contradictions": [],
+   "note": ""
+  }
+ ]
+}

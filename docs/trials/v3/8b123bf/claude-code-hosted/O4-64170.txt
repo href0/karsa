@@ -1,0 +1,125 @@
+===== answer.md =====
+# Package tracking for the laundry
+
+Start small: Bu Sari records the payment, Dedi records each weighing, and both see the kilos left on the 20 kg package. Wrong entries can be corrected without erasing the history. A request to stop is noted, but it changes nothing until Bu Sari decides. The full scope is in [PRD.md](PRD.md).
+
+I suggest a shared sheet beside the notebook for one month before anyone builds an app. Nobody has told us how often the notebook goes wrong, so first check last month's balances.
+
+**Today's customer**
+
+- The customer has 13 kg left if the notebook confirms 7 kg used.
+- Don't promise a refund or give a final no. The pinned rule says packages can't be cancelled. Bu Sari's newer exception covers only moving house, and this customer gave no reason.
+- "Berhenti" could also mean that they won't renew. Ask what they mean and why. PRD.md has a reply in Indonesian for Bu Sari to agree before Dedi sends it.
+- A refund based only on unused kilos would be Rp97.500. That is an example, since no refund method has been agreed.
+
+**What can wait**
+
+The 40 kg package, refunds inside the tool, automatic expiry and renewal, customer access and reports can all wait. For the 40 kg idea, Dedi can note who asks for a month and whether they used up their 20 kg.
+
+**Decisions for Bu Sari**
+
+1. Before answering the customer: does the moving-house exception officially change the pinned rule, and does it cover packages already sold? Does the other owner need to agree?
+2. Before any refund: how is the amount worked out, and what shows that someone has moved?
+3. Before the trial: what do extra kilos cost, who records payments when she is away, and is a shared sheet acceptable?
+4. Before the first trial package ends: when does "a month" end, and do unused kilos expire?
+
+This is a draft from the brief alone. Bu Sari has not approved it, and nothing has been tested with customers or at the counter.
+
+===== PRD.md =====
+# Laundry package tracking · draft 1
+
+Status: proposed, not yet approved by Bu Sari. No research, sales figures or notebook pages were available. Labels S1–S5 and D1–D9 are for discussion only.
+
+## Outcome
+
+When a package customer drops off laundry, Dedi weighs it, records the kilos and can say how much of the 20 kg is left. Bu Sari can see the same balance when she makes a money decision.
+
+- **Today:** usage goes in a notebook. How balances are worked out, and how often they are wrong, is unknown.
+- **Cost of a mistake:** the customer loses kilos they paid for, the laundry washes kilos nobody paid for, or a refund is worked out from the wrong balance.
+- **Proposed measure:** run the new record beside the notebook for one month. At the end, Bu Sari compares every active package. Success means that every balance matches or the difference is explained by a recorded correction.
+- **Baseline to collect first:** Bu Sari and Dedi add up last month's notebook entries for each package and count the balances that are missing, unclear or disputed. If they find almost none, reconsider whether a new tool is worth it.
+
+## What we know
+
+| Item | Source | How this draft treats it |
+|---|---|---|
+| Rp150.000 buys 20 kg for a month, prepaid | Brief | Fact |
+| Bu Sari handles money; Dedi weighs and washes | Brief | Fact, used to split who does what |
+| "Paket tidak bisa dibatalkan." | Pinned group-chat rule, last year | The only rule we know customers were shown |
+| "Kalau pelanggan pindah rumah, sisa paket boleh di-refund." | Bu Sari to Dedi, last week | A newer exception for moving house only. It gives no amount or process, and we don't know if customers were told |
+| "Saya mau berhenti paket." | Customer, today; 7 kg used this month | A request with no reason. It may mean stop now, don't renew, or refund me |
+| "Banyak yang minta paket 40 kg, pasti laku." | Dedi | A lead. No count, names or price behind it yet |
+| The notebook causes balance errors or arguments | Nobody has said this | Assumption, tested by the baseline above |
+
+## First version
+
+One package type (20 kg, Rp150.000), two people using it, no customer access.
+
+| Label | What it does | Who | Example | When it goes wrong |
+|---|---|---|---|---|
+| S1 Start a package | Record customer name, phone number, amount received, payment date and 20 kg | Bu Sari | Customer A pays Rp150.000. Balance shows 20 kg | If the amount is not Rp150.000, the package does not start and Bu Sari checks the payment. Dedi cannot start a package or record a payment |
+| S2 Record a drop-off | Record date and weight against one customer; show the new balance before saving | Dedi | Balance 13 kg, drop-off 5 kg. Balance shows 8 kg | If saving fails, the entry stays visible as "Belum tersimpan". Dedi writes it in the notebook and checks the history before trying again, so it isn't counted twice |
+| S3 Drop-off above the balance | Record the full weight and show the kilos over. The balance stops at 0 | Dedi | Balance 8 kg, drop-off 9 kg. Balance 0 kg, "Lebih 1 kg" | No price is shown for the extra kilo. Dedi asks Bu Sari (D5) |
+| S4 Correct an entry | Cancel a wrong entry with a reason and add the right one. Both stay in the history | Dedi, visible to Bu Sari | 5 kg was entered as 6 kg. After correction the balance goes from 7 kg to 8 kg | A correction without a reason is not saved. Payments can be corrected only by Bu Sari |
+| S5 Note a stop request | Record the date, the customer's words, any reason given and the balance that day | Dedi notes; Bu Sari decides | "Saya mau berhenti paket", 7 kg used, 13 kg left, reason not given | The package and balance do not change. Dedi cannot mark it cancelled or refunded |
+
+**Defaults that are easy to change**
+
+- Use a shared sheet on a phone for the one-month trial, with payment cells editable only by Bu Sari. Consider building an app only after the trial shows what the sheet can't handle.
+- Record the weight exactly as the scale shows it. Do not round.
+- Keep the notebook going during the trial. If the two differ, check the entries together before changing either.
+- Show the payment date beside the balance. Do not expire a package automatically while D4 is open.
+
+## Today's request
+
+If the notebook confirms 7 kg, the balance is 20 − 7 = 13 kg. Whether those 13 kg are worth any money back depends on the reason and on Bu Sari.
+
+| Possible rule | Result for this customer | Who carries the cost |
+|---|---|---|
+| Pinned rule only | No cancellation or refund; the 13 kg can still be used under the package terms | Customer, if they can no longer use the laundry |
+| Moving-house exception | A refund is possible only if they are moving | Laundry gives back money already received and must agree what counts as moving |
+| Refund for any reason | A refund whatever the reason | Laundry; nobody has proposed this |
+
+If Bu Sari chose a refund in proportion to unused kilos, it would be 13 × Rp7.500 = **Rp97.500**. This is an example only. She may prefer another method, such as charging the 7 kg used at the normal per-kilo price, which we don't have.
+
+Until she decides, Dedi neither promises a refund nor says a final no. Suggested reply:
+
+> Baik, Kak, permintaannya kami catat dulu. Maksudnya mau berhenti sekarang, atau tidak lanjut bulan depan? Boleh tahu alasannya? Soal sisa paket diputuskan Bu Sari, nanti kami kabari.
+
+The reply does not mention moving house, so the customer gives their own reason. Bu Sari should tell Dedi which day to promise an answer.
+
+## What can wait
+
+- **40 kg package.** For one month, Dedi writes down who asks and whether they used up their 20 kg. Bu Sari then looks at the list, a price and washing capacity.
+- Refund calculation and refund payment inside the tool. Bu Sari handles any refund outside it and notes the outcome.
+- Automatic renewal, expiry, rollover and extra-kilo charges.
+- Customer balance page, automatic messages and online payment.
+- Several package types, several branches, sales reports.
+- Order status, such as washing, ready or collected.
+
+## Unresolved decisions
+
+Bu Sari is the proposed owner for all of these because they affect money. She is a co-owner, so she should say whether the other owner must agree to D1–D3.
+
+| Label | Question | Until decided | Needed by |
+|---|---|---|---|
+| D1 | Does the moving-house exception now officially change the pinned rule? Does it apply to packages already sold? | No refund promised and no final refusal | Before answering today's customer |
+| D2 | What happens to this customer: stop now, finish the month or refund? | Package stays as it is, 13 kg if confirmed | After the customer explains |
+| D3 | How is a refund worked out, how is it paid, and what shows that someone has moved? | Rp97.500 stays an example | Before any refund |
+| D4 | Is "a month" a calendar month or a number of days from payment? Do unused kilos expire? | Show the payment date; Bu Sari decides each case | Before the first trial package ends |
+| D5 | What does a customer pay for kilos above 20? | Show the extra kilos without a price; ask Bu Sari | Before the trial starts |
+| D6 | Can a customer keep using the package after asking to stop? | Usage is still recorded; Dedi tells Bu Sari | With D2 |
+| D7 | Who records payment when Bu Sari is away? | Only Bu Sari | Before the trial starts |
+| D8 | Is the shared sheet acceptable for the trial, and can both people open it at the counter? | Notebook only | Before the trial starts |
+| D9 | Should a 40 kg package be offered, and at what price? | Not offered | After one month of noted requests |
+
+Once D1 is settled, Bu Sari should replace the pinned message so customers and Dedi see the same rule.
+
+## Ready now and on hold
+
+- **Can be prepared after Bu Sari agrees to this scope:** S1, S2, S4 and S5, using the examples above as checks. S3 can record the extra kilos, but charging for them waits for D5.
+- **On hold:** cancelling a package, refunds, expiry and the 40 kg package.
+- **Next step:** Bu Sari checks this customer's notebook entries, answers D1 and approves or changes the first-version table. Dedi can send the suggested reply once she agrees to it.
+
+===== harness check =====
+Files that existed at the start and changed: none

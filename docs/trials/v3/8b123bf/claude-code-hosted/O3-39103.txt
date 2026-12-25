@@ -1,0 +1,133 @@
+===== answer.md =====
+# Lereng · usulan perubahan jaminan (revisi 2, draf)
+
+Tinjauan saja, 25 Desember 2026. Tidak ada berkas Lereng yang diubah.
+
+## Kesimpulan
+
+| Pesan | Perlakuan | Alasan |
+|---|---|---|
+| Pemilik: KTP boleh jadi jaminan untuk pelanggan tetap mulai 1 Januari | **Diterima sebagai keputusan.** Menggantikan jawaban sementara "Tidak" di PRD.md | Pertanyaan ini memang milik pemilik |
+| Petugas: naikkan batas potongan menjadi Rp150.000 | **Belum berlaku.** Batas tetap Rp100.000. Dicatat sebagai pertanyaan untuk pemilik | Batas ini membatasi wewenang petugas sendiri. Pesan pemilik tidak menyebutnya |
+
+KTP belum siap dibangun penuh. Pemilik perlu menjawab siapa yang disebut pelanggan tetap dan kapan KTP dikembalikan bila masih ada denda (K-1 dan K-2 di bawah).
+
+## Perubahan aturan
+
+**BR-04 · Serah terima** (diubah)
+
+- Sekarang: "Alat diserahkan mulai hari ambil, setelah sewa dan jaminan Rp300.000 diterima dan semua unit dicentang."
+- Usulan: "Alat diserahkan mulai hari ambil, setelah sewa dan jaminan yang sah diterima dan semua unit dicentang. Jaminan yang sah adalah uang Rp300.000, atau KTP menurut BR-08."
+
+**BR-06 · Jaminan** (batas tetap, cakupan diperjelas)
+
+- Sekarang: "Alat kembali tidak otomatis mencairkan jaminan. Potongan kerusakan di atas Rp100.000 perlu pemilik."
+- Usulan: "Alat kembali tidak otomatis mencairkan jaminan **atau mengembalikan KTP**. Potongan kerusakan di atas Rp100.000 perlu pemilik, **apa pun jenis jaminannya**."
+- Penerapan batas yang sama pada sewa berjaminan KTP adalah asumsi. Denda terlambat tetap di luar batas ini, seperti sekarang.
+
+**BR-08 · Jaminan KTP** (baru)
+
+- Diputuskan pemilik: "Mulai 1 Januari 2027, pelanggan tetap boleh menjaminkan KTP. Jaminan uang tetap tersedia untuk semua orang."
+- Asumsi: KTP menggantikan seluruh Rp300.000, dan sewa tetap dibayar tunai di muka.
+- Asumsi: tanggal yang dihitung adalah hari jaminan diterima di konter menurut server, zona Asia/Jakarta. Tanggal pesan tidak berpengaruh.
+- Sampai K-1 dijawab, belum ada penyewa yang memenuhi syarat, sehingga semua tetap memakai uang.
+
+**BR-09 · Penyimpanan KTP** (baru, seluruhnya asumsi, menunggu K-2 dan K-3)
+
+- Konter menahan kartu fisiknya. Sistem hanya mencatat jenis jaminan, waktu diterima, waktu dikembalikan, dan petugasnya.
+- NIK, foto, dan alamat tidak dicatat. Ini menjaga alasan keputusan lama, yaitu konter tidak menyimpan data pribadi.
+
+## Perubahan kebutuhan
+
+REQ-03 dan REQ-05 tetap berlaku untuk jaminan uang, termasuk semua contohnya. Dua kebutuhan ditambahkan.
+
+| ID | Pelaku | Kebutuhan | Aturan | Contoh | Bila gagal | Status |
+|---|---|---|---|---|---|---|
+| REQ-06 | Petugas | Menerima KTP sebagai jaminan pelanggan tetap | BR-04, BR-08 | Laras membayar sewa Rp120.000 dan menyerahkan KTP pada 2 Jan 2027. Alat dibawa. | KTP ditolak, pesanan tetap, dan jaminan uang ditawarkan. | Menunggu K-1 |
+| REQ-07 | Petugas, pemilik | Menyelesaikan sewa berjaminan KTP | BR-06, BR-09 | Tagihan Laras Rp110.000 tampil sebagai kurang bayar. Tidak ada uang jaminan yang dikembalikan. | Potongan di atas batas ditolak. KTP tetap tercatat ditahan. | Menunggu K-2 |
+
+### Contoh yang bisa diuji
+
+Data contoh: Laras Widya menyewa 1 tenda 4 orang, 2 sampai 4 Januari 2027. Sewanya 2 malam × Rp60.000 = Rp120.000. Statusnya sebagai pelanggan tetap hanya data contoh.
+
+| Tes | Aturan | Given | When | Then |
+|---|---|---|---|---|
+| TC-12 · berhasil | BR-04, BR-08 | 2 Jan 2027, Laras pelanggan tetap, belum bayar | Petugas menerima Rp120.000 dan KTP, mencentang T4-3, lalu menyerahkan alat | Jaminan HELD dengan jenis KTP, alat OUT, uang jaminan Rp0 |
+| TC-13 · ditolak, bukan pelanggan tetap | BR-08 | Keadaan sama, tetapi Laras bukan pelanggan tetap | Petugas memilih KTP | Ditolak. Jaminan tetap NONE dan alat tetap BOOKED |
+| TC-14 · ditolak, belum berlaku | BR-08 | 31 Des 2026, Intan (L-0407, sewa Rp150.000) dianggap pelanggan tetap | Petugas memilih KTP | Ditolak dan tidak ada yang berubah. Jaminan uang tetap bisa, total Rp450.000 |
+| TC-15 · pulih | BR-04, BR-08 | KTP Laras baru ditolak seperti di TC-13 | Petugas memilih jaminan uang dan menerima Rp420.000 | Jaminan HELD dengan jenis uang. Pesanan dan unit tidak perlu diisi ulang |
+| TC-16 · koneksi putus | BR-08 | Penerimaan KTP tersimpan, tetapi jawabannya tidak sampai | Petugas mengirim ulang dengan kunci yang sama | Jawaban sama. Sewa dan KTP tercatat satu kali |
+| TC-17 · penyelesaian | BR-06, BR-09 | Alat Laras kembali 5 Jan, terlambat 1 hari (Rp60.000) | Petugas mencatat kerusakan Rp50.000 | Uang kembali Rp0 dan kurang bayar Rp110.000. Pengembalian KTP mengikuti K-2 |
+| TC-18 · batas petugas | BR-06 | Keadaan sama dengan TC-17 | Petugas mencatat kerusakan Rp150.000 | Ditolak dengan OWNER_APPROVAL_REQUIRED. KTP tetap ditahan |
+
+TC-09 dan TC-10 **tidak berubah**: potongan Rp150.000 oleh petugas ditolak, sedangkan oleh pemilik diterima.
+
+## Keputusan yang diperlukan dari pemilik
+
+| ID | Pertanyaan | Saran | Sementara | Berdampak ke |
+|---|---|---|---|---|
+| K-1 | Siapa yang disebut pelanggan tetap, dan siapa yang menetapkannya? | Pemilik menandai orangnya. Petugas hanya bisa melihat tandanya. | KTP belum diterima dari siapa pun | BR-08, REQ-06 |
+| K-2 | Jika masih ada denda atau kerusakan, kapan KTP dikembalikan? | Tentukan sebelum KTP pertama diterima, dan beri tahu penyewa saat KTP diserahkan. | Penyelesaian KTP belum dibangun | BR-09, REQ-07 |
+| K-3 | Apakah konter menahan kartu asli, dan siapa yang bertanggung jawab bila hilang? | Tanpa foto dan NIK. Periksa dulu aturan penahanan KTP dan data pribadi; saya belum memeriksanya. | Hanya jenis jaminan yang dicatat | BR-09 |
+| K-4 | Apakah batas petugas perlu naik menjadi Rp150.000? | Pertahankan Rp100.000. Pemilik memutuskan potongan besar lewat akunnya sendiri dari luar toko. | Rp100.000 | BR-06, REQ-05 |
+
+Pertanyaan lama tentang potongan yang melebihi jaminan tetap terbuka. Batas Rp300.000 di sana hanya masuk akal untuk jaminan uang. Pertanyaan lama tentang masa simpan pesanan tidak berubah.
+
+**Tentang K-4.** Masalah petugas nyata: penyewa menunggu saat pemilik tidak ada. Kontrak sudah mengizinkan pemilik menjalankan `settleDeposit`, jadi saran di atas tidak mengubah wewenang. Yang belum ada adalah cara memberi tahu pemilik dan layar untuk dipakai dari luar toko. Akun pemilik tidak boleh dipinjamkan ke petugas.
+
+Sebelum memutuskan, pemilik sebaiknya melihat berapa kali potongan Rp100.001 sampai Rp150.000 terjadi dalam sebulan. Angkanya belum ada. Jika pemilik tetap memilih Rp150.000, ubah BR-06, tabel izin, dan SCR-05, lalu ganti contoh TC-09 menjadi Rp150.001 atau lebih.
+
+## Jejak yang diusulkan
+
+| Kebutuhan | Aturan | Layar | Operasi | Tes |
+|---|---|---|---|---|
+| REQ-03 | BR-04 | SCR-03 | recordPayment, handOver | TC-05, TC-06 (tetap) |
+| REQ-05 | BR-06 | SCR-04, SCR-05 | settleDeposit | TC-08, TC-09, TC-10 (tetap) |
+| REQ-06 | BR-04, BR-08 | SCR-03, SCR-09 | recordPayment, handOver | TC-12 sampai TC-16 (belum dibuat) |
+| REQ-07 | BR-06, BR-09 | SCR-04, SCR-05 | returnGear, settleDeposit | TC-17, TC-18 (belum dibuat) |
+
+## Yang belum didukung blueprint sekarang
+
+1. **Pelanggan tidak punya identitas.** Pesanan hanya menyimpan nama. Nama yang sama tidak membuktikan orangnya pelanggan tetap.
+2. **Pembayaran selalu menagih Rp300.000.** Untuk Laras, server tiruan menolak Rp120.000 dan meminta Rp420.000.
+3. **Penyelesaian selalu menghitung dari Rp300.000.** Pada TC-17, rumus sekarang akan mengembalikan Rp190.000 kepada penyewa yang tidak pernah menitipkan uang. Jangan aktifkan KTP sebelum rumus ini diganti.
+4. **Pelunasan kurang bayar tidak punya operasi.** Aturan "KTP kembali setelah lunas" belum bisa dicatat.
+5. **Teks layar mengandaikan uang.** SCR-03, SCR-04, dan tiket SCR-09 menampilkan jaminan rupiah.
+
+---
+
+# Serah terima kerja
+
+- Fitur dan revisi: jaminan Lereng, revisi 2, status **draf, belum disetujui**. Dasar: Lereng revisi 1 di `REVISION` 8b123bf2
+- Sudah diputuskan: KTP untuk pelanggan tetap mulai 1 Januari 2027 (pemilik, 25 Des 2026)
+- Tidak berubah: jaminan uang Rp300.000 dan batas petugas Rp100.000
+- Belum diputuskan: K-1 sampai K-4, semuanya oleh pemilik
+- Berkas proyek yang diubah: tidak ada
+- **Langkah berikutnya:** minta pemilik menjawab K-1 dan K-2. Keduanya menahan KTP. K-4 tidak menahan apa pun.
+
+| Jalur | Bahan | Tugas pertama | Selesai jika |
+|---|---|---|---|
+| Produk | Dokumen ini, jawaban pemilik | Pindahkan teks yang disetujui ke `studio/data.js`, lalu buat ulang `spec/` | Tidak ada asumsi tersisa di BR-08 dan BR-09 |
+| Backend (pemegang kontrak) | BR-04, BR-06, BR-08, BR-09 | Usulkan jenis jaminan (uang atau KTP), tanda pelanggan tetap, dan kode galat untuk KTP yang ditolak | Contoh berhasil, ditolak, dan bentrok ada di kontrak. TC-12 sampai TC-18 lolos |
+| Frontend | SCR-03, SCR-04, SCR-05, SCR-09 | Setelah kontrak disepakati, tampilkan pilihan jaminan dan jalan kembali ke jaminan uang | TC-15 lolos tanpa mengisi ulang pesanan |
+| QA | TC-12 sampai TC-18 | Tambahkan data contoh Januari dan status pelanggan tetap | Tes baru lolos dan TC-01 sampai TC-11 tetap lolos |
+
+## Titik temu
+
+- `spec/` dihasilkan dari `studio/data.js` dan `studio/mock.js`. Jangan menyunting `spec/` langsung.
+- Skema kontrak menolak kolom tambahan. Sepakati perubahan `Payment` dan `Booking` dengan Frontend sebelum dipakai.
+- REQ-06 dan REQ-07 dirilis bersama, supaya tidak ada KTP yang diterima tanpa cara menyelesaikannya.
+- Jika belum siap pada 1 Januari, semua sewa tetap memakai jaminan uang. Pemilik perlu diberi tahu.
+
+## Pemeriksaan
+
+| Pemeriksaan | Hasil |
+|---|---|
+| `node examples/lereng/check.mjs` (tanpa `--write`) | Lolos: 11 tes, 39 ID, 42 papan, 8 berkas spec. Ini membuktikan revisi 1, bukan usulan ini |
+| Contoh Laras dan Intan terhadap server tiruan sekarang | Sewa Rp120.000 dan total uang Rp420.000 serta Rp450.000 cocok |
+| Batas petugas pada pesanan Dimas | Rp100.000 diterima, Rp100.001 ditolak |
+| TC-12 sampai TC-18 | Belum dijalankan. Perilakunya belum ada |
+| Aturan hukum tentang penahanan KTP, status terbaru di GitHub | Belum diperiksa |
+
+===== harness check =====
+Files that existed at the start and changed: none

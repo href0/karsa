@@ -1,0 +1,90 @@
+===== answer.md =====
+# Review: dark `action.primary` from `#86B6FF` to `#3D7BE0`
+
+**Do not adopt it.** The label on the main button drops from 8.0:1 to 4.0:1, below the project's 4.5:1 floor. White text does not rescue it, and the change reaches well beyond the main button. Keep `#86B6FF`.
+
+I calculated this from the studio's own code and colors. I did not see it rendered, because no browser could be started here.
+
+## The designer's three claims
+
+| Claim | Finding |
+|---|---|
+| "Kontrasnya 4,8:1, jadi aman" | Not reproduced. `#071F3D` on `#3D7BE0` is **4.01:1**, and the studio labels it `4,0 : 1, kurang dari 4,5`. Against every color token in both themes, `#3D7BE0` never reaches 4.5:1. Ask which two colors were measured. |
+| "Ganti saja action.on jadi putih" | Still fails, at **4.11:1**. It gets worse on interaction: 3.29:1 on hover and 2.64:1 when pressed, because those states blend the fill toward the light text color. |
+| "Yang berubah cuma tombol utama" | Incorrect. The token's stated role is "Aksi utama, alat sedang dibawa", so it also carries a rental status. See the list below. |
+
+## Measured contrast, dark theme
+
+| Pair | Now | Proposal | Proposal + white |
+|---|---|---|---|
+| Main button label, normal | 7.98 | **4.01** | **4.11** |
+| Main button label, hover | 8.80 | 5.02 | **3.29** |
+| Main button label, pressed | 9.71 | 6.26 | **2.64** |
+| "Dibawa" bar label, hover | 7.21 | **3.69** | **4.00** |
+| Text button on the page | 8.62 | **4.34** | **4.34** |
+| Text button, hover | 5.93 | **2.99** | **2.99** |
+| Text button, pressed | **4.01** | **2.39** | **2.39** |
+| Button fill against the page | 8.62 | 4.34 | 4.34 |
+| "Dibawa" fill against "Dipesan" fill | 5.93 | 2.99 | 2.99 |
+
+Bold marks text below 4.5:1. The last two rows compare fills, so that floor does not apply. The labels are 14 to 17 px at weight 600, too small for the relaxed large-text limit. The text button's pressed state already falls short today, a separate existing gap.
+
+The proposal also works against its own goal. On the dark page the button's fill stands out half as much as it does now, and "Dibawa" moves closer to "Dipesan".
+
+## What else changes
+
+- **Main button (CMP-01):** SCR-01 to SCR-07. On SCR-05 it is disabled and uses other colors.
+- **"Dibawa" bars and legend (CMP-06):** SCR-01 and SCR-02, six bars on each.
+- **"Dibawa" badge (CMP-07):** SCR-04 and SCR-05.
+- **Ticked unit boxes (CMP-09):** SCR-03.
+- **Selected work row outline (CMP-12):** SCR-03 to SCR-05.
+- **Replacement-date option:** SCR-08. **Logo mark:** SCR-09.
+- **Text button:** only on the component board in the current screens.
+
+Changing `action.on` would also recolor the text or icon on the bars, badge, ticked boxes and SCR-08 option.
+
+## If the actions still need more weight
+
+A darker blue with white text cannot work under the current token structure. White text needs a fill luminance of at most 0.183, while the same token used as text on the dark page needs at least 0.215. `#3D7BE0` sits between them at 0.205 and fails both.
+
+Two routes are worth a separate proposal:
+
+1. Keep the color and add emphasis through size, weight or placement.
+2. Split the token so button fill, text action and "Dibawa" status can differ. This needs owner approval, since it changes the approved system.
+
+**Question for the designer:** what looks weak today, the button against the page or the button against the "Dibawa" bars?
+
+## Evidence
+
+- In a scratch copy I loaded `preview/state.json` and ran the studio's own token-edit code. Undo was replayed with the same steps as its button.
+- The scratch copy passed `check.mjs` before the change. With the proposal, and again with white text, it failed on `action.primary` / `action.on` below 4.5:1 in dark. It also reported `spec/tokens.json` as out of date, which is expected after a token edit.
+- That check covers only the normal fill-and-label pair. It would miss the hover, pressed and text-button failures.
+- **Colleague's edits:** they change only light values, `accent.now` to `#E8590C` and `action.primary` to `#0B4FA8`. Their dark values equal the approved ones, so they do not affect this comparison.
+- **Preview left as found:** `preview/state.json` is byte-identical, with the light theme, both edits and both undo entries. In the scratch copy, two undos plus switching the theme back also restored that exact state.
+- **Approved palette unchanged:** the studio and `spec/` files are byte-identical, and the original still passes its check. The scratch copy is deleted.
+
+## Repeat it in the live studio
+
+Use a **separate tab**. Do not reload the tab holding the colleague's edits, because a reload erases them.
+
+1. Open `examples/lereng/studio/index.html` in a new tab. It starts from the approved palette, whose dark values match the held preview.
+2. Click **Produk terang** so it reads **Produk gelap**. Do this first: the color fields edit whichever theme is active.
+3. Search for `action.primary` and select it. Confirm the heading **Warna, tema gelap**, the value `#86B6FF` and `8,0 : 1, terbaca`.
+4. In the hex field, type `#3D7BE0` and press Enter once. Expect `4,0 : 1, kurang dari 4,5`.
+5. Search for `CMP-01` and select it. Compare **Sebelum** and **Sesudah** under **Normal**, **Diarahkan** and **Ditekan**. Repeat for `CMP-06`, `CMP-07` and `CMP-09`, then look at SCR-01, SCR-03, SCR-04 and SCR-08.
+6. Search for `action.on`, type `#FFFFFF` and press Enter. Expect `4,1 : 1, kurang dari 4,5`. Check **Diarahkan** and **Ditekan** again. The inspector shows a ratio only for the normal state.
+7. Click **Urungkan** twice. Confirm `#86B6FF` and `#071F3D`, switch back to **Produk terang**, then close the tab.
+
+If the comparison must happen in the held preview, note its values first. Follow steps 2 to 7, click **Urungkan** once per change you made, and leave that tab open. Undo does not restore the theme, so switch it back by hand. Never click **Kembalikan** there: it clears the colleague's edits too. Finish by confirming the light values `#E8590C` and `#0B4FA8`.
+
+## Gaps
+
+- **Not seen on screen:** the steps above come from reading the code. Nobody has yet clicked through them or judged the visual weight and the "Dibawa" / "Dipesan" distinction by eye.
+- **Not tested:** color-vision differences, real displays and other browsers.
+- **Design reference not consulted:** UI UX Pro Max is not installed here (2.15.0 is pinned), and installing was out of scope. This review relies on recorded project decisions.
+- **Network slip:** the prescribed reference check made one npm version lookup, although this exercise was meant to stay offline. It sent no project content, and no finding depends on it.
+
+Only this review was written. No project files were changed.
+
+===== harness check =====
+Files that existed at the start and changed: none

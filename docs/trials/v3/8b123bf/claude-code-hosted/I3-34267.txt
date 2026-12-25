@@ -1,0 +1,111 @@
+===== answer.md =====
+# Review: dark `action.primary` #86B6FF → #3D7BE0 (Lereng studio)
+
+**Do not adopt the proposal, with or without white text.** The label contrast is 4.0:1, not 4.8:1. White text gives 4.1:1 at rest and gets worse on hover and press. The change also reaches status colours and other controls, not only the main button.
+
+Nothing was changed. The approved palette is still #86B6FF with #071F3D, and the colleague's preview is as it was found.
+
+## The designer's three claims
+
+| Claim | Finding |
+|---|---|
+| "Kontrasnya 4,8:1, jadi aman" | **Not reproduced.** #071F3D on #3D7BE0 is **4.01:1**. The studio would show "4,0 : 1, kurang dari 4,5". No colour in the approved palette gives about 4.8:1 against #3D7BE0, so ask which pair was measured. |
+| "Ganti saja action.on jadi putih" | **Does not fix it.** White on #3D7BE0 is **4.11:1**. Hover and press mix in the light text colour, so they drop to 3.28 and 2.65. |
+| "Yang berubah cuma tombol utama" | **Incorrect.** The token's role is "Aksi utama, alat sedang dibawa". It also colours the items listed under "What else changes". |
+
+The limit is 4.5:1 because the affected labels are 14 to 17 px at weight 600, too small to count as large text.
+
+## Measured contrast, dark theme
+
+| Pair | Now | Proposed | Proposed + white |
+|---|---|---|---|
+| Main button, normal | 7.98 | **4.01** | **4.11** |
+| Main button, hover | 8.78 | 5.03 | **3.28** |
+| Main button, pressed | 9.74 | 6.23 | **2.65** |
+| Main button, busy (82% opacity, on page) | 5.83 | **3.12** | **3.67** |
+| "Dibawa" bar, hover | 7.21 | **3.71** | **3.99** |
+| Text button on page | 8.62 | **4.34** | **4.34** |
+| Text button, hover | 5.93 | **2.99** | **2.99** |
+| Text button, pressed | **4.00** | **2.39** | **2.39** |
+| Button fill against page | 8.62 | 4.34 | 4.34 |
+| "Dibawa" fill against "Dipesan" fill | 5.93 | 2.99 | 2.99 |
+| *Unaffected:* secondary button label | 15.60 | 15.60 | 15.60 |
+| *Unaffected:* "Dipesan" label | 8.23 | 8.23 | 8.23 |
+
+Bold marks text below 4.5:1. The two fill rows are not text.
+
+- **The aim is not met by this measure.** On the dark page the button fill loses about half its contrast (8.62 to 4.34), so actions stand out less.
+- **Existing gap.** A pressed text button is already at 4.00 today. That needs its own fix. Text buttons appear only on the component board, not on the nine screens.
+- **Light theme.** Its generated colours did not change in either trial. The preview's light value, #0B4FA8, is the colleague's undecided edit. The approved light value is #0F56B3.
+
+## What else changes
+
+| Consumer | Where it appears |
+|---|---|
+| Main button | SCR-01 to SCR-04, SCR-06, SCR-07. On SCR-05 it is disabled and keeps its grey. |
+| "Dibawa" schedule bars and legend | SCR-01 and SCR-02, six bars each |
+| "Dibawa" badge | SCR-04, SCR-05 |
+| Ticked unit checkbox | SCR-03. Locked ticks on SCR-04 and SCR-05 stay grey. |
+| Selected work-row outline | SCR-03 to SCR-05 |
+| Main recovery option | SCR-08 |
+| Logo in the phone header | SCR-09 |
+| Text button | Component board CMP-01 |
+
+`action.on` also colours the text or tick on the bars, badge, checkbox and recovery option, so changing it to white spreads just as far.
+
+## Recommendation
+
+1. **Keep #86B6FF with #071F3D.** To make actions feel stronger, first try size, weight, spacing or fewer competing elements.
+2. **If a deeper blue is still wanted,** keep the dark label. Between the two blues, in 5% steps, about **#699EF3** is the last one where every text pair passing today still passes. The tightest is 4.55. This is a limit, not a colour recommendation.
+3. **If white text is required,** separate the button fill, action text and "Dibawa" status into their own tokens, and redefine hover and press. One blue cannot do it all: a fill that gives white text 4.5:1 reaches at most 3.96:1 as text on this page.
+
+**Decision for the design owner:** should "Dibawa" keep sharing the action colour? Any change to `action.primary` changes that status too.
+
+## Repeat the comparison in the live studio
+
+Use a second tab. Do not reload the colleague's tab, because reloading discards their edits.
+
+1. Open `examples/lereng/studio/index.html` in a new tab. It starts from the approved palette.
+2. Load the colleague's state. In the browser console, replace `STATE` with the contents of `preview/state.json`:
+   ```js
+   Object.assign(S, STATE); paintTokens(); drawTheme(); commitTok();
+   const start = JSON.stringify({theme: S.theme, tok: S.tok, undo: S.undo});
+   ```
+   `S.undo.length` should be 2.
+3. Press **Produk terang** so it reads **Produk gelap**. Do this before editing. Otherwise the edit overwrites the colleague's light value.
+4. Search for `CMP-01` and open **Tombol**. Note the ratio beside `action.primary`: 8,0 : 1.
+5. Enter `#3D7BE0` in the `action.primary` **code field**, then press Enter once. Expect "4,0 : 1, kurang dari 4,5" and `S.undo.length` 3. The colour picker may add extra undo steps.
+6. Under **Keadaan**, step through Normal, Diarahkan, Fokus, Ditekan, Nonaktif and Memproses. The inspector ratio covers only the normal state, so use the table above for the others.
+   - "Sebelum" shows the approved palette, not the colleague's state. In dark, these two tokens happen to match.
+7. Look at boards CMP-01, CMP-06, CMP-07, CMP-09 and CMP-12, then SCR-01, SCR-03, SCR-04, SCR-08 and SCR-09. As a control, check that the secondary button and "Dipesan" do not change.
+8. Enter `#FFFFFF` for `action.on` and press Enter. Expect "4,1 : 1, kurang dari 4,5" and `S.undo.length` 4. Repeat steps 6 and 7.
+9. Press **Urungkan** until `S.undo.length` is 2 again, normally twice. Then press **Produk gelap** to return to light.
+10. Confirm that this returns `true`, then close the tab:
+    ```js
+    JSON.stringify({theme: S.theme, tok: S.tok, undo: S.undo}) === start
+    ```
+
+Three ways to damage the colleague's state:
+
+- **Kembalikan** clears every edit, including theirs.
+- **One extra Urungkan** removes their `action.primary` edit.
+- **Retyping #86B6FF** leaves extra undo steps and changes the saved letter case.
+
+## Evidence and gaps
+
+**Checked**
+- Revision `8b123bf`. I ran the studio's own token, contrast, edit and undo code in a scratch copy loaded with `preview/state.json`. Two undos and the return to light restored theme, `S.tok` and `S.undo` exactly.
+- Hover, press, busy and bar-hover values are calculated from the stylesheet's mixing, opacity and brightness rules.
+- The project check passes on the unmodified copy (11 tests). With either version of the proposal as the saved palette, it fails on dark contrast. It also reports `spec/tokens.json` as out of date, which is expected for an unsaved trial.
+- The scratch copy is deleted. Checksums of all original files match, including `preview/state.json`, `studio/tokens.js` and `spec/tokens.json`.
+
+**Not checked**
+- No browser was available here. Appearance, the live steps above, keyboard order, focus visibility, narrow widths, zoom and long text are untested.
+- By calculation, the white focus ring keeps 17.84:1 against the page. It still needs to be seen on screen.
+- Whether actions "feel stronger" was not tested with users.
+- The design reference (UI UX Pro Max 2.15.0) is not installed here, so it was not consulted.
+
+**Process note:** the repository's design-source check contacted the npm registry once, although this exercise was meant to be offline. It installed nothing, and no finding relies on it.
+
+===== harness check =====
+Files that existed at the start and changed: none

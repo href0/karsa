@@ -1,0 +1,124 @@
+===== answer.md =====
+# Package tracking: first version
+
+Start with one shared record that replaces the notebook: Bu Sari starts each package, Dedi enters kg at each weighing, and both see the remaining kg. A shared spreadsheet is enough for a one-month trial beside the notebook. The full scope is in [PRD.md](PRD.md).
+
+**In the first version:** starting a package, recording usage, looking up the balance and history, correcting mistakes with a reason, and noting a stop request for Bu Sari.
+
+**Can wait:** refund calculation, the 40 kg package, customer app and messages, online payment and reports. Dedi's view that 40 kg will sell is worth testing with a one-month tally of who asks, but there is no evidence for it yet.
+
+## Today's customer
+
+Do not promise or refuse a refund yet. The pinned rule says packages cannot be cancelled. Bu Sari's newer statement allows a refund only when a customer moves house, and this customer gave no reason. They may also only mean "do not renew".
+
+Ask what they mean and why, then let Bu Sari decide. The package stays active with 13 kg left meanwhile. PRD.md has a reply ready to send.
+
+## Decisions for Bu Sari
+
+1. **Who may stop and get money back?** I recommend keeping the pinned rule with moving house as the one exception, then updating the pinned message. This is needed before answering the customer.
+2. **How is a refund calculated?** At the package rate, 13 kg is worth Rp97.500. That is only an illustration; do not quote it.
+3. **When does stopping take effect,** and can the customer use the 13 kg while waiting?
+4. **What counts as a month,** and do unused kg expire?
+5. **How is laundry over the remaining kg charged?** This is needed before the trial starts.
+
+Bu Sari should also say whether another owner must agree.
+
+## Limits
+
+No research data was available. That the notebook causes problems, and that both people can use a shared record on a phone, are assumptions to check. The scope and the trial measure are proposals, not approved requirements.
+
+===== PRD.md =====
+# Laundry package tracking · draft 1
+
+Status: scope proposal for Bu Sari to confirm. Nothing here is approved yet.
+
+## Outcome
+
+When a package customer drops off laundry, Dedi weighs it, writes the kg down and can tell the customer how much of the 20 kg is left. Bu Sari sees the same number when a money question comes up.
+
+Today, usage is in a notebook. The cost of a wrong or missing line is concrete: at Rp150.000 for 20 kg, each kg is worth Rp7.500 to either the customer or the laundry.
+
+**Proposed measure:** run the new record beside the notebook for one full package month. At the end, every active package shows the same remaining kg in both, or the difference is explained. How often the notebook is wrong today is unknown, so there is no baseline.
+
+## What we know
+
+| Item | Source | How far it can be relied on |
+|---|---|---|
+| Package is 20 kg per month, prepaid, Rp150.000 | Brief | Fact |
+| Bu Sari, co-owner, handles money. Dedi weighs and washes | Brief | Fact |
+| "Paket tidak bisa dibatalkan." | Pinned group-chat rule, last year | Written rule, never formally replaced |
+| "Kalau pelanggan pindah rumah, sisa paket boleh di-refund." | Bu Sari to Dedi, last week | Newer, from the person who handles money. Covers moving house only and gives no refund formula |
+| "Saya mau berhenti paket." | Customer, today, 7 kg used this month | A request. It gives no reason, does not mention a refund, and does not say whether to stop now or not renew |
+| "Banyak yang minta paket 40 kg, pasti laku." | Dedi | An opinion. No count, names or agreed price behind it |
+
+**Assumptions to check:** the notebook causes disputes or slow answers (nobody has said so); Bu Sari and Dedi can both open one shared record on a phone; Bu Sari receives or confirms every package payment.
+
+## First version
+
+One shared record, replacing the notebook after the trial month. A shared spreadsheet is enough to start; a custom app is not needed to test this.
+
+1. **Start a package.** Bu Sari enters the customer, start date, 20 kg and Rp150.000 received. For packages already running, Bu Sari and Dedi copy the used kg from the notebook and check it together.
+2. **Record usage.** Dedi enters the date and kg at each weighing, to 0,1 kg, and sees the remaining kg.
+3. **Look up a package.** Both can see the remaining kg and every entry behind it.
+4. **Fix a mistake.** Add a correcting entry with a reason. The original stays visible.
+5. **Note a stop request.** Record the date, the customer's words, the reason if given, and "Menunggu keputusan Bu Sari". This changes neither the balance nor any money.
+
+### Worked example
+
+| Situation | Expected result |
+|---|---|
+| Normal: 7 kg used, Dedi weighs 4 kg | Used 11 kg, remaining 9 kg. Dedi can tell the customer on the spot |
+| Not allowed: 7 kg used, Dedi weighs 15 kg | Only 13 kg remain, so the 15 kg is not entered against the package. Dedi asks Bu Sari how to charge the extra 2 kg |
+| Mistake: Dedi enters 40 kg instead of 4 kg | The entry exceeds the balance and is not accepted. Dedi re-enters 4 kg |
+| Mistake found later: 5 kg entered instead of 4 kg | A correction of −1 kg with a reason. Remaining goes from 8 kg to 9 kg |
+| Record cannot be opened | Dedi writes in the notebook and copies the entry the same day, marked as copied |
+| Customer asks to stop at 7 kg used | The request is noted. The package stays active with 13 kg left until Bu Sari decides |
+
+In a spreadsheet, "only Bu Sari starts packages" and "do not go below 0 kg" are partly working agreements. They would need real access controls if this becomes an app.
+
+## What can wait
+
+| Item | Bring it back when |
+|---|---|
+| Refund calculation and recording | Bu Sari has settled decisions 1 and 2. Until then, Bu Sari handles any refund by hand |
+| 40 kg package | A simple tally supports it: for one month, Dedi writes down who asks, and the record shows who uses up 20 kg early. Bu Sari must also set a price |
+| Customer app, automatic messages, renewal reminders | The shared record has proved accurate for a month |
+| Online payment, sales reports, non-package laundry | A separate need is stated |
+
+## Open decisions
+
+Bu Sari is listed as owner because these affect money. The brief says *co-owner*, so Bu Sari should say whether another owner must agree.
+
+| # | Decision | Needed by | Until decided |
+|---|---|---|---|
+| 1 | When may a customer stop a package and get money back? | Before giving today's customer an answer | Promise no refund and do not refuse one. Bu Sari decides the case |
+| 2 | How is a refund calculated? | Before any refund amount is quoted | Quote no amount |
+| 3 | Does stopping take effect now or at the end of the month, and can the customer keep using the 13 kg while waiting? | With decision 1 | Package stays active and usable. New usage reduces what is left to decide on |
+| 4 | Is a "month" a calendar month or counted from the start date? Do unused kg expire? | Before the first package in the record ends | Record the start date. Do not delete unused kg |
+| 5 | What happens when laundry exceeds the remaining kg? | Before the trial starts | Dedi asks Bu Sari each time |
+
+### Decision 1: the same customer under each rule
+
+| Option | If the customer is moving house | If there is another reason | Who carries the cost |
+|---|---|---|---|
+| A. Pinned rule only | No refund | No refund | Customer, for kg they cannot use. It also contradicts what Bu Sari told Dedi |
+| B. Pinned rule, except moving house | Refund possible | No refund | Laundry for movers, customer otherwise |
+| C. Any customer may stop | Refund possible | Refund possible | Laundry, which returns prepaid money more often |
+
+**Recommendation: B**, because it fits both statements as they stand. It still needs Bu Sari's confirmation, including what counts as proof of moving, if anything. Then replace the pinned message so Dedi and customers see one rule.
+
+### Decision 2: what is at stake
+
+Using the package price, 13 kg × Rp7.500 = **Rp97.500**. This is an illustration, not an offer. Charging the 7 used kg at the normal per-kg price would give a smaller refund if that price is above Rp7.500; the normal price was not provided. Bu Sari should also choose how to round part-kilograms to whole rupiah.
+
+## Next steps
+
+1. **Today, Dedi or Bu Sari:** check the 7 kg against the notebook and reply without promising anything:
+   > Baik, Kak. Maksudnya berhenti sekarang atau tidak lanjut bulan depan? Boleh tahu juga alasannya? Kami cek dulu dengan Bu Sari, nanti kami kabari.
+2. **Bu Sari:** answer decisions 1 to 3 for this customer, then update the pinned rule.
+3. **Bu Sari and Dedi:** confirm the first-version list and decision 5, then copy active packages from the notebook and start the trial month.
+
+Items 1 to 4 of the first version can be set up now. Anything that calculates or records a refund stays on hold until decisions 1 and 2 are made.
+
+===== harness check =====
+Files that existed at the start and changed: none

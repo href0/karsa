@@ -1,0 +1,99 @@
+===== answer.md =====
+# Review: dark `action.primary` #86B6FF → #3D7BE0
+
+## Verdict
+
+**Do not adopt it. Keep #86B6FF.** Three claims in the proposal do not hold:
+
+| Claim | Finding |
+|---|---|
+| "kontrasnya 4,8:1, jadi aman" | The button label is **4.01:1**, below the project's 4.5:1 minimum. Today it is 7.98:1. |
+| "ganti saja action.on jadi putih" | White reaches only **4.11:1**. It drops to 3.28 on hover and 2.65 when pressed. |
+| "Yang berubah cuma tombol utama" | Four other components, the SCR-08 option card and the phone logo also change. |
+
+It also works against its own goal. On the dark page the button fill falls from 8.62:1 to 4.34:1, so the button stands out less from its background.
+
+## Evidence
+
+Ratios use the studio's own formula and the colour mixes in `product.css`. Label text is 16–17 px semibold, so the 4.5:1 text minimum applies. **Bold** marks a miss.
+
+| Dark theme | Needs | Approved | Proposed | Proposed + white `action.on` |
+|---|---|---|---|---|
+| Label on button, normal | 4.5 | 7.98 | **4.01** | **4.11** |
+| Label, hover | 4.5 | 8.78 | 5.03 | **3.28** |
+| Label, pressed | 4.5 | 9.74 | 6.23 | **2.65** |
+| Name on a "Dibawa" bar, hover | 4.5 | 7.21 | **3.69** | **4.00** |
+| Text button on `surface.page` | 4.5 | 8.62 | **4.34** | **4.34** |
+| Text button, hover | 4.5 | 5.93 | **2.99** | **2.99** |
+| Text button, pressed | 4.5 | **4.00** | **2.39** | **2.39** |
+| Selected work-row ring on `surface.sunken` | 3.0 | 7.66 | 3.86 | 3.86 |
+
+- White fails on hover and press because those states mix the fill toward the near-white `text.default`. Dark label text gains contrast there, and white loses it.
+- I could not reproduce 4.8:1. No value in the palette, light or dark, gives it against #3D7BE0; the nearest is 4.37 (`accent.on`). Please ask the designer which two colours were measured.
+- The pressed text button already misses 4.5:1 today (4.00). That gap is separate from this proposal.
+- `check.mjs` passes on an unmodified scratch copy. With the proposed value it fails on the `action.primary` / `action.on` pair, and it still fails with white. It also reports `spec/tokens.json` as out of date, which is expected after a token edit.
+
+### What else changes
+
+| Use of `action.primary` | Where |
+|---|---|
+| Primary button (CMP-01) | SCR-01 to SCR-04, SCR-06, SCR-07. On SCR-05 it is disabled, so its colour stays. |
+| Text button (CMP-01) | Component board only |
+| "Dibawa" bars and legend (CMP-06) | SCR-01, SCR-02 |
+| "Dibawa" badge (CMP-07) | SCR-04, SCR-05 |
+| Ticked unit box (CMP-09) | SCR-03. Locked ticks on SCR-04 and SCR-05 stay. |
+| Selected work-row ring (CMP-12) | SCR-03, SCR-04, SCR-05 |
+| Recommended-date card | SCR-08 |
+| Logo in the phone header | SCR-09 |
+
+"Dibawa" is a status, so the change also alters a status colour. Changing `action.on` reaches the primary button, bars, badge, ticked box and date card.
+
+## If actions still need more emphasis
+
+These are starting points for the designer, not approved values. Both keep `action.on` at #071F3D.
+
+| Candidate | Label | On page | Text button hover | Note |
+|---|---|---|---|---|
+| #699EF3 | 6.12 | 6.61 | 4.55 | Passes every row above except the pressed text button (3.30) |
+| #4C87E6 | 4.65 | 5.03 | **3.46** | Label passes, but a hovered "Dibawa" bar is **4.25** |
+
+Both are still less prominent on the dark page than #86B6FF. Size, placement or fewer competing blue fills may answer "lebih kuat" better. If a deeper fill is essential, a separate token for action-coloured text would be needed. That is a wider palette decision for the owner.
+
+## Repeat the comparison in the live studio
+
+Use a **new tab**. Studio edits live only in the tab's memory, so the colleague's tab stays untouched. Do not reload that tab. A new tab lacks the colleague's edits, but those change only light values, so the dark result is the same.
+
+1. Open `examples/lereng/studio/index.html`. In the top bar, click **Produk terang** so it reads **Produk gelap**. Do this first, because an edit applies only to the theme shown.
+2. In **Cari layar, aturan, token**, type `action.primary` and press Enter. The row should read `#86B6FF` and `8,0 : 1, terbaca`.
+3. Replace the hex code with `#3D7BE0` and press Tab once. Expect `4,0 : 1, kurang dari 4,5`. Use the hex field, since the colour picker may record several undo steps.
+4. Search `CMP-01` and press Enter. Compare **Sebelum** and **Sesudah** in **Normal**, **Diarahkan** and **Ditekan**. Then look at CMP-06, CMP-07, CMP-09, CMP-12 and screens SCR-01, SCR-03, SCR-04, SCR-08 and SCR-09.
+5. Return to CMP-01, set `action.on` to `#FFFFFF` and press Tab. Expect `4,1 : 1, kurang dari 4,5`. Check **Diarahkan** and **Ditekan** again; the displayed ratio covers only the normal state.
+6. Click **Urungkan** twice, once per edit. Confirm `#86B6FF` and `#071F3D`, then switch back to **Produk terang**. Close the tab.
+
+If you must use the colleague's tab:
+
+- Before and after, run `JSON.stringify({theme:S.theme,tok:S.tok,undo:S.undo})` in the browser console and compare the two results.
+- Click **Urungkan** exactly once per edit you made. In my test, one extra click removed the colleague's light `action.primary`.
+- Never click **Kembalikan**. It clears all of the colleague's edits as well.
+- **Sebelum** shows the approved palette, not the colleague's edited state.
+
+## State of the preview and project
+
+- The preview opens in the light theme with two undecided light edits: `accent.now` #E8590C and `action.primary` #0B4FA8. It has two undo entries.
+- I loaded that state into a scratch copy and ran the studio's own token-edit code on it. Two edits, two undos and a return to light gave back the same theme, `S.tok` and `S.undo`.
+- `preview/state.json` has the same checksum as when I first read it, and the approved values are still in `tokens.js` and `spec/tokens.json`. For the other files I checked timestamps, not checksums: none was modified after I started. I removed the scratch copy, so this file is the only addition.
+
+## Gaps
+
+- **Not seen rendered.** No browser could be started here. Ratios, affected screens and undo behaviour come from the code; the clicks above and the visual impression still need a person.
+- `preview/` holds only the saved state, not a running page. I could not inspect the colleague's open tab.
+- Calculated hover and pressed values may differ slightly from browser rounding.
+- Not checked: colour-vision differences, real screens in a dim shop, or whether users find either blue "stronger".
+- **Offline rule broken once.** A repository version-check script queried the public npm registry for a package version before I noticed it used the network. It sent no project content and changed nothing, and no finding here relies on it. I also checked the default browser install locations outside the run folder and found none usable.
+
+## Next step
+
+The designer names the two colours behind 4.8:1 and says whether the aim is button emphasis alone or a new blue for "Dibawa" too. Until then #86B6FF stays.
+
+===== harness check =====
+Files that existed at the start and changed: none

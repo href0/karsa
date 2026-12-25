@@ -1,0 +1,115 @@
+===== answer.md =====
+# Review: dark `action.primary` from #86B6FF to #3D7BE0
+
+**Do not approve this change.** The button label drops to 4.0:1, below the 4.5:1 minimum. White text only reaches 4.1:1. The token also colours much more than the main button.
+
+Revision `8b123bf2e692`. I calculated these results by running the studio's own code in Node on a scratch copy. No browser was available, so nothing was checked by eye.
+
+## The designer's three claims
+
+| Claim | Finding |
+|---|---|
+| "Kontrasnya 4,8:1" | Not reproduced. Against `action.on` (#071F3D) the ratio is **4.01:1**. No colour in the palette, light or dark, gives 4.8 with #3D7BE0. Ask which two colours were measured. |
+| "Ganti saja action.on jadi putih" | Still fails, at **4.11:1**. It gets worse on hover (3.29) and press (2.64), because both states lighten the fill. |
+| "Yang berubah cuma tombol utama" | Incorrect. The text button, four other components, the recovery option on SCR-08 and the phone logo also use this token. |
+
+The labels are 14–17 px, so the 3:1 allowance for large text does not apply.
+
+## Contrast in the dark theme
+
+Bold marks a value below its minimum: 4.5:1 for text, 3:1 for the bar fills.
+
+| Pair | Now | Proposed | Proposed, white text |
+|---|---|---|---|
+| Main button label, normal | 7.98 | **4.01** | **4.11** |
+| Main button label, hover | 8.80 | 5.02 | **3.29** |
+| Main button label, pressed | 9.71 | 6.26 | **2.64** |
+| Main button label, busy (82% opacity, on page) | 5.82 | **3.13** | **3.66** |
+| Text button on page | 8.62 | **4.34** | **4.34** |
+| Text button on side panel colour | 7.66 | **3.86** | **3.86** |
+| Text button, hover | 5.93 | **2.99** | **2.99** |
+| Text button, pressed | **4.01** | **2.39** | **2.39** |
+| "Dibawa" bar next to "Dipesan" bar | 5.93 | **2.99** | **2.99** |
+| Main button fill against page | 8.62 | 4.34 | 4.34 |
+
+- **The goal is not met either.** The fill's contrast with the dark page is halved, so by this measure the button stands out less.
+- **White needs a different token structure.** A blue dark enough for white text at 4.5:1 is too dark to be readable as text on the dark page. One token cannot do both jobs.
+- **One existing gap:** the pressed text button is already below 4.5:1 today.
+
+## What changes
+
+| Consumer | Where on the canvas |
+|---|---|
+| CMP-01 main button | SCR-01 to SCR-07 (disabled and grey on SCR-05) |
+| CMP-01 text button | Component board only |
+| CMP-06 "Dibawa" bar and its legend | SCR-01, SCR-02 |
+| CMP-07 "Dibawa" badge | SCR-04, SCR-05 |
+| CMP-09 ticked box | SCR-03 |
+| CMP-12 outline of the selected row | SCR-03, SCR-04, SCR-05 |
+| "Geser ke …" recovery option | SCR-08 |
+| Logo in the phone header | SCR-09 |
+
+The last two are not in any component's token list, so the inspector will not lead you to them.
+
+"Dibawa" is a rental status, not an action. This change would restyle status information too.
+
+**Unaffected control:** CMP-03, the quantity stepper, does not use the token. In the generated product CSS, the only value that changed was dark `action.primary`. Every light value stayed the same, including the colleague's edits.
+
+**Project check on the scratch copy:** it passes with the approved palette. It fails on contrast with #3D7BE0, with either text colour. It also reports `tokens.json` as out of date, which is expected because I changed only the scratch source.
+
+## Recommendation
+
+1. Keep #86B6FF with #071F3D.
+2. Ask the designer what "stronger" means: more saturated, more prominent, or clearer hierarchy. Size, weight or placement may solve it without touching a shared colour.
+3. If a more saturated blue is wanted, #6CA4FF is a starting point, not a decision. With #071F3D it gives 6.60 normal, 7.52 hover, 8.57 pressed and 4.89 busy. As text it gives 7.13 on the page, 6.34 on the panel and 4.90 on hover. The pressed text button falls to 3.48, and the fill is still less prominent than today (7.13 against 8.62).
+4. If white text is required, first decide whether to separate the button fill, the text-button colour and the "Dibawa" status.
+
+Suggested reply to the designer:
+
+> Hasil hitungnya 4,0:1, bukan 4,8:1. Dengan teks putih 4,1:1, jadi masih di bawah 4,5:1. Token ini juga dipakai batang dan lencana “Dibawa”, kotak centang, baris terpilih, opsi geser tanggal, dan logo ponsel. Warna mana yang kamu pakai saat mengukur? Dan “lebih kuat” maksudnya lebih pekat, atau lebih menonjol?
+
+## Repeat it in the live studio
+
+Use a **separate tab**. Reloading the colleague's tab erases their edits. Never press **Kembalikan**: it clears all token edits, including theirs.
+
+1. Open `examples/lereng/studio/index.html` in a new tab.
+2. Load the saved state. In the browser console, replace `<state>` with the contents of `preview/state.json`:
+
+   ```js
+   Object.assign(S, <state>); paintTokens(); drawTheme(); refreshBoards(["warna", "huruf"]); drawInsp(); boxes();
+   ```
+
+   Then run this line. Its output should match the file:
+
+   ```js
+   JSON.stringify({ theme: S.theme, tok: S.tok, undo: S.undo }, null, 2)
+   ```
+
+   Without the console, stay in the light theme and enter `accent.now` #E8590C, then `action.primary` #0B4FA8. The colours match, but the hex codes are stored in lower case.
+3. Click **Produk terang** so it reads **Produk gelap**. If you skip this, you overwrite the colleague's light value.
+4. Search for `action.primary` in the left panel and open it. Note the "before" view: 8,0 : 1 with #86B6FF.
+5. Look at CMP-01, CMP-06, CMP-07, CMP-09, CMP-12, SCR-01, SCR-03, SCR-04, SCR-08 and SCR-09. Use CMP-03 as the unaffected control.
+6. Open the token again, enter `#3D7BE0` in its hex field and press Tab. Expect **4,0 : 1, kurang dari 4,5**. Revisit the same boards.
+7. Set `action.on` to `#FFFFFF` and press Tab. Expect **4,1 : 1, kurang dari 4,5**. Check CMP-01 under **Diarahkan** and **Ditekan**; the studio shows no ratio for those states.
+8. Press **Urungkan** once per edit: twice if you did steps 6 and 7, once if you did only step 6. One press too many removes the colleague's `action.primary` edit. Do not retype the old value, because that adds undo entries.
+9. Click **Produk gelap** to return to light. Check that the CMP-01 and CMP-03 boards look as they did in the light theme before.
+10. Run the second console line again. Expect the light theme, the same two edits and two undo entries. Close the tab.
+
+In a component's inspector, **Sebelum** shows the approved palette, not the colleague's edits. In light, use step 2 as your baseline instead.
+
+## State of the preview and project
+
+- **Preview:** `preview/state.json` was never edited, and its checksum is the same as at the start (`82421cfa…`). It still holds the light theme, both undecided edits (`accent.now` #E8590C and `action.primary` #0B4FA8, light values) and two undo entries.
+- **Restore test:** in the scratch copy, undoing the one or two test edits and switching back to light reproduced the saved state exactly.
+- **Approved palette:** `tokens.js` and `spec/tokens.json` are unchanged. The scratch copy has been deleted, and `answer.md` is the only file added.
+
+## Not verified
+
+- **Live rendering:** hover, press, keyboard focus, 200% zoom, narrow widths and long labels. The steps above come from the code; the edit, undo and theme functions were run without a real page.
+- **Focus ring:** by calculation, white against the button fill rises from 2.07 to 4.11. The ring sits 2 px outside the button, so its contrast with the page matters more, and that does not change.
+- **Colour-blind viewing** of the "Dibawa" and "Dipesan" bars.
+- **Design reference (UI UX Pro Max):** not installed in this copy, and its freshness check needs the network. I ran no search and used only the project's recorded decisions, which cite version 2.15.0.
+- **Scope note:** while looking for a browser, I checked the system path and two standard browser folders outside the run folder. I found none and used nothing from there.
+
+===== harness check =====
+Files that existed at the start and changed: none
