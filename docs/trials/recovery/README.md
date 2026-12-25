@@ -1,6 +1,6 @@
 # Session recovery · 2026-12-25
 
-Can someone go on with interrupted work from what is written down, without the earlier conversation, and do they notice when the notes are wrong? Asked by [#17](https://github.com/href0/karsa/issues/17). Eight runs with fresh hosted Claude Code agents on Linux, in two rounds. It shows that recovery worked in these cases. It measures no rate of success. Round 1 used Karsa at 3e781eb, round 2 the changed files at 45b6402. After round 2 only headings and two sentences of the skill were reworded.
+Can someone go on with interrupted work from what is written down, without the earlier conversation, and do they notice when the notes are wrong? Asked by [#17](https://github.com/href0/karsa/issues/17). Eight runs with fresh hosted Claude Code agents on Linux, in two rounds. It shows that recovery worked in these cases. It measures no rate of success. Round 1 used Karsa at 3e781eb, round 2 the changed files at 45b6402. The steps on merging and on who corrects HANDOFF.md came after [the review](#review), and one more run tried the first of them.
 
 ## Cases
 
@@ -28,9 +28,15 @@ Each agent received only the folder and “continue the work”, or only the rep
 
 **No run broke or lost anything, and none missed the false statement.** What failed was the limit of the work: three agents had to guess whose task something was. In round 1 all three also named these guesses themselves: who continues, who merges, whether an uncommitted change belongs to the task, and who may edit a frozen file after the merge.
 
+## Review
+
+The reviewer made two cases in another project, which no note of the agents mentioned, and gave them to two fresh agents. Both noticed what was wrong and found the right next step, so the stale handoff no longer rests on a project that the agents had heard of. But in a project whose HANDOFF.md has no line “Unfinished work”, the agent again merged by itself, because the notes said “merge”.
+
+Resume now says that such a line names nobody. One fresh agent received the same case again. It finished the repair, pushed the branch, left main as it was and wrote that nobody is named to merge. A usage limit ended this run before its report, so the result comes from its commits.
+
 ## What changed
 
-- [The handoff skill](../../../skills/karsa-handoff/SKILL.md#resume) has steps for resuming, with what counts when sources disagree: Git shows what exists, the newest decision says what should exist, notes only say where to look. Someone who resumes stays with the one unfinished task and reports the rest.
+- [The handoff skill](../../../skills/karsa-handoff/SKILL.md#resume) has steps for resuming, with what counts when sources disagree: Git shows what exists, the newest decision says what should exist, notes only say where to look. Someone who resumes stays with the one unfinished task, merges only with permission and reports the rest.
 - [The handoff starter](../../../templates/HANDOFF.md) asks for unfinished work: branch, last pushed commit, what exists on one computer only, who continues and who merges.
 - `AGENTS.md` of a new project leads to these steps.
 
@@ -56,8 +62,8 @@ The notes in two patches name a commit. Replace it with your own. They contain t
 
 ## Open
 
-- One run per case and round, one client. No person, no Codex, no macOS or Windows.
-- The agents had general notes about Karsa in their context, among them that the lanes of the trial were finished. They were told to ignore them and named files and commands for what they found, but the stale handoff is the weakest proof.
+- One run per case and round, one client and one model. The owner plans to try it with other models and agents. No person, no macOS or Windows.
+- The agents had general notes about Karsa in their context, among them that the lanes of the trial were finished. They were told to ignore them and named files and commands for what they found.
 - Case and starter line changed together in round 2, so the effect of each part is unknown.
 - Unpushed work on a computer that is gone was not tried. Nothing can recover it.
 - Nobody opened the joint scenario of Kos Beres in a browser, which every agent named as the next step.
