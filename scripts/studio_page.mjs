@@ -43,8 +43,8 @@ export function openPage(index, swap) {
     press(key) { const button = new Element(); button.dataset.k = key; onDocument.click.forEach((run) => run({ target: { closest: (s) => (s === "[data-k]" ? button : null) } })); },
     /** Every text that reached the clipboard. With refuse(), the browser stops allowing it. */
     copied, refuse() { refuses = true; },
-    /** Press or type into a control inside the element with this id, such as { act: "more:SB" } in a project's drawing or { t: "hex:text.muted", value: "#000000" } in the inspector. `kind` is the type of an input. */
-    use(id, { value = "", kind = "", ...data }, type = "click") { const n = new Element(); Object.assign(n.dataset, data); n.value = value; n.type = kind; n.closest = (s) => (("act" in data && s === "[data-act]") || /\bbutton\b/.test(s) ? n : s === ".k-tk" ? new Element() : null); byId.get(id).on[type].forEach((run) => run({ target: n, preventDefault: none })); },
+    /** Press or type into a control inside the element with this id, such as { act: "more:SB" } in a project's drawing, the same with { dev: "c" } on one device of the stage, or { t: "hex:text.muted", value: "#000000" } in the inspector. `kind` is the type of an input. */
+    use(id, { value = "", kind = "", ...data }, type = "click") { const n = new Element(); Object.assign(n.dataset, data); n.value = value; n.type = kind; n.closest = (s) => (("act" in data && s === "[data-act]") || /\bbutton\b/.test(s) ? n : s === ".k-tk" ? new Element() : s === ".k-dev" && data.dev ? n : null); byId.get(id).on[type].forEach((run) => run({ target: n, preventDefault: none })); },
     find(words) { const field = byId.get("find"); field.value = words; field.on.input.forEach((run) => run({ target: field })); },
     /** Let every waiting answer arrive. */
     settle() { while (later.length) later.shift()(); },

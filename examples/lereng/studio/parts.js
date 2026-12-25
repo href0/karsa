@@ -13,7 +13,7 @@ function btn(t, { v = "sec", i = "", act = "", st = "", off = false, busy = fals
   return `<button type="button" class="b ${v} ${st}${wide ? " wide" : ""}" data-c="CMP-01"${attr({ "data-act": act, disabled: off || busy, "aria-busy": busy && "true" })}>${busy ? '<span class="spin"></span>' : i ? ic(i) : ""}<span>${t}</span></button>`;
 }
 function field(label, { val = "", inp = "", ph = "", st = "", err = "", hint = "", pre = "", num = false, off = false } = {}) {
-  return `<label class="fd ${st}${err ? " bad" : ""}" data-c="CMP-02"><span class="fl">${label}</span><span class="in">${pre ? `<em>${pre}</em>` : ""}<input type="text"${attr({ value: String(val), placeholder: ph, "data-in": inp, inputmode: num && "numeric", disabled: off, "aria-invalid": err && "true", autocomplete: "off", maxlength: 80 })}></span>${err ? `<span class="fe">${ic("triangle-alert")}${err}</span>` : hint ? `<span class="fh">${hint}</span>` : ""}</label>`;
+  return `<label class="fd ${st}${err ? " bad" : ""}" data-c="CMP-02"><span class="fl">${label}</span><span class="in">${pre ? `<em>${pre}</em>` : ""}<input type="text"${attr({ value: String(val), placeholder: ph, "data-in": inp, inputmode: num && "numeric", disabled: off, "aria-invalid": err && "true", autocomplete: "off", maxlength: 80 })}></span>${err ? `<span class="fe" data-error>${ic("triangle-alert")}${err}</span>` : hint ? `<span class="fh">${hint}</span>` : ""}</label>`;
 }
 function stepper(id, q, max, { st = "" } = {}) {
   const n = G[id].n;
