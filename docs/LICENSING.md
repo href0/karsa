@@ -26,7 +26,7 @@ These files come from someone else and are stored in this repository.
 | `examples/lereng/studio/fonts/geist-latin-wght-normal.woff2` | [Geist](https://github.com/vercel/geist-font) 1.800, variable Latin subset from npm @fontsource-variable/geist 5.3.1 | OFL-1.1. Copyright 2024 The Geist Project Authors | [geist-license.txt](../examples/lereng/studio/fonts/geist-license.txt) | Byte-identical to the package |
 | `examples/raka-pos/studio/font.woff2`, also loaded by `examples/index.html` and `examples/clinic-booking/index.html` | [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) 2.071, variable Latin subset from npm @fontsource-variable/plus-jakarta-sans 5.3.1 | OFL-1.1. Copyright 2020 The Plus Jakarta Sans Project Authors | [font-license.txt](../examples/raka-pos/studio/font-license.txt) | Byte-identical to the package |
 | `examples/lereng/studio/icons.js`, 55 icons | [Lucide](https://lucide.dev/license) 1.96.0 | ISC. Copyright (c) 2026 Lucide Icons and Contributors. MIT for icons derived from Feather, Copyright (c) 2013-present Cole Bemis | [icons-license.txt](../examples/lereng/studio/icons-license.txt) | Shapes match lucide-static 1.96.0. Notice matches upstream |
-| `examples/raka-pos/studio/icons.js`, 35 icons | [Lucide](https://lucide.dev/license) 0.468.0 | ISC. Lucide Contributors 2022, portions Cole Bemis 2013-2022 as part of Feather (MIT) | [icons-license.txt](../examples/raka-pos/studio/icons-license.txt) | Shapes match lucide-static 0.468.0. Notice matches upstream at that version. See gap 1 |
+| `examples/raka-pos/studio/icons.js`, 35 icons | [Lucide](https://lucide.dev/license) 0.468.0 | ISC. Lucide Contributors 2022, portions Cole Bemis 2013-2022 as part of Feather (MIT) | [icons-license.txt](../examples/raka-pos/studio/icons-license.txt) | Shapes match lucide-static 0.468.0. Notice matches upstream at that version. Karsa added the Feather MIT text, which Lucide published later |
 
 The license texts were compared with the upstream repositories on the same day. All seven font files carry their copyright line and license address in their own metadata. None of the three font projects declares a Reserved Font Name. The Geist repository has since moved its line to 2026. The line stored here matches the font file that is stored here.
 
@@ -46,7 +46,7 @@ The license texts were compared with the upstream repositories on the same day. 
 
 ## Karsa's own files
 
-Everything else was written for this repository by the owner or by coding agents working for the owner (Claude, and Codex in earlier rounds). The history has no other contributor.
+Everything else was written for this repository by the owner or by coding agents working for the owner (Claude, and Codex in earlier rounds). The history has no other contributor. On 25 December 2026 the owner confirmed that the first Raka code, imported in 08fe659, is their own and holds nothing from a client or employer.
 
 | Area | Content |
 |---|---|
@@ -54,7 +54,7 @@ Everything else was written for this repository by the owner or by coding agents
 | `scripts/`, `examples/**/*.{js,mjs,css,html}` except the files above | Code and prototypes |
 | `docs/`, root Markdown, `examples/**/spec`, contracts and fixtures | Documentation and synthetic data |
 | `docs/trials/` | Prompts, scores and model output from the role evaluations |
-| Gear drawings in Lereng, product drawings in Raka, both studio marks | Inline SVG written in the source. None of its fixed paths matches a path in Lucide or Simple Icons. See gaps 2 and 3 |
+| Gear drawings in Lereng, product drawings in Raka, both studio marks | Inline SVG written in the source. None of its fixed paths matches a path in Lucide or Simple Icons. See gaps 1 and 2 |
 | `examples/lereng/preview.jpg` | Screenshot of the Lereng studio. It shows the fonts and icons listed above |
 
 ## What a redistributor must keep
@@ -73,18 +73,16 @@ Everything else was written for this repository by the owner or by coding agents
 | Whole repository | Yes, with `LICENSE` and `templates/LICENSE` |
 | `examples/` | Yes, for its fonts and icons |
 | `examples/lereng/studio/` | Yes |
-| `examples/raka-pos/studio/` | Yes, except the Feather MIT text in gap 1 |
+| `examples/raka-pos/studio/` | Yes |
 | `templates/` | Contains no third-party files. Its MIT-0 text is inside the folder |
 | `skills/`, `rules/`, `scripts/` or an example on its own | No Karsa license inside. Copy the root `LICENSE` too |
 | `examples/index.html` with only `font.woff2` | No. Copy `font-license.txt` too |
 
 ## Gaps and open questions
 
-1. **Feather notice in Raka.** Raka's notice names Feather as MIT but does not include the MIT text. Lucide published it that way at 0.468.0 and added the full text later. Ten of Raka's icons are on Lucide's current Feather list: check, chevron-left, chevron-right, maximize, minus, moon, plus, search, trash-2 and x. The text is in Lereng's notice, so the whole repository has it. A copy of the Raka studio alone does not. Add it to Raka's `icons-license.txt` when no other branch is changing that studio.
-2. **Raka's studio mark.** Its three stacked layers closely resemble the Buffer logo. The coordinates differ and the origin of the idea is not recorded. The owner should decide whether to redraw it.
-3. **Invented product labels in Raka.** Pandan, Surya, Manis, Milko, Kopi and Mi Enak are demo labels. They were not compared with existing brands.
-4. **First Raka import.** Raka arrived in 08fe659 as a finished prototype. [References](REFERENCES.md) calls it an independent worked example. The owner should confirm that it holds nothing from a client or employer.
-5. **Agent-written work.** Much of the text and code was produced by coding agents. How copyright applies to such work differs by country and is unsettled. It was not assessed.
+1. **Raka's studio mark.** Its three stacked layers closely resemble the Buffer logo. The coordinates differ and the origin of the idea is not recorded. The owner should decide whether to redraw it.
+2. **Invented product labels in Raka.** Pandan, Surya, Manis, Milko, Kopi and Mi Enak are demo labels. They were not compared with existing brands.
+3. **Agent-written work.** Much of the text and code was produced by coding agents. How copyright applies to such work differs by country and is unsettled. It was not assessed.
 
 ## Names that belong to others
 
