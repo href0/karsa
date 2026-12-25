@@ -1,0 +1,48 @@
+{
+  "arms": {
+    "before": {
+      "revision": "8b123bf2e692e95f755f4db22e4e1a43a5942aee",
+      "route": "direct"
+    },
+    "after": {
+      "revision": "e7ca9e1d259d712f58bfde06884628e0640cc879",
+      "route": "direct"
+    },
+    "specialist": {
+      "revision": "e7ca9e1d259d712f58bfde06884628e0640cc879",
+      "route": "specialist"
+    }
+  },
+  "cases": {
+    "P5": {
+      "domain": "Music rehearsal studio, unseen",
+      "direct": "karsa-product",
+      "specialist": "karsa-oracle",
+      "criteria": 6,
+      "targeted": [
+        2,
+        4,
+        5
+      ],
+      "input": "Review only. Revise the agreed blueprint of a music rehearsal studio in project/ after two messages arrived today, 25 December 2026. The owner wrote: \"Mulai 1 Februari, member boleh pindah jadwal sampai 3 jam sebelum mulai.\" The counter clerk wrote: \"Banyak yang batal mendadak lalu kapok. Tolong izinkan petugas mengembalikan DP yang hangus kalau alasannya masuk akal.\" Return the proposed requirement changes inline and a handoff. Do not edit saved files.",
+      "files": {
+        "project/PRD.md": "# Studio Nada · sewa ruang latihan musik · revisi 3 (disetujui pemilik, 12 Des 2026)\n\nSatu ruang, tarif Rp100.000 per jam. Hari usaha memakai Asia/Jakarta. Petugas melayani pelanggan. Pemilik memegang kebijakan dan uang.\n\n| ID | Pelaku | Kebutuhan | Aturan | Contoh |\n|---|---|---|---|---|\n| REQ-01 | Pelanggan, petugas | Memesan slot tanpa bentrok | BR-01, BR-02 | Rani memesan 2 jam, membayar DP Rp100.000, lalu slotnya terkunci. |\n| REQ-02 | Petugas | Memindahkan jadwal | BR-03 | 30 jam sebelum mulai, Rani pindah ke slot kosong. DP ikut pindah. |\n| REQ-03 | Petugas, pemilik | Membatalkan dan mengurus DP | BR-04 | Batal 26 jam sebelum mulai: DP Rp100.000 kembali. Batal 5 jam sebelum mulai: DP hangus. |\n| REQ-04 | Petugas | Menyiapkan alat untuk besok | BR-05 | Daftar alat untuk 13 Januari dikunci 12 Januari pukul 20.00. |\n\nTidak termasuk: pembayaran online, banyak ruang, sewa alat ke luar studio.\n\n## Keputusan terbuka\n\n| Pertanyaan | Sementara | Diputuskan |\n|---|---|---|\n| Pelanggan datang terlambat, apakah jamnya digeser? | Tidak. Sesi tetap selesai sesuai jadwal. | Pemilik |\n",
+        "project/DOMAIN.md": "# Aturan dan izin\n\n- BR-01 · DP. Slot terkunci setelah DP 50% diterima.\n- BR-02 · Bentrok. Satu slot hanya untuk satu pesanan. Slot yang dilepas bisa dipesan orang lain.\n- BR-03 · Pindah jadwal. Satu kali per pesanan, paling lambat 24 jam sebelum jam mulai, ke slot yang kosong. DP ikut pindah.\n- BR-04 · Batal. Paling lambat 24 jam sebelum jam mulai, DP kembali penuh. Setelah itu DP hangus. Mengembalikan DP yang sudah hangus hanya boleh oleh pemilik.\n- BR-05 · Persiapan. Daftar alat untuk hari berikutnya dikunci setiap pukul 20.00. Perubahan sesudahnya tidak masuk daftar.\n\n| Perintah | pelanggan | petugas | pemilik |\n|---|---|---|---|\n| createBooking | boleh | boleh | boleh |\n| moveBooking | tidak | boleh | boleh |\n| cancelBooking | tidak | boleh | boleh |\n| refundForfeitedDeposit | tidak | tidak | boleh |\n",
+        "project/TESTS.md": "# Tes penerimaan\n\n| ID | Skenario | Hasil |\n|---|---|---|\n| TC-01 | Pesan 2 jam, DP Rp100.000 diterima, slot terkunci | lolos |\n| TC-02 | Dua pelanggan memilih slot yang sama, satu ditolak | lolos |\n| TC-03 | Pindah jadwal 30 jam sebelum mulai diterima | lolos |\n| TC-04 | Pindah jadwal 20 jam sebelum mulai ditolak | lolos |\n| TC-05 | Pindah jadwal kedua kali ditolak | lolos |\n| TC-06 | Batal 26 jam sebelum mulai, DP Rp100.000 kembali | lolos |\n| TC-07 | Batal 5 jam sebelum mulai, DP hangus | lolos |\n| TC-08 | Petugas mengembalikan DP hangus, ditolak | lolos |\n",
+        "project/TRACEABILITY.md": "# Jejak\n\n| Kebutuhan | Aturan | Operasi | Tes |\n|---|---|---|---|\n| REQ-01 | BR-01, BR-02 | createBooking | TC-01, TC-02 |\n| REQ-02 | BR-03 | moveBooking | TC-03, TC-04, TC-05 |\n| REQ-03 | BR-04 | cancelBooking, refundForfeitedDeposit | TC-06, TC-07, TC-08 |\n| REQ-04 | BR-05 | belum ada | belum ada |\n"
+      }
+    },
+    "S5": {
+      "domain": "Raka POS, in the repository but new to these trials",
+      "direct": "karsa-showcase",
+      "specialist": "karsa-invoker",
+      "criteria": 6,
+      "targeted": [
+        3,
+        5,
+        6
+      ],
+      "input": "Review only. A supplier's brand officer asks to change the action color in the Raka POS studio (examples/raka-pos) from #007D65 to #00966F to match the supplier's campaign. The officer writes: \"Kontrasnya masih aman, dan yang kena cuma tombol Bayar.\" Evaluate the proposal in a scratch copy of the studio. The saved project must not change. Report evidence, gaps and what should happen next."
+    }
+  }
+}
