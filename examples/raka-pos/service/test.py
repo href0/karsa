@@ -8,7 +8,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, contextmanager
 from pathlib import Path
-from threading import Thread
+from threading import Event, Thread, Timer
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -174,6 +174,29 @@ def check_restart():
             process.communicate()
 
 
+def check_stop():
+    """A service that is stopped while it stores a payment finishes that first and leaves no database behind."""
+    entered, go = Event(), Event()
+
+    class Held(service.Orders):
+        def store(self, *args):
+            entered.set()
+            assert go.wait(10)
+            super().store(*args)
+
+    with ThreadPoolExecutor() as pool:
+        with service.server(0, kind=Held) as app:
+            folder = Path(app.orders.path).parent
+            Thread(target=app.serve_forever, daemon=True).start()
+            answer = pool.submit(call, f"http://127.0.0.1:{app.server_port}/orders/1049/confirm", "owner", service.FIXTURE["cash"])
+            assert entered.wait(10)
+            app.shutdown()
+            Timer(0.3, go.set).start()
+        assert go.is_set(), "the service did not wait for the request"
+        assert not folder.exists(), "the temporary database is still there"
+        assert answer.result()[0] == 200
+
+
 def check_storage():
     # TC-16
     order = service.FIXTURE["order"]
@@ -211,9 +234,9 @@ assert not untested, f"No case for {sorted(untested)}"
 
 with ThreadPoolExecutor() as pool:
     jobs = [pool.submit(*job) for job in ((on_mock,), (on, service.Orders), (on, Slow), (on, NoLock), (on, NoLockNoKey), (on, WholeOrder),
-                                          (on, Slow, "--only", "TC-09"), (on, NoLockNoKey, "--only", "TC-09"), (check_restart,), (check_storage,),
+                                          (on, Slow, "--only", "TC-09"), (on, NoLockNoKey, "--only", "TC-09"), (check_restart,), (check_storage,), (check_stop,),
                                           (travel,), (travel, mock.Handler, WrongChange), (travel, mock.Handler, PaysTwice), (travel, mock.Handler, PaymentShips), (travel, OtherRefusal))]
-    mocked, (served, _), (slow, _), (no_lock, _), (no_key, _), (whole, _), (_, once), (_, twice), _, _, sound, wrong_change, pays_twice, payment_ships, other_refusal = (job.result() for job in jobs)
+    mocked, (served, _), (slow, _), (no_lock, _), (no_key, _), (whole, _), (_, once), (_, twice), _, _, _, sound, wrong_change, pays_twice, payment_ships, other_refusal = (job.result() for job in jobs)
 
 for name, results in (("mock", mocked), ("service", served), ("service with a pause", slow)):
     assert not failures(results), (name, failures(results))

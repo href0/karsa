@@ -14,7 +14,7 @@ node tools/journey/journey.mjs path/to/your/spec --only TC-22 --show
 node tools/journey/journey.mjs path/to/your/spec --server mock --server service=http://127.0.0.1:4011
 ```
 
-**Setup and teardown belong to the run.** It starts each server of `journeys.json` on a free port, resets it before each journey and stops it at the end, also after a failure or Ctrl+C. A server with an address is used as it is and keeps running. It then holds the records of the last journey.
+**Setup and teardown belong to the run.** It starts each server of `journeys.json` on a free port, resets it before each journey and stops it at the end, however the run ends: after a failure, a forgotten `await`, Ctrl+C, a closed terminal or a kill. A server with an address is used as it is and keeps running. It then holds the records of the last journey.
 
 | Option | Use |
 |---|---|
@@ -27,7 +27,7 @@ node tools/journey/journey.mjs path/to/your/spec --server mock --server service=
 |---|---|
 | 0 | Every journey passed, and every difference is a recorded one |
 | 1 | A journey failed, a difference is new, or a recorded one is gone |
-| 2 | The journeys could not run: a mistake in the files, no server, no reset, packages missing |
+| 2 | The journeys could not run or finish: a mistake in the files, no server, no reset, packages missing, a server that ended early, a failure outside of the awaited steps, an interruption |
 
 ## What is compared
 
@@ -59,7 +59,7 @@ The file lies next to openapi.yaml. Reset, seeds and `read` come from [provider-
 }
 ```
 
-`start` is a command as a list of words. It runs in the folder of the specification, so run journeys only for projects you trust. The program has to stay in the foreground and stop on the usual signal.
+`start` is a command as a list of words. It runs in the folder of the specification, so run journeys only for projects you trust. The program has to stay in the foreground and stop on SIGTERM. It gets five seconds to tidy up. Everything it started in its own process group is stopped with it.
 
 **A difference is recorded, not hidden.** `field` is the end of the path that the report prints, such as `paid_at` for `body.paid_at` and `stored.order.paid_at`. The entry covers that field in that journey, between those two servers and with those two values. Leave `values` out only for a value that is new in every run, such as an ID that the server creates. `reason` says why both are right, and `owner` who removes the difference or answers for it. A difference that nobody can justify is a fault. Fix it instead.
 

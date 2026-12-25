@@ -5,7 +5,7 @@ import { spawn } from "node:child_process";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { createServer } from "node:net";
 import { join, resolve as absolute } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { isDeepStrictEqual as same } from "node:util";
 import { serve } from "../client/serve.mjs";
 import { resolve } from "../contract/compare.mjs";
@@ -13,6 +13,7 @@ import { reader } from "../contract/read.mjs";
 import { judge, readCases, readContract, reset, responseOf, send } from "../provider/provider.mjs";
 
 const USAGE = "Usage: journey.mjs <specification directory> [--server <name>[=<address>]]... [--only <journey>] [--show] [--json]";
+const HOLD = fileURLToPath(new URL("hold.mjs", import.meta.url));
 const FILE = "journeys.json", START = 15000, LIMIT = 60000;
 
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -53,29 +54,25 @@ async function readJourneys(dir) {
 
 /** Start a server on a free port, or take one that runs. Both have to offer the reset, because each journey needs its own seed. */
 async function open(dir, name, { url, start }, tryReset, stops) {
-  if (url) { await tryReset(url); return { url, started: false }; }
+  if (url) { await tryReset(url); return { url, started: false, ended: () => undefined }; }
   const port = await new Promise((done, no) => { const s = createServer(); s.once("error", no); s.listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => done(port)); }); });
-  const [command, ...args] = start.map((part) => part.replaceAll("{port}", port)), base = `http://127.0.0.1:${port}`;
-  const child = spawn(command, args, { cwd: dir, stdio: ["ignore", "ignore", "pipe"] });
+  if (stops.over) throw new Error("The run is over");
+  const base = `http://127.0.0.1:${port}`, held = spawn(process.execPath, [HOLD, ...start.map((part) => part.replaceAll("{port}", port))], { cwd: dir, stdio: ["pipe", "ignore", "pipe"] });
   let said = "", over;
-  child.stderr.on("data", (d) => { said = (said + d).slice(-2000); });
-  const ended = new Promise((done) => { child.once("error", (e) => { over = e.message; done(); }); child.once("exit", (code, signal) => { over = `it ended with ${signal || `code ${code}`}`; done(); }); });
-  const stop = async () => {
-    if (over) return;
-    child.kill();
-    const timer = setTimeout(() => child.kill("SIGKILL"), 5000);
-    await ended;
-    clearTimeout(timer);
-  };
+  held.stderr.on("data", (d) => { said = (said + d).slice(-2000); });
+  held.stdin.on("error", () => {}); // it ended by itself
+  const gone = new Promise((done) => { held.once("error", (e) => { over = e.message; done(); }); held.once("exit", (code) => { const end = () => { over = `it ended with code ${code}`; done(); }; held.once("close", end); setTimeout(end, 1000).unref(); }); });
+  // Letting go of standard input is all that stops a server. hold.mjs does the rest, and ends after the server has.
+  const stop = () => { held.stdin.end(); return gone; };
   stops.push(stop);
-  const last = Date.now() + START;
+  const last = Date.now() + START, why = () => `${over}${said ? `\n${said.trim()}` : ""}`;
   for (;;) {
-    try { await tryReset(base); return { url: base, started: true }; }
-    catch (e) {
-      if (!over && Date.now() < last && /^No answer/.test(e.message)) { await pause(50); continue; }
-      await stop();
-      throw new Error(`${name} did not start, ${over && !/^it ended with SIG/.test(over) ? over : e.message}${said ? `\n${said.trim()}` : ""}`);
-    }
+    let trouble;
+    try { await tryReset(base); } catch (e) { trouble = e; }
+    if (over) throw new Error(`${name} did not start, ${why()}`);
+    if (!trouble) return { url: base, started: true, ended: () => over && `${name} stopped during the run, ${why()}` };
+    if (!/^No answer/.test(trouble.message) || Date.now() > last) throw new Error(`${name} did not start, ${trouble.message}${said ? `\n${said.trim()}` : ""}`);
+    await pause(50);
   }
 }
 
@@ -200,7 +197,7 @@ async function main(args) {
   const doc = resolve(load([join(dir, "openapi.accepted.yaml"), join(dir, "openapi.yaml")].find(existsSync) || join(dir, "openapi.yaml")));
   const contract = readContract(doc, compiler), spec = readCases(dir, contract), file = await readJourneys(dir);
   for (const j of file.journeys) if (!Object.hasOwn(spec.seeds, j.seed)) throw new Error(`${j.key}: unknown seed ${j.seed}`);
-  const journeys = file.journeys.filter((j) => !options.only || j.key === options.only);
+  const journeys = file.journeys.filter((j) => !options.only || [j.key, j.name].includes(options.only));
   if (!journeys.length) throw new Error(`No journey ${options.only}`);
 
   const chosen = !options.servers.length ? Object.entries(file.servers) : options.servers.map((given) => {
@@ -211,18 +208,36 @@ async function main(args) {
   });
   const names = chosen.map(([name]) => name);
   if (!names.length || new Set(names).size !== names.length) throw new Error("Name each server once");
+  const places = chosen.filter(([, s]) => s.url).map(([, s]) => { const at = new URL(s.url); return `${at.hostname.replace("localhost", "127.0.0.1")}:${at.port}${at.pathname.replace(/\/$/, "")}`; });
+  if (new Set(places).size !== places.length) throw new Error("Two servers have the same address. Each needs its own records");
 
-  const running = {}, stops = [], stopAll = () => Promise.all(stops.map((stop) => stop()));
-  const leave = () => stopAll().finally(() => process.exit(2));
-  for (const signal of ["SIGINT", "SIGTERM"]) process.once(signal, leave);
+  // Whatever goes wrong, also outside of the awaited steps, ends the run at one place: the servers stop and the reason is told.
+  const running = {}, stops = [];
+  let broken, end;
+  const cut = new Promise((_, no) => { end = (e) => { broken ??= e; no(broken); }; });
+  cut.catch(() => {});
+  const lost = (e) => end(new Error(`Something failed outside of the awaited steps, for example after a forgotten await: ${e?.message ?? e}`)), signals = ["SIGINT", "SIGTERM", "SIGHUP"], told = (signal) => end(new Error(`Stopped by ${signal}`));
+  process.on("uncaughtException", lost);
+  for (const signal of signals) process.on(signal, told);
   let results;
   try {
     const first = (base) => reset(base, spec.reset, spec.seeds[journeys[0].seed]);
-    const opened = await Promise.allSettled(chosen.map(async ([name, s]) => { running[name] = await open(dir, name, { ...s, url: s.url?.replace(/\/$/, "") }, first, stops); }));
-    const failed = opened.find((o) => o.status === "rejected");
-    if (failed) throw failed.reason;
-    results = Object.fromEntries(await Promise.all(names.map(async (name) => [name, await travel(dir, name, running[name].url, { journeys, spec, contract })])));
-  } finally { await stopAll(); }
+    const run = async () => {
+      await Promise.all(chosen.map(async ([name, s]) => { running[name] = await open(dir, name, { ...s, url: s.url?.replace(/\/$/, "") }, first, stops); }));
+      return Object.fromEntries(await Promise.all(names.map(async (name) => [name, await travel(dir, name, running[name].url, { journeys, spec, contract })])));
+    };
+    // A server that died is the reason for whatever failed after it, and the news of it may take a moment.
+    const died = async () => { await pause(200); return Object.values(running).map((s) => s.ended()).find(Boolean); };
+    results = await Promise.race([run(), cut]).catch(async (e) => { throw new Error(await died() || e.message); });
+    const ended = Object.values(results).flat().some((r) => !r.ok) && await died();
+    if (ended) throw new Error(ended);
+  } finally {
+    stops.over = true;
+    await Promise.all(stops.map((stop) => stop()));
+    process.off("uncaughtException", lost);
+    for (const signal of signals) process.off(signal, told);
+  }
+  if (broken) throw broken;
 
   // The first server is the one that all others are compared with.
   const differences = names.slice(1).flatMap((name) => journeys.flatMap((j, i) => compare(j.key, [names[0], name], results[names[0]][i], results[name][i])))
@@ -261,5 +276,6 @@ async function main(args) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const args = process.argv.slice(2), json = args.includes("--json");
-  process.exitCode = await main(args).catch((e) => { if (json) console.log(JSON.stringify({ ok: false, error: e.message })); else console.error(e.message); return 2; });
+  // A run that broke off may have left a journey waiting, so it does not wait for that one.
+  process.exitCode = await main(args).catch((e) => { if (json) console.log(JSON.stringify({ ok: false, error: e.message })); else console.error(e.message); process.exit(2); });
 }

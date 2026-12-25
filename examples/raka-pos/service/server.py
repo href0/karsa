@@ -15,6 +15,7 @@ from contextlib import closing, contextmanager, nullcontext
 from datetime import date, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Condition
 
 CONTRACT = "0.2.0"  # the accepted version this service was built against
 HERE = Path(__file__).resolve().parent
@@ -173,8 +174,14 @@ class Handler(BaseHTTPRequestHandler):
         return self.rfile.read(int(length))
 
     def answer(self, method):
+        raw = self.body()
+        with self.server.working() as admitted:
+            if admitted:
+                self.reply(method, raw)
+
+    def reply(self, method, raw):
         try:
-            status, value = self.route(method, self.body())
+            status, value = self.route(method, raw)
         except Refused as refusal:
             status, value = refusal.status, {"code": refusal.code}
         except Exception:  # not in the contract. The transaction is rolled back and the client learns nothing about the cause
@@ -212,8 +219,32 @@ class Handler(BaseHTTPRequestHandler):
 
 
 class Server(ThreadingHTTPServer):
-    daemon_threads = True
+    daemon_threads = True  # a connection that never asks anything does not hold up the end
     request_queue_size = 64
+
+    def __init__(self, *args):
+        self.requests, self.closing, self.change = 0, False, Condition()
+        super().__init__(*args)
+
+    @contextmanager
+    def working(self):
+        """Counts a request that may use the database. False once the service is closing."""
+        with self.change:
+            admitted = not self.closing
+            self.requests += admitted
+        try:
+            yield admitted
+        finally:
+            with self.change:
+                self.requests -= admitted
+                self.change.notify_all()
+
+    def server_close(self):
+        """Ends the running requests before the caller takes the database away."""
+        super().server_close()
+        with self.change:
+            self.closing = True
+            self.change.wait_for(lambda: not self.requests)
 
 
 @contextmanager
