@@ -97,3 +97,4 @@ if __name__ == "__main__":
     check_journeys()
     check_cli()
     check_providers()
+    print("NOT RUN: the interaction test of the studio needs a browser. After a change to studio/ or a prototype, run `python3 -m http.server` in the root and open /scripts/studio_regression.html")
