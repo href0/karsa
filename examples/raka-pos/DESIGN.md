@@ -18,4 +18,4 @@ Keep quantities beside the product. Show total and change in rupiah. Display shi
 
 ## Manual review
 
-Try the keyboard from product search through checkout, test narrow prototype mode, and inspect focus after closing a modal. Browser accessibility coverage and provider failures remain open. The cart, role selector and success dialogs are local simulations.
+Try the keyboard from product search through checkout, test narrow prototype mode, and inspect focus after closing a modal. Browser accessibility coverage and provider failures remain open. The cart, role selector and success dialogs are local simulations. The [component inventory](COMPONENTS.md) holds the last recorded review and its open findings.
