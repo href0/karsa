@@ -2,6 +2,8 @@
 
 ## Resume from the repository
 
+Use one issue per session unless the user requests a different scope. A fresh Codex or Claude Code session must work from the repository and issue number alone. Read the [portable checkpoint](docs/HANDOFF.md#checkpoint-for-an-issue-or-pr) before resuming. Follow [karsa-handoff](skills/karsa-handoff/SKILL.md) directly if native discovery is unavailable. Never require a previous agent's transcript or session ID.
+
 1. Identify the current branch, the latest main SHA and local changes. Preserve unrelated work. Read [HANDOFF](docs/HANDOFF.md) and the user's current instruction.
 2. Open [the tracker](https://github.com/href0/karsa/issues/1), the relevant issue with its latest comments and [open PRs](https://github.com/href0/karsa/pulls). Follow the explicit task first. For a generic request to continue, resume the relevant unfinished work before starting another issue.
 3. Check dependencies and evidence on the current revision. A closed issue marked duplicate or not planned does not prove delivery. Inspect the replacement or the decision. If live access is unavailable, say which revision is known and what is unverified. Never infer completion from chat history.
