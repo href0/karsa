@@ -5,4 +5,4 @@ async function open(name,w,h,extra=""){const i=document.createElement("iframe");
 const T={async widths(){for(const n of Object.keys(PAGES))for(const w of [320,360,390,430,500,700,721,1024,1280]){const i=await open(n,w,800),W=i.contentWindow,d=i.contentDocument,b=d.body,h=d.documentElement;
  const outside=[...d.querySelectorAll("#bar *, #dock, #dock *, #imp, #imp *, #insp, #grab")].filter(e=>{const r=e.getBoundingClientRect();return r.width&&W.getComputedStyle(e).visibility!=="hidden"&&(r.right>W.innerWidth+.5||r.left<-.5)}).map(e=>(e.id||e.className||e.tagName)+":"+Math.round(e.getBoundingClientRect().right)).slice(0,6);
  const m=d.querySelector("main");for(const e of[b,h,m])e.scrollLeft=500;W.scrollTo(500,0);const s=Math.max(b.scrollLeft,h.scrollLeft,m.scrollLeft,W.scrollX);log(n,w,"shift",s,"outside",outside)}}};
-(async()=>{try{await T[q.get("t")||"widths"]()}catch(e){log("ERR",e.stack)}log("DONE")})();
+(async()=>{await wait(2500);try{await T[q.get("t")||"widths"]()}catch(e){log("ERR",e.stack)}if(!q.has("keep"))f.replaceChildren();log("DONE")})();
