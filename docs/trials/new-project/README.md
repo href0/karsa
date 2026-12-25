@@ -2,7 +2,7 @@
 
 Does Karsa take a short brief in a new domain to work packages that others can start from? Asked by [#16](https://github.com/href0/karsa/issues/16). One run at dc50254 with hosted Claude Code sessions on Linux. It shows that the way worked once. It measures no quality and no saving.
 
-The project itself is not part of this change. It is kept, and can be shown as an example once the trial has ended. Until then it is used for [#15](https://github.com/href0/karsa/issues/15) and [#17](https://github.com/href0/karsa/issues/17).
+The project itself is in the gallery as [Kos Beres](../../../examples/kos-beres/README.md), as it came out. It is also used for [#15](https://github.com/href0/karsa/issues/15) and [#17](https://github.com/href0/karsa/issues/17).
 
 ## Brief
 

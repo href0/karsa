@@ -5,6 +5,7 @@ Open [index.html](index.html) from disk or start the local server in the [quicks
 | Example | Domain | Level | Try |
 |---|---|---|---|
 | [Lereng](lereng/README.md) | Rental | Blueprint | Race for the last tent, then trace one rule across the canvas. It shows the intended end result and was written by hand |
+| [Kos Beres](kos-beres/README.md) | Housing | Tested service | Approve a cost that has just changed. Agents made this project from a short brief with Karsa, and it is kept as it came out |
 | [Team expenses](expenses/README.md) | Workplace | Blueprint | Let a manager approve their own claim, and repeat a decision whose answer got lost |
 | [Rantang](rantang/README.md) | Workplace | Blueprint | Change a lunch choice one minute too late. The smallest complete project |
 | [Clinic booking](clinic-booking/README.md) | Health care | Specification | Let two people ask for the last seat and book the nearest alternative |
@@ -33,6 +34,10 @@ The pictures were taken on 25 December 2026 in hosted Chromium, 1440 × 900 px, 
 **[Raka POS](raka-pos/README.md).** The cashier's catalogue with a filled cart.
 
 ![Raka POS cashier screen in the dark theme with six products and a cart of three products for Rp164.500](raka-pos/preview.jpg)
+
+**[Kos Beres](kos-beres/README.md).** The owner Wati still reads Rp750.000 while the manager Sari is about to raise the estimate. Taken on the same day from the same files, before they came here.
+
+![Kos Beres prototype with the phones of a tenant, a manager, an owner and a technician, and the steps of the scenario on the right](kos-beres/preview.jpg)
 
 ## Levels
 
