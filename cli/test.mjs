@@ -1,4 +1,6 @@
 // Tests of the command line on throwaway projects: node cli/test.mjs
+import { once } from "node:events";
+import { createServer } from "node:net";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -29,6 +31,92 @@ const refuses = (root, code, says, others = [], command = "init") => {
 };
 
 const tests = {
+  async "full check from an initialized copy owns its mock and detects lost conflicts"() {
+    const root = ready(), file = "spec/provider-cases.json", mock = "blueprint/mock.js";
+    const build = () => assert.equal(spawnSync(process.execPath, [HOME + "/studio/build.mjs", "."], { cwd: root }).status, 0);
+    async function check(code, pattern, interrupt = false) {
+      const before = snapshot(root);
+      const child = spawn(process.execPath, [HOME + "/cli", "check", ".", "--plain", "--full"], { cwd: root, timeout: 45000 });
+      let out = "", err = "", port;
+      child.stderr.on("data", data => err += data);
+      child.stdout.on("data", data => {
+        out += data;
+        if (!port && out.includes("PASS Mock listening") && out.endsWith("\n")) {
+          port = Number(out.match(/127\.0\.0\.1:(\d+)/)[1]);
+          if (interrupt) child.kill("SIGINT");
+        }
+      });
+      const [status] = await once(child, "close");
+      assert.equal(status, code, out + err);
+      assert.match(out, pattern);
+      assert.match(out, /NOT TESTED Browser, real provider and journeys/);
+      assert.deepEqual(snapshot(root), before, "full check changed files");
+      if (port) {
+        const probe = createServer();
+        probe.listen(port, "127.0.0.1");
+        await once(probe, "listening");
+        probe.close();
+      } else assert.match(out, /NOT TESTED (Mock|Provider)/);
+      return port;
+    }
+    await check(3, /install the packages first/);
+    symlinkSync(join(ROOT, "tools/contract/node_modules"), join(root, HOME, "tools/contract/node_modules"));
+    await check(3, /FAIL Structure/);
+    put(root, "spec/TRACEABILITY.md", "# Traceability\n\n| Requirement | Business rule | Screen | Operation | Test |\n|---|---|---|---|---|\n| REQ-01 | BR-01 | SCR-01 | listItems, takeItem | TC-01, TC-02 |\n");
+    for (const f of readdirSync(join(root, "spec")).filter(f => /\.(md|yaml)$/.test(f))) put(root, "spec/" + f, get(root, "spec/" + f).replace(/<[^<>\n]+>/g, "a real answer<br>"));
+    put(root, "AGENTS.md", "# Ours\n");
+    build();
+    await check(3, /missing spec\/provider-cases.json/);
+
+    const slot = { id: "1", name: "Slot", taken_by: null };
+    const suite = {
+      reset: "/test/reset", identities: { A: { "X-Demo-Role": "A" }, B: { "X-Demo-Role": "B" } },
+      seeds: { free: { items: [slot] } }, path: { id: "1" }, read: { list: { call: "listItems", as: "A" } },
+      cases: ["A", "B"].map((owner, i) => ({
+        id: "TC-0" + (i + 1), name: owner + " first", seed: "free",
+        steps: [owner, owner, owner === "A" ? "B" : "A"].map(as => ({
+          call: "takeItem", as, stored: { list: { items: [{ ...slot, taken_by: owner }] } },
+          ...(as === owner ? { status: 200, match: { taken_by: owner } } : { status: 409, code: "TAKEN" }),
+        })),
+      })),
+    };
+    const guard = 'if (item.taken_by && item.taken_by !== role) return { status: 409, body: { code: "TAKEN" } };';
+    const source = `const seed = () => ({ items: [] });
+      function api(db, { method, role }) {
+        if (method === "GET") return { status: 200, body: db };
+        const item = db.items[0];
+        ${guard}
+        item.taken_by = role;
+        return { status: 200, body: item };
+      }`;
+    put(root, file, JSON.stringify(suite));
+    put(root, mock, source);
+    build();
+    assert.equal(cli("check", root).code, 0);
+    const good = () => check(0, /PASS Structure[^]*PASS Provider cases · 2 passed/);
+    const ports = await Promise.all([good(), good()]);
+    assert.notEqual(ports[0], ports[1]);
+
+    put(root, mock, source.replace(guard, ""));
+    const ordinary = cli("check", root);
+    assert.equal(ordinary.code, 0, ordinary.all);
+    assert.match(ordinary.out, /Not run or not looked at/);
+    await check(3, /TC-01 step 3: .*status 200 .*expected 409 TAKEN[^]*TC-02 step 3: .*status 200 .*expected 409 TAKEN/);
+    put(root, mock, 'const seed = () => ({ items: [] }), api = null;');
+    await check(3, /FAIL Mock startup/);
+    put(root, mock, source);
+    put(root, file, JSON.stringify({ ...suite, seeds: { free: null } }));
+    build();
+    await check(3, /FAIL Provider execution/);
+    put(root, file, JSON.stringify(suite));
+    build();
+    put(root, mock, source.replace(guard, "for (;;) {}"));
+    await check(3, /interrupted by SIGINT/, true);
+    await check(3, /timed out/);
+    put(root, "spec/openapi.yaml", "openapi: invalid");
+    await check(3, /API contract[^]*FAIL Structure/);
+  },
+
   "a dry run shows every path and writes nothing"() {
     const root = fresh(), dry = cli("init", root, "--dry-run");
     assert.equal(dry.code, 0);
@@ -376,7 +464,7 @@ if (!wanted) {
   const codes = await Promise.all(Array.from({ length: PARTS }, (_, i) => new Promise((done) => { spawn(process.execPath, [process.argv[1], "all", String(i)], { stdio: "inherit" }).on("exit", done); })));
   failed = codes.filter((code) => code !== 0).length;
 } else try {
-  for (const [name, test] of Object.entries(tests).filter(([name], i) => (part ? i % PARTS === Number(part) : name.includes(wanted)))) try { test(); } catch (e) { failed++; console.error(`failed · ${name}\n${e.stack}`); }
+  for (const [name, test] of Object.entries(tests).filter(([name], i) => (part ? i % PARTS === Number(part) : name.includes(wanted)))) try { await test(); } catch (e) { failed++; console.error(`failed · ${name}\n${e.stack}`); }
 } finally { rmSync(base, { recursive: true, force: true }); }
 if (failed) process.exitCode = 1;
 else if (!wanted) console.log(`Command line: ${Object.keys(tests).length} groups of cases passed`);

@@ -194,7 +194,7 @@ async function play(base, spec, c, log, found) {
 }
 
 /** Run the cases one after another, because each reset replaces all records of the server. */
-async function run(base, spec, only) {
+export async function run(base, spec, only) {
   const results = [], found = new Set();
   for (const c of spec.cases.filter((c) => !only || c.id === only)) {
     const result = { id: c.id, name: c.name, ok: true, round: 0, log: [] };

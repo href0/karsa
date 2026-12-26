@@ -46,7 +46,7 @@ function removal(path, dry) {
   return 0;
 }
 
-function check(path) {
+function check(path, full) {
   const root = target(path, true), { manifest, problems, count } = inspect(root);
   for (const p of problems) warn(words.step("problem", p.path, words.why[p.why]));
   if (problems.length) { warn(`${words.damaged(problems.length)}\n${words.repair}`); return 1; }
@@ -83,28 +83,36 @@ function check(path) {
   if (!gaps.length) say(words.lanes(lanes));
   if (gaps.length) open = true;
 
+  if (full) return open ? 3 : 0;
   say(open ? words.stillOpen : words.allGood);
   say(words.notRun([...(has("provider-cases.json") ? ["cases"] : []), ...(has("journeys.json") ? ["journeys"] : [])]));
   return open ? 3 : 0;
 }
 
-function main() {
+async function main() {
   if (Number(process.versions.node.split(".")[0]) < 20) throw new Stop("node", process.versions.node);
   let options, args;
   try {
-    ({ values: options, positionals: args } = parseArgs({ allowPositionals: true, options: { "dry-run": { type: "boolean" }, plain: { type: "boolean" }, version: { type: "boolean" }, help: { type: "boolean", short: "h" } } }));
+    ({ values: options, positionals: args } = parseArgs({ allowPositionals: true, options: { full: { type: "boolean" }, "dry-run": { type: "boolean" }, plain: { type: "boolean" }, version: { type: "boolean" }, help: { type: "boolean", short: "h" } } }));
   } catch (e) { throw new Stop("arguments", e.message.split(". ")[0]); }
   const [command, path, ...more] = args;
   if (options.version) { say(VERSION); return 0; }
   if (options.help) { say(words.usage); return 0; }
+  if (options.full && command !== "check") throw new Stop("arguments");
   if (IS_COPY && ["init", "remove"].includes(command)) throw new Stop("copy", command);
   if (command === "init" && path && !more.length) return init(path, options["dry-run"]);
   if (command === "remove" && path && !more.length) return removal(path, options["dry-run"]);
-  if (command === "check" && path && !more.length && !options["dry-run"]) return check(path);
+  if (command === "check" && path && !more.length && !options["dry-run"]) {
+    if (!options.full) return check(path);
+    try {
+      const { full } = await import("./full.mjs");
+      return await full(target(path, true), check(path, true));
+    } finally { say(words.excluded); }
+  }
   throw new Stop("arguments");
 }
 
-try { process.exitCode = main(); } catch (e) {
+try { process.exitCode = await main(); } catch (e) {
   warn(e instanceof Stop ? words.stop[e.code](e.detail) : words.failed(e.message));
   if (e.written !== undefined) warn(words.written(e.written));
   if (e.deleted !== undefined) warn(words.deleted(e.deleted));
