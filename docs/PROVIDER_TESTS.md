@@ -4,6 +4,8 @@ One set of cases runs against every server of a contract: the mock, a reference 
 
 ## Run the cases
 
+In a trusted initialized project, run `node karsa/cli check . --full` for structural checks followed by these cases on a temporary studio mock. Use `/test/reset`. The command ignores configured service URLs and closes the mock automatically. The standalone runner below accepts a server you supply.
+
 They use the packages of [the contract check](CONTRACTS.md#run-the-check), installed once per clone. Start a server, then replay the cases on it. [The mock of the prototype](../studio/README.md#one-mock-in-the-page-and-over-http) is one: `node studio/mock.mjs .` from the project folder.
 
 ```sh

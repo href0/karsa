@@ -47,9 +47,38 @@ A new project gives code 3 until its starter prompts are filled in. `check` list
 - **Fixtures.** `fixtures.json` holds records [as a service stores them](../studio/README.md#one-mock-in-the-page-and-over-http). One that also has the shape of a schema is compared when an entry under `valid` in `contract-cases.json` names it with `file` and `at`. All others are compared through the answers of the mock, when `provider-cases.json` starts from them with `$from`. Do not write a schema only to get a record compared. With neither, this is an open point. Without provider cases `check` lists the records that no entry names, and a list of test people can stay there.
 - **Handoff.** `HANDOFF.md` needs an answer behind each label at the top of the starter file. In the table that starts with "Lane" each cell is filled, and each lane has a heading with a list of tasks. A handoff without lanes passes, and `check` says that there are none.
 
-`check` ends with what it did not run: the provider cases, the journeys, the canvas in a browser and your own code. **Code 0 means that these checks found nothing open. It does not mean that the content is right or that a lane can start.** Someone who has only the project runs the same command from its copy: `node karsa/cli/main.mjs check .`
+Ordinary `check` ends with what it did not run: the provider cases, the journeys, the canvas in a browser and your own code. **Code 0 means that these checks found nothing open. It does not mean that the content is right or that a lane can start.** Someone who has only the project runs the same command from its copy: `node karsa/cli/main.mjs check .`
 
 The canvas build runs the scripts of `blueprint/`, so use `check` on projects you trust. It writes nothing.
+## Structural checks and mock behavior
+
+From an initialized **trusted** project with Node 20 or later, install the pinned packages once with `npm ci --prefix karsa/tools/contract --ignore-scripts --no-bin-links`. Complete the specification, build the canvas with `node karsa/studio/build.mjs .` and supply [provider cases](PROVIDER_TESTS.md). Then run:
+
+```sh
+node karsa/cli check . --full
+```
+
+Ordinary `check` still runs the canvas scripts but never starts the HTTP mock. Only `--full` additionally runs the project's mock API and cases. This executes code with your permissions. The worker is disposable, not a security sandbox. It needs a current toolkit copy, blueprint, OpenAPI contract and nonempty cases using `/test/reset`. It ignores configured server addresses, binds an OS-assigned loopback port and resets only that in-memory mock. No install, rebuild or specification edit is automatic.
+
+After the usual structural details, a successful run ends like this (port varies):
+
+```text
+PASS Structure
+PASS Mock listening on http://127.0.0.1:43127
+PASS Provider cases · 2 passed
+NOT TESTED Browser, real provider and journeys · outside this check
+```
+
+If a guard disappears, ordinary check can still exit 0. The full check exits 3 and reports differences such as:
+
+```text
+FAIL Provider cases · 1 of 2 failed
+  TC-01 step 3: B takeItem: status 200 {"id":"1","name":"Slot","taken_by":"B"}, expected 409 TAKEN
+NOT TESTED Browser, real provider and journeys · outside this check
+```
+
+Compare the named step with the rule in the mock, then rerun. Code 0 requires both structure and provider cases to pass. Codes 1 and 2 retain the meanings above. Code 3 also covers missing prerequisites, mock startup or provider errors, failed cases, interruption during mock verification and its 30-second total timeout. A skipped suite never passes. For longer suites use the separate provider command. Both modes print plain text, including with `--plain`.
+
 
 ## The manifest
 

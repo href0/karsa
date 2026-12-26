@@ -6,10 +6,30 @@ const files = (n) => `${n} file${n === 1 ? "" : "s"}`;
 const packages = `npm ci --prefix ${HOME}/tools/contract --ignore-scripts --no-bin-links`;
 
 export const plain = {
+  structure: code => code ? "FAIL Structure · see details above" : "PASS Structure",
+  skip: reason => `NOT TESTED Mock and provider cases · ${reason}`,
+  fixStructure: `resolve the checks above, then run node ${HOME}/cli check . --full`,
+  missingFull: file => `missing ${file} · restore the file or update the toolkit with init`,
+  noCases: "add at least one case to spec/provider-cases.json",
+  localPaths: "use /test/reset and operation paths starting with /",
+  interrupted: signal => `interrupted by ${signal}`,
+  timeout: "timed out after 30 seconds",
+  stopped: "worker stopped before reporting results",
+  listening: url => `PASS Mock listening on ${url}`,
+  fullError: (stage, why) => ({
+    cases: `FAIL Provider setup · ${why}\nNOT TESTED Mock and provider cases · fix the case file or packages first`,
+    mock: `FAIL Mock startup · ${why}\nNOT TESTED Provider cases · fix the prototype first`,
+    provider: `FAIL Provider execution · ${why}`,
+  })[stage],
+  behavior: ({ count, failures }) => failures.length
+    ? [`FAIL Provider cases · ${failures.length} of ${count} failed`, ...failures.map(f => `  ${f.id} step ${f.step}: ${f.message}`)].join("\n")
+    : `PASS Provider cases · ${count} passed`,
+  excluded: "NOT TESTED Browser, real provider and journeys · outside this check",
   usage: `${TOOL.name} ${VERSION}
 
   node <checkout>/cli init <project> [--dry-run]   set up ${TOOL.name} in a project folder, or update it
   node <checkout>/cli check <project>              check the setup and the form of the specification
+  node ${HOME}/cli check . --full                   also run mock provider cases (trusted projects only)
                                                    the copy in a project does the same: node ${HOME}/cli/main.mjs check .
   node <checkout>/cli remove <project> [--dry-run] take ${TOOL.name} out again and keep your own files
 
