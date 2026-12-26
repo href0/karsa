@@ -4,9 +4,9 @@ The first release of Karsa is a preview on GitHub. It is a tag and a release pag
 
 ## Owner decision · 2026-12-26
 
-- **GitHub first.** The owner chose a GitHub release over npm. He will try Karsa with other models and agents before anything is published to a registry.
+- **GitHub first.** The owner chose a GitHub release over npm. The owner will try Karsa with other models and agents before anything is published to a registry.
 - **Version 0.1.0, marked as a pre-release.** The name Karsa is temporary. A 0.x version keeps a rename cheap, and the first 1.0 waits for the final name and the npm decision.
-- **Owner and maintainer** — Hermansyah ([@href0](https://github.com/href0)). He decides on the name, publication, the license and what counts as stable. Issues and pull requests on this repository are the only support channel.
+- **Owner and maintainer** — Hermansyah ([@href0](https://github.com/href0)). The owner decides on the name, publication, the license and what counts as stable. Issues and pull requests on this repository are the only support channel.
 
 ## What may change
 
@@ -31,7 +31,7 @@ A project set up by an earlier commit updates like this. The full steps, with a 
 
 1. Commit the project, including `karsa/`.
 2. Check out `v0.1.0` in the Karsa checkout, then run `node karsa/cli init <project> --dry-run` and `init`.
-3. Run `node karsa/studio/build.mjs <project>`, then `check`. Run `npm ci --prefix karsa/tools/contract --ignore-scripts --no-bin-links` again if its lock file changed.
+3. Run `node karsa/studio/build.mjs <project>`, then `check`. Run `npm ci --prefix <project>/karsa/tools/contract --ignore-scripts --no-bin-links` again if its lock file changed.
 
 After the update `check` may ask for something that an older project does not have yet:
 
@@ -50,7 +50,7 @@ The starter files of a project are never updated. `git diff karsa/templates` sho
 
 | Item | Evidence | Result |
 |---|---|---|
-| Repository checks | `python3 scripts/check.py` on Linux with Node 22.24, and the [workflow](../.github/workflows/check.yml) on the merge commit with Node 20.20 and 22.24 and the two browser pages | Passed |
+| Repository checks | `python3 scripts/check.py` on Linux with Node 22.24, and the [workflow](../.github/workflows/check.yml) with Node 20.20 and 22.24 and the two browser pages | Passed on the release branch. The workflow has to pass on the merge commit before the tag |
 | Quickstart from a clean clone | `init --dry-run`, `init` and `check` on a new folder, as in the [README](../README.md#start-your-own-project) | 136 files, `check` gives code 3 for the starter prompts, as documented |
 | A new project from a brief to work packages | [Two cold trials](trials/new-project/README.md), the [second](trials/new-project/library.md) without the examples · #16 | Done 2026-12-25 |
 | Parallel delivery | Fresh frontend, backend and QA agents worked from the first trial's packages and merged without a conflict · #16 | Done 2026-12-25 |

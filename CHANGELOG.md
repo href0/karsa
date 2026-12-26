@@ -17,7 +17,7 @@ The first release, on GitHub only. The name is temporary, so this is a pre-relea
 
 ### Evidence
 
-Two cold trials took a new brief to work packages, one without the examples. Fresh frontend, backend and QA agents worked from those packages in parallel, and fresh sessions resumed stale and interrupted work from the files. See the [release checklist](docs/RELEASE.md#release-checklist).
+Two cold trials took a new brief to work packages, one without the examples. Fresh frontend, backend and QA agents worked in parallel from the packages of the first trial, and fresh sessions resumed stale and interrupted work from the files. See the [release checklist](docs/RELEASE.md#release-checklist).
 
 ### Upgrade
 
