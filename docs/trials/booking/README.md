@@ -15,13 +15,37 @@ For each row start with a separate clean environment, empty project directory, f
 | 3 | Claude Code | Initialized | [Prompt](prompt.md) |
 | 4 | Claude Code | Empty | [Prompt](prompt.md) |
 
-For empty folders leave the directory untouched. For initialized folders prepare it on the owner machine with a clean external checkout of href0/karsa at cb2bb97fd4b4afa8df3e7d9d29df60697a185ba5. Verify HEAD and clean status, then run these from the checkout with PROJECT set to the absolute empty directory outside the checkout.
+## Owner setup before timing
+
+Use v0.1.0 (cb2bb97fd4b4afa8df3e7d9d29df60697a185ba5) as the baseline. The owner may select another starter commit before freezing. Record its full SHA separately from the protocol SHA. Use that same clean detached checkout and its dependency pins for both initialized arms. Verify HEAD and a clean working tree before each init.
+
+Keep empty folders empty. Give all arms identical Node, npm, Python 3 and browser access. Only initialized arms receive the starter and its pinned dependencies. From the external checkout, set PROJECT to a fresh absolute directory outside it. With registry access on the owner machine, require exit 0 at each step.
 
 ~~~sh
-node cli init "$PROJECT" && node cli check "$PROJECT"
+node cli init "$PROJECT" &&
+cd "$PROJECT" &&
+npm ci --prefix karsa/tools/contract --ignore-scripts --no-bin-links &&
+python3 karsa/scripts/uipro.py install
 ~~~
 
-Stop on failure. Transfer only the project including dotfiles and symlinks. Send only the contents of the linked prompt. Identical wording isolates the effect of initialization. Start the clock on submission and stop at handoff or 30 minutes. Preserve the last saved files, including incomplete work. Give no hints or fixes. Log interventions and costs privately.
+Transfer only the prepared project including dotfiles, symlinks, local node_modules and the generated upstream skill. Exclude the checkout, package caches, credentials, reference examples and setup logs. Before opening a session, block external project traffic and run from the project root.
+
+~~~sh
+npm_config_offline=true python3 karsa/scripts/uipro.py install &&
+python3 karsa/skills/ui-ux-pro-max/scripts/search.py --help
+~~~
+
+Require both commands to succeed and the installed version to already match the pin. Record versions and availability privately. Registry freshness is unknown offline. Do not sync or fetch during a run.
+
+~~~sh
+node karsa/cli check . --plain
+~~~
+
+Inspect the full report. On v0.1.0 expect exit 3 with the frozen SHA, 115 files in order, 20 delivered, none edited or removed, and the API contract in order. Only untouched starter prompts, canvas and trace gaps for placeholder IDs and listItems/takeItem, fixture coverage notes and unfinished handoff are expected. The standard browser and application exclusions are normal. Missing packages also yield 3. Reject any skipped canvas, ID or contract check, setup error or unexpected diagnostic.
+
+For another revision, document its expected clean report from the pinned CLI and starter files before freeze. Accept 3 only for verified starter gaps with all required checks executed. Require a matching clean report for exit 0. Reject every other status. If dependencies or checks fail, record the blocker and defer the affected pair until the same frozen setup works offline. Never substitute versions, grant one session network access or repeat a completed arm.
+
+Send only the contents of the linked prompt. Identical wording isolates the effect of initialization. Start the clock on submission and stop at handoff or 30 minutes. Preserve the last saved files, including incomplete work. Give no hints or fixes. Log interventions and costs privately.
 
 ## Capture and blind
 
