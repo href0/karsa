@@ -24,7 +24,7 @@ Object.assign(Studio, (() => {
     return doc;
   }
 
-  /* ---------- YAML: the block and flow forms that OpenAPI files use. Anchors, tags and several documents are refused. ---------- */
+  /* ---------- YAML: the block and flow forms that OpenAPI files use. Tags and several documents are refused. ---------- */
   function yaml(text) {
     const lines = [];
     text.replace(/\r/g, "").split("\n").forEach((raw, n) => lines.push({ n: n + 1, raw, pad: raw.search(/\S/), s: raw.trim() }));
@@ -33,15 +33,72 @@ Object.assign(Studio, (() => {
     const skip = () => { while (at < lines.length && (lines[at].pad < 0 || lines[at].s[0] === "#" || (lines[at].s === "---" && !at))) at++; return lines[at]; };
     const noNote = (s) => { let q = ""; for (let i = 0; i < s.length; i++) { const c = s[i]; if (q) { if ((c === "\\" && q === '"') || (c === "'" && q === c && s[i + 1] === c)) i++; else if (c === q) q = ""; } else if ((c === '"' || c === "'") && (!i || /[\s[{,:]/.test(s[i - 1]))) q = c; else if (c === "#" && (!i || /\s/.test(s[i - 1]))) return s.slice(0, i).trimEnd(); } return s; };
     const plain = (s) => (/^(~|null|Null|NULL|)$/.test(s) ? null : /^(true|True|TRUE)$/.test(s) ? true : /^(false|False|FALSE)$/.test(s) ? false : /^[-+]?(0|[1-9]\d*)(\.\d*)?(e[-+]?\d+)?$/i.test(s) || /^[-+]?\.\d+(e[-+]?\d+)?$/i.test(s) ? Number(s) : s);
+    // Only completed mappings in this document can be reused. Charge every
+    // occurrence, including nested aliases, before a board can stringify it.
+    const anchors = new Map();
+    let remaining = 1000000;
+    const invalid = (l, why) => fail(l, `${why}, write the mapping inline instead`);
+    function anchor(name, l, read) {
+      anchors.set(name, null);
+      const value = read();
+      if (!value || typeof value !== "object" || Array.isArray(value)) invalid(l, `&${name} is not supported on non-mappings`);
+      anchors.set(name, value);
+      return value;
+    }
+    function alias(name, l) {
+      if (!anchors.has(name)) invalid(l, `undefined alias *${name}`);
+      const value = anchors.get(name);
+      if (!value) invalid(l, `recursive alias *${name}`);
+      function count(item, depth) {
+        remaining -= typeof item === "string" ? item.length + 1 : 1;
+        if (remaining < 0 || depth > 100) invalid(l, "alias expansion limit exceeded");
+        if (item && typeof item === "object") for (const key of Object.keys(item)) {
+          remaining -= key.length;
+          count(item[key], depth + 1);
+        }
+      }
+      count(value, 0);
+      return value;
+    }
+    const marker = /^([&*])([^\s,\[\]{}]+)/;
     function flow(s, l) {
       let i = 0;
       const ws = () => { while (/\s/.test(s[i] || "")) i++; };
       const quoted = () => { const q = s[i], from = i++; for (; i < s.length; i++) { if (q === '"' && s[i] === "\\") i++; else if (s[i] === q) { if (q === "'" && s[i + 1] === "'") i++; else break; } } if (s[i] !== q) fail(l, "a quote is not closed"); const t = s.slice(from, ++i); try { return q === '"' ? JSON.parse(t) : t.slice(1, -1).replace(/''/g, "'"); } catch { return fail(l, "unsupported escape in a quoted text"); } };
       const value = (inside) => {
         ws();
+        if (s[i] === "&" || s[i] === "*") {
+          const token = s.slice(i).match(marker);
+          if (!token) invalid(l, "missing anchor or alias name");
+          i += token[0].length;
+          return token[1] === "*" ? alias(token[2], l) : anchor(token[2], l, () => value(inside));
+        }
         if (s[i] === '"' || s[i] === "'") return quoted();
         if (s[i] === "[") { const out = []; i++; for (ws(); s[i] !== "]"; ws()) { if (i >= s.length) fail(l, "a list is not closed"); out.push(value(true)); ws(); if (s[i] === ",") i++; else if (s[i] !== "]") fail(l, "expected , or ] in a list"); } i++; return out; }
-        if (s[i] === "{") { const out = {}; i++; for (ws(); s[i] !== "}"; ws()) { if (i >= s.length) fail(l, "a map is not closed"); let k; if (/["']/.test(s[i])) k = quoted(); else { const from = i; while (i < s.length && !/[:,}]/.test(s[i])) i++; k = s.slice(from, i).trim(); } ws(); if (s[i] !== ":") fail(l, "expected : in a map"); i++; out[k] = value(true); ws(); if (s[i] === ",") i++; else if (s[i] !== "}") fail(l, "expected , or } in a map"); } i++; return out; }
+        if (s[i] === "{") {
+          const out = {};
+          i++;
+          for (ws(); s[i] !== "}"; ws()) {
+            if (i >= s.length) fail(l, "a map is not closed");
+            let k;
+            if (/["']/.test(s[i])) k = quoted();
+            else {
+              const from = i;
+              while (i < s.length && !/[:,}]/.test(s[i])) i++;
+              k = s.slice(from, i).trim();
+              if (k === "<<") invalid(l, "unsupported merge key <<");
+            }
+            ws();
+            if (s[i] !== ":") fail(l, "expected : in a map");
+            i++;
+            out[k] = value(true);
+            ws();
+            if (s[i] === ",") i++;
+            else if (s[i] !== "}") fail(l, "expected , or } in a map");
+          }
+          i++;
+          return out;
+        }
         const from = i; while (i < s.length && !(inside && /[,\]}]/.test(s[i]))) i++;
         return plain(s.slice(from, i).trim());
       };
@@ -60,7 +117,17 @@ Object.assign(Studio, (() => {
         const t = block[1] === "|" ? body.join("\n") : body.join("\n").replace(/([^\n])\n(?=[^\n\s])/g, "$1 ").replace(/\n\n/g, "\n");
         return block[2] === "-" ? t : t + "\n";
       }
-      if (/^[&*!%@]/.test(first)) fail(l, `"${first.slice(0, 12)}" is not supported`);
+      if (/^[&*]/.test(first)) {
+        const token = noNote(first).match(marker);
+        if (!token) invalid(l, "missing anchor or alias name");
+        const tail = noNote(first).slice(token[0].length).trim();
+        if (token[1] === "*") {
+          if (tail) invalid(l, "unexpected text after alias");
+          return alias(token[2], l);
+        }
+        return anchor(token[2], l, () => tail ? scalar(tail, pad, l) : node(pad + 1));
+      }
+      if (/^[!%@]/.test(first)) fail(l, `"${first.slice(0, 12)}" is not supported`);
       let s = noNote(first);
       const open = (t) => { let q = "", d = 0; for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if ((c === "\\" && q === '"') || (c === "'" && q === c && t[i + 1] === c)) i++; else if (c === q) q = ""; } else if (/["']/.test(c) && (!i || /[\s[{,:]/.test(t[i - 1]))) q = c; else if (/[[{]/.test(c)) d++; else if (/[\]}]/.test(c)) d--; } return q || d > 0; };
       const special = /^["'[{]/.test(s);
@@ -89,6 +156,7 @@ Object.assign(Studio, (() => {
         const m = x.pad === own && x.s.match(KEY);
         if (!m) fail(x, "expected a key at this indentation");
         const k = /^["']/.test(m[1]) ? flow(m[1], x) : m[1], v = m[2] === undefined || m[2][0] === "#" ? "" : m[2];
+        if (m[1] === "<<") invalid(x, "unsupported merge key <<");
         if (k in out) fail(x, `"${k}" appears twice`);
         at++;
         if (v) out[k] = scalar(v, own, x);
@@ -103,12 +171,12 @@ Object.assign(Studio, (() => {
 
   /* ---------- Contract ---------- */
   function operations(api) {
-    const at = (v) => { for (let n = 0; v?.$ref && n < 9; n++) v = v.$ref.split("/").slice(1).reduce((o, k) => o?.[k.replace(/~1/g, "/").replace(/~0/g, "~")], api); return v; };
-    const samples = (o) => { const c = Object.values(at(o)?.content || {})[0]; if (!c) return []; if (c.example !== undefined) return [["", c.example]]; const l = Object.entries(c.examples || {}).map(([k, x]) => [at(x).summary || k, at(x).value]); return l.length ? l : at(c.schema)?.example !== undefined ? [["", at(c.schema).example]] : []; };
+    const at = (v) => { for (let n = 0; v?.$ref && n < 9; n++) v = v.$ref.startsWith("#/") ? v.$ref.split("/").slice(1).reduce((o, k) => o?.[k.replace(/~1/g, "/").replace(/~0/g, "~")], api) : undefined; return v; };
+    const samples = (o) => { const c = Object.values(at(o)?.content || {})[0]; if (!c) return []; if (c.example !== undefined) return [["", c.example]]; const l = Object.entries(c.examples || {}).flatMap(([k, x]) => { const sample = at(x); return sample ? [[sample.summary || k, sample.value]] : []; }); return l.length ? l : at(c.schema)?.example !== undefined ? [["", at(c.schema).example]] : []; };
     const out = Object.create(null); // a word such as "constructor" is not an operation
     for (const [path, item] of Object.entries(api?.paths || {})) for (const m of ["get", "put", "post", "patch", "delete", "head", "options"]) {
       const o = item[m]; if (!o) continue;
-      const params = [...(item.parameters || []), ...(o.parameters || [])].map(at), sent = samples(o.requestBody);
+      const params = [...(item.parameters || []), ...(o.parameters || [])].map(at).filter(Boolean), sent = samples(o.requestBody);
       const show = (p) => p.example ?? at(p.schema)?.example ?? Object.values(p.examples || {})[0]?.value;
       const url = path.replace(/\{([^}]+)\}/g, (all, n) => { const v = show(params.find((p) => p.in === "path" && p.name === n) || {}); return v === undefined ? all : v; });
       const query = params.filter((p) => p.in === "query" && show(p) !== undefined).map((p) => `${p.name}=${show(p)}`).join("&");

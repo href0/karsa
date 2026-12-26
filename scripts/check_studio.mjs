@@ -57,6 +57,78 @@ assert.deepEqual(plain([odd.trace, odd.problems]), [[["REQ-01", "BR-01", "getA",
 
 // The canvas and `trace.mjs impact` give the same answer for every ID of every example. Lereng passes its own rows, the others are read from files.
 const template = at("templates/blueprint/index.html"), blank = "Studio.define(Studio.fromSpec({}));";
+// Compare both rendered operations, including their trace links, across serializer choices.
+{
+  const response = "{description: Denied, content: {application/json: {schema: {type: string}, example: unauthorized}}}";
+  const doc = (a, b) => `openapi: 3.0.3
+paths:
+  /a:
+    get:
+      operationId: getA
+      responses:
+        '401': ${a}
+  /b:
+    get:
+      operationId: getB
+      responses:
+        '401': ${b}
+components:
+  responses:
+    Denied: ${response}`;
+  function inspect(source) {
+    const files = { "openapi.yaml": source, "TRACEABILITY.md": head + "| REQ-01 | BR-01 | getA, getB | TC-01 | Team |\n" };
+    Studio.load(files);
+    const { boards, trace, items } = Studio.fromSpec();
+    const { ops } = Studio.read(files);
+    assert.deepEqual(Object.keys(ops), ["getA", "getB"]);
+    const html = Object.keys(ops).map(id => {
+      const rendered = boards[`op-${id.toLowerCase()}`].html();
+      assert.match(rendered, /401/);
+      assert.equal(ops[id].answers[0].body, "unauthorized");
+      const sample = items[id].examples[0].run();
+      assert.equal(sample.status, 401);
+      assert.equal(sample.reply, "unauthorized");
+      return { rendered, sample };
+    });
+    return plain({ api: Studio.yaml(source), ops, trace, html });
+  }
+  for (const value of [response, "{$ref: '#/components/responses/Denied'}"]) {
+    const expanded = doc(value, value), control = inspect(expanded);
+    assert.deepEqual(inspect(JSON.stringify(control.api)), control);
+    assert.deepEqual(inspect(doc(`&id001 ${value}`, "*id001")), control);
+    const block = value.slice(1, -1).replace(", content:", "\n          content:");
+    assert.deepEqual(inspect(doc(`&id001\n          ${block}`, "*id001")), control);
+  }
+  assert.deepEqual(plain(Studio.yaml("x: [&a {id: 1}, *a]")), { x: [{ id: 1 }, { id: 1 }] });
+  const bomb = ["x0: &v0 {a: 1}", ...Array.from({ length: 24 }, (_, i) => `x${i+1}: &v${i+1} {a: *v${i}, b: *v${i}}`)].join("\n");
+  for (const [source, reason] of [["a: *missing", "undefined"], ["a: &x\n  next: *x", "recursive"], ["a: &a {id: 1}\nb: {<<: *a}", "merge"], [bomb, "limit"]]) {
+    const { problems } = Studio.read({ "openapi.yaml": source });
+    assert.match(problems.join("\n"), new RegExp("openapi.yaml, line [0-9]+: .*" + reason + ".*inline"));
+  }
+  assert.throws(() => Studio.yaml("again: *id001"), /undefined/);
+  const actions = "{get: {operationId: getA, responses: {'200': {description: OK}}}}";
+  const prefix = `x-actions: &actions ${actions}\npaths:\n  /a:`;
+  for (const value of ["[*actions]", actions, "*actions"]) {
+    for (const entry of [`\n    <<: ${value}`, ` {<<: ${value}}`]) {
+      const { problems } = Studio.read({ "openapi.yaml": prefix + entry });
+      assert.match(problems.join("\n"), /openapi\.yaml, line [34]: unsupported merge key.*inline/, entry);
+    }
+  }
+  for (const entry of ["\n  '<<': *actions", ' {"<<": *actions}']) {
+    assert.deepEqual(plain(Studio.yaml(`a: &actions {id: 1}\nb:${entry}`).b), { "<<": { id: 1 } });
+  }
+  const external = "{$ref: 'https://example.invalid/data.yaml'}";
+  for (const source of [
+    doc(response, response).replace("operationId: getA", `operationId: getA\n      parameters: [${external}]`),
+    doc(response.replace("example: unauthorized", `examples: {remote: ${external}, local: {value: unauthorized}}`), response),
+  ]) {
+    const { ops, problems } = Studio.read({ "openapi.yaml": source });
+    assert.deepEqual(Object.keys(ops), ["getA", "getB"], problems.join("\n"));
+    assert.equal(ops.getA.answers[0].body, "unauthorized");
+  }
+  const remote = "{$ref: 'https://example.invalid/other.yaml#/components/responses/Denied'}";
+  assert.equal(Studio.read({ "openapi.yaml": doc(remote, remote) }).ops.getA.answers[0].body, undefined);
+}
 const pages = { "raka-pos": ["", at("examples/raka-pos/blueprint/index.html")], "clinic-booking": ["", template, true], rantang: ["spec", at("examples/rantang/blueprint/index.html")], expenses: ["spec", at("examples/expenses/blueprint/index.html")], lereng: ["spec", at("examples/lereng/studio/index.html")] };
 let compared = 0;
 for (const [name, [folder, index, bare]] of Object.entries(pages)) {

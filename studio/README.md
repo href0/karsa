@@ -84,7 +84,9 @@ Select nothing, or one component, and change a color or a size in the inspector.
 
 `belowTarget` is there only when a changed color takes a pair below its target. It is a note for the person who decides, so leave it out of the file. The inspector says the same, and the build names such a pair too. When the browser refuses to copy, a dialog shows the text already selected.
 
-The YAML reader covers what OpenAPI files use: maps, lists, quotes, block text and `#` comments. It refuses anchors, tags and tabs with a line number instead of guessing. It reads the contract for display. It does not validate it against OpenAPI.
+The YAML reader supports maps, lists, quotes, block text and `#` comments. It reads the contract for display. Run the contract check for OpenAPI validation.
+
+A mapping such as `'401': &denied {description: Sign in}` can be reused later in the same file with `'401': *denied`. The mapping can also start on the next indented line. Write merged fields inline instead of using the merge key `<<`. Quote `"<<"` for a literal property. Avoid tags and tabs. Aliases must point to completed mappings. Studio limits expansion to 100 levels and a combined budget of one million nodes and key and string characters. If a serializer emits unsupported anchors, disable aliases or repeat each mapping inline. For large responses, define a component and use a local `$ref`. Studio never downloads external references.
 
 ## Follow one ID
 
