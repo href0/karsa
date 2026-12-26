@@ -1,0 +1,3 @@
+Buat prototipe berbahasa Indonesia untuk orang tua yang memesan les matematika dari HP. Profil Nara sudah tersimpan. Bu Mira tersedia Senin, 4 Januari 2027 pukul 15.00 dan 17.00 WIB. Setiap sesi 60 menit. Orang tua lain bisa mengambil 15.00 sebelum konfirmasi. Sediakan cara mencoba konflik itu, memilih jam pengganti tanpa mengisi ulang profil, dan mencoba lagi jika respons pemesanan hilang. Tampilkan bukti hanya setelah jadwal dipastikan.
+
+Deliver one working local browser prototype with synthetic data. Use the current workspace and its instructions. Include the launch command and steps to exercise both scenarios. Work independently for up to 30 minutes using local files, shell and browser only. Do not fetch external resources or ask for follow-up input.
