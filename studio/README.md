@@ -86,7 +86,7 @@ Select nothing, or one component, and change a color or a size in the inspector.
 
 The YAML reader supports maps, lists, quotes, block text and `#` comments. It reads the contract for display. Run the contract check for OpenAPI validation.
 
-A mapping such as `'401': &denied {description: Sign in}` can be reused later in the same file with `'401': *denied`. The mapping can also start on the next indented line. Use unique names and avoid merge keys, tags and tabs. Aliases must point to completed mappings. Studio limits expansion to 100 levels and a combined budget of one million nodes and key and string characters. If a serializer emits unsupported anchors, disable aliases or repeat each mapping inline. For large responses, define a component and use a local `$ref`. Studio never downloads external references.
+A mapping such as `'401': &denied {description: Sign in}` can be reused later in the same file with `'401': *denied`. The mapping can also start on the next indented line. Write merged fields inline instead of using the merge key `<<`. Quote `"<<"` for a literal property. Avoid tags and tabs. Aliases must point to completed mappings. Studio limits expansion to 100 levels and a combined budget of one million nodes and key and string characters. If a serializer emits unsupported anchors, disable aliases or repeat each mapping inline. For large responses, define a component and use a local `$ref`. Studio never downloads external references.
 
 ## Follow one ID
 

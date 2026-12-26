@@ -75,9 +75,30 @@ Object.assign(Studio, (() => {
         }
         if (s[i] === '"' || s[i] === "'") return quoted();
         if (s[i] === "[") { const out = []; i++; for (ws(); s[i] !== "]"; ws()) { if (i >= s.length) fail(l, "a list is not closed"); out.push(value(true)); ws(); if (s[i] === ",") i++; else if (s[i] !== "]") fail(l, "expected , or ] in a list"); } i++; return out; }
-        if (s[i] === "{") { const out = {}; i++; for (ws(); s[i] !== "}"; ws()) { if (i >= s.length) fail(l, "a map is not closed"); let k; if (/["']/.test(s[i])) k = quoted(); else { const from = i; while (i < s.length && !/[:,}]/.test(s[i])) i++; k = s.slice(from, i).trim(); } ws(); if (s[i] !== ":") fail(l, "expected : in a map"); i++;
-          if (k === "<<" && /^\s*[*&]/.test(s.slice(i))) invalid(l, "unsupported merge key");
-          out[k] = value(true); ws(); if (s[i] === ",") i++; else if (s[i] !== "}") fail(l, "expected , or } in a map"); } i++; return out; }
+        if (s[i] === "{") {
+          const out = {};
+          i++;
+          for (ws(); s[i] !== "}"; ws()) {
+            if (i >= s.length) fail(l, "a map is not closed");
+            let k;
+            if (/["']/.test(s[i])) k = quoted();
+            else {
+              const from = i;
+              while (i < s.length && !/[:,}]/.test(s[i])) i++;
+              k = s.slice(from, i).trim();
+              if (k === "<<") invalid(l, "unsupported merge key <<");
+            }
+            ws();
+            if (s[i] !== ":") fail(l, "expected : in a map");
+            i++;
+            out[k] = value(true);
+            ws();
+            if (s[i] === ",") i++;
+            else if (s[i] !== "}") fail(l, "expected , or } in a map");
+          }
+          i++;
+          return out;
+        }
         const from = i; while (i < s.length && !(inside && /[,\]}]/.test(s[i]))) i++;
         return plain(s.slice(from, i).trim());
       };
@@ -135,7 +156,7 @@ Object.assign(Studio, (() => {
         const m = x.pad === own && x.s.match(KEY);
         if (!m) fail(x, "expected a key at this indentation");
         const k = /^["']/.test(m[1]) ? flow(m[1], x) : m[1], v = m[2] === undefined || m[2][0] === "#" ? "" : m[2];
-        if (m[1] === "<<" && /^[*&]/.test(v)) invalid(x, "unsupported merge key");
+        if (m[1] === "<<") invalid(x, "unsupported merge key <<");
         if (k in out) fail(x, `"${k}" appears twice`);
         at++;
         if (v) out[k] = scalar(v, own, x);
@@ -151,11 +172,11 @@ Object.assign(Studio, (() => {
   /* ---------- Contract ---------- */
   function operations(api) {
     const at = (v) => { for (let n = 0; v?.$ref && n < 9; n++) v = v.$ref.startsWith("#/") ? v.$ref.split("/").slice(1).reduce((o, k) => o?.[k.replace(/~1/g, "/").replace(/~0/g, "~")], api) : undefined; return v; };
-    const samples = (o) => { const c = Object.values(at(o)?.content || {})[0]; if (!c) return []; if (c.example !== undefined) return [["", c.example]]; const l = Object.entries(c.examples || {}).map(([k, x]) => [at(x).summary || k, at(x).value]); return l.length ? l : at(c.schema)?.example !== undefined ? [["", at(c.schema).example]] : []; };
+    const samples = (o) => { const c = Object.values(at(o)?.content || {})[0]; if (!c) return []; if (c.example !== undefined) return [["", c.example]]; const l = Object.entries(c.examples || {}).flatMap(([k, x]) => { const sample = at(x); return sample ? [[sample.summary || k, sample.value]] : []; }); return l.length ? l : at(c.schema)?.example !== undefined ? [["", at(c.schema).example]] : []; };
     const out = Object.create(null); // a word such as "constructor" is not an operation
     for (const [path, item] of Object.entries(api?.paths || {})) for (const m of ["get", "put", "post", "patch", "delete", "head", "options"]) {
       const o = item[m]; if (!o) continue;
-      const params = [...(item.parameters || []), ...(o.parameters || [])].map(at), sent = samples(o.requestBody);
+      const params = [...(item.parameters || []), ...(o.parameters || [])].map(at).filter(Boolean), sent = samples(o.requestBody);
       const show = (p) => p.example ?? at(p.schema)?.example ?? Object.values(p.examples || {})[0]?.value;
       const url = path.replace(/\{([^}]+)\}/g, (all, n) => { const v = show(params.find((p) => p.in === "path" && p.name === n) || {}); return v === undefined ? all : v; });
       const query = params.filter((p) => p.in === "query" && show(p) !== undefined).map((p) => `${p.name}=${show(p)}`).join("&");

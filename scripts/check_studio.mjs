@@ -106,6 +106,26 @@ components:
     assert.match(problems.join("\n"), new RegExp("openapi.yaml, line [0-9]+: .*" + reason + ".*inline"));
   }
   assert.throws(() => Studio.yaml("again: *id001"), /undefined/);
+  const actions = "{get: {operationId: getA, responses: {'200': {description: OK}}}}";
+  const prefix = `x-actions: &actions ${actions}\npaths:\n  /a:`;
+  for (const value of ["[*actions]", actions, "*actions"]) {
+    for (const entry of [`\n    <<: ${value}`, ` {<<: ${value}}`]) {
+      const { problems } = Studio.read({ "openapi.yaml": prefix + entry });
+      assert.match(problems.join("\n"), /openapi\.yaml, line [34]: unsupported merge key.*inline/, entry);
+    }
+  }
+  for (const entry of ["\n  '<<': *actions", ' {"<<": *actions}']) {
+    assert.deepEqual(plain(Studio.yaml(`a: &actions {id: 1}\nb:${entry}`).b), { "<<": { id: 1 } });
+  }
+  const external = "{$ref: 'https://example.invalid/data.yaml'}";
+  for (const source of [
+    doc(response, response).replace("operationId: getA", `operationId: getA\n      parameters: [${external}]`),
+    doc(response.replace("example: unauthorized", `examples: {remote: ${external}, local: {value: unauthorized}}`), response),
+  ]) {
+    const { ops, problems } = Studio.read({ "openapi.yaml": source });
+    assert.deepEqual(Object.keys(ops), ["getA", "getB"], problems.join("\n"));
+    assert.equal(ops.getA.answers[0].body, "unauthorized");
+  }
   const remote = "{$ref: 'https://example.invalid/other.yaml#/components/responses/Denied'}";
   assert.equal(Studio.read({ "openapi.yaml": doc(remote, remote) }).ops.getA.answers[0].body, undefined);
 }
