@@ -4,7 +4,7 @@
 
 Karsa is a repository of instructions, reusable specifications and worked examples for developers and coding agents. Start with a user decision, make the interface visible, then agree on what travels over the wire.
 
-**0.1.0 · Foundation preview**  |  [Gallery](examples/README.md)  ·  [Skills](skills/README.md)  ·  [Roadmap](docs/ROADMAP.md)  ·  [Contribute](CONTRIBUTING.md)
+**0.1.0 · Foundation preview**  |  [Release notes](docs/RELEASE.md)  ·  [Gallery](examples/README.md)  ·  [Skills](skills/README.md)  ·  [Roadmap](docs/ROADMAP.md)  ·  [Contribute](CONTRIBUTING.md)
 
 [![Animation of a prototype in five steps: the counter of a gear shop saves the last tent, a renter orders the same tent on a phone, is refused, takes other dates and receives a ticket](examples/lereng/pictures/race.gif)](examples/lereng/README.md#what-it-looks-like)
 
