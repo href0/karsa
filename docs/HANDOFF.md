@@ -2,21 +2,27 @@
 
 Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkpoint. Verify live state before choosing work.
 
-## Post-integration stabilization · #103 · 2026-12-27
+## Post-stabilization reconciliation · 2026-12-27
+
+- **Verified baseline** — Main `4828438f5d70dff8fe9ec6982ea1b87750ef0015` includes [PR #104](https://github.com/href0/karsa/pull/104); [main push CI](https://github.com/href0/karsa/actions/runs/52083122693) passed all five jobs. The scoped stabilization resolves F-01–06 and the limited F-08; F-07 remains deferred. No change to the frozen examples, provider race fix or accepted ADR-023 boundaries.
+- **Administrative reconciliation** — #95, #87–90, #100 and #103 are closed as completed. Parent [#86](https://github.com/href0/karsa/issues/86) and [tracker #1](https://github.com/href0/karsa/issues/1) retain their open status and updated resume direction; the milestone checklist is unchanged. #91–93 remain accepted design records; #94 optional, #80 deferred.
+- **Next action** — Prepare one bounded, fresh-session real-use validation using an actual owner problem. Execute only with separate explicit owner authorization. Start with consultation; stop at the requested outcome. Do not force research, artifacts, prototype or production execution. Observe actual behavior without inferring native routing, runtime quality or token savings from static evidence. No integrated validation, benchmark, subagents or live model trials have been run for this reconciliation. Do not begin a new feature or rebrand.
+
+## Historical post-integration stabilization · #103 · 2026-12-27
 
 - **Verified baseline** — Main `df47ab6b930dc10fa90408ae0a4dda46f8efabd8` includes #95/PR #96, #87/PR #97, #89/PR #98, #88/PR #99, #100/PR #101 and #90/PR #102. [Main CI](https://github.com/href0/karsa/actions/runs/52076165549) passed all five jobs. #95, #87, #89 and #100 closed; #88 and #90 merged but administratively open. #91–93 design decisions accepted, their administrative states unchanged.
 - **Audit** — Static Integration Audit at that revision conditionally passed. [#103](https://github.com/href0/karsa/issues/103) reconciles F-01–06 and limited F-08; F-07 exact competency mapping fixture deferred. Preserve ADR-023, I1–I4, existing role inventory and provider race fix.
-- **Current action** — Review #103's stabilization PR, acceptance matrix and new-revision CI. This checkpoint proposes an instruction-only change; check the issue/PR for actual publication and merge status. No automatic merge or administrative closure. Parent #86 and tracker #1 need status reconciliation; no milestone change. #94 optional; #80 deferred. Further integrated AI validation needs separate owner authorization.
+- **Historical action (superseded above)** — Review #103's stabilization PR, acceptance matrix and new-revision CI. This checkpoint proposes an instruction-only change; check the issue/PR for actual publication and merge status. No automatic merge or administrative closure. Parent #86 and tracker #1 need status reconciliation; no milestone change. #94 optional; #80 deferred. Further integrated AI validation needs separate owner authorization.
 
 ## Portable handoff · #90 · 2026-12-27
 
-- **Merged** — [PR #102](https://github.com/href0/karsa/pull/102) at the baseline above; [#90](https://github.com/href0/karsa/issues/90) remains open administratively. Base `024c65a1b1c5ce715c6ec1840a30ea7d12ab07d2` included the deterministic provider race fix #100/PR #101, [main CI](https://github.com/href0/karsa/actions/runs/52074498542) five jobs passed.
+- **Merged** — [PR #102](https://github.com/href0/karsa/pull/102) at the baseline above; [#90](https://github.com/href0/karsa/issues/90) was open administratively at that checkpoint. Base `024c65a1b1c5ce715c6ec1840a30ea7d12ab07d2` included the deterministic provider race fix #100/PR #101, [main CI](https://github.com/href0/karsa/actions/runs/52074498542) five jobs passed.
 - **Scope and evidence** — [Portable export](../skills/karsa-handoff/SKILL.md#portable-export) in the existing procedure, connected to discovery and Weaver, preserves one voice and authorization boundaries. [Written fixtures](PORTABLE_HANDOFF_FIXTURES.md) and [client entry/fallback](AGENT_SUPPORT.md#call) cover the scoped contract. Technical starter labels, existing templates, role inventory and provider tests unchanged. See #90 for exact revision, checks and gaps. Its pre-merge review instruction is superseded by the stabilization checkpoint above.
 
 ## Decision-driven product evidence · #88 · 2026-12-27
 
 - **Merged implementation** — #95 merged in [PR #96](https://github.com/href0/karsa/pull/96) (`555d8a0b8769fa7ce7b5bde8157ab18f4bc329e3`); #87 in [PR #97](https://github.com/href0/karsa/pull/97) (`c11c745b4bc666b17c74b3281589783008752437`, all five Check jobs green); #89 in [PR #98](https://github.com/href0/karsa/pull/98) (`5999da82ef0e6ecf02ae6ce2bd2a48a8194a4c5d`, PR CI green; merge CI 4/5, reported unrelated Node 22 race in frozen Raka service test).
-- **Administrative issue closure** — #95, #87 and #89 are closed. #88 remains open pending evidence on main and owner closure.
+- **Administrative issue closure** — #95, #87 and #89 are closed. #88 was open pending evidence on main and owner closure at that checkpoint.
 - **Historical review status** — #88 implementation has since merged in PR #99; superseded by the #90 checkpoint above. See [issue #88](https://github.com/href0/karsa/issues/88) for PR, exact revision and verification results. No automatic merge.
 - **Scope** — [Oracle](../skills/karsa-oracle/SKILL.md) owns product evidence judgment and routing; [Discovery](../skills/karsa-discovery/SKILL.md#decision-driven-product-evidence) owns the research/no-research procedure. [Rubick](../skills/karsa-assistant/roles/rubick.md) retains design evidence/provenance via upstream and design intelligence. [Six synthetic decision fixtures](RESEARCH_DECISION_FIXTURES.md) document expected choices, not live evidence or model behavior.
 - **Historical next action** — #90 after #88 merge and owner instruction; both gates are now satisfied. #94 remains optional, #80 deferred; no per-issue AI validation.
