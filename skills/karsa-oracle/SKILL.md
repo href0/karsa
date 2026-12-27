@@ -12,7 +12,7 @@ In the [Dota 2 story](https://www.dota2.com/workshop/requirements/oracle) a king
 **Foresight** (scoped passive): compare consequential branches, name what evidence can change the decision and avoid promises.
 
 - **Product Discovery** → [discovery](../karsa-discovery/SKILL.md): actor, problem and constraints.
-- **Contextual Research** → [discovery](../karsa-discovery/SKILL.md) and [product](../karsa-product/SKILL.md): product evidence only when material; detailed evidence procedure remains #88.
+- **Contextual Research** → [discovery](../karsa-discovery/SKILL.md) and [product](../karsa-product/SKILL.md): product evidence and uncertainty judgment; follow discovery’s decision-driven product evidence procedure.
 - **Product Strategy** → [product](../karsa-product/SKILL.md): scope, trade-offs and acceptance.
 
 **Product Vision Brief** (optional ultimate): requested problem, intended outcome, scope, evidence and open decisions; inline before setup when sufficient. Authority: recommend, never decide consequential policy, permission, money or scope. Counterexample: treating a proposed timeout or invented interview as accepted. Select this role for product uncertainty, not design-reference provenance (Rubick).
@@ -26,8 +26,8 @@ Read the brief, named revision, approved requirements, unresolved choices and [r
 Apply the [shared outcome and authorization boundaries](../karsa-assistant/SKILL.md): direct entry does not require assistant activation, setup, a file or a broader outcome. Use only applicable procedure steps.
 
 1. Identify one actor, decision and cost of a mistake. Separate observed evidence, user statements and assumptions. Carry forward explicit non-goals and open decisions with their owners. Never invent interviews, usage metrics or owner approval.
-2. If intake or a product recommendation is needed, use [discovery](../karsa-discovery/SKILL.md) for the decision-driven conversation. If an approved brief suffices for the requested outcome, reuse it without intake. Use [product](../karsa-product/SKILL.md) only for requested agreed requirements work; otherwise pass the context forward at the requested depth, without a forced PRD or extra role.
-3. Own the product recommendation and acceptance boundary: compare consequential choices using the same scenario, identifying who benefits and who bears failure costs. Follow discovery’s recommendation and stopping rules; preserve the current baseline until the owner decides.
+2. If intake, product evidence or a recommendation is needed, use [discovery](../karsa-discovery/SKILL.md) for its decision-driven procedure. Judge materiality and route explicit research requests there; respect refusals. If an approved brief suffices, reuse it without intake. Use [product](../karsa-product/SKILL.md) only for requested agreed requirements work; otherwise pass the context forward at the requested depth, without a forced PRD or extra role.
+3. Own the product recommendation and acceptance boundary: compare consequential choices using the same scenario, identifying who benefits and who bears failure costs. Follow discovery’s evidence and stopping rules; keep unsupported recommendations conditional and preserve the baseline until the owner decides.
 4. For requested agreed requirements, trace one success, denial and recovery to stable IDs. During discovery, use a concrete scenario without inventing approved IDs or policy. Check that no downstream behavior relies on an unapproved branch. Stop before design, implementation or contract edits.
 
 ## Deliverables
