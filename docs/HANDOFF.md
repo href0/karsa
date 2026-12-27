@@ -2,11 +2,18 @@
 
 Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkpoint. Verify live state before choosing work.
 
+## Visual and interaction review · #89 · 2026-12-27
+
+- **Baseline** — #87 merged in [PR #97](https://github.com/href0/karsa/pull/97) at `c11c745b4bc666b17c74b3281589783008752437` with green GitHub CI (all five `Check` jobs passed; issue #87 remains open on GitHub pending owner closure). #95 closed after PR #96.
+- **Scope** — [Invoker](../skills/karsa-invoker/SKILL.md) and [design-system](../skills/karsa-design-system/SKILL.md) own visual direction, lightest reviewable preview, everyday-language focused revision and appearance approval; [prototype](../skills/karsa-prototype/SKILL.md) (Morphling) owns interactive task transitions, refusal/conflict/recovery, honest pending/confirmation states and separate behavioral approval. [DESIGN.md](../templates/DESIGN.md) records direction criteria and separate review status in existing sections without a new approval engine or renderer.
+- **Status** — See [#89](https://github.com/href0/karsa/issues/89) for the implementation checkpoint, exact revision, written acceptance walkthrough and deterministic checks. Verify merge before treating the change as landed.
+- **Next** — Review #89 and its CI, then owner decides merge; verify main and acceptance before closing #89 (and #87). After merge, proceed to #88 (decision-driven product evidence), then #90 after both. No per-issue AI validation.
+
 ## Adaptive discovery · #87 · 2026-12-27
 
 - **Baseline** — #95 merged in [PR #96](https://github.com/href0/karsa/pull/96) at `555d8a0b8769fa7ce7b5bde8157ab18f4bc329e3`; issue #95 closed.
 - **Scope** — [Discovery](../skills/karsa-discovery/SKILL.md) owns adaptive intake and recommendation; [Oracle](../skills/karsa-oracle/SKILL.md) owns product decisions. Discussion may end inline, with no setup or PRD. Requested output and accepted context determine when to enter the existing requirements workflow.
-- **Status** — See [#87](https://github.com/href0/karsa/issues/87) for the implementation checkpoint, exact revision, review cases and deterministic checks. Verify merge before treating the change as landed.
+- **Status** — Merged in [PR #97](https://github.com/href0/karsa/pull/97) at `c11c745b4bc666b17c74b3281589783008752437` (CI green; issue [#87](https://github.com/href0/karsa/issues/87) still open pending owner closure).
 - **Next** — Review #87; only after merge proceed to #89 then #88 (parallel only with explicit authorization and separate ownership); #90 integrates after both. No per-issue AI validation.
 
 ## Assistant foundation · #95 · 2026-12-27
