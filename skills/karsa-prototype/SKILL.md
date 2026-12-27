@@ -24,7 +24,7 @@ Agreed actor, task, concrete sample data, constraints, accepted visual/component
 
 ## Deliverables
 
-Deliver the lightest reviewable interactive artifact at requested depth (or an accurately labeled non-executable walkthrough and portable next step when rendering is unavailable). For authorized saved work, update DESIGN.md and build the flow in blueprint/views.js on the [shared studio](../../studio/README.md) or prototype.html without it; generated client files go to client/api.js and client/api.d.ts. Use the [starter files](../../templates/) when available. List changed paths, simulation limits and unresolved decisions; stop before production implementation.
+Deliver the lightest reviewable interactive artifact at requested depth (or an accurately labeled non-executable walkthrough and portable next step when rendering is unavailable). For authorized saved work, update DESIGN.md and build the flow in blueprint/views.js only within [authorized file ownership](../../docs/WORKFLOW.md#shared-files) on the [shared studio](../../studio/README.md) or prototype.html without it; generated client files go to client/api.js and client/api.d.ts. Use the [starter files](../../templates/) when available. List changed paths, simulation limits and unresolved decisions; stop before production implementation.
 
 ## Completion check
 

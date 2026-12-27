@@ -2,7 +2,7 @@
 
 [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) by Next Level Builder is Karsa's design reference. Karsa supports Codex and Claude Code only. Use Python 3.10+, Node 20+ and npm from the repository root. In a project set up with [the command line](CLI.md) the same commands start with the toolkit folder.
 
-**In a project use `install`.** It gives everybody the pinned release and changes no tracked file. Use `sync` only to move to a newer release on purpose, and commit the two changed pin files in `tools/uipro/`. They are the one part of the toolkit folder that belongs to the project.
+**Check before relying on the design source, or reuse valid evidence for the same task.** Install only when the pinned release is needed and installation is authorized. It gives everybody the pinned release and changes no tracked file. Use `sync` only for an intentional authorized upgrade; commit the two changed pin files in `tools/uipro/` only with publication authorization. They are the one part of the toolkit folder that belongs to the project.
 
 ## Commands
 
@@ -33,4 +33,4 @@ python3 scripts/uipro.py check
 python3 -B skills/ui-ux-pro-max/scripts/search.py "<product, audience, task and constraints>" --design-system -p "<project>"
 ```
 
-Run [karsa-upstream](../skills/karsa-upstream/SKILL.md) once per visual task. In read-only or browser-only contexts report what was actually verified. A tracked lock alone does not establish that an agent ran the upstream search.
+Follow [karsa-upstream](../skills/karsa-upstream/SKILL.md) once per visual task, reusing valid task-scoped evidence. In read-only or browser-only contexts report what was actually verified and missing; no install or sync by implication. A tracked lock alone does not establish that an agent ran the upstream search.

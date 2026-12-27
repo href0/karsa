@@ -8,7 +8,7 @@ Copy [blueprint/](blueprint/) and [the studio](../studio/README.md) as well to s
 
 ## Who writes what
 
-Work from top to bottom. Each fact has one home. Other files refer to its ID.
+For a saved blueprint, use the applicable rows in dependency order. Each fact has one home; other files refer to its stable ID. The Skill column lists procedures that contribute, not permission to write or exclusive decision ownership. Follow [shared-file editor rules](../docs/WORKFLOW.md#shared-files): one authorized editor per file, with other contributors proposing changes and coordinating accepted revisions. No artifacts are required merely for advice or prompt export.
 
 | Output | File | Skill | Read next by |
 |---|---|---|---|
@@ -33,7 +33,7 @@ Work from top to bottom. Each fact has one home. Other files refer to its ID.
 | Optional, once somebody builds on the mock or a service: the same tests over HTTP for the mock and every service | provider-cases.json, without a starter, explained in [provider tests](../docs/PROVIDER_TESTS.md) | [karsa-testing](../skills/karsa-testing/SKILL.md) | mock, audit |
 | Optional, once two servers run: journeys of the screens on the mock and a service, with the differences that are accepted | journeys.json, without a starter, explained in [journeys](../docs/JOURNEYS.md) | [karsa-testing](../skills/karsa-testing/SKILL.md) | audit |
 | Findings of a review | REVIEW.md, without a starter | [karsa-audit](../skills/karsa-audit/SKILL.md) | whoever made the change |
-| Trace table, the only home of links between IDs | [TRACEABILITY.md](TRACEABILITY.md), explained in [the trace rules](../docs/TRACEABILITY.md) | Started by [karsa-product](../skills/karsa-product/SKILL.md). Each later skill fills its column | audit |
+| Trace table, the only home of links between IDs | [TRACEABILITY.md](TRACEABILITY.md), explained in [the trace rules](../docs/TRACEABILITY.md) | Started by [karsa-product](../skills/karsa-product/SKILL.md). Each later skill supplies its links to the authorized editor | audit |
 | Work packages, what is frozen for them and the next action | [HANDOFF.md](HANDOFF.md), explained in [parallel delivery](../docs/WORKFLOW.md) | [karsa-planning](../skills/karsa-planning/SKILL.md) and [karsa-handoff](../skills/karsa-handoff/SKILL.md) | whoever resumes |
 
 ## What can be left out

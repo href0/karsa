@@ -2,11 +2,16 @@
 
 Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkpoint. Verify live state before choosing work.
 
+## Post-integration stabilization · #103 · 2026-12-27
+
+- **Verified baseline** — Main `df47ab6b930dc10fa90408ae0a4dda46f8efabd8` includes #95/PR #96, #87/PR #97, #89/PR #98, #88/PR #99, #100/PR #101 and #90/PR #102. [Main CI](https://github.com/href0/karsa/actions/runs/52076165549) passed all five jobs. #95, #87, #89 and #100 closed; #88 and #90 merged but administratively open. #91–93 design decisions accepted, their administrative states unchanged.
+- **Audit** — Static Integration Audit at that revision conditionally passed. [#103](https://github.com/href0/karsa/issues/103) reconciles F-01–06 and limited F-08; F-07 exact competency mapping fixture deferred. Preserve ADR-023, I1–I4, existing role inventory and provider race fix.
+- **Current action** — Review #103's stabilization PR, acceptance matrix and new-revision CI. This checkpoint proposes an instruction-only change; check the issue/PR for actual publication and merge status. No automatic merge or administrative closure. Parent #86 and tracker #1 need status reconciliation; no milestone change. #94 optional; #80 deferred. Further integrated AI validation needs separate owner authorization.
+
 ## Portable handoff · #90 · 2026-12-27
 
-- **Merged baseline** — #95/#87/#89 merged and closed; #88 merged in [PR #99](https://github.com/href0/karsa/pull/99) (`ec9d5a8d05ff2e31e410edff632a7f2ca8783f9c`), issue still open administratively. Deterministic provider race fix #100 merged in [PR #101](https://github.com/href0/karsa/pull/101); base `024c65a1b1c5ce715c6ec1840a30ea7d12ab07d2`, [main CI](https://github.com/href0/karsa/actions/runs/52074498542) five jobs passed.
-- **Current scope and review** — #90 implements [portable export](../skills/karsa-handoff/SKILL.md#portable-export) in the existing handoff procedure, connected to discovery and Weaver; the assistant retains one voice and existing authorization boundaries. [Written fixtures](PORTABLE_HANDOFF_FIXTURES.md) and [client entry/fallback](AGENT_SUPPORT.md#call) cover the scoped contract. Technical starter labels, existing templates, role inventory and provider tests are unchanged. See [issue #90](https://github.com/href0/karsa/issues/90) for actual PR, revision, checks and gaps; implementation is pending owner review, not merged.
-- **Next action** — Owner reviews #90 and PR CI; merge/administrative closure only after evidence on main. No integrated AI validation without a separate explicit request; #80 deferred, #94 optional.
+- **Merged** — [PR #102](https://github.com/href0/karsa/pull/102) at the baseline above; [#90](https://github.com/href0/karsa/issues/90) remains open administratively. Base `024c65a1b1c5ce715c6ec1840a30ea7d12ab07d2` included the deterministic provider race fix #100/PR #101, [main CI](https://github.com/href0/karsa/actions/runs/52074498542) five jobs passed.
+- **Scope and evidence** — [Portable export](../skills/karsa-handoff/SKILL.md#portable-export) in the existing procedure, connected to discovery and Weaver, preserves one voice and authorization boundaries. [Written fixtures](PORTABLE_HANDOFF_FIXTURES.md) and [client entry/fallback](AGENT_SUPPORT.md#call) cover the scoped contract. Technical starter labels, existing templates, role inventory and provider tests unchanged. See #90 for exact revision, checks and gaps. Its pre-merge review instruction is superseded by the stabilization checkpoint above.
 
 ## Decision-driven product evidence · #88 · 2026-12-27
 
@@ -37,7 +42,7 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 - **Cold trial** — [One run](trials/new-project/README.md) went from a brief to three packages, and fresh frontend, backend and QA agents worked from them without questions. Their branches merged without a conflict or a repair. The findings of that run on work packages, on `check` and on flows changed the [handoff starter](../templates/HANDOFF.md), [parallel delivery](WORKFLOW.md) and [the command line](CLI.md). [A second run](trials/new-project/library.md) with another brief needed no example. Seven of its ten findings changed the starter prototype, the guides and `check`, see below. Left open: how much a new agent has to read, design search results for marketing pages, and a README that points to the examples.
 - **Session recovery** — [Fresh agents](trials/recovery/README.md) continued stale and interrupted work from the files alone and noticed what was wrong in the notes. The [handoff skill](../skills/karsa-handoff/SKILL.md#resume) now has steps for resuming.
 - **Release** — [0.1.0](RELEASE.md) is a pre-release on GitHub, chosen by the owner on 26 December 2026. npm and 1.0 wait for the final name. The owner asked for no further trials on 25 December 2026 and will try other models and agents.
-- **Next** — Whatever the owner's tests with other models and agents find. Sections below record finished work. Where their status differs from GitHub, GitHub counts.
+- **Historical next** — Whatever the owner's tests with other models and agents find; superseded by the current checkpoint above. Sections below record finished work. Where their status differs from GitHub, GitHub counts.
 
 ## Automatic checks · #21 · 2026-12-25
 
@@ -91,7 +96,7 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 - **Revised since** — The checks that made the specialists score higher moved into [karsa-product](../skills/karsa-product/SKILL.md) and [karsa-showcase](../skills/karsa-showcase/SKILL.md) in e7ca9e1. The [v4 test](trials/v4/RESULTS.md) on new cases found karsa-product improved (+2.1 of 18) and karsa-showcase not shown (+0.2, little room). After the revision neither specialist added a visible gain.
 - **Decision** — #33 removed Oracle and Invoker on 2026-12-25. The owner then clarified that lore-based roles are the product concept. Both are restored in #35 and are the entry points for discovery, product, design-system and showcase work, with those four skills behind them. See ADR-009 in the [decision log](DECISIONS.md).
 - **Still open** — Native Claude Code and native Codex are untested, and the owner chose hosted runs only. The visual procedure has no offline exception for its npm version check. No browser evidence. No merge or rebrand.
-- **Next** — The other eight heroes in the [ownership map](SPECIALISTS.md) stay a map until the owner asks for one. [Native steps](trials/v3/NATIVE.md) stay available.
+- **Historical next** — The other eight heroes in the [ownership map](SPECIALISTS.md) stayed a map at that point; superseded by #95's ten usable profiles. [Native steps](trials/v3/NATIVE.md) stay available.
 
 ## Blueprint and specialist pilots · 2026-12-25
 
@@ -147,7 +152,7 @@ Karsa remains the working name. Branding exploration is paused and does not bloc
 
 ## Design source checkpoint
 
-The [upstream adapter](UPSTREAM.md) and [decision log](DECISIONS.md) record the original UI UX Pro Max reference and the two-agent setup. The initial pin is 2.15.0. Verify the live registry before recommending changes. Fresh clones contain the adapter and lock. Use the setup instructions to generate the shared skill locally.
+The [upstream adapter](UPSTREAM.md) and [decision log](DECISIONS.md) record the original UI UX Pro Max reference and the two-agent setup. The initial pin is 2.15.0. Follow the current task-scoped [upstream procedure](../skills/karsa-upstream/SKILL.md) before recommendations; do not install or upgrade by implication. Fresh clones contain the adapter and lock.
 
 ## Specification starter pack · #8 · 2026-12-25
 

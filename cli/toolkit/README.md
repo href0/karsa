@@ -63,7 +63,7 @@ A new project reports open points until the starter prompts in angle brackets ar
 - `node tools/client/client.mjs spec client` writes a typed client for the screens. See [the typed client](../../docs/CLIENT.md).
 - `node tools/journey/journey.mjs spec` follows the screens on both servers and compares them. See [journeys](../../docs/JOURNEYS.md).
 
-Visual work can use UI UX Pro Max, which is not part of this copy. `python3 scripts/uipro.py install` downloads the pinned release from npm. See [the upstream policy](../../docs/UPSTREAM.md).
+For applicable visual work, verify UI UX Pro Max via [karsa-upstream](../../skills/karsa-upstream/SKILL.md), reusing valid task evidence. It is not part of this copy; `python3 scripts/uipro.py install` downloads the pinned release from npm only when needed and authorized. See [the upstream policy](../../docs/UPSTREAM.md).
 
 ## Update or remove
 
