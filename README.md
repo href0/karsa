@@ -12,7 +12,7 @@ Two people want the last tent. The prototype plays the refusal and the way out b
 
 ## Start with the Main Assistant
 
-Consult before setting up a project or inside an existing one. Call `$karsa-assistant` in Codex or `/karsa-assistant` in Claude Code, or ask the agent to read [the assistant skill](skills/karsa-assistant/SKILL.md) from accessible source files. It selects relevant expertise without requiring hero knowledge or a full blueprint.
+Consult before setting up a project or inside an existing one. Call `$karsa-assistant` in Codex or `/karsa-assistant` in Claude Code, or ask the agent to read [the assistant skill](skills/karsa-assistant/SKILL.md) from accessible source files. It selects relevant expertise without requiring hero knowledge or a full blueprint. A short consultation can end with an inline recommendation or brief; no init, repository creation or files are required. Use [discovery](skills/karsa-discovery/SKILL.md) directly if you only need to clarify the scope.
 
 The [role index](skills/karsa-assistant/ROLES.md) maps ten professional responsibilities to canonical procedures. Oracle and Invoker remain directly callable, as do [functional skills](skills/README.md). The other eight are selectable by natural-language request through the assistant, not extra native commands. [Prior trials](docs/SPECIALIST_TRIALS.md) found no visible gain from the two hero entries; the concept remains and live assistant behavior is not yet established. No public identity or licensing decision is implied.
 

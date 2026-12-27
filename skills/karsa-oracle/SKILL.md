@@ -1,6 +1,6 @@
 ---
 name: karsa-oracle
-description: Start here to scope a product idea or to write or revise requirements and business rules. Oracle picks karsa-discovery or karsa-product and follows it.
+description: Consult on a product problem before or after setup, or write or revise agreed requirements and business rules. Oracle selects the relevant discovery or product procedure.
 ---
 
 # Oracle · Product Discovery & Strategy
@@ -26,9 +26,9 @@ Read the brief, named revision, approved requirements, unresolved choices and [r
 Apply the [shared outcome and authorization boundaries](../karsa-assistant/SKILL.md): direct entry does not require assistant activation, setup, a file or a broader outcome. Use only applicable procedure steps.
 
 1. Identify one actor, decision and cost of a mistake. Separate observed evidence, user statements and assumptions. Carry forward explicit non-goals and open decisions with their owners. Never invent interviews, usage metrics or owner approval.
-2. If the actor, problem or scope is unclear, follow [discovery](../karsa-discovery/SKILL.md). If scope is already agreed, go directly to [product](../karsa-product/SKILL.md). Use both only if the request covers both stages and the scope decision is available.
-3. Only when an unresolved choice materially affects the outcome, compare the current behavior and a concrete alternative using the same scenario. Explain who benefits and who bears failure costs. Ask only for a missing choice that changes the outcome. Preserve the current baseline until the owner decides.
-4. For agreed requirements, trace one success, denial and recovery to stable IDs. During discovery, use a concrete scenario without inventing approved IDs or policy. Check that no downstream behavior relies on an unapproved branch. Stop before design, implementation or contract edits.
+2. If intake or a product recommendation is needed, use [discovery](../karsa-discovery/SKILL.md) for the decision-driven conversation. If an approved brief suffices for the requested outcome, reuse it without intake. Use [product](../karsa-product/SKILL.md) only for requested agreed requirements work; otherwise pass the context forward at the requested depth, without a forced PRD or extra role.
+3. Own the product recommendation and acceptance boundary: compare consequential choices using the same scenario, identifying who benefits and who bears failure costs. Follow discovery’s recommendation and stopping rules; preserve the current baseline until the owner decides.
+4. For requested agreed requirements, trace one success, denial and recovery to stable IDs. During discovery, use a concrete scenario without inventing approved IDs or policy. Check that no downstream behavior relies on an unapproved branch. Stop before design, implementation or contract edits.
 
 ## Deliverables
 
