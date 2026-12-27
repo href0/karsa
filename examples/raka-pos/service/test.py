@@ -5,10 +5,11 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, contextmanager
 from pathlib import Path
-from threading import Event, Thread, Timer
+from threading import Barrier, Event, Thread, Timer, get_ident
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -24,15 +25,73 @@ service.traceback.print_exc = lambda: None  # the broken services fail with 500 
 
 
 class Slow(service.Orders):
-    """The service itself with a pause between check and write, so that two requests are sure to meet there."""
+    """The locked service with a pause between check and write, to exercise contention."""
 
     def check(self, *args):
         super().check(*args)
         time.sleep(0.03)
 
 
-class NoLock(Slow):
+class Race:
+    """Two successful checks of the old state, followed by two ordered commands."""
+
+    def __init__(self, case):
+        self.case = case
+        self.checked = Barrier(2, timeout=5)
+        self.finished = Event()
+        self.first = None
+        self.arrived, self.completed = [], []
+        self.timed_out = False
+
+    def after_check(self, action):
+        self.arrived.append(action)
+        index = self.checked.wait()
+        # To expose the stale shipment write, settlement must finish first.
+        first = action == "settle" if self.case == "TC-11" else index == 0
+        if first:
+            self.first = get_ident()
+        elif not self.finished.wait(5):
+            self.timed_out = True
+            raise AssertionError(f"{self.case}: first command did not finish")
+
+    def after_command(self, action):
+        self.completed.append(action)
+        if self.first == get_ident():
+            self.finished.set()
+
+    def verify(self):
+        # Handler turns exceptions into HTTP 500; a broken rendezvous must not
+        # be mistaken for the business fault the negative control should catch.
+        assert not self.checked.broken and not self.timed_out, self.case
+        assert len(self.arrived) == len(self.completed) == 2 and self.finished.is_set(), self.case
+        if self.case == "TC-11":
+            assert self.completed == ["settle", "ship"], self.completed
+
+
+class NoLock(service.Orders):
     """Broken: checks the state without the lock, and every statement commits alone."""
+
+    def __init__(self, path):
+        super().__init__(path)
+        self.race, self.races = None, []
+
+    def reset(self, seed):
+        super().reset(seed)
+        self.race = Race(seed["negative_control_race"]) if "negative_control_race" in seed else None
+        if self.race:
+            self.races.append(self.race)
+
+    def check(self, action, *args):
+        super().check(action, *args)
+        if self.race:
+            self.race.after_check(action)
+
+    def command(self, action, *args):
+        try:
+            return super().command(action, *args)
+        finally:
+            if self.race:
+                self.race.after_command(action)
 
     @contextmanager
     def transaction(self):
@@ -106,10 +165,10 @@ def serving(app):
         worker.join()
 
 
-def replay(app, *options):
+def replay(app, *options, spec=HERE.parent):
     """Run the shared cases against a server and return their results by ID."""
     with serving(app) as url:
-        done = subprocess.run(["node", str(ROOT / "tools/provider/provider.mjs"), str(HERE.parent), "--json", "--url", url, *options], capture_output=True, text=True)
+        done = subprocess.run(["node", str(ROOT / "tools/provider/provider.mjs"), str(spec), "--json", "--url", url, *options], capture_output=True, text=True)
         result = json.loads(done.stdout or "{}")
         assert done.returncode in (0, 1) and "cases" in result, (done.returncode, result, done.stderr)
         return {case["id"]: case for case in result["cases"]}
@@ -135,9 +194,39 @@ def on_mock():
         return replay(app)
 
 
+@contextmanager
+def negative_spec():
+    """Mark only the concurrent rounds in a disposable copy of the shared cases."""
+    cases = json.loads((HERE.parent / "provider-cases.json").read_text())
+    with tempfile.TemporaryDirectory() as folder:
+        spec = Path(folder)
+        for name in ("openapi.yaml", "fixtures.json"):
+            (spec / name).write_bytes((HERE.parent / name).read_bytes())
+        for case in cases["cases"]:
+            if any("together" in step for step in case["steps"]):
+                assert len(case["steps"]) == 1 and len(case["steps"][0]["together"]) == 2, case["id"]
+                seed = "negative-control-" + case["id"]
+                assert seed not in cases["seeds"], seed
+                cases["seeds"][seed] = dict(cases["seeds"][case["seed"]], negative_control_race=case["id"])
+                case["seed"] = seed
+        (spec / "provider-cases.json").write_text(json.dumps(cases))
+        yield spec
+
+
 def on(kind, *options):
     with service.server(0, kind=kind) as app:
-        results = replay(app, *options)
+        if isinstance(app.orders, NoLock):
+            with negative_spec() as spec:
+                results = replay(app, *options, spec=spec)
+            for race in app.orders.races:
+                race.verify()
+            expected_rounds = {case["id"]: results[case["id"]]["round"]
+                               for case in cases["cases"] if case["id"] in results
+                               and any("together" in step for step in case["steps"])}
+            actual_rounds = Counter(race.case for race in app.orders.races)
+            assert actual_rounds == expected_rounds, (actual_rounds, expected_rounds)
+        else:
+            results = replay(app, *options)
         with closing(app.orders.connect()) as db:
             return results, [tuple(row) for row in db.execute("select order_id, received, recorded_by from payments")]
 
@@ -249,7 +338,10 @@ print(f"Every answer and stored order of the {len(alone)} cases without a race i
 broken = {"no lock": no_lock, "no lock and no payment key": no_key, "no lock and whole orders saved": whole}
 expected = {"no lock": {"TC-09", "TC-10", "TC-12"}, "no lock and no payment key": {"TC-09", "TC-10", "TC-12"}, "no lock and whole orders saved": {"TC-09", "TC-10", "TC-11", "TC-12"}}
 for name, results in broken.items():
+    assert results.keys() == served.keys(), (name, results.keys())
     assert set(failures(results)) == expected[name], (name, failures(results))
+assert whole["TC-11"]["round"] == 1 and whole["TC-11"]["message"].startswith(
+    'stored order.payment is "CREDIT", expected "PAID"'), whole["TC-11"]
 assert len(once) == 1 and len(twice) == 2, (once, twice)
 print("Broken on purpose: " + ", ".join(f"{name} fails {' '.join(sorted(expected[name]))}" for name in broken))
 print("Two collections at once leave 1 payment, or 2 without lock and key. TC-15 and TC-16 passed on the service")
