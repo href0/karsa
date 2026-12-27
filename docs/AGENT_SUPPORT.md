@@ -23,14 +23,20 @@ Name the skill at the start of your message and add the task:
 |---|---|
 | `/karsa-assistant Help me scope my idea` | `$karsa-assistant Help me scope my idea` |
 
-The [Main Assistant](../skills/karsa-assistant/SKILL.md) is the default for product consultation. Oracle and Invoker remain direct native calls, and any [functional skill](../skills/README.md) can be called by name. Ask the activated assistant to use a role such as Bane for regression. The other eight roles have profiles, not native commands. For a short intake, name the problem and ask for advice only; the discovery procedure can finish with a brief in chat without init or any file edits. Auto-selection remains unverified; do not rely on it. To show Codex descriptions for one session, start it with `codex --disable omit_skill_descriptions`.
+The [Main Assistant](../skills/karsa-assistant/SKILL.md) is the default for product consultation. Oracle and Invoker remain direct native calls, and any [functional skill](../skills/README.md) can be called by name. Ask the activated assistant to use a role such as Bane for regression. The other eight roles have profiles, not native commands. For a short intake, name the problem and ask for advice only; the discovery procedure can finish with a brief in chat without init or any file edits. For portable handoff, paste the approved brief or relevant decisions and the requested task. Examples (when native discovery is available):
+
+| Claude Code | Codex CLI |
+|---|---|
+| `/karsa-handoff Export one prompt for a mobile mockup from this approved brief; do not render or write files.` | `$karsa-handoff Export one prompt for a mobile mockup from this approved brief; do not render or write files.` |
+
+With an existing approved brief, skip discovery unless a material blocker remains. A direct functional call such as `/karsa-product` or `$karsa-product` with an agreed scope remains a documented supported entry, without first invoking the assistant. Auto-selection remains unverified; do not rely on it. To show Codex descriptions for one session, start it with `codex --disable omit_skill_descriptions`.
 
 ## Work without skill discovery
 
 - Before init or in the Karsa checkout, ask the agent to read `skills/karsa-assistant/SKILL.md` from the accessible checkout or GitHub revision. No project setup or global install is necessary.
 - In an initialized project, read the project's instructions and `karsa/skills/karsa-assistant/SKILL.md`. Existing user instructions are not overwritten by setup; explicitly open the file when necessary.
 - Follow relative links from the canonical file: the [role index](../skills/karsa-assistant/ROLES.md), one selected profile and applicable procedure. Direct calls can instead open the canonical skill file by path: for discovery, use [karsa-discovery](../skills/karsa-discovery/SKILL.md) from the checkout, or `karsa/skills/karsa-discovery/SKILL.md` in an initialized project. With no filesystem, supply the accessible assistant, index, selected profile/procedure and relevant rules as text; flag missing evidence.
-- For saved work, use the [handoff procedure](../skills/karsa-handoff/SKILL.md) and the target project's checkpoint. For advice or prompt-only work no file or init is required.
+- For saved work, use the [handoff procedure](../skills/karsa-handoff/SKILL.md) and the target project's checkpoint. For portable export, say “Read `skills/karsa-handoff/SKILL.md` from the accessible checkout (or `karsa/skills/karsa-handoff/SKILL.md` in this initialized project). Use Portable export with the approved brief below; return one prompt only and do not execute it.” If neither file nor skill is available, paste the self-contained exported prompt as plain text; no setup or hidden chat access required. For advice or prompt-only work no file or init is required.
 
 ## Remove
 

@@ -8,15 +8,15 @@ This folder is a copy of [Karsa](https://github.com/href0/karsa), set up by its 
 | `blueprint/` | The drawn screens. `blueprint/data.js` is generated from `spec/` |
 | `AGENTS.md`, `CLAUDE.md` | Instructions for agents in this project |
 
-If the project is not under version control yet, run `git init` and commit this setup first. The handoff names a commit, and a later update can be reviewed.
+For saved revision-linked work, if the project is not under version control yet, run `git init` and commit this setup when authorized. A portable prompt alone needs neither Git nor setup.
 
 ## Work with an agent
 
-Start product consultation with [Main Assistant](../../skills/karsa-assistant/SKILL.md): call `/karsa-assistant` in Claude Code or `$karsa-assistant` in Codex. Selectively use its [role index](../../skills/karsa-assistant/ROLES.md), or call [Oracle](../../skills/karsa-oracle/SKILL.md), [Invoker](../../skills/karsa-invoker/SKILL.md) and any [functional skill](../../skills/README.md) directly. The small native files lead to the canonical toolkit skills. Advice alone needs no file edits.
+Start product consultation with [Main Assistant](../../skills/karsa-assistant/SKILL.md): call `/karsa-assistant` in Claude Code or `$karsa-assistant` in Codex. Selectively use its [role index](../../skills/karsa-assistant/ROLES.md), or call [Oracle](../../skills/karsa-oracle/SKILL.md), [Invoker](../../skills/karsa-invoker/SKILL.md) and any [functional skill](../../skills/README.md) directly. The small native files lead to the canonical toolkit skills. Advice alone needs no file edits. Use [portable export](../../skills/karsa-handoff/SKILL.md#portable-export) for one prompt for later; an approved brief can bypass intake.
 
 ### Short path for a small project
 
-One feature needs about a quarter of the text in this folder. Read [the review rules](../../rules/README.md) once, then for each step only its skills and the starter file that you are about to fill.
+When a complete blueprint is requested, one feature needs about a quarter of the text in this folder. For shallower outcomes, stop at the requested depth; step 8 is for requested saved handoff or work packages; planning itself is optional and only when requested. Read [the review rules](../../rules/README.md) once, then for each step only its skills and the starter file that you are about to fill.
 
 | Step | Read | Write |
 |---|---|---|
@@ -29,9 +29,9 @@ One feature needs about a quarter of the text in this folder. Read [the review r
 | 7. Tests and links | [testing](../../skills/karsa-testing/SKILL.md) | `TESTS.md`, `TRACEABILITY.md` |
 | 8. Work packages | [planning](../../skills/karsa-planning/SKILL.md), [handoff](../../skills/karsa-handoff/SKILL.md) | `HANDOFF.md` |
 
-After each step run `node studio/build.mjs .`, then `node cli/main.mjs check .`. The open prompts of that step are gone, except for an operation or a test that a later step names, such as `<TC>`. After step 8 the check ends with code 0.
+For saved specification work, after each applicable step run `node studio/build.mjs .`, then `node cli/main.mjs check .`. The open prompts of that step are gone, except for an operation or a test that a later step names, such as `<TC>`. A complete, applicable specification with its required prompts filled or omitted can pass the check; unresolved work stays explicit.
 
-Without a browser, the look, the layout, keyboard focus and the scenarios stay unproven. The build only shows that every board can be drawn. Write “never seen in a browser” behind “Not checked” in `HANDOFF.md`, so that somebody looks before others build on it.
+Without a browser, the look, the layout, keyboard focus and the scenarios stay unproven. The build only shows that every board can be drawn. State “never seen in a browser” in the review result or, for an authorized saved handoff, behind “Not checked” in `HANDOFF.md`.
 
 Delete what does not apply, by [the list of what can be left out](../../templates/README.md#what-can-be-left-out). Open a guide in `docs/` only when a skill sends you there for something that you are doing. Before changing a rule, list what it touches and keep its ID.
 
