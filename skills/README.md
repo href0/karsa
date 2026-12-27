@@ -14,7 +14,7 @@ Use [karsa-assistant](karsa-assistant/SKILL.md) for product consultation before 
 ## Functional skills
 
 - [karsa-upstream](karsa-upstream/SKILL.md) — Verify and synchronize UI UX Pro Max for Codex and Claude Code.
-- [karsa-discovery](karsa-discovery/SKILL.md) — Turn a product idea into a scoped brief when the actor, problem or constraints are unclear.
+- [karsa-discovery](karsa-discovery/SKILL.md) — Consult on unclear product intent, scenario or scope; return an inline brief or an authorized saved scope before or after setup.
 - [karsa-product](karsa-product/SKILL.md) — Write or revise requirements, business rules and acceptance criteria for an agreed feature.
 - [karsa-domain](karsa-domain/SKILL.md) — Model entities, independent state machines and permissions for workflows with multiple roles.
 - [karsa-architecture](karsa-architecture/SKILL.md) — Plan boundaries, storage and system tradeoffs before splitting client and service work.

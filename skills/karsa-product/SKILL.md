@@ -9,9 +9,11 @@ Use the current project brief and [review rules](../../rules/README.md). Treat u
 
 ## Inputs
 
-Brief and open decisions.
+Agreed scope, brief and open decisions. Reuse supplied context; do not repeat discovery.
 
 ## Procedure
+
+Use this workflow only when requirements work is requested, following the [shared outcome and authorization boundaries](../karsa-assistant/SKILL.md). If an unresolved scope decision blocks it, use [discovery](../karsa-discovery/SKILL.md) only for that decision.
 
 1. Assign stable REQ and BR identifiers. Preserve existing IDs during revisions and never reuse a retired number. Start TRACEABILITY.md with one row per requirement, by the note above its table.
 2. Describe one happy path, a denied action and a recoverable failure per feature.
@@ -21,7 +23,7 @@ Brief and open decisions.
 
 ## Deliverables
 
-Write or update PRD.md, TRACEABILITY.md in the target project. PRD.md holds requirements, business rules with their boundary values, open decisions and omitted sections. Use the relevant [starter files](../../templates/) when available and record every section you leave out by the [scope table](../../templates/README.md#what-can-be-left-out). List the paths changed and any unresolved decisions.
+For authorized saved requirements work, write or update PRD.md, TRACEABILITY.md in the target project. Otherwise return only the requested outcome inline without file writes. PRD.md holds requirements, business rules with their boundary values, open decisions and omitted sections. Use the relevant [starter files](../../templates/) when available and record every section you leave out by the [scope table](../../templates/README.md#what-can-be-left-out). List the paths changed and any unresolved decisions.
 
 ## Completion check
 

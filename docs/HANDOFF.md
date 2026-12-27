@@ -2,10 +2,17 @@
 
 Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkpoint. Verify live state before choosing work.
 
+## Adaptive discovery · #87 · 2026-12-27
+
+- **Baseline** — #95 merged in [PR #96](https://github.com/href0/karsa/pull/96) at `555d8a0b8769fa7ce7b5bde8157ab18f4bc329e3`; issue #95 closed.
+- **Scope** — [Discovery](../skills/karsa-discovery/SKILL.md) owns adaptive intake and recommendation; [Oracle](../skills/karsa-oracle/SKILL.md) owns product decisions. Discussion may end inline, with no setup or PRD. Requested output and accepted context determine when to enter the existing requirements workflow.
+- **Status** — See [#87](https://github.com/href0/karsa/issues/87) for the implementation checkpoint, exact revision, review cases and deterministic checks. Verify merge before treating the change as landed.
+- **Next** — Review #87; only after merge proceed to #89 then #88 (parallel only with explicit authorization and separate ownership); #90 integrates after both. No per-issue AI validation.
+
 ## Assistant foundation · #95 · 2026-12-27
 
 - **Design** — #91–93 accepted; [ADR-023](DECISIONS.md#adr-023--one-main-assistant-with-selective-role-profiles) records the complementary decision. #95 introduces the [assistant](../skills/karsa-assistant/SKILL.md) and [selective profiles](../skills/karsa-assistant/ROLES.md), preserving direct calls.
-- **Status** — This guidance accompanies the #95 change; verify linked PR and actual main before treating it as landed. See [#95 checkpoint](https://github.com/href0/karsa/issues/95) for exact revision and deterministic evidence.
+- **Status** — Merged in PR #96; see the baseline above. See [#95 checkpoint](https://github.com/href0/karsa/issues/95) for exact revision and deterministic evidence.
 - **Next** — Review #95; only after merge proceed to #87, then #89/#88 and #90. #94 optional, #80 deferred. No per-issue AI validation; integrated trial requires separate owner authorization. No release/rebrand authority.
 
 ## Direction · 2026-12-25
