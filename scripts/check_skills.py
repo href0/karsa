@@ -62,9 +62,62 @@ def check_skills(root=ROOT):
         raise ValueError("\n".join(problems))
     print(f"{len(skills)} skills declare known files, {len(known)} files have a writer")
 
+def check_assistant_profiles(root=ROOT):
+    # Accepted entry inventory and selective role links, not model behavior.
+    assistant = root / "skills/karsa-assistant"
+    index = (assistant / "ROLES.md").read_text()
+    entries = re.findall(r"^\| \[([^]]+)\]\(([^)]+)\) \|", index, re.M)
+    # Acceptance fixture: exact names in the owner-approved roster, not a routing source.
+    expected = {
+        "Oracle": ("Foresight", "Product Vision Brief", ["Product Discovery", "Contextual Research", "Product Strategy"]),
+        "Rubick": ("Arcane Insight", "Design Synthesis", ["Reference Analysis", "Design Intelligence"]),
+        "Invoker": ("Mastery", "Visual Blueprint", ["Art Direction", "Design Systems", "Component Design"]),
+        "Morphling": ("Adaptability", "Living Prototype", ["User Journey Design", "Interaction Design", "State & Recovery Design"]),
+        "Elder Titan": ("Structural Integrity", "Architectural Blueprint", ["Domain Modeling", "System Architecture", "API Design"]),
+        "Tinker": ("Engineering Discipline", "Simulation Environment", ["Mock Engineering", "Synthetic Data Simulation"]),
+        "Bane": ("Failure Anticipation", "Failure Coverage", ["Functional Testing", "Failure & Negative Testing", "Regression Testing"]),
+        "Arc Warden": ("Impartiality", "Readiness Assessment", ["UX Audit", "Consistency Audit", "Technical Readiness Review"]),
+        "Weaver": ("Continuity", "Continuity Package", ["Traceability", "Session Recovery", "Handoff & Context Transfer"]),
+        "Dark Seer": ("Strategic Awareness", "Parallel Delivery Plan", ["Implementation Planning", "Dependency Management", "Work Allocation"]),
+    }
+    assert len(entries) == 10 and {name for name, _ in entries} == set(expected), entries
+    assert len(list((root / "skills").glob("karsa-*/SKILL.md"))) == 17
+    profiles, competencies = set(), 0
+    functional = {p.parent.name for p in (root / "skills").glob("karsa-*/SKILL.md")} - {
+        "karsa-assistant", "karsa-oracle", "karsa-invoker"
+    }
+    mapped = set()
+    for name, link in entries:
+        path = (assistant / link).resolve()
+        assert path.is_file() and path not in profiles, (name, path)
+        profiles.add(path)
+        body = path.read_text()
+        passive, ultimate, names = expected[name]
+        assert f"**{passive}** (scoped passive)" in body and f"**{ultimate}**" in body, name
+        assert "Counterexample" in body and "Authority" in body, name
+        if name not in {"Oracle", "Invoker"}:
+            assert body.startswith(f"# {name} · "), name
+            for section in ("Trigger and inputs", "Decision rule", "Competencies", "Optional outcome", "Authority", "Counterexample", "Handoff", "Stop and check"):
+                assert f"## {section}\n" in body, (name, section)
+        rows = re.findall(r"^- \*\*([^*]+)\*\* → (.+)$", body, re.M)
+        assert [label for label, _ in rows] == names, (name, rows)
+        competencies += len(rows)
+        for _, row in rows:
+            links = re.findall(r"\]\(([^)]+/SKILL\.md)\)", row)
+            assert links, (name, row)
+            for link in links:
+                procedure = (path.parent / link).resolve()
+                assert procedure.is_file() and procedure.parent.name in functional, (name, link)
+                mapped.add(procedure.parent.name)
+    assert competencies == 28 and mapped == functional, (competencies, mapped)
+    assert len(list((assistant / "roles").glob("*.md"))) == 8
+    assert all(len(path.read_text().split()) <= 600 for path in profiles), "Role profile exceeds pilot budget"
+    print("17 canonical entries, 10 distinct profiles and 28 competencies mapped to 14 procedures checked")
+
 
 if __name__ == "__main__":
     try:
         check_skills()
-    except ValueError as exc:
+        check_assistant_profiles()
+    except (ValueError, AssertionError) as exc:
         raise SystemExit(f"Skill check failed\n{exc}") from exc

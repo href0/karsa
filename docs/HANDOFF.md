@@ -2,6 +2,12 @@
 
 Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkpoint. Verify live state before choosing work.
 
+## Assistant foundation · #95 · 2026-12-27
+
+- **Design** — #91–93 accepted; [ADR-023](DECISIONS.md#adr-023--one-main-assistant-with-selective-role-profiles) records the complementary decision. #95 introduces the [assistant](../skills/karsa-assistant/SKILL.md) and [selective profiles](../skills/karsa-assistant/ROLES.md), preserving direct calls.
+- **Status** — This guidance accompanies the #95 change; verify linked PR and actual main before treating it as landed. See [#95 checkpoint](https://github.com/href0/karsa/issues/95) for exact revision and deterministic evidence.
+- **Next** — Review #95; only after merge proceed to #87, then #89/#88 and #90. #94 optional, #80 deferred. No per-issue AI validation; integrated trial requires separate owner authorization. No release/rebrand authority.
+
 ## Direction · 2026-12-25
 
 - **Decision** — The remaining work proves Karsa on a new project. The examples are frozen, and so are the typed client, the provider tests and the journeys. See [the focus until 1.0](PLAN.md#focus-until-10).

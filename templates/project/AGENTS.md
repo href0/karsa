@@ -6,6 +6,6 @@
 
 - Requirements, rules, design, the API contract and tests live in `spec/`. Screens are drawn in `blueprint/`.
 - Read [the toolkit guide](../../cli/toolkit/README.md) before changing any of them, and follow [the review rules](../../rules/README.md).
-- Start product scope and requirements with [Oracle](../../skills/karsa-oracle/SKILL.md). Start visual direction, tokens and components with [Invoker](../../skills/karsa-invoker/SKILL.md). For other work pick a [functional skill](../../skills/README.md).
+- Start product consultation with [Main Assistant](../../skills/karsa-assistant/SKILL.md). Request a role by name through its [role index](../../skills/karsa-assistant/ROLES.md), or call [Oracle](../../skills/karsa-oracle/SKILL.md), [Invoker](../../skills/karsa-invoker/SKILL.md) or a [functional skill](../../skills/README.md) directly. Advice does not require editing the specification.
 - If your tool does not list the `karsa-*` skills, open the linked files and follow them.
 - Keep open decisions and their answers in `spec/PRD.md`, and the state and next action in `spec/HANDOFF.md`. To continue earlier work, follow [Resume](../../skills/karsa-handoff/SKILL.md#resume).

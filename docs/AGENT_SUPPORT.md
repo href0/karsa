@@ -2,7 +2,7 @@
 
 How coding agents find, call and lose the Karsa skills in a project, how to work without that, and what was tested. For work on Karsa itself see [agent setup](AGENT_SETUP.md).
 
-Karsa supports **Claude Code** and **Codex CLI**. Set the project up with [the command line](CLI.md) first. Nothing below changes your personal settings.
+Karsa supports **Claude Code** and **Codex CLI**. For an installed project use [the command line](CLI.md). Before init, use an accessible checkout or the explicit files below; no global discovery is promised. Nothing below changes your personal settings.
 
 ## Find
 
@@ -21,21 +21,16 @@ Name the skill at the start of your message and add the task:
 
 | Claude Code | Codex CLI |
 |---|---|
-| `/karsa-oracle Scope a booking tool for two rooms` | `$karsa-oracle Scope a booking tool for two rooms` |
+| `/karsa-assistant Help me scope my idea` | `$karsa-assistant Help me scope my idea` |
 
-Start with Oracle or Invoker, or call any [functional skill](../skills/README.md) directly. An agent may also pick a skill by itself. Do not rely on it, above all in Codex: the names Oracle and Invoker do not say what they are for. The `AGENTS.md` of a new project does say it. To show Codex the descriptions for one session, start it with `codex --disable omit_skill_descriptions`.
+The [Main Assistant](../skills/karsa-assistant/SKILL.md) is the default for product consultation. Oracle and Invoker remain direct native calls, and any [functional skill](../skills/README.md) can be called by name. Ask the activated assistant to use a role such as Bane for regression. The other eight roles have profiles, not native commands. Auto-selection remains unverified; do not rely on it. To show Codex descriptions for one session, start it with `codex --disable omit_skill_descriptions`.
 
 ## Work without skill discovery
 
-Use this for any other agent, for a chat with access to the files, or when an agent does not know the skill names.
-
-1. Open the project folder and ask the agent to read `AGENTS.md`, then `karsa/README.md`.
-2. Name the file instead of the skill: "Read `karsa/skills/karsa-oracle/SKILL.md` and follow it. Scope a booking tool for two rooms." Links in that file start at its own folder.
-3. Go on with the skill for the next file. [The starter pack](../templates/README.md#who-writes-what) lists which skill writes which file and who reads it next. Skip what the task does not need.
-4. End with `karsa/skills/karsa-handoff/SKILL.md`. It leaves the state and the next action in `spec/HANDOFF.md`.
-5. Start the next session with the same file and the words "resume from `spec/HANDOFF.md`".
-
-You can do the same steps yourself. They are plain Markdown. Without a file system, paste the skill, the [review rules](../rules/README.md) and the files that the skill names under Inputs.
+- Before init or in the Karsa checkout, ask the agent to read `skills/karsa-assistant/SKILL.md` from the accessible checkout or GitHub revision. No project setup or global install is necessary.
+- In an initialized project, read the project's instructions and `karsa/skills/karsa-assistant/SKILL.md`. Existing user instructions are not overwritten by setup; explicitly open the file when necessary.
+- Follow relative links from the canonical file: the [role index](../skills/karsa-assistant/ROLES.md), one selected profile and applicable procedure. Direct calls can instead open the canonical skill file by path. With no filesystem, supply the accessible assistant, index, selected profile/procedure and relevant rules as text; flag missing evidence.
+- For saved work, use the [handoff procedure](../skills/karsa-handoff/SKILL.md) and the target project's checkpoint. For advice or prompt-only work no file or init is required.
 
 ## Remove
 
@@ -87,7 +82,7 @@ Do not delete the files of a single skill. `check` reports them as missing, and 
 
 ## What was tested
 
-All on 2026-12-25 on Linux, in a cloud computer, with projects set up from this repository.
+Historical 16-entry baseline only, all on 2026-12-25 on Linux, in a cloud computer, with projects set up from this repository.
 
 | Case | Claude Code 2.1.358 | Codex CLI 0.180.0 |
 |---|---|---|
@@ -128,6 +123,10 @@ The run also showed four rough edges. All are dealt with since. The run was not 
 - It sent open decisions to HANDOFF.md, while their home is PRD.md.
 - The trace check cannot pass during discovery. Replacing the example requirement in PRD.md leaves its ID in the other starter files, so an honest first draft failed in more places than the untouched starter. It still does not pass, but it now says "not filled in yet" and ends with [its own exit code](TRACEABILITY.md#for-scripts) as long as nothing else is wrong.
 - HANDOFF.md had lanes for frontend, backend and QA, but none for work that waits for its owner. It has a section for that now.
+
+### #95 foundation evidence
+
+The 17-entry inventory and ten profile paths are checked structurally and through managed packaging; see the #95 PR for exact results. The earlier scripted-client trial is not repeated under #95 because it substitutes a model. Native client invocation, automatic selection, consultation quality and usage savings remain unverified for the new entry. No global installation or client configuration change.
 
 ### Not tested
 
