@@ -21,7 +21,7 @@ node karsa/cli check my-project
 | `blueprint/` | The canvas page and its drawings | The project |
 | `AGENTS.md`, `CLAUDE.md` | A short start for agents. If you already have these files, the command shows the line to add | The project |
 
-Skills are read from `skills/`, so a new hero is included without a change to the command. Links and commands inside the copied files are adapted to their new place.
+Skills are read from `skills/`; the assistant entry is wrapped like existing skills. Its nested role index and profiles are copied as managed files, not additional native entries. Links and commands inside copied files are adapted to their new place.
 
 ## What it never does
 
@@ -130,7 +130,7 @@ An older or newer checkout can be used as well, because only the manifest counts
 
 - After an update that rewords a starter file, `check` no longer recognizes the old prompt in a specification that was started before. It may also ask for a label or a task list that an older HANDOFF.md does not have.
 - Tested on Linux with Node 20.20 and 22.24. macOS and Windows are untested.
-- Claude Code 2.1.358 and Codex CLI 0.180.0 list all 16 skills of a new project. See [agent support](AGENT_SUPPORT.md) for what was tested, and for removing Karsa again.
+- Historically Claude Code 2.1.358 and Codex CLI 0.180.0 listed all 16 skills of a new project; #95 adds the assistant and verifies packaging, not live invocation. See [agent support](AGENT_SUPPORT.md) for what was tested, and for removing Karsa again.
 - `spec/`, `blueprint/` and `karsa/` have fixed names. If `spec/` already holds something else, such as Ruby tests, use a subfolder as the project. Agents then have to start there.
 - On a file system without hard links, a run that is cut off can leave one unfinished new file.
 - Formatters and linters of the project may need to skip `karsa/`, because a reformatted file counts as changed.

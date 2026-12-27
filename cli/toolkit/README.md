@@ -12,7 +12,7 @@ If the project is not under version control yet, run `git init` and commit this 
 
 ## Work with an agent
 
-Start with a hero. [Oracle](../../skills/karsa-oracle/SKILL.md) scopes an idea and writes requirements and business rules. [Invoker](../../skills/karsa-invoker/SKILL.md) covers visual direction, tokens, components and the component gallery. Call `/karsa-oracle` in Claude Code or `$karsa-oracle` in Codex. For all other work use a [functional skill](../../skills/README.md). The small files in `.claude/skills/` and `.agents/skills/` only lead to `skills/`.
+Start product consultation with [Main Assistant](../../skills/karsa-assistant/SKILL.md): call `/karsa-assistant` in Claude Code or `$karsa-assistant` in Codex. Selectively use its [role index](../../skills/karsa-assistant/ROLES.md), or call [Oracle](../../skills/karsa-oracle/SKILL.md), [Invoker](../../skills/karsa-invoker/SKILL.md) and any [functional skill](../../skills/README.md) directly. The small native files lead to the canonical toolkit skills. Advice alone needs no file edits.
 
 ### Short path for a small project
 
@@ -39,7 +39,7 @@ To split the work, follow [parallel delivery](../../docs/WORKFLOW.md). Someone w
 
 ### Without skill discovery
 
-Any agent that can read files, and you yourself, can follow the same steps. Ask it to read `AGENTS.md`, then this file, and name the file instead of the skill: "Read `skills/karsa-oracle/SKILL.md` and follow it. Scope a booking tool for two rooms." Links in a skill start at its own folder. End with `skills/karsa-handoff/SKILL.md`, and start the next session with the same file and the words "resume from `spec/HANDOFF.md`". [Agent support](../../docs/AGENT_SUPPORT.md) lists what was tested with which agent.
+Any agent that can read files, and you yourself, can follow the same steps. Ask it to read `AGENTS.md`, then this file, and name the file instead of the skill: "Read `skills/karsa-assistant/SKILL.md` and follow it for my requested outcome." Links in a skill start at its own folder. For saved continuation use `skills/karsa-handoff/SKILL.md`, and start the next session with the same file and the words "resume from `spec/HANDOFF.md`". [Agent support](../../docs/AGENT_SUPPORT.md) lists what was tested with which agent.
 
 ## Commands
 

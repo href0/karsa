@@ -38,6 +38,10 @@ This is a dependency map. GitHub issues and PRs carry live status. Version numbe
 | 1.0 | [#22](https://github.com/href0/karsa/issues/22) Decide licensing and document contribution boundaries | P0 | — |
 | 1.0 | [#23](https://github.com/href0/karsa/issues/23) Review the stable release candidate and migration guide | P0 | #16, #17, #21, #22 |
 
+## Assistant foundation and consultation
+
+Current owner-approved dependency chain under [#86](https://github.com/href0/karsa/issues/86): [#91](https://github.com/href0/karsa/issues/91), [#92](https://github.com/href0/karsa/issues/92) and [#93](https://github.com/href0/karsa/issues/93) design accepted; [#95](https://github.com/href0/karsa/issues/95) foundation first. After #95 lands, [#87](https://github.com/href0/karsa/issues/87) intake; then [#89](https://github.com/href0/karsa/issues/89) visual/behavior review and [#88](https://github.com/href0/karsa/issues/88) evidence (sequential preference #89 then #88; parallel only with authorization and disjoint files); [#90](https://github.com/href0/karsa/issues/90) integrates portable output. No milestone change. #94 is optional, #80 deferred. Deterministic checks only per issue; integrated AI validation requires separate owner authorization after integration. See ADR-023. Historical release plan below remains intact; follow current explicit scope.
+
 ## Focus until 1.0
 
 The owner decided on 25 December 2026 that the remaining work has to prove Karsa on a new project, from a short brief to work packages that others can start from. Examples are not refined for their own sake.

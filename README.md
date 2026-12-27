@@ -10,18 +10,11 @@ Karsa is a repository of instructions, reusable specifications and worked exampl
 
 Two people want the last tent. The prototype plays the refusal and the way out before anyone writes the application. It comes from [Lereng](examples/lereng/README.md), one of six invented products in [the gallery](examples/README.md#what-they-look-like), each with pictures of its screens.
 
-## Start with a hero
+## Start with the Main Assistant
 
-Karsa takes its philosophy from the world of Dota 2 and builds its agent roles from the lore. Each hero is an entry point for one kind of work and leads to the skill that holds the steps.
+Consult before setting up a project or inside an existing one. Call `$karsa-assistant` in Codex or `/karsa-assistant` in Claude Code, or ask the agent to read [the assistant skill](skills/karsa-assistant/SKILL.md) from accessible source files. It selects relevant expertise without requiring hero knowledge or a full blueprint.
 
-| Hero | Ask it to | What its story brings |
-|---|---|---|
-| [Oracle](skills/karsa-oracle/SKILL.md) | Scope an idea, write or revise requirements and business rules | It could go either way, so open choices stay visible until their owner decides |
-| [Invoker](skills/karsa-invoker/SKILL.md) | Define visual direction, tokens and components, build a component gallery | A few mastered pieces, combined well, instead of a new one per screen |
-
-Run `$karsa-oracle` in Codex or `/karsa-oracle` in Claude Code. You don't need to know the game. For all other work, or to skip the hero, call a [functional skill](skills/README.md) by name. In the [trials so far](docs/SPECIALIST_TRIALS.md) the two heroes showed no visible gain over those skills. They are here because they are the [concept](docs/DECISIONS.md).
-
-Dota 2 is a game by Valve. Karsa is not affiliated with or endorsed by Valve.
+The [role index](skills/karsa-assistant/ROLES.md) maps ten professional responsibilities to canonical procedures. Oracle and Invoker remain directly callable, as do [functional skills](skills/README.md). The other eight are selectable by natural-language request through the assistant, not extra native commands. [Prior trials](docs/SPECIALIST_TRIALS.md) found no visible gain from the two hero entries; the concept remains and live assistant behavior is not yet established. No public identity or licensing decision is implied.
 
 ## Start your own project
 
@@ -33,7 +26,7 @@ Dota 2 is a game by Valve. Karsa is not affiliated with or endorsed by Valve.
    node karsa/cli init my-project
    ```
 
-2. Start Codex or Claude Code in the project and ask for a hero. For example, “Use karsa-oracle for an appointment scheduler. Identify double-booking rules and open decisions before generating screens.”
+2. Start Codex or Claude Code in the project and ask the Main Assistant for your intended outcome. Direct skill calls remain available.
 3. Walk through a realistic failure as well as the happy path. Review design, permissions and API examples together.
 4. Open `blueprint/index.html` to see the specification on the [studio canvas](studio/README.md) and draw the screens there.
 5. Record the agreed revision in the handoff. Split work using the [parallel delivery guide](docs/WORKFLOW.md).

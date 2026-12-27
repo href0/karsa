@@ -327,6 +327,27 @@ const tests = {
     for (const notice of ["LICENSE", "studio/LICENSE", "studio/icons-license.txt", "studio/fonts/geist-license.txt", "templates/LICENSE", "licenses/ui-ux-pro-max-MIT.txt"]) assert.equal(get(root, `${HOME}/${notice}`), get(ROOT, notice));
   },
 
+  "assistant profiles resolve in managed setup without extra native entries"() {
+    const root = ready(), base = `${HOME}/skills/karsa-assistant`, index = get(root, `${base}/ROLES.md`);
+    const manifest = JSON.parse(get(root, MANIFEST));
+    assert.equal(Object.keys(manifest.skills).length, 17);
+    for (const role of ["rubick", "morphling", "elder-titan", "tinker", "bane", "arc-warden", "weaver", "dark-seer"]) {
+      const path = `${base}/roles/${role}.md`;
+      assert.ok(existsSync(join(root, path)), path);
+      assert.ok(index.includes(`roles/${role}.md`));
+      for (const dir of [".agents/skills", ".claude/skills"]) assert.ok(!existsSync(join(root, dir, `karsa-${role}`)));
+    }
+    for (const dir of [".agents/skills", ".claude/skills"]) {
+      for (const name of ["assistant", "oracle", "invoker"])
+        assert.ok(get(root, `${dir}/karsa-${name}/SKILL.md`).includes(`${HOME}/skills/karsa-${name}/SKILL.md`));
+    }
+    assert.ok(get(root, "AGENTS.md").includes(`${base}/SKILL.md`));
+    assert.ok(get(root, "AGENTS.md").includes(`${base}/ROLES.md`));
+    for (const folder of ["spec", "blueprint"]) for (const file of walk(join(root, folder)).filter(f => !f.endsWith("/"))) {
+      assert.doesNotMatch(get(root, `${folder}/${file}`), /\b(?:Lereng|Raka)\b/i);
+    }
+  },
+
   "check tells a damaged setup from an unfinished specification"() {
     const root = ready(), pack = join(root, HOME, "tools/contract/node_modules");
     let r = cli("check", root); assert.equal(r.code, 3, r.all); assert.match(r.out, /not run, install the packages first/);

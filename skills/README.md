@@ -2,16 +2,14 @@
 
 Read the relevant SKILL.md alongside the repository rules. These are project instructions. Select by task and use only the steps needed for that task. Copy the matching starter files from [templates](../templates/) to the target project. Keep handoffs in the project rather than in the skill directory. [Agent support](../docs/AGENT_SUPPORT.md) explains how Claude Code and Codex find, call and lose the skills, and how to use them with any other agent.
 
-## Start with a hero
+## Start with the Main Assistant
 
-Karsa builds its agent roles from Dota 2 lore, as recorded in [ADR-009](../docs/DECISIONS.md). A hero is the entry point for its kind of work. It picks the procedure below that fits and keeps the decisions reviewable.
+Use [karsa-assistant](karsa-assistant/SKILL.md) for product consultation before or after setup, with the [role index](karsa-assistant/ROLES.md) for selective role loading. Ask for a specific role by name after activation, or call the relevant functional skill directly. Only Oracle and Invoker have native hero entries:
 
-| Entry point | Use it to | Procedures behind it |
-|---|---|---|
-| [karsa-oracle](karsa-oracle/SKILL.md) | Scope a product idea, write or revise requirements and business rules | [karsa-discovery](karsa-discovery/SKILL.md), [karsa-product](karsa-product/SKILL.md) |
-| [karsa-invoker](karsa-invoker/SKILL.md) | Define visual direction, tokens and components, build or review a component gallery | [karsa-design-system](karsa-design-system/SKILL.md), [karsa-showcase](karsa-showcase/SKILL.md) |
+- [karsa-oracle](karsa-oracle/SKILL.md) — product discovery and strategy.
+- [karsa-invoker](karsa-invoker/SKILL.md) — visual design and design systems.
 
-For all other work start with the functional skill below. You can also call any functional skill by name. See [hero roles](../docs/SPECIALISTS.md) for authority and limits.
+17 canonical entries: one assistant, two direct hero entries and 14 functional skills. See [agent support](../docs/AGENT_SUPPORT.md) for discovery and file fallback. No additional runtime or native hero wrappers.
 
 ## Functional skills
 

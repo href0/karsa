@@ -30,7 +30,7 @@ All four index entries should begin with 120000. If Git materialized a link as o
 
 ## Try a skill
 
-Call `$karsa-oracle` in Codex or `/karsa-oracle` in Claude Code with a short brief such as “Identify the booking conflict rules and open decisions for a two-room clinic.” Then run karsa-handoff the same way and verify the next action reflects the decisions. [Agent support](AGENT_SUPPORT.md#what-was-tested) lists what was tested with which version. For a browser-based session without a filesystem checkout, read the canonical files through GitHub. See [Project instructions](PROJECT_INSTRUCTIONS.md).
+For product consultation from this checkout call `$karsa-assistant` in Codex or `/karsa-assistant` in Claude Code, or read [the assistant file](../skills/karsa-assistant/SKILL.md) explicitly. Its [role index](../skills/karsa-assistant/ROLES.md) is selectively readable through the same links. Direct Oracle, Invoker and functional entries are preserved. Do not initialize a project merely to consult. [Agent support](AGENT_SUPPORT.md#what-was-tested) lists what was tested with which version. For a browser-based session without a filesystem checkout, read the canonical files through GitHub. See [Project instructions](PROJECT_INSTRUCTIONS.md).
 
 Without a sign-in, `node scripts/try_agents.mjs claude=claude codex=codex` runs the installed clients on throwaway projects and on a clone of the last commit. An earlier check after a sync with 2.15.0 also listed UI UX Pro Max in both clients.
 
