@@ -13,7 +13,7 @@ Use [karsa-assistant](karsa-assistant/SKILL.md) for product consultation before 
 
 ## Functional skills
 
-- [karsa-upstream](karsa-upstream/SKILL.md) — Verify and synchronize UI UX Pro Max for Codex and Claude Code.
+- [karsa-upstream](karsa-upstream/SKILL.md) — Verify UI UX Pro Max; install the pin or sync only as authorized.
 - [karsa-discovery](karsa-discovery/SKILL.md) — Consult on unclear product intent, scenario or scope; return an inline brief or an authorized saved scope before or after setup.
 - [karsa-product](karsa-product/SKILL.md) — Write or revise requirements, business rules and acceptance criteria for an agreed feature.
 - [karsa-domain](karsa-domain/SKILL.md) — Model entities, independent state machines and permissions for workflows with multiple roles.
@@ -28,4 +28,4 @@ Use [karsa-assistant](karsa-assistant/SKILL.md) for product consultation before 
 - [karsa-audit](karsa-audit/SKILL.md) — Review proposed changes for drift across requirements, mockups, API contracts and tests.
 - [karsa-handoff](karsa-handoff/SKILL.md) — Prepare or resume a development session using repository context and recorded decisions.
 
-Example sequence for a new checkout flow: Oracle for discovery and product, domain, Invoker for the design system alongside architecture, contract and prototype, mock, testing, planning, audit, handoff. Reuse an existing brief when it already answers the discovery questions. [The starter pack](../templates/README.md#who-writes-what) lists the files that each skill writes and who reads them next.
+Optional example sequence for a requested complete blueprint of a new checkout flow: Oracle for discovery and product, domain, Invoker for the design system alongside architecture, contract and prototype, mock, testing, planning, audit, handoff. Reuse an existing brief when it already answers the discovery questions. [The starter pack](../templates/README.md#who-writes-what) lists the files that each skill writes and who reads them next.

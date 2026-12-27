@@ -5,24 +5,24 @@ description: Build acceptance, negative and contract tests from a trace table.
 
 # testing
 
-Use the current project brief and [review rules](../../rules/README.md). Treat unconfirmed details as assumptions. Preserve earlier decisions unless current evidence changes them.
+Follow the [shared outcome and authorization boundaries](../karsa-assistant/SKILL.md) and [shared-file editor rules](../../docs/WORKFLOW.md#shared-files). Direct use requires no assistant activation or setup. Use the current brief and applicable [review rules](../../rules/README.md); preserve accepted decisions and label assumptions.
 
 ## Inputs
 
-Requirements in PRD.md, examples in openapi.yaml and contract-cases.json, and the reset procedure of the mock.
+Available requirements, examples and reset procedure, inline or from PRD.md, openapi.yaml and contract-cases.json.
 
 ## Procedure
 
-1. Give each scenario a TC identifier and fresh seed. Define the initial state, every actor, the order of their requests and precise assertions.
-2. Exercise boundary amounts, permission errors, invalid transitions and retries. When two people can want the same record, run both orders and check what the second one receives.
-3. Check response schema and resulting state separately. Confirm rejected writes leave no side effects.
-4. Define each test in TESTS.md and link it to one requirement per row in TRACEABILITY.md. Run `node tools/trace/trace.mjs check <spec directory>` and judge its notes on rules without a test. Identify gaps that require a real service.
-5. When somebody builds on the mock or a service, write scenarios that go over HTTP in provider-cases.json and replay them with `node tools/provider/provider.mjs <spec directory> --url <address>` on the mock and on each service. For requests at the same time, prove that the test can fail. See [provider tests](../../docs/PROVIDER_TESTS.md).
-6. When a client and a second server exist, write what a person does as journeys in journeys.json and run `node tools/journey/journey.mjs <spec directory>`. Record a difference between the servers only with a reason and an owner, and break a copy of one server to see that it is noticed. See [journeys](../../docs/JOURNEYS.md).
+1. For requested test design or execution, give each scenario a TC identifier and fresh seed. Define the initial state, every actor, the order of their requests and precise assertions.
+2. Design checks for, and when authorized and runnable exercise, boundary amounts, permission errors, invalid transitions and retries. When two people can want the same record, specify both orders and the second result; run both when execution is authorized and possible.
+3. When execution is authorized and prerequisites exist, check response schema and resulting state separately. Confirm rejected writes leave no side effects.
+4. Define each test and its requirement link; use TESTS.md and TRACEABILITY.md for authorized saved work. When applicable, authorized and runnable, run `node tools/trace/trace.mjs check <spec directory>` and judge its notes on rules without a test. Identify gaps that require a real service.
+5. When HTTP verification is authorized and somebody builds on the mock or a service, write scenarios that go over HTTP in provider-cases.json and replay them with `node tools/provider/provider.mjs <spec directory> --url <address>` on the mock and on each service. For requests at the same time, prove that the test can fail. See [provider tests](../../docs/PROVIDER_TESTS.md).
+6. When journey verification is authorized and a client and a second server exist, write what a person does as journeys in journeys.json and run `node tools/journey/journey.mjs <spec directory>`. Record a difference between the servers only with a reason and an owner, and break a copy of one server to see that it is noticed. See [journeys](../../docs/JOURNEYS.md).
 
 ## Deliverables
 
-Write or update TESTS.md, TRACEABILITY.md and, when steps 5 and 6 apply, provider-cases.json, journeys.json in the target project. Use the relevant [starter files](../../templates/) when available. List the paths changed and any unresolved decisions.
+Return the requested evidence or test design inline, or write or update TESTS.md, TRACEABILITY.md and, when steps 5 and 6 apply, provider-cases.json, journeys.json for authorized saved work as their editor; otherwise propose contributions. Distinguish planned from executed tests and record missing prerequisites. Use the relevant [starter files](../../templates/) when available. List the paths changed and any unresolved decisions.
 
 ## Completion check
 

@@ -5,11 +5,11 @@ description: Model entities, independent state machines and permissions for work
 
 # domain
 
-Use the current project brief and [review rules](../../rules/README.md). Treat unconfirmed details as assumptions. Preserve earlier decisions unless current evidence changes them.
+Follow the [shared outcome and authorization boundaries](../karsa-assistant/SKILL.md) and [shared-file editor rules](../../docs/WORKFLOW.md#shared-files). Direct use requires no assistant activation or setup. Use the current brief and applicable [review rules](../../rules/README.md); preserve accepted decisions and label assumptions.
 
 ## Inputs
 
-Business rules in PRD.md and representative scenarios.
+Business rules (inline or in PRD.md) and representative scenarios.
 
 ## Procedure
 
@@ -20,7 +20,7 @@ Business rules in PRD.md and representative scenarios.
 
 ## Deliverables
 
-Write or update DOMAIN.md, TRACEABILITY.md in the target project. DOMAIN.md holds the role matrix, entities, ERD, data dictionary, lifecycles, calendar and error mapping. Add questions to the open decisions in PRD.md. Use the relevant [starter files](../../templates/) when available and record every section you leave out by the [scope table](../../templates/README.md#what-can-be-left-out). List the paths changed and any unresolved decisions.
+Return requested domain advice inline or, for authorized saved specification work, write or update DOMAIN.md, TRACEABILITY.md only as their editor. DOMAIN.md holds the role matrix, entities, ERD, data dictionary, lifecycles, calendar and error mapping. Propose open questions to PRD.md's editor; update that record only with authorized ownership. Use the relevant [starter files](../../templates/) when available and record every section you leave out by the [scope table](../../templates/README.md#what-can-be-left-out). List the paths changed and any unresolved decisions.
 
 ## Completion check
 

@@ -4,7 +4,7 @@ Start with a focused issue or branch. State the user outcome, affected files and
 
 For a new skill include a short trigger, prerequisites, numbered procedure, output paths and a concrete stopping condition. Name the files it reads and writes, and give each written file a row in [the starter pack](templates/README.md#who-writes-what). `scripts/check_skills.py` compares both. For an example include a runnable path, scope, reset behavior, negative scenario and trace table.
 
-Before a pull request run `npm ci --prefix tools/contract --ignore-scripts --no-bin-links` and `npm ci --prefix tools/typescript --ignore-scripts` once, then `python3 scripts/check.py`. When changing an API follow [the contract rules](docs/CONTRACTS.md) and [the trace rules](docs/TRACEABILITY.md) and update the examples. For visible changes record browser, viewport and interaction results. Include compatibility notes and any checks you could not run.
+For read-only review, reuse valid evidence for the exact revision and relevant scope; targeted deterministic checks resolve remaining gaps. For changes, targeted checks support iteration but do not replace the required full suite. Before a pull request run `npm ci --prefix tools/contract --ignore-scripts --no-bin-links` and `npm ci --prefix tools/typescript --ignore-scripts` once, then `python3 scripts/check.py`. When changing an API follow [the contract rules](docs/CONTRACTS.md) and [the trace rules](docs/TRACEABILITY.md) and update the examples. For visible changes record browser, viewport and interaction results. Include compatibility notes and any checks you could not run.
 
 [A workflow](.github/workflows/check.yml) runs the same checks on every pull request and on main. It may only read the repository and uses no secrets.
 
@@ -23,4 +23,4 @@ By contributing you agree that your work is released under the license of the fo
 
 When changing the [upstream adapter](docs/UPSTREAM.md), verify both targets from a clean checkout, review the exact npm pins and preserve [third-party notices](THIRD_PARTY_NOTICES.md). Exclude generated skill files from commits.
 
-After a change to how skills are found or linked, run `node scripts/try_agents.mjs claude=claude codex=codex` with the clients you have and update [the table](docs/AGENT_SUPPORT.md#what-was-tested) with their versions. It needs no sign-in. Name a client that you could not run.
+Native client integration checks are separate from structural/packaging checks and are relevant when skill discovery or linking behavior changes. With owner authorization, after such a change run `node scripts/try_agents.mjs claude=claude codex=codex` with the clients you have and update [the table](docs/AGENT_SUPPORT.md#what-was-tested) with their versions. It needs no sign-in. Name a client that you could not run. The scripted responder is not live model evidence; do not run it or model/agent evaluations as part of instruction-only stabilization without explicit authorization.

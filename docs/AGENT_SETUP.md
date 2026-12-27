@@ -26,13 +26,13 @@ All four index entries should begin with 120000. If Git materialized a link as o
 
 ## Design integration
 
-[The adapter](UPSTREAM.md) adds one generated upstream skill alongside the tracked Karsa skills. Run `python3 scripts/uipro.py sync` before using upstream recommendations. Both agents share the result. Edit integration behavior in scripts/uipro.py and skills/karsa-upstream/, never in generated assets.
+[The adapter](UPSTREAM.md) adds one generated upstream skill alongside the tracked Karsa skills. Follow [karsa-upstream](../skills/karsa-upstream/SKILL.md) for task-scoped verification: check or reuse valid evidence, install the pin only when authorized and needed, and sync only for an intentional authorized upgrade. Both agents share the result. Edit integration behavior in scripts/uipro.py and skills/karsa-upstream/, never in generated assets.
 
 ## Try a skill
 
 For product consultation from this checkout call `$karsa-assistant` in Codex or `/karsa-assistant` in Claude Code, or read [the assistant file](../skills/karsa-assistant/SKILL.md) explicitly. Its [role index](../skills/karsa-assistant/ROLES.md) is selectively readable through the same links. Direct Oracle, Invoker and functional entries are preserved. Do not initialize a project merely to consult. [Agent support](AGENT_SUPPORT.md#what-was-tested) lists what was tested with which version. For a browser-based session without a filesystem checkout, read the canonical files through GitHub. See [Project instructions](PROJECT_INSTRUCTIONS.md).
 
-Without a sign-in, `node scripts/try_agents.mjs claude=claude codex=codex` runs the installed clients on throwaway projects and on a clone of the last commit. An earlier check after a sync with 2.15.0 also listed UI UX Pro Max in both clients.
+For separately authorized client/discovery verification, without a sign-in, `node scripts/try_agents.mjs claude=claude codex=codex` runs the installed clients on throwaway projects and on a clone of the last commit. An earlier check after a sync with 2.15.0 also listed UI UX Pro Max in both clients.
 
 ## Reuse in another project
 

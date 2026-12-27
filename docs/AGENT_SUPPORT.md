@@ -103,7 +103,7 @@ Historical 16-entry baseline only, all on 2026-12-25 on Linux, in a cloud comput
 | Duration of all cases | About 10 s | About 20 s |
 | **A real model follows the skills** | Not tested in the installed client. See the hosted run below | **Not tested** |
 
-**In these cases a script answered in place of the model.** The clients were real and unchanged, but not signed in. The table shows what they find, send, read and write. It does not show that a model picks a skill or follows it well. Run it again after an update of a client, in about half a minute and without an account:
+**In these cases a script answered in place of the model.** The clients were real and unchanged, but not signed in. The table shows what they find, send, read and write. It does not show that a model picks a skill or follows it well. For client/discovery changes, repeat this separately authorized scripted-client check; do not repeat it for instruction-only stabilization. It takes about half a minute and needs no account:
 
 ```sh
 node scripts/try_agents.mjs claude=claude codex=codex

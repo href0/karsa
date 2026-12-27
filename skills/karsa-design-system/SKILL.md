@@ -24,7 +24,7 @@ Agreed actor, primary user tasks, concrete sample data, device and domain constr
 
 ## Deliverables
 
-Before setup or for mockup-only review, deliver the lightest reviewable visual artifact and concise inline review record without initialization or file writes. For authorized saved design work, write or update DESIGN.md, COMPONENTS.md and tokens.json using the [starter files](../../templates/) when available, recording review status, viewport/width observations, gaps and design-source provenance in DESIGN.md. List changed paths and unresolved decisions.
+Before setup or for mockup-only review, deliver the lightest reviewable visual artifact and concise inline review record without initialization or file writes. For authorized saved design work, write or update applicable DESIGN.md, COMPONENTS.md and tokens.json only as their [authorized editor](../../docs/WORKFLOW.md#shared-files); otherwise propose contributions. Use the [starter files](../../templates/) when available, recording review status, viewport/width observations, gaps and design-source provenance in DESIGN.md. List changed paths and unresolved decisions.
 
 ## Completion check
 

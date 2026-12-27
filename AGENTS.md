@@ -16,7 +16,7 @@ Edit only `AGENTS.md`, `rules/` and `skills/` for shared guidance. Keep `CLAUDE.
 
 ## Visual work
 
-Read [the vision](docs/VISION.md) and run [karsa-upstream](skills/karsa-upstream/SKILL.md) once before design recommendations, component showcase, prototyping or UI audit work. Use the official npm release for Codex and Claude Code. Preserve approved decisions. Record source and freshness. Skip this step for unrelated work.
+Read [the vision](docs/VISION.md) and run or reuse task-scoped evidence from [karsa-upstream](skills/karsa-upstream/SKILL.md) before design recommendations, component showcase, prototyping or UI audit work. Use the official npm release for Codex and Claude Code. Preserve approved decisions. Record source and freshness. Skip this step for unrelated work.
 
 ## Delivery rules
 
@@ -25,7 +25,7 @@ Read [the vision](docs/VISION.md) and run [karsa-upstream](skills/karsa-upstream
 - Use rules/README.md to find the relevant review checklist. Keep templates generic and product details inside examples.
 - For a behavior change, list the affected IDs with `node tools/trace/trace.mjs impact <ID> <spec directory>` and trace them through the contract, fixtures, mock, prototype and tests. See [the trace rules](docs/TRACEABILITY.md). Resolve conflicting definitions before relying on them.
 - Work against a named revision. Do not silently widen permissions, change money units or break an accepted API.
-- Run `python3 scripts/check.py` from the root. It needs the pinned packages of [the contract check](docs/CONTRACTS.md#run-the-check) and TypeScript (`npm ci --prefix tools/typescript --ignore-scripts`), installed once per clone. Record checks skipped and reasons. Never describe simulated actions as production safeguards.
+- For read-only review reuse revision-matched evidence where it answers the question; run targeted deterministic checks only if relevant, authorized and available. For repository changes before a PR, run the required full `python3 scripts/check.py` from the root and follow [CONTRIBUTING.md](CONTRIBUTING.md). Baseline CI does not verify a new revision. It needs the pinned packages of [the contract check](docs/CONTRACTS.md#run-the-check) and TypeScript (`npm ci --prefix tools/typescript --ignore-scripts`), installed once per clone. Record checks skipped and reasons. Never describe simulated actions as production safeguards.
 - Record session progress using [the checkpoint format](docs/HANDOFF.md). Keep per-issue status in its issue or PR. Update the repository checkpoint when a merged change alters the next action, constraints or scope. Never store credentials or raw chat transcripts.
 - Use scoped commits. Respect the user's instructions for publication, review and merge.
 

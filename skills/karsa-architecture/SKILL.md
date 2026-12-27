@@ -5,11 +5,11 @@ description: Plan boundaries, storage and system tradeoffs before splitting clie
 
 # architecture
 
-Use the current project brief and [review rules](../../rules/README.md). Treat unconfirmed details as assumptions. Preserve earlier decisions unless current evidence changes them.
+Follow the [shared outcome and authorization boundaries](../karsa-assistant/SKILL.md) and [shared-file editor rules](../../docs/WORKFLOW.md#shared-files). Direct use requires no assistant activation or setup. Use the current brief and applicable [review rules](../../rules/README.md); preserve accepted decisions and label assumptions.
 
 ## Inputs
 
-PRD.md, the lifecycles in DOMAIN.md and operational constraints.
+Available scope, lifecycles and operational constraints, inline or in PRD.md and DOMAIN.md.
 
 ## Procedure
 
@@ -20,7 +20,7 @@ PRD.md, the lifecycles in DOMAIN.md and operational constraints.
 
 ## Deliverables
 
-Write or update ARCHITECTURE.md in the target project. It holds the non-functional requirements, paths, transaction boundaries, invariants, critical path trace, production controls and ADRs. Correct DOMAIN.md when a constraint exposes a gap there. Use the relevant [starter files](../../templates/) when available and record every section you leave out by the [scope table](../../templates/README.md#what-can-be-left-out). List the paths changed and any unresolved decisions.
+Return requested architecture advice inline or, for authorized saved specification work, write or update ARCHITECTURE.md as its editor. It holds the non-functional requirements, paths, transaction boundaries, invariants, critical path trace, production controls and ADRs. Propose a correction to DOMAIN.md's editor when a constraint exposes a gap there; apply it only with authorized ownership. Use the relevant [starter files](../../templates/) when available and record every section you leave out by the [scope table](../../templates/README.md#what-can-be-left-out). List the paths changed and any unresolved decisions.
 
 ## Completion check
 

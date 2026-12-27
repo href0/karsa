@@ -39,7 +39,7 @@ Choose the entry by intent: export an inline brief/prompt using the procedure be
 Git shows what exists. The newest decision of the owner or a reviewer says what should exist. Notes only say where to look. When they disagree, trust them in this order.
 
 1. Run `git fetch`. Compare the working tree, the branch, its remote and the main branch with what HANDOFF.md names. If the project uses issues or pull requests, open the linked ones, also closed ones, with their newest comments and reviews. A closed issue is neither open work nor proof of delivery. Find the change or the decision behind it.
-2. Repeat the last check that the notes report before you build on it.
+2. Reuse revision-matched evidence that still answers the current question; repeat only stale or relevant missing checks before relying on them. Follow required delivery checks for new changes.
 3. When the contract or another frozen file moved on the main branch, take that over first. See [changing an agreement](../../docs/WORKFLOW.md#changing-an-agreement).
 4. Uncommitted changes may be the only copy. Finish those that belong to the task. Leave the others where they are and name them in your report.
 5. Continue the one unfinished task, in its own files. Write down what else you find, such as a task of another lane, an open question or a rule that could be clearer, and leave it to its owner.
