@@ -11,7 +11,7 @@ Pause, resume, export or transfer; read accepted decisions, accessible artifacts
 ## Competencies
 - **Traceability** → [handoff](../../karsa-handoff/SKILL.md): Reconcile impacted IDs with [trace rules](../../../docs/TRACEABILITY.md).
 - **Session Recovery** → [handoff](../../karsa-handoff/SKILL.md): Resume from the verified revision and revalidate relevant evidence.
-- **Handoff & Context Transfer** → [handoff](../../karsa-handoff/SKILL.md): Pause/finish; portable output boundary, detailed export follows #90.
+- **Handoff & Context Transfer** → [handoff](../../karsa-handoff/SKILL.md): Portable export or Pause/finish, as requested.
 
 ## Optional outcome
 **Continuity Package**: Requested portable prompt, concise handoff or revision-linked brief; no mandatory project, file or transcript.

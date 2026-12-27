@@ -1,19 +1,38 @@
 ---
 name: karsa-handoff
-description: Prepare or resume a development session using repository context and recorded decisions.
+description: Export a portable brief and one task prompt, or prepare or resume saved work using recorded decisions. Works before setup and as a direct call.
 ---
 
 # handoff
 
-Use the current project brief and [review rules](../../rules/README.md). Treat unconfirmed details as assumptions. Preserve earlier decisions unless current evidence changes them.
+Use the current project brief and [review rules](../../rules/README.md). Follow the [shared outcome and authorization boundaries](../karsa-assistant/SKILL.md); direct use needs no assistant activation. Preserve earlier decisions unless current evidence changes them.
 
 ## Inputs
 
-Current Git revision, task status and check results. To resume, also the existing HANDOFF.md.
+Requested outcome, delivery mode, accepted context, relevant evidence and accessible artifacts. A project or Git is optional for portable export. For saved work, use the actual revision, task status and check results; to resume, also the existing HANDOFF.md.
 
 ## Procedure
 
-Start at Resume when somebody worked on this before. Otherwise start at the second part.
+Choose the entry by intent: export an inline brief/prompt using the procedure below, resume saved work using Resume, or checkpoint authorized saved work using Pause or finish. Someone asking for export is not asking to start or resume execution. An approved brief can bypass discovery; clarify only a material blocker for the requested step.
+
+### Portable export
+
+1. Establish depth and mode independently. Use the relevant endpoint, not a compulsory sequence:
+
+   | Depth | Endpoint if authorized to deliver now |
+   |---|---|
+   | Consultation | Recommendation, trade-off and next decision; stop before setup or artifacts. |
+   | Visual exploration / mockup | Reviewable direction or explicitly labeled fallback; stop before behavioral claims. |
+   | Interactive prototype | Relevant task success, failure/conflict and recovery with mock limits; stop before production. |
+   | Complete blueprint | Reviewable applicable specifications, design, rules, contracts, fixtures and verification; stop before production execution. |
+
+   Any depth can instead be requested as one prompt for later; do not perform the downstream task now. No setup, PRD, API, backend, publication or implementation unless needed for the chosen task and explicitly authorized. Dark Seer planning or FE/BE/QA allocation applies only when relevant and requested; [shared ownership](../../docs/WORKFLOW.md#shared-files) stays intact.
+2. Reuse the [discovery brief](../karsa-discovery/SKILL.md#deliverables) or accepted inputs. For a handoff request, present a short human-readable brief covering the person's problem, actor/trigger, intended success, constraints, recommendation and rationale, agreed scope, exclusions and open choices. Carry only sources that actually informed a decision, including date/context/limitations. If prompt-only, omit the brief. If still discussing options, stay at advice rather than offering execution as a commitment.
+3. Write exactly one complete copyable prompt in the requested language (shared repository guidance stays English). Include only relevant context: requested deliverable and mode, actor/trigger and concrete scenario, desired success and acceptance checks, interface language/device/context, accepted rules/preferences, relevant failure and recovery, constraints and non-goals. State what the future agent may do, what it must not do, and the explicit stopping condition; do not authorize wider execution, publishing, merging or overwrite. A blueprint ends at specifications and applicable verification; implementation needs its own instruction.
+4. Preserve statuses from discovery and review: explicit owner choices, evidenced facts/user statements, proposals, provisional defaults and unknowns are distinct. Record appearance and behavior approvals independently with actual artifact/revision, owner, approved elements, unreviewed behavior and inspection limits; neither grants implementation authorization. Describe approved visual elements even when referencing an artifact. If fidelity needs a missing attachment, name the asset and what can proceed without it; text alone cannot guarantee exact fidelity.
+5. Make the prompt self-contained: before init, plain text needs no repository, Git, manifest, installed skill or hidden context. For saved work, verify and name the repository/branch or revision, canonical paths, stable IDs, dependencies and prerequisites where relevant. Keep essential decisions in the prompt even with links. Identify missing/inaccessible material, including local-only assets, and how the user can provide it; exclude credentials, private logs, raw transcripts and transient session paths. If a native command is unavailable, open this canonical skill file from the accessible checkout or installed toolkit; if file access is unavailable, use the prompt alone, with limitations stated.
+6. Draft export may retain open choices. Name consequential blockers, their owner and the dependent tasks to pause; independent authorized work may proceed under stated reversible defaults or the current accepted rule. Reconcile contradictions visibly using Resume's source precedence where applicable; do not invent approval. If an owner revises a decision or material evidence conflicts, identify affected screens, rules, contracts and checks by existing IDs where available, preserve unrelated approvals and name the next review. Do not repeat settled intake. For changed saved agreements follow [impact and editor rules](../../docs/WORKFLOW.md#changing-an-agreement).
+7. Read the exported text alone before returning it. Can a fresh reader identify scope, accepted vs pending decisions, accessible inputs or missing attachments, checks and where to stop? Fix gaps without expanding the requested outcome. No file writes merely for portable export, no second log or required schema. Stop after returning the requested brief/prompt.
 
 ### Resume
 
@@ -38,8 +57,8 @@ Write this down before a long run too, because an interruption gives no warning.
 
 ## Deliverables
 
-Write or update HANDOFF.md in the target project. Use the relevant [starter files](../../templates/) when available. List the paths changed and any unresolved decisions.
+Return the requested portable output inline; one prompt alone when requested. For authorized saved continuity work, write or update HANDOFF.md in the target project using the relevant [starter files](../../templates/) when available. Keep its technical labels, trace IDs and single editor; reference decisions in their canonical files rather than duplicating them. List paths changed and unresolved decisions.
 
 ## Completion check
 
-A fresh agent can name the right commit, the change that is left, what blocks it and the next check, and can reproduce the latest check.
+For portable export, the fresh reader can recover the intended outcome and stopping point from the prompt alone, including gaps and approval boundaries. For saved work, the fresh agent can name the right commit, remaining change, blockers and next check, and reproduce the latest check. Do not claim live agent behavior from this text check.

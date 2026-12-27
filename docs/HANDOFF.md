@@ -2,13 +2,19 @@
 
 Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkpoint. Verify live state before choosing work.
 
+## Portable handoff · #90 · 2026-12-27
+
+- **Merged baseline** — #95/#87/#89 merged and closed; #88 merged in [PR #99](https://github.com/href0/karsa/pull/99) (`ec9d5a8d05ff2e31e410edff632a7f2ca8783f9c`), issue still open administratively. Deterministic provider race fix #100 merged in [PR #101](https://github.com/href0/karsa/pull/101); base `024c65a1b1c5ce715c6ec1840a30ea7d12ab07d2`, [main CI](https://github.com/href0/karsa/actions/runs/52074498542) five jobs passed.
+- **Current scope and review** — #90 implements [portable export](../skills/karsa-handoff/SKILL.md#portable-export) in the existing handoff procedure, connected to discovery and Weaver; the assistant retains one voice and existing authorization boundaries. [Written fixtures](PORTABLE_HANDOFF_FIXTURES.md) and [client entry/fallback](AGENT_SUPPORT.md#call) cover the scoped contract. Technical starter labels, existing templates, role inventory and provider tests are unchanged. See [issue #90](https://github.com/href0/karsa/issues/90) for actual PR, revision, checks and gaps; implementation is pending owner review, not merged.
+- **Next action** — Owner reviews #90 and PR CI; merge/administrative closure only after evidence on main. No integrated AI validation without a separate explicit request; #80 deferred, #94 optional.
+
 ## Decision-driven product evidence · #88 · 2026-12-27
 
 - **Merged implementation** — #95 merged in [PR #96](https://github.com/href0/karsa/pull/96) (`555d8a0b8769fa7ce7b5bde8157ab18f4bc329e3`); #87 in [PR #97](https://github.com/href0/karsa/pull/97) (`c11c745b4bc666b17c74b3281589783008752437`, all five Check jobs green); #89 in [PR #98](https://github.com/href0/karsa/pull/98) (`5999da82ef0e6ecf02ae6ce2bd2a48a8194a4c5d`, PR CI green; merge CI 4/5, reported unrelated Node 22 race in frozen Raka service test).
 - **Administrative issue closure** — #95, #87 and #89 are closed. #88 remains open pending evidence on main and owner closure.
-- **Current review status** — #88 implementation on `feat/88-decision-driven-research` is for owner PR review, not merged. See [issue #88](https://github.com/href0/karsa/issues/88) for PR, exact revision and verification results. No automatic merge.
+- **Historical review status** — #88 implementation has since merged in PR #99; superseded by the #90 checkpoint above. See [issue #88](https://github.com/href0/karsa/issues/88) for PR, exact revision and verification results. No automatic merge.
 - **Scope** — [Oracle](../skills/karsa-oracle/SKILL.md) owns product evidence judgment and routing; [Discovery](../skills/karsa-discovery/SKILL.md#decision-driven-product-evidence) owns the research/no-research procedure. [Rubick](../skills/karsa-assistant/roles/rubick.md) retains design evidence/provenance via upstream and design intelligence. [Six synthetic decision fixtures](RESEARCH_DECISION_FIXTURES.md) document expected choices, not live evidence or model behavior.
-- **Next authorized implementation** — None until owner merges the #88 PR and explicitly authorizes #90. #94 remains optional, #80 deferred; no per-issue AI validation.
+- **Historical next action** — #90 after #88 merge and owner instruction; both gates are now satisfied. #94 remains optional, #80 deferred; no per-issue AI validation.
 
 ## Visual and interaction review · #89 · 2026-12-27
 
