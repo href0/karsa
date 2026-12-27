@@ -2,18 +2,23 @@
 
 Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkpoint. Verify live state before choosing work.
 
+## Decision-driven product evidence · #88 · 2026-12-27
+
+- **Merged implementation** — #95 merged in [PR #96](https://github.com/href0/karsa/pull/96) (`555d8a0b8769fa7ce7b5bde8157ab18f4bc329e3`); #87 in [PR #97](https://github.com/href0/karsa/pull/97) (`c11c745b4bc666b17c74b3281589783008752437`, all five Check jobs green); #89 in [PR #98](https://github.com/href0/karsa/pull/98) (`5999da82ef0e6ecf02ae6ce2bd2a48a8194a4c5d`, PR CI green; merge CI 4/5, reported unrelated Node 22 race in frozen Raka service test).
+- **Administrative issue closure** — #95, #87 and #89 are closed. #88 remains open pending evidence on main and owner closure.
+- **Current review status** — #88 implementation on `feat/88-decision-driven-research` is for owner PR review, not merged. See [issue #88](https://github.com/href0/karsa/issues/88) for PR, exact revision and verification results. No automatic merge.
+- **Scope** — [Oracle](../skills/karsa-oracle/SKILL.md) owns product evidence judgment and routing; [Discovery](../skills/karsa-discovery/SKILL.md#decision-driven-product-evidence) owns the research/no-research procedure. [Rubick](../skills/karsa-assistant/roles/rubick.md) retains design evidence/provenance via upstream and design intelligence. [Six synthetic decision fixtures](RESEARCH_DECISION_FIXTURES.md) document expected choices, not live evidence or model behavior.
+- **Next authorized implementation** — None until owner merges the #88 PR and explicitly authorizes #90. #94 remains optional, #80 deferred; no per-issue AI validation.
+
 ## Visual and interaction review · #89 · 2026-12-27
 
-- **Merged implementation** — #95 merged in [PR #96](https://github.com/href0/karsa/pull/96) (`555d8a0b8769fa7ce7b5bde8157ab18f4bc329e3`); #87 merged in [PR #97](https://github.com/href0/karsa/pull/97) (`c11c745b4bc666b17c74b3281589783008752437`, all five `Check` CI jobs green).
-- **Administrative issue closure** — #95 is closed. #87 remains administratively open on GitHub pending owner closure. #89 remains open until acceptance criteria are evidenced on `main`.
-- **Current review status** — #89 is open in [PR #98](https://github.com/href0/karsa/pull/98) (`feat/89-visual-interaction-review`) awaiting owner review and merge decision; no automatic merge. See [#89](https://github.com/href0/karsa/issues/89) for the exact head SHA, walkthrough and deterministic verification evidence.
 - **Scope** — [Invoker](../skills/karsa-invoker/SKILL.md) owns visual/component judgment and routing; [design-system](../skills/karsa-design-system/SKILL.md) owns direction comparison, lightest reviewable preview, proportional token checks, focused revision and appearance approval; [prototype](../skills/karsa-prototype/SKILL.md) (Morphling) owns interactive transitions, refusal/conflict/recovery, honest pending/confirmation states and separate behavioral approval. [DESIGN.md](../templates/DESIGN.md) records direction criteria and separate review status in existing sections without a new approval engine or renderer.
-- **Next authorized implementation** — None until owner merges PR #98. After #89 merges, proceed to #88 (decision-driven product evidence), then #90 after both #89 and #88 land. #94 remains optional, #80 deferred; no per-issue AI validation.
+- **Status** — Merged in PR #98; [#89](https://github.com/href0/karsa/issues/89) closed. Superseded as active next step by #88.
 
 ## Adaptive discovery · #87 · 2026-12-27
 
 - **Scope** — [Discovery](../skills/karsa-discovery/SKILL.md) owns adaptive intake and recommendation; [Oracle](../skills/karsa-oracle/SKILL.md) owns product decisions. Discussion may end inline, with no setup or PRD. Requested output and accepted context determine when to enter the existing requirements workflow.
-- **Status** — Merged in [PR #97](https://github.com/href0/karsa/pull/97) at `c11c745b4bc666b17c74b3281589783008752437` (CI green). Issue [#87](https://github.com/href0/karsa/issues/87) stays open administratively pending owner closure; superseded as active next step by the #89 checkpoint above.
+- **Status** — Merged in PR #97; [#87](https://github.com/href0/karsa/issues/87) closed. Superseded as active next step by #88.
 
 ## Assistant foundation · #95 · 2026-12-27
 
