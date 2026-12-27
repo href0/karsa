@@ -40,7 +40,7 @@ This is a dependency map. GitHub issues and PRs carry live status. Version numbe
 
 ## Assistant foundation and consultation
 
-Current owner-approved dependency chain under [#86](https://github.com/href0/karsa/issues/86): [#91](https://github.com/href0/karsa/issues/91), [#92](https://github.com/href0/karsa/issues/92) and [#93](https://github.com/href0/karsa/issues/93) design accepted; #95 → #87 → #89/#88 → #90 merged (see [handoff](HANDOFF.md)). [#103](https://github.com/href0/karsa/issues/103) is the current stabilization scope, not a new milestone. #94 is optional, #80 deferred. Deterministic checks only per issue; integrated AI validation requires separate owner authorization. See ADR-023. Historical release plan below remains intact; follow current explicit scope.
+Current owner-approved dependency chain under [#86](https://github.com/href0/karsa/issues/86): [#91](https://github.com/href0/karsa/issues/91), [#92](https://github.com/href0/karsa/issues/92) and [#93](https://github.com/href0/karsa/issues/93) design accepted; #95 → #87 → #89/#88 → #90 merged (see [handoff](HANDOFF.md)). [#103](https://github.com/href0/karsa/issues/103) merged in PR #104 and is closed; stabilization is complete, not a new milestone. #94 is optional, #80 deferred. Deterministic checks only per issue; integrated AI validation requires separate owner authorization. See ADR-023. Historical release plan below remains intact; follow current explicit scope.
 
 ## Focus until 1.0
 
