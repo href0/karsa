@@ -18,9 +18,9 @@ Use [karsa-assistant](karsa-assistant/SKILL.md) for product consultation before 
 - [karsa-product](karsa-product/SKILL.md) — Write or revise requirements, business rules and acceptance criteria for an agreed feature.
 - [karsa-domain](karsa-domain/SKILL.md) — Model entities, independent state machines and permissions for workflows with multiple roles.
 - [karsa-architecture](karsa-architecture/SKILL.md) — Plan boundaries, storage and system tradeoffs before splitting client and service work.
-- [karsa-design-system](karsa-design-system/SKILL.md) — Define visual directions, semantic tokens and reusable component behavior for a product interface.
+- [karsa-design-system](karsa-design-system/SKILL.md) — Propose a visual direction, reviewable preview, semantic tokens and reusable component behavior with focused feedback revisions and separate visual approval.
 - [karsa-showcase](karsa-showcase/SKILL.md) — Build a browsable component gallery when reviewers need to inspect a visual system.
-- [karsa-prototype](karsa-prototype/SKILL.md) — Create an interactive screen flow for review before production implementation.
+- [karsa-prototype](karsa-prototype/SKILL.md) — Demonstrate and review interactive task flows, refusals, conflicts and safe recovery separately from visual approval before production implementation.
 - [karsa-contract](karsa-contract/SKILL.md) — Specify a REST contract and examples for independent frontend and backend delivery.
 - [karsa-mock](karsa-mock/SKILL.md) — Implement a local mock from an API contract for frontend integration and regression exercises.
 - [karsa-testing](karsa-testing/SKILL.md) — Build acceptance, negative and contract tests from a trace table.

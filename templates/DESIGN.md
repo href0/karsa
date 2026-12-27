@@ -1,7 +1,7 @@
 # Interface specification
 
 ## Direction
-<Users, task frequency, density, preferred direction and rejected tradeoff>
+<Users, device, task frequency, density, reading order, error cost, preferred direction and rejected tradeoff>
 
 ## Foundations
 <Semantic colors, type, spacing, radius, icons, contrast measurements and motion preferences>
@@ -33,7 +33,7 @@ For an existing interface, use the IDs in the [component matrix](COMPONENTS.md) 
 | CMP-01 | <component> | <family, such as Actions> | <named variants, or –> | <named sizes, or –> | <states a person can meet, including disabled, busy and invalid> | <when to use it and what it must never do> |
 
 ## Review
-<Keyboard order, focus return, narrow layout, localization, prototype URL and reset>
+<Artifact shown and revision, decision owner, separate appearance and behavior approvals, requested changes, unreviewed parts, viewport and actual product width, clipping, keyboard order, focus return, narrow layout, zoom, observations vs recommendations, checks not performed, simulation limits, localization, prototype URL and reset>
 
 ## Design source record
 
