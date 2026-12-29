@@ -1,16 +1,29 @@
 // Set up the toolkit in a project: node <checkout>/cli init <project>, or take it out again. See docs/CLI.md.
 // Exit code 0: in order. 1: conflict or damaged setup. 2: could not run or finish. 3: the specification has open points.
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, lstatSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { fixtures, handoff, inspect, mentions, plan, planRemoval, prompts, remove, target, textOf, write } from "./project.mjs";
-import { HOME, IS_COPY, Stop, VERSION, collect } from "./source.mjs";
+import { HOME, IS_COPY, ROOT, Stop, VERSION, collect } from "./source.mjs";
 import { plain as words } from "./text.mjs";
 
 const say = (text) => console.log(text), warn = (text) => console.error(text);
 
-function init(path, dry) {
+// Execute the trusted checkout adapter, not potentially edited project code.
+function upstream(root, action, dry = false) {
+  const result = spawnSync("python3", ["-B", join(ROOT, "scripts/uipro.py"), action, "--project", root, ...(dry ? ["--dry-run"] : [])], { encoding: "utf8" });
+  if (result.stdout) say(result.stdout.trimEnd());
+  if (result.stderr) warn(result.stderr.trimEnd());
+  if (result.error) warn(result.error.message);
+  return { ok: result.status === 0, output: result.stdout || "" };
+}
+
+function hasUpstream(root) {
+  return [join(HOME, "skills/ui-ux-pro-max"), ".agents/skills/ui-ux-pro-max", ".claude/skills/ui-ux-pro-max"].some(path => { try { lstatSync(join(root, path)); return true; } catch (e) { if (["ENOENT", "ENOTDIR"].includes(e.code)) return false; throw e; } });
+}
+
+function init(path, dry, noUpstream) {
   const root = target(path), source = collect(), steps = plan(root, source), of = (action) => steps.filter((s) => s.action === action);
   const conflicts = of("conflict"), changes = [...of("create"), ...of("update")];
   say(words.heading(root, dry));
@@ -21,7 +34,7 @@ function init(path, dry) {
   if (of("leftover").length) say(words.leftover);
   for (const { action, path, why } of conflicts) warn(words.step(action, path, words.why[why]));
   if (conflicts.length) { warn(words.conflicts(conflicts.length)); return 1; }
-  if (dry) { say(words.dryDone(changes.length)); return 0; }
+  if (dry) { say(words.dryDone(changes.length)); say(words.upstreamPlan(noUpstream)); return 0; }
   say(words.done(write(root, steps)));
 
   const first = of("create").some((s) => s.path === "blueprint/index.html");
@@ -29,11 +42,20 @@ function init(path, dry) {
   const guide = steps.find((s) => s.path === "AGENTS.md"), entry = steps.find((s) => s.path === "CLAUDE.md"), named = (file, text) => textOf(root, file).includes(text);
   if (guide.why === "yours" && !named("AGENTS.md", `${HOME}/README.md`)) say(words.hint("AGENTS.md", words.hintLine));
   if (entry.why === "yours" && !["AGENTS.md", `${HOME}/README.md`].some((x) => named("CLAUDE.md", x)) && textOf(root, "CLAUDE.md") !== textOf(root, "AGENTS.md")) say(words.hint("CLAUDE.md", "@AGENTS.md"));
+  if (noUpstream) { say(words.upstreamOptOut); return 0; }
+  if (!upstream(root, "install").ok) { warn(words.upstreamIncomplete); return 2; }
   return 0;
 }
 
 function removal(path, dry) {
-  const root = target(path), steps = planRemoval(root), of = (action) => steps.filter((s) => s.action === action);
+  const root = target(path);
+  planRemoval(root); // validate the core manifest before taking anything away
+  const result = hasUpstream(root) ? upstream(root, "remove", dry) : { ok: true, output: "" };
+  if (!result.ok) return 2;
+  // The upstream adapter has already planned its own removal. In the dry run,
+  // do not also describe its validated payload as a leftover core directory.
+  const omit = dry && result.output.split(/\r?\n/).includes("Would remove " + join(root, HOME, "skills/ui-ux-pro-max"));
+  const steps = planRemoval(root, omit ? new Set([HOME + "/skills/ui-ux-pro-max"]) : undefined), of = (action) => steps.filter((s) => s.action === action);
   say(words.heading(root, dry, true));
   for (const { action, path: at, why } of steps) say(words.step(action, at, words.why[why]));
   if (of("keep").some((s) => s.why === "extra" || s.why === "edited")) say(words.kept);
@@ -51,6 +73,9 @@ function check(path, full) {
   for (const p of problems) warn(words.step("problem", p.path, words.why[p.why]));
   if (problems.length) { warn(`${words.damaged(problems.length)}\n${words.repair}`); return 1; }
   say(words.setup(count, manifest.version, manifest.revision));
+  if (hasUpstream(root)) {
+    if (!upstream(root, "check").ok) say(words.upstreamNotReady);
+  } else say(words.upstreamNotReady);
   if (!existsSync(join(root, "spec"))) { say(words.noSpec); return 3; }
 
   // The project's own copies do the work, so the result is the same as without this command.
@@ -93,14 +118,15 @@ async function main() {
   if (Number(process.versions.node.split(".")[0]) < 20) throw new Stop("node", process.versions.node);
   let options, args;
   try {
-    ({ values: options, positionals: args } = parseArgs({ allowPositionals: true, options: { full: { type: "boolean" }, "dry-run": { type: "boolean" }, plain: { type: "boolean" }, version: { type: "boolean" }, help: { type: "boolean", short: "h" } } }));
+    ({ values: options, positionals: args } = parseArgs({ allowPositionals: true, options: { "no-upstream": { type: "boolean" }, full: { type: "boolean" }, "dry-run": { type: "boolean" }, plain: { type: "boolean" }, version: { type: "boolean" }, help: { type: "boolean", short: "h" } } }));
   } catch (e) { throw new Stop("arguments", e.message.split(". ")[0]); }
   const [command, path, ...more] = args;
   if (options.version) { say(VERSION); return 0; }
   if (options.help) { say(words.usage); return 0; }
+  if (options["no-upstream"] && command !== "init") throw new Stop("arguments");
   if (options.full && command !== "check") throw new Stop("arguments");
   if (IS_COPY && ["init", "remove"].includes(command)) throw new Stop("copy", command);
-  if (command === "init" && path && !more.length) return init(path, options["dry-run"]);
+  if (command === "init" && path && !more.length) return init(path, options["dry-run"], options["no-upstream"]);
   if (command === "remove" && path && !more.length) return removal(path, options["dry-run"]);
   if (command === "check" && path && !more.length && !options["dry-run"]) {
     if (!options.full) return check(path);

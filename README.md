@@ -31,7 +31,7 @@ The [role index](skills/karsa-assistant/ROLES.md) maps ten professional responsi
 4. Open `blueprint/index.html` to see the specification on the [studio canvas](studio/README.md) and draw the screens there.
 5. Record the agreed revision in the handoff. Split work using the [parallel delivery guide](docs/WORKFLOW.md).
 
-Skills are Markdown instructions read by an agent. [The command line](docs/CLI.md) copies them with the templates, the studio and the checks, and updates them later. It runs from this checkout and is not published. The design adapter uses the upstream CLI in an isolated directory.
+Skills are Markdown instructions read by an agent. [The command line](docs/CLI.md) copies them with the templates, the studio and the checks, and updates them later. It runs from this checkout and is not published. Default init provisions the pinned design reference in an isolated staging directory; use --no-upstream only for nonvisual/offline setup. No automatic upgrade.
 
 ## Design upstream and credit
 
@@ -48,11 +48,11 @@ Both tools use the same [skills](skills/README.md), [review rules](rules/README.
 From the repository root, with Python 3.10+, Node 20+ and npm, run
 
 ```sh
-python3 scripts/uipro.py sync
+python3 scripts/uipro.py install
 python3 scripts/uipro.py check
 ```
 
-The [adapter](docs/UPSTREAM.md) checks the official ui-ux-pro-max-cli npm release, stages both agent templates and installs one shared copy of the core skill. Use `python3 scripts/uipro.py install` to reproduce the pinned release. Run `$karsa-upstream` in Codex or `/karsa-upstream` in Claude Code. Restart an active session to refresh native discovery. Gallery review and local checks work without installation.
+The [adapter](docs/UPSTREAM.md) stages both official npm CLI templates and installs one shared pinned copy, with local native aliases in initialized projects. Local check works offline; freshness is a separate command. Run `$karsa-upstream` in Codex or `/karsa-upstream` in Claude Code before rendered visual work. Without valid task-specific evidence, stop affected visual output unless the owner explicitly authorizes fallback. Restart a session if native registration changed.
 
 ## Resume development
 

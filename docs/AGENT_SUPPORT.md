@@ -13,7 +13,7 @@ Karsa supports **Claude Code** and **Codex CLI**. For an installed project use [
 | What the model sees at the start | Name and description of each skill | **Only the names**, since [version 0.176.0](https://learn.chatgpt.com/docs/build-skills) |
 | Look yourself | Type `/karsa` | Type `$karsa`, or run `codex debug prompt-input hello` |
 
-Each of these files only leads to the steps in `karsa/skills/`. If a skill does not show up, start a new session in the project folder.
+Each of the 17 Karsa entries leads to the steps in `karsa/skills/`. Default init also provisions the separately licensed UI UX Pro Max pin with project-local relative directory aliases in both native skill folders. They resolve to the same canonical upstream skill and scripts; no duplicate datasets. If a skill does not show up, restart in the project folder and use the canonical paths. Structural readiness is not proof of client discovery.
 
 ## Call
 
@@ -47,7 +47,7 @@ node karsa/cli remove my-project --dry-run
 node karsa/cli remove my-project
 ```
 
-It deletes what the setup wrote and nobody changed. Your own skills stay, also one whose name starts with `karsa-`, and so does every file of Karsa that you edited. It names those files, and packages that were installed later. Then it lists each line in `AGENTS.md`, `CLAUDE.md`, `spec/` and `blueprint/` that still mentions Karsa.
+It removes the validated generated upstream copy and exact managed relative aliases, then deletes what the core setup wrote and nobody changed. Modified/unmanaged upstream content is preserved. Your own skills stay, also one whose name starts with `karsa-`, and so does every file of Karsa that you edited. It names those files, and packages that were installed later. Then it lists each line in `AGENTS.md`, `CLAUDE.md`, `spec/` and `blueprint/` that still mentions Karsa.
 
 These four are never changed. In `AGENTS.md`, delete the lines about Karsa yourself and keep your own text around them. `spec/` stays readable without Karsa. The canvas in `blueprint/` does not open any more. Start a new session afterwards.
 
@@ -66,6 +66,12 @@ Run these lines in the folder of your project. They move everything into a new f
       if test -d ".$agent/skills/$name"; then mv ".$agent/skills/$name" "karsa-removed/$agent/"; fi
     done
   done
+  for agent in claude agents; do
+    entry=".$agent/skills/ui-ux-pro-max"
+    if test -L "$entry" && test "$(readlink "$entry")" = "../../karsa/skills/ui-ux-pro-max"; then
+      mv "$entry" "karsa-removed/$agent/"
+    fi
+  done
   mv karsa karsa-removed/
   grep -rnsE 'karsa/|karsa-' AGENTS.md CLAUDE.md spec blueprint || true
 )
@@ -75,7 +81,7 @@ Run these lines in the folder of your project. They move everything into a new f
 - **A checkout of Karsa is left alone.** It has no `manifest.json`, so the lines stop there.
 - **Your changes to a file of Karsa** are in `karsa-removed/`, with every file you added to its folders. Take out what you want to keep, then delete `karsa-removed/`. If that folder exists already, the lines stop before they move anything.
 
-The last line lists what still mentions Karsa. What is said above about your own files holds here too.
+The archived upstream aliases retain their original relative targets for restoration; they need not resolve inside the archive. The last line lists what still mentions Karsa. What is said above about your own files holds here too.
 
 ### Hide a single skill
 
@@ -141,4 +147,4 @@ The 17-entry inventory and ten profile paths are checked structurally and throug
 - The menus behind `/` and `$`, the question whether to trust a folder, the desktop apps, editor extensions and the web versions of both clients
 - Whether a model picks the right skill without being told its name
 - Every other agent. Some read `AGENTS.md` or `.agents/skills`, but none was tried. Use the way without discovery
-- UI UX Pro Max as a skill of a project. It is installed below `karsa/skills/` and reached through karsa-upstream, not listed by name
+- Actual native invocation and model compliance for the #106 project-local upstream aliases. Deterministic path verification is not invocation evidence. The canonical path remains usable directly.

@@ -20,7 +20,7 @@ async function running(use) {
 }
 
 try {
-  assert.equal(spawnSync(process.execPath, [join(ROOT, "cli"), "init", root]).status, 0);
+  assert.equal(spawnSync(process.execPath, [join(ROOT, "cli"), "init", root, "--no-upstream"]).status, 0);
 
   // The starter scenario reaches its end.
   const page = openPage(join(root, "blueprint/index.html")), { prototype } = page.Studio.project();

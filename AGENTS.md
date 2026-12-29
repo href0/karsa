@@ -16,7 +16,7 @@ Edit only `AGENTS.md`, `rules/` and `skills/` for shared guidance. Keep `CLAUDE.
 
 ## Visual work
 
-Read [the vision](docs/VISION.md) and run or reuse task-scoped evidence from [karsa-upstream](skills/karsa-upstream/SKILL.md) before design recommendations, component showcase, prototyping or UI audit work. Use the official npm release for Codex and Claude Code. Preserve approved decisions. Record source and freshness. Skip this step for unrelated work.
+Read [the vision](docs/VISION.md) and follow [karsa-upstream](skills/karsa-upstream/SKILL.md) before rendered design, a gallery, design system or upstream-dependent visual work. Require local readiness, canonical instructions and task-specific search evidence, or explicit owner authorization for independent fallback. Preserve approved decisions. Remote freshness is separate; skip registry work for unrelated tasks.
 
 ## Delivery rules
 

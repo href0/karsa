@@ -22,7 +22,7 @@ Choose the entry by intent: export an inline brief/prompt using the procedure be
    | Depth | Endpoint if authorized to deliver now |
    |---|---|
    | Consultation | Recommendation, trade-off and next decision; stop before setup or artifacts. |
-   | Visual exploration / mockup | Reviewable direction or explicitly labeled fallback; stop before behavioral claims. |
+   | Visual exploration / mockup | Reviewable direction with [upstream prerequisite](../karsa-upstream/SKILL.md) for rendered work, or explicitly owner-authorized visual fallback; text-only explanation is not rendered evidence. Stop before behavioral claims. |
    | Interactive prototype | Relevant task success, failure/conflict and recovery with mock limits; stop before production. |
    | Complete blueprint | Reviewable applicable specifications, design, rules, contracts, fixtures and verification; stop before production execution. |
 
