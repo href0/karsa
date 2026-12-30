@@ -14,7 +14,7 @@ import { plain } from "./text.mjs";
 const base = realpathSync(mkdtempSync(join(tmpdir(), "cli test ")));
 let count = 0;
 const fresh = (name = `project ${++count}`) => join(base, name);
-const run = (checkout, ...args) => { const r = spawnSync(process.execPath, [join(checkout, "cli"), ...args], { encoding: "utf8", cwd: base }); return { code: r.status, out: r.stdout, err: r.stderr, all: r.stdout + r.stderr }; };
+const run = (checkout, ...args) => { const r = spawnSync(process.execPath, [join(checkout, "cli"), ...args, ...(args[0] === "init" ? ["--no-upstream"] : [])], { encoding: "utf8", cwd: base }); return { code: r.status, out: r.stdout, err: r.stderr, all: r.stdout + r.stderr }; };
 const cli = (...args) => run(ROOT, ...args);
 const put = (root, path, text) => { mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), text); };
 const get = (root, path) => readFileSync(join(root, path), "utf8");
@@ -245,7 +245,7 @@ const tests = {
 
     // Git is there but does not answer. Nothing would tell the ignored files apart. A setting such as safe.directory=* on a build server must not hide that.
     for (const env of [{ GIT_TEST_ASSUME_DIFFERENT_OWNER: "1", GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: devNull }, { PATH: base }]) for (const extra of [[], ["--dry-run"]]) {
-      const root = fresh(), stopped = spawnSync(process.execPath, [join(copy, "cli"), "init", root, ...extra], { encoding: "utf8", env: { ...process.env, ...env } });
+      const root = fresh(), stopped = spawnSync(process.execPath, [join(copy, "cli"), "init", root, "--no-upstream", ...extra], { encoding: "utf8", env: { ...process.env, ...env } });
       assert.equal(stopped.status, 2, stopped.stdout); assert.match(stopped.stderr, env.PATH ? /Git cannot read it[^]*ENOENT/ : /Git cannot read it[^]*dubious ownership/); assert.equal(existsSync(root), false);
     }
     const pointer = join(copy, ".git"); renameSync(pointer, join(base, "aside")); writeFileSync(pointer, "gitdir: /nowhere\n"); assert.equal(run(copy, "init", fresh()).code, 2); rmSync(pointer); renameSync(join(base, "aside"), pointer);

@@ -7,7 +7,7 @@ description: Propose a visual direction, reviewable preview, semantic tokens and
 
 Follow the [shared outcome and authorization boundaries](../karsa-assistant/SKILL.md) and applicable [review rules](../../rules/README.md). Direct use requires no assistant or Invoker activation, project setup or saved files. Treat unconfirmed details as assumptions and preserve earlier decisions unless current evidence or an explicit revision changes them.
 
-For visual work, run or reuse [karsa-upstream](../karsa-upstream/SKILL.md) once per task alongside the [design review procedure](../../docs/DESIGN_INTELLIGENCE.md), preserving upstream freshness, attribution and offline limits.
+For visual work, run or reuse [karsa-upstream](../karsa-upstream/SKILL.md) once per task alongside the [design review procedure](../../docs/DESIGN_INTELLIGENCE.md), as a prerequisite to rendered previews or design-system output. Require valid local pin, canonical instructions and task-specific search evidence or explicit owner fallback authorization; unknown freshness alone is not a blocker.
 
 ## Inputs
 

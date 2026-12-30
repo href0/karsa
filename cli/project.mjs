@@ -151,7 +151,7 @@ const isPlace = (path) => path.startsWith(`${HOME}/`) || AGENTS.some((folder) =>
  *   delete   will be deleted
  *   keep     changed, no longer a plain file, or not from the setup. `why` says which
  */
-export function planRemoval(root) {
+export function planRemoval(root, separatelyRemoved = new Set()) {
   const manifest = readManifest(root);
   if (!manifest) throw new Stop("nothingToRemove", root);
   const steps = [], seen = new Set(), paths = [...manifest.files.keys()].filter(isPlace), listed = new Set([...paths, MANIFEST]), folders = new Set(paths.flatMap(parents));
@@ -172,6 +172,7 @@ export function planRemoval(root) {
     if (!at.found?.isDirectory()) return;
     for (const e of readdirSync(at.file, { withFileTypes: true })) {
       const path = `${folder}/${e.name}`;
+      if (separatelyRemoved.has(path)) continue;
       if (folders.has(path)) others(path);
       else if (!listed.has(path) && !steps.some((s) => s.path === path)) steps.push({ path: e.isDirectory() ? `${path}/` : path, action: "keep", why: "extra" });
     }

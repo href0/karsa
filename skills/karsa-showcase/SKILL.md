@@ -7,7 +7,7 @@ description: Build a browsable component gallery when reviewers need to inspect 
 
 Follow the [shared outcome and authorization boundaries](../karsa-assistant/SKILL.md) and [shared-file editor rules](../../docs/WORKFLOW.md#shared-files). Direct use requires no assistant activation or setup. Use the current brief and applicable [review rules](../../rules/README.md); preserve accepted decisions and label assumptions.
 
-For visual work, first follow [karsa-upstream](../karsa-upstream/SKILL.md) once per task. Apply the [design review procedure](../../docs/DESIGN_INTELLIGENCE.md) and preserve approved decisions.
+For visual work, first follow [karsa-upstream](../karsa-upstream/SKILL.md) once per task as a prerequisite to rendering a gallery, including direct calls. Stop affected output if readiness/search is unavailable unless owner explicitly authorizes fallback. Apply the [design review procedure](../../docs/DESIGN_INTELLIGENCE.md) and preserve approved decisions.
 
 ## Inputs
 

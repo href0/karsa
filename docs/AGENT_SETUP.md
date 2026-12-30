@@ -26,7 +26,7 @@ All four index entries should begin with 120000. If Git materialized a link as o
 
 ## Design integration
 
-[The adapter](UPSTREAM.md) adds one generated upstream skill alongside the tracked Karsa skills. Follow [karsa-upstream](../skills/karsa-upstream/SKILL.md) for task-scoped verification: check or reuse valid evidence, install the pin only when authorized and needed, and sync only for an intentional authorized upgrade. Both agents share the result. Edit integration behavior in scripts/uipro.py and skills/karsa-upstream/, never in generated assets.
+[The adapter](UPSTREAM.md) adds one generated upstream skill alongside the tracked Karsa skills. Follow [karsa-upstream](../skills/karsa-upstream/SKILL.md) for task-scoped verification: verify local readiness and read/run or reuse task-specific evidence; default project init provisions the pin, standalone install needs authorization and sync requires intentional upgrade authorization. Remote freshness is separate. Both agents share the result. Edit integration behavior in scripts/uipro.py and skills/karsa-upstream/, never in generated assets.
 
 ## Try a skill
 

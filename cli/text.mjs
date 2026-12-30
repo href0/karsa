@@ -27,13 +27,14 @@ export const plain = {
   excluded: "NOT TESTED Browser, real provider and journeys · outside this check",
   usage: `${TOOL.name} ${VERSION}
 
-  node <checkout>/cli init <project> [--dry-run]   set up ${TOOL.name} in a project folder, or update it
+  node <checkout>/cli init <project> [--dry-run] [--no-upstream]   set up ${TOOL.name} in a project folder, or update it
   node <checkout>/cli check <project>              check the setup and the form of the specification
   node ${HOME}/cli check . --full                   also run mock provider cases (trusted projects only)
                                                    the copy in a project does the same: node ${HOME}/cli/main.mjs check .
   node <checkout>/cli remove <project> [--dry-run] take ${TOOL.name} out again and keep your own files
 
-  --dry-run   show every path and change nothing
+  --no-upstream  skip pinned upstream provisioning for nonvisual/offline setup
+  --dry-run   show planned changes without writing or downloading
   --plain     plain sentences without a persona. This is the only voice today
   --version   show the version
   --help      show this text
@@ -41,8 +42,13 @@ export const plain = {
 Exit codes
   0   in order. For check: nothing open was found. It also lists what it did not run
   1   a conflict, or a damaged setup. init has written nothing
-  2   the command could not run or finish
+  2   the command could not run or finish (core init may remain; visual readiness not achieved)
   3   check only: the setup is in order, the specification still has open points`,
+
+  upstreamNotReady: "Upstream local visual readiness not established; specification checks can continue independently.",
+  upstreamPlan: skip => skip ? "Upstream: provisioning opted out." : "Upstream: would install or reuse the project pin and verify native paths (no download in dry-run).",
+  upstreamOptOut: "Upstream: provisioning opted out; visual readiness not verified. Run init without --no-upstream before visual work.",
+  upstreamIncomplete: "Core setup retained; visual readiness NOT achieved. Resolve the upstream error, then rerun init (or explicitly use --no-upstream for nonvisual work).",
 
   why: {
     outside: "leads outside the project through a link",

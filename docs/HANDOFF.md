@@ -2,6 +2,12 @@
 
 Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkpoint. Verify live state before choosing work.
 
+## Visual-readiness stabilization · #106 · 2026-12-30
+
+- **Base** — Main `7a0febc3c709c87d2d18a6f05175644b7e0d8ec0`, [main CI](https://github.com/href0/karsa/actions/runs/52085769386) passed all five jobs; #106 authorized the narrow policy revision in ADR-024.
+- **Scope** — Default pinned provisioning, local native alias verification, local versus remote status, explicit visual fallback authorization, offline deterministic regressions. Preserve #91–93, the 17 Karsa skill inventory and frozen examples. #80 deferred, #94 optional.
+- **Next action** — Review the #106 PR, its exact check output and new CI. Do not close or merge until owner review. After merge, actual native discovery and compliance require separately authorized owner-led validation. No model or scripted-client trials in this issue.
+
 ## Post-stabilization reconciliation · 2026-12-27
 
 - **Verified baseline** — Main `4828438f5d70dff8fe9ec6982ea1b87750ef0015` includes [PR #104](https://github.com/href0/karsa/pull/104); [main push CI](https://github.com/href0/karsa/actions/runs/52083122693) passed all five jobs. The scoped stabilization resolves F-01–06 and the limited F-08; F-07 remains deferred. No change to the frozen examples, provider race fix or accepted ADR-023 boundaries.
@@ -158,7 +164,7 @@ Karsa remains the working name. Branding exploration is paused and does not bloc
 
 ## Design source checkpoint
 
-The [upstream adapter](UPSTREAM.md) and [decision log](DECISIONS.md) record the original UI UX Pro Max reference and the two-agent setup. The initial pin is 2.15.0. Follow the current task-scoped [upstream procedure](../skills/karsa-upstream/SKILL.md) before recommendations; do not install or upgrade by implication. Fresh clones contain the adapter and lock.
+The [upstream adapter](UPSTREAM.md) and [decision log](DECISIONS.md) record the original UI UX Pro Max reference and the two-agent setup. The initial pin is 2.15.0. Historical adapter baseline; ADR-024 supersedes the old provisioning and fallback policy. Follow the current task-scoped [upstream procedure](../skills/karsa-upstream/SKILL.md); no upgrade by implication. Fresh clones contain the adapter and lock.
 
 ## Specification starter pack · #8 · 2026-12-25
 

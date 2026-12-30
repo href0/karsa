@@ -25,7 +25,7 @@ function test() {
     return e.isDirectory() ? all(root, `${at}/`) : [[at, lstatSync(join(root, at)).isSymbolicLink() ? `link ${readlinkSync(join(root, at))}` : readFileSync(join(root, at), "base64")]];
   });
   const files = (root) => Object.fromEntries(all(root));
-  const init = (root) => { const r = spawnSync(process.execPath, [join(ROOT, "cli"), "init", root], { encoding: "utf8" }); assert.equal(r.status, 0, r.stderr); };
+  const init = (root) => { const r = spawnSync(process.execPath, [join(ROOT, "cli"), "init", root, "--no-upstream"], { encoding: "utf8" }); assert.equal(r.status, 0, r.stderr); };
   const remove = (cwd, shell = "sh") => spawnSync(shell, ["-c", removalCommands()], { cwd, encoding: "utf8" });
   const own = { "AGENTS.md": "# Ours\n\nBefore.\nRead karsa/README.md first.\nAfter.\n", "CLAUDE.md": "Our text\n@AGENTS.md\n", "notes karsa.txt": "x", ".claude/skills/karsa-rooms/SKILL.md": "ours\n", ".agents/skills/karsa-rooms/SKILL.md": "ours\n", ".claude/skills/deploy/SKILL.md": "ours\n" };
   try {
@@ -33,13 +33,16 @@ function test() {
       const root = join(base, `project ${shell}`);
       for (const [path, text] of Object.entries(own)) put(root, path, text);
       init(root);
+      // Generated upstream aliases are archived by exact target; an unrelated native skill stays.
+      put(root, "karsa/skills/ui-ux-pro-max/SKILL.md", "synthetic pin\n");
+      for (const agent of ["agents", "claude"]) symlinkSync("../../karsa/skills/ui-ux-pro-max", join(root, "." + agent, "skills", "ui-ux-pro-max"));
       // Work of the person inside the files of Karsa: a changed skill, an added file and a changed step.
       put(root, ".claude/skills/karsa-oracle/SKILL.md", "my change\n"); put(root, ".agents/skills/karsa-oracle/notes.md", "my notes\n"); put(root, "karsa/skills/karsa-oracle/SKILL.md", "my step\n"); put(root, "spec/PRD.md", "# Rooms\n");
       const before = files(root), done = remove(root, shell), after = files(root);
       assert.equal(done.status, 0, `${shell}: ${done.stderr}`);
       const back = (path) => path.replace(/^karsa-removed\/(claude|agents)\//, ".$1/skills/").replace(/^karsa-removed\//, "");
       assert.deepEqual(Object.fromEntries(Object.entries(after).map(([path, text]) => [back(path), text]).sort()), Object.fromEntries(Object.entries(before).sort()), `${shell}: a file was lost or changed`);
-      assert.deepEqual(Object.keys(after).filter((p) => /^(karsa\/|\.(claude|agents)\/skills\/karsa-(?!rooms\/))/.test(p)), [], `${shell}: something of Karsa is left`);
+      assert.deepEqual(Object.keys(after).filter((p) => /^(karsa\/|\.(claude|agents)\/skills\/(?:karsa-(?!rooms\/)|ui-ux-pro-max$))/.test(p)), [], `${shell}: something of Karsa is left`);
       for (const [path, text] of Object.entries(own)) assert.equal(get(root, path), text, `${shell}: ${path}`);
       assert.match(done.stdout, /AGENTS\.md:4:Read karsa\/README\.md/);
 

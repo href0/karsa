@@ -7,7 +7,7 @@ description: Review proposed changes for drift across requirements, mockups, API
 
 Follow the [shared outcome and authorization boundaries](../karsa-assistant/SKILL.md) and [shared-file editor rules](../../docs/WORKFLOW.md#shared-files). Direct use requires no assistant activation or setup. Use the current brief and applicable [review rules](../../rules/README.md); preserve accepted decisions and label assumptions.
 
-For visual work, first follow [karsa-upstream](../karsa-upstream/SKILL.md) once per task. Apply the [design review procedure](../../docs/DESIGN_INTELLIGENCE.md) and preserve approved decisions.
+For visual work, first follow [karsa-upstream](../karsa-upstream/SKILL.md) once per applicable task; read-only audit reports observed facts and source gaps without setup. Upstream-dependent visual recommendations need evidence, and rendered fallback needs explicit owner authorization. Apply the [design review procedure](../../docs/DESIGN_INTELLIGENCE.md) and preserve approved decisions.
 
 ## Inputs
 

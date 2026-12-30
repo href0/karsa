@@ -1,6 +1,6 @@
 # Command line
 
-One command sets up Karsa in a project of your own, runs again later to update it and can take it out again. It needs Node 20 or later and a checkout of this repository. Nothing is installed globally, downloaded or published. See [ADR-013](DECISIONS.md#adr-013--the-command-line-runs-from-a-checkout-and-copies-one-folder).
+One command sets up Karsa in a project of your own, runs again later to update it and can take it out again. It needs Node 20 or later and a checkout of this repository. Nothing is installed globally or published. Default init/update also provisions pinned UI UX Pro Max (Python 3.10+, npm and directory symlink support); use --no-upstream for nonvisual/offline setup. See [ADR-013](DECISIONS.md#adr-013--the-command-line-runs-from-a-checkout-and-copies-one-folder).
 
 ```sh
 git clone https://github.com/href0/karsa.git
@@ -17,6 +17,7 @@ node karsa/cli check my-project
 |---|---|---|
 | `karsa/` | Skills, review rules, starter files, the guide to [parallel delivery](WORKFLOW.md), a copy of this command that can only `check`, the [studio](../studio/README.md), the [contract](CONTRACTS.md) and [trace](TRACEABILITY.md) checks, the design adapter and three optional tools for projects with an HTTP server: the [client generator](CLIENT.md), the [provider tests](PROVIDER_TESTS.md) and the [journeys](JOURNEYS.md) | Karsa. Never edit it |
 | `.claude/skills/karsa-*`, `.agents/skills/karsa-*` | One small file per skill, which leads to the steps in `karsa/skills/` | Karsa |
+| `karsa/skills/ui-ux-pro-max`, `.agents/skills/ui-ux-pro-max`, `.claude/skills/ui-ux-pro-max` | One generated pinned upstream copy and two native aliases; separate from the 17 Karsa entries | Adapter-managed, see [upstream policy](UPSTREAM.md) |
 | `spec/` | The [starter pack](../templates/README.md) without COMPONENTS.md, which is for an interface that already exists | The project |
 | `blueprint/` | The canvas page and its drawings | The project |
 | `AGENTS.md`, `CLAUDE.md` | A short start for agents. If you already have these files, the command shows the line to add | The project |
@@ -27,7 +28,7 @@ Skills are read from `skills/`; the assistant entry is wrapped like existing ski
 
 - **Overwrite your files.** A file that belongs to the project is created once. After that it is kept, whatever it holds. One that the command created and you delete stays deleted.
 - **Overwrite a change.** A file of Karsa is replaced only while it is exactly what the last run wrote. Anything else is a conflict.
-- **Write half a setup.** One conflict stops the run before the first write, and every conflict is listed.
+- **Overwrite on core conflict.** Core conflicts stop the run before the first write. Upstream provisioning follows core setup; failure reports retained core files and incomplete visual readiness.
 - **Leave the project.** A folder on the way may be a link, but only to a folder of the same project. Each place is checked again right before it is written.
 - **Delete, unless you run `remove`.** `init` marks files from an earlier version that are no longer used as `leftover`.
 
@@ -39,8 +40,10 @@ To solve a conflict, move or rename what is in the way. If you changed a file of
 |---|---|---|
 | 0 | Done, or nothing to do, also when `remove` keeps files that you changed. With `--dry-run`: no conflict. Write permission is not tried | The setup is in order and the checks below found nothing open. What was not run is listed |
 | 1 | `init` only: a conflict. Nothing was written | A file of Karsa is missing or changed |
-| 2 | Could not run or finish: wrong arguments, no such folder, unreadable manifest, no permission | Same |
+| 2 | Could not run or finish: wrong arguments, no such folder, unreadable manifest, no permission, or upstream provisioning failed (core setup may remain; retry safely) | Same |
 | 3 | – | The setup is in order. The specification has open points, or a check could not run |
+
+Dry-run never downloads or writes, and describes whether upstream would be provisioned. Explicit --no-upstream never installs or removes existing upstream. Ordinary check reports local readiness separately, without npm or installation; nonvisual specification exit semantics remain unchanged. For visual work, use the [upstream prerequisite](UPSTREAM.md); resolve local readiness failures by rerunning init or separately authorized pinned install. No automatic upgrade.
 
 A new project gives code 3 until its starter prompts are filled in. `check` lists the prompts that are left, by the exact words of the starter files, also in `AGENTS.md`. Text in code spans and code blocks does not count, so write an address such as `/orders/<name>` as code. Then it runs three commands from the project's own copy, and you can run each by itself: the canvas build with `--check`, the trace check and the contract check. The last two need `npm ci --prefix karsa/tools/contract --ignore-scripts --no-bin-links` once per clone. Two more things are read directly:
 

@@ -7,7 +7,7 @@ description: Demonstrate and review interactive task flows, refusals, conflicts 
 
 Follow the [shared outcome and authorization boundaries](../karsa-assistant/SKILL.md) and applicable [review rules](../../rules/README.md). Direct use requires no assistant or Morphling activation. Run only when interactive task behavior is requested; mockup-only requests stop at visual review ([design-system](../karsa-design-system/SKILL.md) or [invoker](../karsa-invoker/SKILL.md)).
 
-Preserve existing visual decisions and [karsa-upstream](../karsa-upstream/SKILL.md) / [design review procedure](../../docs/DESIGN_INTELLIGENCE.md) evidence when already collected; run upstream once only if this visual task has not checked it yet, keeping freshness, attribution and offline limits.
+Preserve existing visual decisions and [karsa-upstream](../karsa-upstream/SKILL.md) / [design review procedure](../../docs/DESIGN_INTELLIGENCE.md) evidence when already collected; for new or revised rendered visual work require the same local readiness, canonical instructions and task-specific search evidence as direct visual calls, or explicit owner fallback authorization. Pure behavior review can reuse accepted appearance and report observed facts without setup. Unknown remote freshness is not a blocker.
 
 ## Inputs
 
