@@ -17,7 +17,7 @@ Use this workflow only when requirements work is requested, following the [share
 
 1. Assign stable REQ and BR identifiers for specification work. Preserve existing IDs during revisions and never reuse a retired number. For authorized saved work, prepare TRACEABILITY.md with one row per requirement, by the note above its table.
 2. Describe one happy path, a denied action and a recoverable failure per feature.
-3. Write Given, When, Then examples with concrete values. Link each to its business rule.
+3. Write Given, When, Then examples with concrete values. Link each to its business rule. Every physical or capacity limit from discovery, such as seats, stock or opening hours, gets its own business rule with a case at the limit and one just over it. When the scenario holds people, places, items or time that can run out and nobody has said whether a limit exists, record an open decision instead of assuming none.
 4. Map dependencies and mark open decisions with owners. When someone asks to change a limit, permission or policy, state the current rule, who gains and who bears the cost of a mistake. Keep the current rule until its owner decides.
 5. When revising a saved rule with the necessary tools, run `node tools/trace/trace.mjs impact <ID> <spec directory>`. Say which existing tests still apply and what they do not cover. Separate work that can proceed now from work that waits for a decision.
 

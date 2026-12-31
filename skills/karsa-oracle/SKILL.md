@@ -32,8 +32,8 @@ Apply the [shared outcome and authorization boundaries](../karsa-assistant/SKILL
 
 ## Deliverables
 
-Use the selected procedure’s deliverables. When a saved requirements artifact is requested and the project exists, record the scope and exclusions in PRD.md. Before setup or for consultation only, return the scoped recommendation inline; no forced initialization. For saved agreed requirements, maintain TRACEABILITY.md through the project’s source of truth. For review-only requests return proposed changes inline. Hand off the evidence, affected IDs if any, unresolved choices and owners, known gaps, checks and next action.
+Use the selected procedure’s deliverables. [Record owner decisions](../karsa-assistant/SKILL.md#recording-owner-decisions) as they are given. When a saved requirements artifact is requested and the project exists, record the scope and exclusions in PRD.md. Before setup or for consultation only, return the scoped recommendation inline; no forced initialization. For saved agreed requirements, maintain TRACEABILITY.md through the project’s source of truth. For review-only requests return proposed changes inline. Hand off the evidence, affected IDs if any, unresolved choices and owners, known gaps, checks and next action.
 
 ## Completion check
 
-An independent reviewer can identify the user, the smallest useful scope, a measurable outcome and the failure path. If policy is open, mark the affected slice pending and name what remains safe to hand off. For generated examples follow their documented regeneration process.
+An independent reviewer can identify the user, the smallest useful scope, a measurable outcome, the failure path and each hard limit with its value or an open question. If policy is open, mark the affected slice pending and name what remains safe to hand off. For generated examples follow their documented regeneration process.
