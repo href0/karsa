@@ -76,10 +76,10 @@ One decision names the languages, the storage, the folders and how a service sta
 - **Context:** <force or constraint that requires a choice>
 - **Choice:** <what we do>
 
-| Option | Cost to build and run | When it fails | Meets |
-|---|---|---|---|
-| <chosen> | <effort> | <effect and recovery> | <INV and NFR IDs> |
-| <alternative> | <effort> | <effect and recovery> | <IDs it misses> |
+| Option | Cost to build and run | Owner's effort to install, run and update | When it fails | Meets |
+|---|---|---|---|---|
+| <chosen> | <effort> | <device and time, accounts, warnings they will see, what they repeat after a change, or who does it for them> | <effect and recovery> | <INV and NFR IDs> |
+| <alternative> | <effort> | <the same for this option> | <effect and recovery> | <IDs it misses> |
 
 - **Consequences:** <what becomes harder>
 - **Revisit when:** <measurable condition>

@@ -33,6 +33,8 @@ For saved specification work, after each applicable step run `node studio/build.
 
 Without a browser, the look, the layout, keyboard focus and the scenarios stay unproven. The build only shows that every board can be drawn. State “never seen in a browser” in the review result or, for an authorized saved handoff, behind “Not checked” in `HANDOFF.md`.
 
+A project set up with `init --small` has only PRD.md, DESIGN.md, TESTS.md, TRACEABILITY.md and HANDOFF.md, and no canvas. Skip the steps above whose files it lacks, and copy a starter from [templates/](../../templates/) into `spec/` only when the project needs it, such as DOMAIN.md for roles and errors. When the screens call server functions instead of HTTP, step 4 writes [OPERATIONS.md](../../templates/OPERATIONS.md) instead of the three contract files.
+
 Delete what does not apply, by [the list of what can be left out](../../templates/README.md#what-can-be-left-out). Open a guide in `docs/` only when a skill sends you there for something that you are doing. Before changing a rule, list what it touches and keep its ID.
 
 To split the work, follow [parallel delivery](../../docs/WORKFLOW.md). Someone who receives one lane starts at its section in `spec/HANDOFF.md`.
@@ -43,7 +45,7 @@ Any agent that can read files, and you yourself, can follow the same steps. Ask 
 
 ## Commands
 
-Run them from the project folder. Node 20 or later is needed. The first command runs the others that only read and says what it did not run. The contract and the links need the packages of the third line.
+Run them from the project folder. Node 20 or later is needed. The first command runs the others that only read and says what it did not run. The contract, and the links of a project with `spec/openapi.yaml`, need the packages of the third line. Without them `check` names that line and exits with 4 when nothing else is open.
 
 ```sh
 node cli/main.mjs check .                                  # setup, prompts, canvas, links, contract, handoff

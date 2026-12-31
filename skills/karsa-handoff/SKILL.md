@@ -57,7 +57,7 @@ Write this down before a long run too, because an interruption gives no warning.
 
 ## Deliverables
 
-Return the requested portable output inline; one prompt alone when requested. For authorized saved continuity work, write or update HANDOFF.md in the target project using the relevant [starter files](../../templates/) when available. Keep its technical labels, trace IDs and single editor; reference decisions in their canonical files rather than duplicating them. List paths changed and unresolved decisions.
+Return the requested portable output inline; one prompt alone when requested. For authorized saved continuity work, write or update HANDOFF.md in the target project using the relevant [starter files](../../templates/) when available. When the owner will install or run the result without a developer, fill its Owner setup section from the chosen ADR of ARCHITECTURE.md, in the owner's words. Keep its technical labels, trace IDs and single editor; reference decisions in their canonical files rather than duplicating them. List paths changed and unresolved decisions.
 
 ## Completion check
 

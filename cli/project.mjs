@@ -49,7 +49,7 @@ export function readManifest(root) {
   const files = data?.files && typeof data.files === "object" ? Object.entries(data.files) : null;
   const safe = ([path, f]) => /^[^/\\\p{Cc}]+(\/[^/\\\p{Cc}]+)*$/u.test(path) && !path.split("/").some((p) => p === "." || p === "..") && ["toolkit", "project", "leftover"].includes(f?.kind) && /^[0-9a-f]{64}$/.test(f.sha256);
   if (data?.format !== FORMAT || !files?.every(safe)) throw new Stop("badManifest", MANIFEST);
-  return { version: data.version, revision: data.revision, files: new Map(files) };
+  return { version: data.version, revision: data.revision, profile: data.profile === "small" ? "small" : "full", files: new Map(files) };
 }
 
 /**
@@ -96,7 +96,7 @@ export function plan(root, source) {
     files.set(path, { kind: "leftover", sha256: f.sha256 });
   }
 
-  const text = { format: FORMAT, tool: TOOL.name, version: VERSION, revision: source.revision, studio: source.studio, skills: source.skills, files: Object.fromEntries([...files].sort(([a], [b]) => (a < b ? -1 : 1))) };
+  const text = { format: FORMAT, tool: TOOL.name, version: VERSION, revision: source.revision, ...(source.profile === "small" ? { profile: "small" } : {}), studio: source.studio, skills: source.skills, files: Object.fromEntries([...files].sort(([a], [b]) => (a < b ? -1 : 1))) };
   const data = Buffer.from(`${JSON.stringify(text, null, 2)}\n`), item = { kind: "toolkit", data, sha256: digest(data) }, at = locate(root, MANIFEST);
   if (at.problem) steps.push({ path: MANIFEST, action: "conflict", why: at.problem });
   else {

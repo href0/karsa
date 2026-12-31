@@ -4,7 +4,7 @@ These rules let a person or a script see what a business change touches, and fai
 
 ## Run the check
 
-It uses the packages of [the contract check](CONTRACTS.md#run-the-check), installed once per clone. Both commands only read.
+It needs the packages of [the contract check](CONTRACTS.md#run-the-check), installed once per clone, only to read `openapi.yaml`. A specification without it is checked without any package. Both commands only read.
 
 ```sh
 node tools/trace/trace.mjs check path/to/your/spec
@@ -22,7 +22,7 @@ An ID is a kind, a hyphen and a number. It keeps its meaning. When a requirement
 | `REQ` requirement | PRD.md | Yes |
 | `BR` business rule | PRD.md, or DOMAIN.md if the project keeps all its rules there | Yes |
 | `SCR` screen | DESIGN.md | Yes |
-| operationId | openapi.yaml | Yes |
+| operationId | openapi.yaml, or OPERATIONS.md when there is no HTTP API | Yes |
 | `TC` test | TESTS.md | Yes |
 | `OQ` open decision | PRD.md | No |
 | `CMP` component | DESIGN.md for a new interface, COMPONENTS.md for an existing one | No |
@@ -32,6 +32,10 @@ An ID is a kind, a hyphen and a number. It keeps its meaning. When a requirement
 An ID is defined where it opens a table row, a heading, or a list item followed by `·`, a colon or a dash. Everywhere else it is a reference. In its home file a heading may give the details of a row, and a later table with other columns may add details to IDs that are already defined. It counts as such a table when at least half of its IDs are known, and an unknown ID in it is reported as missing, or as a duplicate when another file defines it. Put such tables below the rows that define their IDs.
 
 Any other prefix, such as `STU-01`, is not checked.
+
+## Operations without HTTP
+
+Some screens call the server without HTTP, such as the server functions of a hosted script. Such a project keeps its operations in [OPERATIONS.md](../templates/OPERATIONS.md) instead of `openapi.yaml`, `contract-cases.json` and `fixtures.json`. The first column of its table is the operation name, exactly as the code calls it, and the other columns give what it does, who calls it, its input, its success, its error codes and its rules. The trace check reads the names from there, so a renamed or missing operation is found in the trace table, DESIGN.md and every other operation column, as with a contract. A specification holds one of the two files, never both. Nothing compares the inputs and answers with the code, so name each refusal in a test. The contract check and the tools for an HTTP server do not apply.
 
 ## Allowed links
 

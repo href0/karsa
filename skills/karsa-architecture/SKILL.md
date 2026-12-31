@@ -14,7 +14,7 @@ Available scope, lifecycles and operational constraints, inline or in PRD.md and
 ## Procedure
 
 1. Draw the shortest read and write paths, including trust boundaries. List non-functional requirements with their source. Write "Not set" and an owner where nobody agreed on a target.
-2. Choose the simplest deployment that meets the stated load. Compare one alternative on cost and failure recovery. Decide languages, storage and folders as well, also when the brief names none, and mark them as proposed.
+2. Choose the simplest deployment that meets the stated load. Compare one alternative on cost, failure recovery and the owner's effort to install, run and update it: the device and time needed, the accounts, the warnings they will see and what they repeat after a change. When the owner is not a developer, that effort is a cost like money, and a choice that only a developer can set up names who does it. Decide languages, storage and folders as well, also when the brief names none, and mark them as proposed.
 3. Define transaction boundaries, constraints, retry policy and migration sequence. Name the enforcement point of each server-owned invariant and trace the command that costs the most when it is repeated or when two people send it at once. Follow it from requirement to recovery, also for the person who came second.
 4. Record the decision, consequences and conditions for reconsideration. Describe production controls apart from mock behavior.
 

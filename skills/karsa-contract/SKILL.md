@@ -13,14 +13,14 @@ Commands, data constraints and error cases, inline or from DOMAIN.md.
 
 ## Procedure
 
-1. Map each external command to a stable operationId, HTTP method and route. When a requirement holds a photo or another file, first read [how to handle files](../../docs/CONTRACTS.md#photos-and-other-files). The typed client and the provider tests speak JSON only.
+1. When the screens call the server without HTTP, such as the server functions of a hosted script, list each operation with its input, success and error codes in OPERATIONS.md from the [starter files](../../templates/OPERATIONS.md) instead of the steps below, and name each refusal in a test. See [operations without HTTP](../../docs/TRACEABILITY.md#operations-without-http). Otherwise map each external command to a stable operationId, HTTP method and route. When a requirement holds a photo or another file, first read [how to handle files](../../docs/CONTRACTS.md#photos-and-other-files). The typed client and the provider tests speak JSON only.
 2. Define required fields, units, nullable values, success responses and typed errors. Include retry and authorization semantics.
 3. Provide valid examples and one invalid case per command; save in contract-cases.json when authorized. With an applicable saved specification, authorization and prerequisites, check them against the schemas with `node tools/contract/contract.mjs check <spec directory>`.
 4. Identify breaking changes and choose the version with [the contract rules](../../docs/CONTRACTS.md). For authorized saved work, copy the agreed (not merely proposed) contract to openapi.accepted.yaml before dependent work starts.
 
 ## Deliverables
 
-Return the requested contract advice inline or write or update openapi.yaml, contract-cases.json, openapi.accepted.yaml, TRACEABILITY.md for authorized saved work as their editor; otherwise propose contributions. Use the relevant [starter files](../../templates/) when available. List the paths changed and any unresolved decisions.
+Return the requested contract advice inline or write or update openapi.yaml, contract-cases.json, openapi.accepted.yaml, or OPERATIONS.md instead of the first three, and TRACEABILITY.md for authorized saved work as their editor; otherwise propose contributions. Use the relevant [starter files](../../templates/) when available. List the paths changed and any unresolved decisions.
 
 ## Completion check
 
