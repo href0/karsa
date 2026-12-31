@@ -4,7 +4,7 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 
 ## Fresh-trial fixes · #110, #111, #112, #114 · 2026-12-31
 
-- **Base** — Main `babfacf`, after PR #119. These are the last four of the eleven fresh-trial issues. PR #121, the responsive-web follow-up to #108, is separate.
+- **Base** — Main `f0974e6`, after PR #119 and PR #121. These are the last four of the eleven fresh-trial issues. The starter pack table now also describes the complete mockup as a responsive web app, as PR #121 does.
 - **Scope** — [ADR-027](DECISIONS.md#adr-027--after-the-spec-the-owners-effort-calls-without-http-honest-check-results-and-a-small-setup): architecture weighs the owner's effort to install and run, and HANDOFF.md has an Owner setup section (#110). Operations without HTTP live in `spec/OPERATIONS.md`, which the trace check reads (#111). `check` tells checks that did not run from open points, names the install command once, exits 4 when only those remain and checks the links of a project without `openapi.yaml` offline (#112). `init --small` delivers five starters and no canvas (#114). Frozen examples are unchanged.
 - **Not checked** — No trial run, at the owner's request on 2026-12-31. Agent behavior with the new paths is unverified.
 - **Next action** — Review and merge the PR. Once all eleven issues are on main, the owner runs one trial with audit and QA.
