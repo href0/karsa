@@ -32,7 +32,7 @@ If a native alias is wrong or another tool owns the path, move it aside only aft
 python3 scripts/uipro.py check
 python3 -B skills/ui-ux-pro-max/scripts/search.py "<product type, audience, platform and mood>" --design-system -p "<project>"
 python3 -B skills/ui-ux-pro-max/scripts/search.py "<closest product type, by its exact name>" --domain product -n 1
-python3 -B skills/ui-ux-pro-max/scripts/search.py "<product type> dashboard admin daily-use app, not landing page, <mood>" --domain style
+python3 -B skills/ui-ux-pro-max/scripts/search.py "<product type> dashboard admin daily-use app <mood>" --domain style
 python3 -B skills/ui-ux-pro-max/scripts/search.py "<the same words>" --domain color
 python3 -B skills/ui-ux-pro-max/scripts/search.py "<the same words>" --domain typography
 python3 -B skills/ui-ux-pro-max/scripts/search.py "<main task and platform>" --domain ux
