@@ -1,10 +1,10 @@
 // Set up the toolkit in a project: node <checkout>/cli init <project>, or take it out again. See docs/CLI.md.
-// Exit code 0: in order. 1: conflict or damaged setup. 2: could not run or finish. 3: the specification has open points.
+// Exit code 0: in order. 1: conflict or damaged setup. 2: could not run or finish. 3: the specification has open points. 4: nothing open, but a check could not run.
 import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { design, fixtures, handoff, inspect, mentions, plan, planRemoval, prompts, remove, target, textOf, write } from "./project.mjs";
+import { design, fixtures, handoff, inspect, mentions, plan, planRemoval, prompts, readManifest, remove, target, textOf, write } from "./project.mjs";
 import { HOME, IS_COPY, ROOT, Stop, VERSION, collect } from "./source.mjs";
 import { plain as words } from "./text.mjs";
 
@@ -23,8 +23,9 @@ function hasUpstream(root) {
   return [join(HOME, "skills/ui-ux-pro-max"), ".agents/skills/ui-ux-pro-max", ".claude/skills/ui-ux-pro-max"].some(path => { try { lstatSync(join(root, path)); return true; } catch (e) { if (["ENOENT", "ENOTDIR"].includes(e.code)) return false; throw e; } });
 }
 
-function init(path, dry, noUpstream) {
-  const root = target(path), source = collect(), steps = plan(root, source), of = (action) => steps.filter((s) => s.action === action);
+function init(path, dry, noUpstream, small) {
+  // A small setup stays small when init runs again. Its other starter files are copied by hand when they are needed.
+  const root = target(path), profile = small || readManifest(root)?.profile === "small" ? "small" : "full", source = collect(profile), steps = plan(root, source), of = (action) => steps.filter((s) => s.action === action);
   const conflicts = of("conflict"), changes = [...of("create"), ...of("update")];
   say(words.heading(root, dry));
   if (!source.changes) say(words.noHistory);
@@ -34,11 +35,13 @@ function init(path, dry, noUpstream) {
   if (of("leftover").length) say(words.leftover);
   for (const { action, path, why } of conflicts) warn(words.step(action, path, words.why[why]));
   if (conflicts.length) { warn(words.conflicts(conflicts.length)); return 1; }
+  if (profile === "small") say(words.small);
   if (dry) { say(words.dryDone(changes.length)); say(words.upstreamPlan(noUpstream)); return 0; }
   say(words.done(write(root, steps)));
 
   const first = of("create").some((s) => s.path === "blueprint/index.html");
   if (first) say(words.next(of("create").some((s) => s.path === "blueprint/data.js")));
+  else if (profile === "small" && of("create").some((s) => s.path === "spec/PRD.md")) say(words.nextSmall);
   const guide = steps.find((s) => s.path === "AGENTS.md"), entry = steps.find((s) => s.path === "CLAUDE.md"), named = (file, text) => textOf(root, file).includes(text);
   if (guide.why === "yours" && !named("AGENTS.md", `${HOME}/README.md`)) say(words.hint("AGENTS.md", words.hintLine));
   if (entry.why === "yours" && !["AGENTS.md", `${HOME}/README.md`].some((x) => named("CLAUDE.md", x)) && textOf(root, "CLAUDE.md") !== textOf(root, "AGENTS.md")) say(words.hint("CLAUDE.md", "@AGENTS.md"));
@@ -79,13 +82,14 @@ function check(path, full) {
   if (!existsSync(join(root, "spec"))) { say(words.noSpec); return 3; }
 
   // The project's own copies do the work, so the result is the same as without this command.
-  const ready = existsSync(join(root, HOME, "tools/contract/node_modules"));
+  // The links between IDs need the packages only to read openapi.yaml, so a project without one is checked offline too.
+  const ready = existsSync(join(root, HOME, "tools/contract/node_modules")), has = (name) => existsSync(join(root, "spec", name));
   const checks = [
     ["canvas", "blueprint/index.html", true, ["studio/build.mjs", ".", "--check"]],
-    ["trace", "spec", ready, ["tools/trace/trace.mjs", "check", "spec"]],
+    ["trace", "spec", ready || !has("openapi.yaml"), ["tools/trace/trace.mjs", "check", "spec"]],
     ["contract", "spec/openapi.yaml", ready, ["tools/contract/contract.mjs", "check", "spec"]],
   ];
-  const left = prompts(root);
+  const left = prompts(root), skipped = [];
   let open = left.length > 0;
   say(words.check(words.checks.prompts, words.result[open ? "open" : "ok"]));
   for (const p of left) say(words.prompt(p));
@@ -95,12 +99,14 @@ function check(path, full) {
   if (mockup?.code.length && !mockup.approved) open = true;
   for (const [name, needs, able, [script, ...args]] of checks) {
     const run = existsSync(join(root, needs)) && able ? spawnSync(process.execPath, [join(HOME, script), ...args], { cwd: root, encoding: "utf8" }) : null;
-    const result = !existsSync(join(root, needs)) ? "absent" : !able ? "skipped" : run.status === 0 ? "ok" : run.status === 1 ? "open" : run.status === 3 ? "unfilled" : "failed";
+    const result = !existsSync(join(root, needs)) ? (name === "contract" && has("OPERATIONS.md") ? "operations" : "absent") : !able ? "skipped" : run.status === 0 ? "ok" : run.status === 1 ? "open" : run.status === 3 ? "unfilled" : "failed";
     say(words.check(words.checks[name], words.result[result]));
     if (run?.status) say(`${run.stdout}${run.stderr}`.trimEnd().replace(/^/gm, "  "));
-    if (result !== "ok" && result !== "absent") open = true;
+    // A check that did not run found nothing. It is reported apart from what is open.
+    if (result === "skipped") skipped.push(words.checks[name]);
+    else if (!["ok", "absent", "operations"].includes(result)) open = true;
   }
-  const has = (name) => existsSync(join(root, "spec", name));
+  if (skipped.length) say(words.install);
   if (has("openapi.yaml")) {
     const data = fixtures(root);
     if (data) say(words.fixtures(data, ready));
@@ -112,25 +118,26 @@ function check(path, full) {
   if (!gaps.length) say(words.lanes(lanes));
   if (gaps.length) open = true;
 
-  if (full) return open ? 3 : 0;
-  say(open ? words.stillOpen : words.allGood);
+  const code = open ? 3 : skipped.length ? 4 : 0;
+  if (full) return open || skipped.length ? 3 : 0; // the full check needs every structural check
+  say(open ? words.stillOpen(left.length > 0, skipped) : skipped.length ? words.notRunOnly(skipped) : words.allGood);
   say(words.notRun([...(has("provider-cases.json") ? ["cases"] : []), ...(has("journeys.json") ? ["journeys"] : [])]));
-  return open ? 3 : 0;
+  return code;
 }
 
 async function main() {
   if (Number(process.versions.node.split(".")[0]) < 20) throw new Stop("node", process.versions.node);
   let options, args;
   try {
-    ({ values: options, positionals: args } = parseArgs({ allowPositionals: true, options: { "no-upstream": { type: "boolean" }, full: { type: "boolean" }, "dry-run": { type: "boolean" }, plain: { type: "boolean" }, version: { type: "boolean" }, help: { type: "boolean", short: "h" } } }));
+    ({ values: options, positionals: args } = parseArgs({ allowPositionals: true, options: { "no-upstream": { type: "boolean" }, small: { type: "boolean" }, full: { type: "boolean" }, "dry-run": { type: "boolean" }, plain: { type: "boolean" }, version: { type: "boolean" }, help: { type: "boolean", short: "h" } } }));
   } catch (e) { throw new Stop("arguments", e.message.split(". ")[0]); }
   const [command, path, ...more] = args;
   if (options.version) { say(VERSION); return 0; }
   if (options.help) { say(words.usage); return 0; }
-  if (options["no-upstream"] && command !== "init") throw new Stop("arguments");
+  if ((options["no-upstream"] || options.small) && command !== "init") throw new Stop("arguments");
   if (options.full && command !== "check") throw new Stop("arguments");
   if (IS_COPY && ["init", "remove"].includes(command)) throw new Stop("copy", command);
-  if (command === "init" && path && !more.length) return init(path, options["dry-run"], options["no-upstream"]);
+  if (command === "init" && path && !more.length) return init(path, options["dry-run"], options["no-upstream"], options.small);
   if (command === "remove" && path && !more.length) return removal(path, options["dry-run"]);
   if (command === "check" && path && !more.length && !options["dry-run"]) {
     if (!options.full) return check(path);

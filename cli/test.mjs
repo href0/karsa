@@ -369,6 +369,39 @@ const tests = {
     assert.equal(cli("check", fresh()).code, 2);
   },
 
+  "check keeps checks that did not run apart from open points, and checks links without packages when there is no HTTP API"() {
+    const root = ready(), table = "# Traceability\n\n| Requirement | Business rule | Screen | Operation | Test |\n|---|---|---|---|---|\n| REQ-01 | BR-01 | SCR-01 | listItems, takeItem | TC-01, TC-02 |\n";
+    put(root, "spec/TRACEABILITY.md", table);
+    for (const f of readdirSync(join(root, "spec")).filter((f) => /\.(md|yaml)$/.test(f))) put(root, `spec/${f}`, get(root, `spec/${f}`).replace(/<[^<>\n]+>/g, "a real answer<br>"));
+    put(root, "AGENTS.md", "# Ours\n");
+    const says = (code, ...lines) => { assert.equal(spawnSync(process.execPath, [`${HOME}/studio/build.mjs`, "."], { cwd: root }).status, 0); const r = cli("check", root); assert.equal(r.code, code, r.all); for (const line of lines) assert.ok(r.out.includes(line), `${line}\n${r.out}`); return r.out; };
+    // Without the packages nothing is open, but two checks did not run. The command to install them is named once.
+    const out = says(4, "Links between IDs: not run, install the packages first (below)\n", "API contract: not run", `Install the packages once, then run check again:\n  npm ci --prefix ${HOME}/tools/contract`, "the checks that ran found nothing open. Links between IDs and API contract did not run");
+    assert.equal(out.split("npm ci").length, 2, out); assert.doesNotMatch(out, /starter prompts are left/);
+    // Operations that are no HTTP calls are listed in OPERATIONS.md. The links are then checked without any package.
+    for (const f of ["openapi.yaml", "contract-cases.json", "fixtures.json"]) rmSync(join(root, "spec", f));
+    put(root, "spec/OPERATIONS.md", get(root, `${HOME}/templates/OPERATIONS.md`).replace(/^\| <operationName>.*$/m, "| listItems | Lists | – | items | – | BR-01 |\n| takeItem | Takes one | id | the item | TAKEN | BR-01 |"));
+    says(0, "Links between IDs: in order\n", "API contract: no HTTP API. The operations in spec/OPERATIONS.md are checked with the links\n", "these checks found nothing open");
+    put(root, "spec/OPERATIONS.md", get(root, "spec/OPERATIONS.md").replace("| takeItem |", "| grabItem |"));
+    says(3, "missing · takeItem · is not defined in OPERATIONS.md. Was it renamed to grabItem?");
+  },
+
+  "a small setup delivers fewer starter files, stays small and passes once they are filled in"() {
+    const root = fresh(), init = run(ROOT, "init", root, "--small");
+    assert.equal(init.code, 0, init.all); assert.match(init.out, /Small setup: spec\/ gets PRD\.md, DESIGN\.md/); assert.match(init.out, /check \. after each change in spec\//);
+    assert.deepEqual(readdirSync(join(root, "spec")).sort(), ["DESIGN.md", "HANDOFF.md", "PRD.md", "TESTS.md", "TRACEABILITY.md"]);
+    assert.ok(!existsSync(join(root, "blueprint")) && existsSync(join(root, HOME, "templates/DOMAIN.md")) && existsSync(join(root, HOME, "templates/OPERATIONS.md")));
+    assert.equal(JSON.parse(get(root, MANIFEST)).profile, "small");
+    // A later run keeps it small and adds nothing.
+    const before = snapshot(root), again = cli("init", root); assert.equal(again.code, 0, again.all); assert.deepEqual(snapshot(root), before);
+    assert.equal(cli("check", root).code, 3);
+    put(root, "spec/TRACEABILITY.md", "# Traceability\n\n| Requirement | Business rule | Screen | Test |\n|---|---|---|---|\n| REQ-01 | BR-01 | SCR-01 | TC-01, TC-02 |\n");
+    for (const f of readdirSync(join(root, "spec"))) put(root, `spec/${f}`, get(root, `spec/${f}`).replace(/<[^<>\n]+>/g, "a real answer<br>"));
+    put(root, "AGENTS.md", "# Ours\n");
+    const r = cli("check", root); assert.equal(r.code, 0, r.all); assert.match(r.out, /Canvas: not part of this project\nLinks between IDs: in order\nAPI contract: not part of this project/);
+    assert.equal(cli("check", root, "--small").code, 2);
+  },
+
   "check names a weak handoff, fixtures that nothing compares and what it did not run"() {
     const root = ready(), handoff = "spec/HANDOFF.md", cases = JSON.parse(get(root, "spec/contract-cases.json")), own = (...args) => { const r = spawnSync(process.execPath, [`${HOME}/cli/main.mjs`, ...args], { cwd: root, encoding: "utf8" }); return { code: r.status, out: r.stdout, err: r.stderr }; };
     symlinkSync(join(ROOT, "tools/contract/node_modules"), join(root, HOME, "tools/contract/node_modules"));

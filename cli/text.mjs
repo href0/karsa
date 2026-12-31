@@ -27,13 +27,14 @@ export const plain = {
   excluded: "NOT TESTED Browser, real provider and journeys · outside this check",
   usage: `${TOOL.name} ${VERSION}
 
-  node <checkout>/cli init <project> [--dry-run] [--no-upstream]   set up ${TOOL.name} in a project folder, or update it
+  node <checkout>/cli init <project> [--dry-run] [--no-upstream] [--small]   set up ${TOOL.name} in a project folder, or update it
   node <checkout>/cli check <project>              check the setup and the form of the specification
   node ${HOME}/cli check . --full                   also run mock provider cases (trusted projects only)
                                                    the copy in a project does the same: node ${HOME}/cli/main.mjs check .
   node <checkout>/cli remove <project> [--dry-run] take ${TOOL.name} out again and keep your own files
 
   --no-upstream  skip pinned upstream provisioning for nonvisual/offline setup
+  --small     only the starter files of a small project, without the canvas. Later runs keep it small
   --dry-run   show planned changes without writing or downloading
   --plain     plain sentences without a persona. This is the only voice today
   --version   show the version
@@ -43,7 +44,8 @@ Exit codes
   0   in order. For check: nothing open was found. It also lists what it did not run
   1   a conflict, or a damaged setup. init has written nothing
   2   the command could not run or finish (core init may remain; visual readiness not achieved)
-  3   check only: the setup is in order, the specification still has open points`,
+  3   check only: the setup is in order, the specification still has open points
+  4   check only: the setup is in order and nothing open was found, but a check did not run`,
 
   upstreamNotReady: "Upstream local visual readiness not established; specification checks can continue independently.",
   upstreamPlan: skip => skip ? "Upstream: provisioning opted out." : "Upstream: would install or reuse the project pin and verify native paths (no download in dry-run).",
@@ -102,6 +104,12 @@ Next, from the project folder
   3. Run node ${HOME}/studio/build.mjs . after each change in spec/.
   4. Install the packages of the checks once: ${packages}
 ${HOME}/README.md explains the rest.`,
+  small: `Small setup: spec/ gets PRD.md, DESIGN.md, TESTS.md, TRACEABILITY.md and HANDOFF.md, and there is no canvas. Copy another starter from ${HOME}/templates/ into spec/ when the project needs it.`,
+  nextSmall: `
+Next, from the project folder
+  1. Ask your agent to start with /${TOOL.prefix}-assistant in Claude Code or $${TOOL.prefix}-assistant in Codex. A short brief to /${TOOL.prefix}-invoker shows a complete mockup first.
+  2. Run node ${HOME}/cli/main.mjs check . after each change in spec/.
+${HOME}/README.md explains the rest, also which starter to copy when the project grows.`,
   hint: (file, line) => `\nYour ${file} was not changed. Add this line so that agents find ${TOOL.name}:\n  ${line}`,
   hintLine: `Read ${HOME}/README.md before changing the specification, the design, the API contract or the tests.`,
 
@@ -116,7 +124,8 @@ ${HOME}/README.md explains the rest.`,
   damaged: (n) => `Setup: ${n} problem${n === 1 ? "" : "s"}. The specification was not checked.`,
   repair: `Run init again first. It restores missing files and finishes an interrupted run. If it reports a changed file, delete that file and run it once more to get the original back.`,
   checks: { prompts: "Starter prompts", canvas: "Canvas", trace: "Links between IDs", contract: "API contract", handoff: "Handoff" },
-  result: { ok: "in order", open: "open points", unfilled: "not filled in yet", absent: "not part of this project", skipped: `not run, install the packages first: ${packages}`, failed: "could not run" },
+  result: { ok: "in order", open: "open points", unfilled: "not filled in yet", absent: "not part of this project", skipped: "not run, install the packages first (below)", failed: "could not run", operations: "no HTTP API. The operations in spec/OPERATIONS.md are checked with the links" },
+  install: `Install the packages once, then run check again:\n  ${packages}`,
   prompt: ({ path, count, first, line }) => `  - ${path} has ${count} left, the first is ${first} in line ${line}`,
   check: (name, result) => `${name}: ${result}`,
   fixtures: ({ unreadable, compared, answers, left = [] }, ready) => `Fixtures: ${unreadable ? "spec/fixtures.json is not valid JSON"
@@ -125,7 +134,8 @@ ${HOME}/README.md explains the rest.`,
   gap: ({ what, name, column }) => `  - spec/HANDOFF.md ${{ label: `has no "${name}:" with an answer`, cell: `has no "${column}" for ${name}`, tasks: `has no heading with a list of tasks for ${name}`, none: `has a lane without a name${name ? ` (${name})` : ""}. No lanes? Delete the Lanes section, the lane sections and Integration, and record them under "Omitted sections" in spec/PRD.md` }[what]}`,
   lanes: (names) => `  ${names.length ? `work packages: ${names.join(", ")}` : "no work packages. That is fine while nobody else starts from it"}`,
   allGood: "\nThe setup is in order, and these checks found nothing open in the specification.",
-  stillOpen: "\nThe setup is in order. The specification still has the open points above. That is normal as long as starter prompts are left.",
+  stillOpen: (prompts, skipped) => `\nThe setup is in order. The specification still has the open points above.${prompts ? " That is normal as long as starter prompts are left." : ""}${skipped.length ? ` ${skipped.join(" and ")} did not run as well.` : ""}`,
+  notRunOnly: (skipped) => `\nThe setup is in order, and the checks that ran found nothing open. ${skipped.join(" and ")} did not run, so nothing is known about ${skipped.length === 1 ? "it" : "them"} yet.`,
   notRun: (names) => `Not run or not looked at:
 ${names.map((name) => `${{ cases: `  - spec/provider-cases.json: node ${HOME}/tools/provider/provider.mjs spec --url <address of the mock or service>`, journeys: `  - spec/journeys.json: node ${HOME}/tools/journey/journey.mjs spec` }[name]}\n`).join("")}  - the canvas in a browser, a mock, a generated client, your own code and its tests, and whether the words are right`,
   noSpec: "There is no spec folder, so there is nothing more to check.",

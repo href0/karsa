@@ -22,6 +22,7 @@ For a saved blueprint, use the applicable rows in dependency order. Each fact ha
 | Colors and sizes in light and dark, with contrast targets | [tokens.json](tokens.json) | [karsa-design-system](../skills/karsa-design-system/SKILL.md) | showcase, prototype |
 | Component inventory and state matrix | [COMPONENTS.md](COMPONENTS.md) | [karsa-design-system](../skills/karsa-design-system/SKILL.md) | showcase, prototype |
 | Operations, schemas, examples | [openapi.yaml](openapi.yaml) | [karsa-contract](../skills/karsa-contract/SKILL.md) | mock, planning, testing |
+| Operations without an HTTP API, such as server functions: name, input, success and error codes, instead of the three files of an HTTP contract | [OPERATIONS.md](OPERATIONS.md), explained in [operations without HTTP](../docs/TRACEABILITY.md#operations-without-http) | [karsa-contract](../skills/karsa-contract/SKILL.md) | mock, planning, testing |
 | Data that must match or be refused | [contract-cases.json](contract-cases.json), explained in [the contract rules](../docs/CONTRACTS.md) | [karsa-contract](../skills/karsa-contract/SKILL.md) | mock, testing |
 | Accepted contract to compare a new version with | openapi.accepted.yaml, a copy that is made when a version is accepted | [karsa-contract](../skills/karsa-contract/SKILL.md) | audit |
 | Mock with the rules, for the page and over HTTP, and its synthetic records | [blueprint/mock.js](blueprint/mock.js) and [fixtures.json](fixtures.json), explained in [one mock](../studio/README.md#one-mock-in-the-page-and-over-http) | [karsa-mock](../skills/karsa-mock/SKILL.md) | prototype, testing |
@@ -60,7 +61,10 @@ Remove a section only when its condition holds, and record it under "Omitted sec
 | Production controls and mock behavior | There is no mock or prototype | Reviewers could take a simulation for a safeguard |
 | ADR | No choice was made between real alternatives | A choice is costly to reverse, or somebody will build from these files |
 | Lanes and integration in HANDOFF.md | One person does everything in order | Anyone starts without having seen the conversation |
+| Owner setup in HANDOFF.md | A developer sets the result up and keeps it running | The owner installs, runs or updates it alone |
 | Business rules, open decisions | Never | |
+
+A [small setup](../docs/CLI.md#a-small-setup) delivers only PRD.md, DESIGN.md, TESTS.md, TRACEABILITY.md and HANDOFF.md. The starters that it never delivered need no record. Copy one from here when the project needs it.
 
 If you leave out a whole file whose IDs the trace table still names, such as DESIGN.md or TESTS.md, record the file name here too. The [trace check](../docs/TRACEABILITY.md) fails otherwise, because a deleted file looks the same.
 

@@ -23,8 +23,12 @@ const ONLINE = "https://github.com/href0/karsa";
 
 const COPIED = ["LICENSE", "cli/main.mjs", "cli/full.mjs", "cli/package.json", "cli/project.mjs", "cli/source.mjs", "cli/text.mjs", "docs/CLIENT.md", "docs/CONTRACTS.md", "docs/DESIGN_INTELLIGENCE.md", "docs/JOURNEYS.md", "docs/PROVIDER_TESTS.md", "docs/TRACEABILITY.md", "docs/UPSTREAM.md", "docs/WORKFLOW.md", "licenses/ui-ux-pro-max-MIT.txt", "rules", "scripts/check_agent_links.py", "scripts/uipro.py", "skills", "studio", "templates", "tools/client", "tools/contract", "tools/journey", "tools/provider", "tools/trace", "tools/uipro"];
 const SKIPPED = /^(\..*|node_modules|__pycache__|test\.mjs)$/;
-const NOT_A_STARTER = ["README.md", "LICENSE", "COMPONENTS.md"]; // COMPONENTS.md is for an interface that exists already, and repeats the IDs of DESIGN.md. client/ is the runtime that tools/client writes into a client
+// COMPONENTS.md is for an interface that exists already, and repeats the IDs of DESIGN.md. OPERATIONS.md replaces openapi.yaml, so a project copies it
+// only when it has no HTTP API. client/ is the runtime that tools/client writes into a client
+const NOT_A_STARTER = ["README.md", "LICENSE", "COMPONENTS.md", "OPERATIONS.md"];
 export const AGENTS = [".agents/skills", ".claude/skills"];
+/** The starter files of a small setup, `init --small`. The others stay in the toolkit's templates/ and are copied when a project needs them. There is no canvas. */
+export const SMALL = new Set(["AGENTS.md", "CLAUDE.md", "spec/PRD.md", "spec/DESIGN.md", "spec/TESTS.md", "spec/TRACEABILITY.md", "spec/HANDOFF.md"]);
 
 /** Hash of a file. Line endings do not count, because Git may change them in a checkout. */
 export function digest(data) {
@@ -80,8 +84,11 @@ function adapt(text, from, to, toolkit, starters) {
   return text.replace(/(^|[ `])((?:cli|docs|licenses|rules|scripts|skills|studio|templates|tools)\/(?:[\w./-]*[\w/])?)/gm, (all, before, path) => (path.startsWith("skills/") || has(path.replace(/\/$/, "")) ? `${before}${HOME}/${path}` : all));
 }
 
-/** Everything a project receives, by its path there. `kind` is "toolkit" for files nobody edits and "project" for files that belong to the project from then on. */
-export function collect() {
+/**
+ * Everything a project receives, by its path there. `kind` is "toolkit" for files nobody edits and "project" for files that belong to the project from then on.
+ * `profile` "small" delivers only the starter files in SMALL. The toolkit is the same.
+ */
+export function collect(profile = "full") {
   const git = history(), sources = COPIED.flatMap((path) => walk(path, git?.files)), files = new Map();
   const toolkit = new Map([...sources.map((f) => [f, `${HOME}/${f}`]), ["cli/toolkit/README.md", `${HOME}/README.md`], ["cli/toolkit/gitignore", `${HOME}/.gitignore`]]);
   const starters = new Map(sources.filter((f) => f.startsWith("templates/")).flatMap((f) => {
@@ -89,7 +96,7 @@ export function collect() {
     if (name.startsWith("project/")) return [[f, name.slice("project/".length)]];
     if (name.startsWith("blueprint/")) return [[f, name]];
     return NOT_A_STARTER.includes(name) || name.startsWith("client/") ? [] : [[f, `spec/${name}`]];
-  }));
+  }).filter(([, to]) => profile !== "small" || SMALL.has(to)));
   const add = (from, to, kind) => {
     const raw = read(from);
     files.set(to, { kind, data: raw.includes(0) ? raw : Buffer.from(adapt(raw.toString("utf8").replace(/\r\n/g, "\n"), from, to, toolkit, starters)) });
@@ -100,7 +107,7 @@ export function collect() {
   const spec = [...files].filter(([to]) => to.startsWith("spec/") && READS.test(to.slice(5))).map(([to, f]) => [to.slice(5), f.data.toString("utf8")]).sort(([a], [b]) => (a < b ? -1 : 1));
   // The first line names the script that a project runs from its own copy.
   const page = dataFile(Object.fromEntries(spec)).replace(/^.*/, (line) => adapt(line, "studio/build.mjs", "blueprint/data.js", toolkit, starters));
-  files.set("blueprint/data.js", { kind: "project", data: Buffer.from(page) });
+  if (profile !== "small") files.set("blueprint/data.js", { kind: "project", data: Buffer.from(page) });
 
   // An agent finds a skill by a small file in its own folder. The steps stay in one place, and no symbolic link is needed.
   const skills = {}, version = (folder) => digest([...files].filter(([to]) => to.startsWith(`${HOME}/${folder}/`)).map(([to, f]) => `${to} ${digest(f.data)}\n`).join("")).slice(0, 12);
@@ -111,5 +118,5 @@ export function collect() {
     for (const folder of AGENTS) files.set(`${folder}/${name}/SKILL.md`, { kind: "toolkit", data: Buffer.from(`${head}\nRead \`${HOME}/${file}\` from the root of this project and follow it. Links in that file start at its own folder.\n`) });
   }
   for (const f of files.values()) f.sha256 = digest(f.data);
-  return { files, skills, studio: version("studio"), revision: git?.revision ?? null, changes: git?.changes ?? null };
+  return { files, skills, profile, studio: version("studio"), revision: git?.revision ?? null, changes: git?.changes ?? null };
 }
