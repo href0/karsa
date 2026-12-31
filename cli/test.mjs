@@ -381,6 +381,7 @@ const tests = {
     // Operations that are no HTTP calls are listed in OPERATIONS.md. The links are then checked without any package.
     for (const f of ["openapi.yaml", "contract-cases.json", "fixtures.json"]) rmSync(join(root, "spec", f));
     put(root, "spec/OPERATIONS.md", get(root, `${HOME}/templates/OPERATIONS.md`).replace(/^\| <operationName>.*$/m, "| listItems | Lists | – | items | – | BR-01 |\n| takeItem | Takes one | id | the item | TAKEN | BR-01 |"));
+    assert.doesNotMatch(get(root, "spec/OPERATIONS.md"), /\]\(\.\.\//, "a link of the starter breaks once it is copied into spec/");
     says(0, "Links between IDs: in order\n", "API contract: no HTTP API. The operations in spec/OPERATIONS.md are checked with the links\n", "these checks found nothing open");
     put(root, "spec/OPERATIONS.md", get(root, "spec/OPERATIONS.md").replace("| takeItem |", "| grabItem |"));
     says(3, "missing · takeItem · is not defined in OPERATIONS.md. Was it renamed to grabItem?");
