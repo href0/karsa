@@ -7,12 +7,15 @@ import { reader } from "../contract/read.mjs";
 
 /** The home of each kind of ID. The first file is the one the templates use. An ID is defined in one of them only. */
 export const HOMES = {
-  REQ: ["PRD.md"], BR: ["PRD.md", "DOMAIN.md"], SCR: ["DESIGN.md"], operation: ["openapi.yaml"], TC: ["TESTS.md"],
+  REQ: ["PRD.md"], BR: ["PRD.md", "DOMAIN.md"], SCR: ["DESIGN.md"], operation: ["openapi.yaml", "OPERATIONS.md"], TC: ["TESTS.md"],
   OQ: ["PRD.md"], CMP: ["DESIGN.md", "COMPONENTS.md"], NFR: ["ARCHITECTURE.md"], INV: ["ARCHITECTURE.md"], ADR: ["ARCHITECTURE.md"], CF: ["COMPONENTS.md"],
 };
 /** Kinds that must be linked in the trace table. */
 export const TRACED = { REQ: "requirement", BR: "rule", SCR: "screen", operation: "operation", TC: "test" };
 export const TRACE = "TRACEABILITY.md";
+/** The list of operations of a project without an HTTP API. */
+export const OPERATIONS = "OPERATIONS.md";
+const isOperationColumn = (header) => /^op[eé]r/i.test(header);
 
 const KINDS = Object.keys(HOMES).filter((kind) => kind !== "operation").join("|");
 const ID = `(?<![\\w-])(?:${KINDS})-\\d+(?![\\w-])`;
@@ -107,6 +110,19 @@ export async function readSpec(dir) {
       }
     } catch (e) { broken = true; add("unreadable", [], place("openapi.yaml"), e.message); }
   }
+  // Operations that are no HTTP calls, such as server functions, are listed in a table of OPERATIONS.md. Its first column names them.
+  const listed = docs[OPERATIONS] && !has("openapi.yaml");
+  if (docs[OPERATIONS] && has("openapi.yaml")) add("duplicate", [], [place("openapi.yaml"), place(OPERATIONS)], `both define operations. Keep openapi.yaml for HTTP, or ${OPERATIONS} for calls that are no HTTP, never both`);
+  if (listed) {
+    const tables = docs[OPERATIONS].tables.filter((table) => isOperationColumn(table.header[0] || ""));
+    if (!tables.length) add("unreadable", [], place(OPERATIONS), "has no table whose first column is Operation");
+    for (const table of tables) for (const row of table.rows) {
+      const name = plain(row.cells[0] || "");
+      if (isOpen(row.cells[0] || "")) continue; // the starter row
+      if (!/^[A-Za-z_$][\w$.]*$/.test(name)) { add("unreadable", [], place(OPERATIONS, row.line), `"${name}" is no operation name. Write the name that the code calls, such as setMark`); continue; }
+      define("operation", name, plain(row.cells[1] || ""), OPERATIONS, row.line, row.cells.some(isOpen));
+    }
+  }
   const isOperation = (name) => defined.get(name)?.kind === "operation";
 
   /** One cell as a list. rest holds what is no ID, prompt tells an unfilled starter cell. */
@@ -119,7 +135,6 @@ export async function readSpec(dir) {
     const fits = (word) => (kind ? kindOf(word) === kind && idsIn(word).length : idsIn(word)[0] === word || isOperation(word));
     return { ids: [...new Set(words.filter(fits))], rest: words.filter((word) => !fits(word)).join(" ") };
   };
-  const isOperationColumn = (header) => /^op[eé]r/i.test(header);
 
   const claims = []; // links that a home file repeats, checked against the trace table below
   const strays = []; // IDs that a home file holds only in a detail table
@@ -214,13 +229,13 @@ export async function readSpec(dir) {
   const recorded = (file) => (docs["PRD.md"]?.tables || []).some((t) => t.rows.some((row) => plain(row.cells[0]).includes(file)));
   const known = {};
   for (const [kind, homes] of Object.entries(HOMES)) {
-    known[kind] = kind === "operation" ? !!contract && !broken : homes.some((file) => docs[file]);
+    known[kind] = kind === "operation" ? (!!contract && !broken) || !!listed : homes.some((file) => docs[file]);
     if (known[kind] || !TRACED[kind] || broken) continue;
     const ids = [...new Set(rows.flatMap((row) => row.ids[kind] || []))];
     if (!ids.length) continue;
-    const file = homes[0], omitted = file !== "PRD.md" && recorded(file);
-    if (omitted) notes.push(`${file} is left out on purpose, so ${ids.length} ${TRACED[kind]} ${ids.length > 1 ? "IDs are" : "ID is"} known only from ${TRACE}`);
-    else add("missing", ids, place(file), file === "PRD.md" ? "does not exist, but the trace table refers to it" : `does not exist, but the trace table names its IDs. Add the file, or record it under "Omitted sections" in PRD.md`);
+    const file = homes[0], omitted = file !== "PRD.md" && homes.some(recorded);
+    if (omitted) notes.push(`${file} is left out on purpose, so ${ids.length} ${TRACED[kind]} ${ids.length > 1 ? "IDs are" : "ID is"} known only from ${TRACE}${kind === "operation" ? `. List them in ${OPERATIONS} to have them checked` : ""}`);
+    else add("missing", ids, place(file), file === "PRD.md" ? "does not exist, but the trace table refers to it" : kind === "operation" ? `does not exist, and neither does ${OPERATIONS}, but the trace table names operations. Add openapi.yaml for HTTP, or ${OPERATIONS} for calls that are no HTTP, or record it under "Omitted sections" in PRD.md` : `does not exist, but the trace table names its IDs. Add the file, or record it under "Omitted sections" in PRD.md`);
   }
 
   // Missing: named, but defined nowhere.
@@ -244,7 +259,7 @@ export async function readSpec(dir) {
   // Orphans: defined, but in no row of the trace table and not left out on purpose.
   const orphans = [...defined].filter(([id, d]) => TRACED[d.kind] && !linked.has(id) && !exceptions.has(id));
   for (const [id, { kind, at }] of missing) {
-    const home = kind === "operation" ? "openapi.yaml" : HOMES[kind].filter((file) => docs[file]).join(" or ");
+    const home = kind === "operation" ? (listed ? OPERATIONS : "openapi.yaml") : HOMES[kind].filter((file) => docs[file]).join(" or ");
     const lonely = orphans.filter(([, d]) => d.kind === kind).map(([name]) => name);
     const near = [...defined].find(([name, d]) => d.kind === kind && (name.toLowerCase() === id.toLowerCase() || (kind !== "operation" && Number(name.split("-")[1]) === Number(id.split("-")[1]))))?.[0];
     const guess = near || (lonely.length === 1 && kind === "operation" ? lonely[0] : null);

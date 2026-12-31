@@ -79,6 +79,8 @@ const drop = (...names) => (files) => { for (const name of names) delete files[n
 const both = (...edits) => (files) => edits.forEach((edit) => edit(files));
 const REASONS = "\n| ID | Reason |\n|---|---|\n";
 const omit = (file) => change("PRD.md", "## Rules", `| Section | Reason |\n|---|---|\n| ${file} | Nothing to hold |\n\n## Rules`);
+const OPERATIONS = (second) => `| Operation | Does | Input | Success | Errors | Rules |\n|---|---|---|---|---|---|\n| \`borrowBook\` | Lends a book | book | the loan | LIMIT | BR-01 |\n| ${second} | Ends a loan | loan | – | – | BR-02 |\n`;
+const listed = (second = "returnBook") => (files) => { drop("openapi.yaml", "contract-cases.json")(files); files["OPERATIONS.md"] = OPERATIONS(second); change("TRACEABILITY.md", "data.json#/loan, ", "")(files); };
 const small = (files) => { for (const name of Object.keys(files)) delete files[name]; files["PRD.md"] = "| ID | Story | Rule |\n|---|---|---|\n| REQ-01 | Sort the list | BR-01 |\n\n| ID | Rule |\n|---|---|\n| BR-01 | Newest first |\n"; files["TRACEABILITY.md"] = "| Requirement | Rule |\n|---|---|\n| REQ-01 | BR-01 |\n"; };
 
 // [what changes, edit, exit code, expected text]. Every line of a failure must be expected, so nothing extra is reported.
@@ -134,6 +136,11 @@ const cases = [
   ["tests gone", drop("TESTS.md"), 1, [/missing · TC-01, TC-02, TC-03 · does not exist.*Omitted sections/]],
   ["tests left out as recorded", both(drop("TESTS.md"), omit("TESTS.md")), 0, [/TESTS.md is left out on purpose, so 3 test IDs/]],
   ["contract left out as recorded", both(drop("openapi.yaml", "contract-cases.json"), omit("openapi.yaml")), 0, [/openapi.yaml is left out on purpose, so 2 operation IDs/]],
+  ["operations listed without HTTP", listed(), 0, [/2 requirements, 2 rules, 2 screens, 2 operations, 3 tests linked in 2 rows/]],
+  ["listed operation renamed", listed("endLoan"), 1, [/missing · returnBook · is not defined in OPERATIONS.md\. Was it renamed to endLoan\?[^]*TRACEABILITY.md:4[^]*DESIGN.md:4/, /orphan · endLoan[^]*OPERATIONS.md:4/]],
+  ["listed operation that is no name", listed("return a book"), 1, [/unreadable · "return a book" is no operation name/, /missing · returnBook · is not defined in OPERATIONS.md/]],
+  ["operations listed and in a contract", (f) => { f["OPERATIONS.md"] = OPERATIONS("returnBook"); }, 1, [/duplicate · both define operations[^]*openapi.yaml[^]*OPERATIONS.md/]],
+  ["operations gone, no contract either", drop("openapi.yaml", "contract-cases.json"), 1, [/missing · borrowBook, returnBook · does not exist, and neither does OPERATIONS.md/]],
   ["requirement and rule in separate rows", change("TRACEABILITY.md", "| REQ-02 | BR-02 |", "| REQ-02 | – | – | – | – | TC-03 |\n| REQ-02 | BR-02 |"), 0, [/linked in 3 rows/]],
   ["rule that no row links to a test", change("TRACEABILITY.md", "| REQ-02 | BR-02 | SCR-02 | returnBook | – | TC-03 |", "| REQ-02 | BR-02 | SCR-02 | returnBook | – | – |\n| REQ-02 | – | – | – | – | TC-03 |"), 0, [/note · no test for BR-02\n/, /linked in 3 rows/]],
   ["a small feature with two files", small, 0, [/1 requirement, 1 rule, 0 screens, 0 operations, 0 tests linked in 1 row/, /no test for REQ-01/]],
@@ -211,6 +218,7 @@ await within(async (dir) => {
 await within(async (dir) => {
   cpSync(join(ROOT, "templates"), dir, { recursive: true });
   rmSync(join(dir, "COMPONENTS.md"));
+  rmSync(join(dir, "OPERATIONS.md")); // the starter for a project without an HTTP API, which replaces openapi.yaml
   // Discovery: first the untouched files, then a brief with rules while every other file waits.
   const early = await run("check", dir, "--json"), brief = join(dir, "PRD.md"), untouched = readFileSync(brief, "utf8");
   assert.deepEqual([early.status, JSON.parse(early.out).ok, [...new Set(JSON.parse(early.out).specs[0].problems.map((p) => p.kind))]], [3, false, ["unfilled"]]);
