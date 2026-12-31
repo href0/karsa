@@ -233,6 +233,9 @@ const tests = {
       return { root, out: real.out, named: named(real), revision: JSON.parse(get(root, MANIFEST)).revision };
     };
     let r = setup(); assert.equal(r.revision, null); assert.ok(r.out.includes(plain.noHistory));
+    // This copy has no examples/. A link to a file that the project does not receive is read online, never left dead.
+    const dead = walk(r.root).filter((p) => p.endsWith(".md")).flatMap((p) => [...get(r.root, p).matchAll(/\]\(([^)\s#?]+)[^)\s]*\)/g)].map((m) => m[1]).filter((t) => !/^([a-z]+:|\/)/i.test(t) && !existsSync(join(r.root, dirname(p), t))).map((t) => `${p} -> ${t}`));
+    assert.deepEqual(dead, []); assert.ok(get(r.root, `${HOME}/templates/COMPONENTS.md`).includes("https://github.com/href0/karsa/blob/main/examples/raka-pos/COMPONENTS.md"));
     git("init", "-q"); git("add", "-A"); git("commit", "-qm", "x");
     put(copy, "notes.txt", "outside the copied folders"); r = setup(); assert.match(r.revision, /^[0-9a-f]{40}$/); assert.deepEqual(r.named, []); assert.ok(!r.out.includes(plain.noHistory));
 
@@ -386,6 +389,7 @@ const tests = {
       [good.replace(/^- Next action:.*$/m, "- Next action:"), 'has no "Next action:"'],
       [good.replace(/^(\| Backend \|[^|]*\|)[^|]*\|/m, "$1 |"), 'has no "Owned files" for Backend'],
       [good.replace(/^### QA$/m, "### Somebody else"), "has no heading with a list of tasks for QA"],
+      [good.replace(/^\| Frontend \|/m, "| – |"), 'has a lane without a name (–). No lanes? Delete the Lanes section, the lane sections and Integration, and record them under "Omitted sections" in spec/PRD.md'],
     ]) { put(root, handoff, text); says(3, "Handoff: open points", ...lines.map((line) => `  - ${handoff} ${line}`)); }
     rmSync(join(root, handoff)); says(3, "Handoff: open points");
     put(root, handoff, good.replace(/^\| Frontend \|/m, "| **Frontend** |").replace(/^\| Backend \|/m, "| [Backend](#backend) |").replace(/^### QA$/m, "### `QA`\n\n#### Tasks\n")); says(0, "Handoff: in order");

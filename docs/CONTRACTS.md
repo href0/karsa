@@ -1,6 +1,6 @@
 # API contract rules
 
-These rules let a client and a server be built apart from the same file. They apply to any project. Raka POS is the worked example.
+These rules let a client and a server be built apart from the same file. They apply to any project. The worked example is [Raka POS](../examples/raka-pos/README.md), in the Karsa repository.
 
 ## Files
 

@@ -264,10 +264,12 @@ export function handoff(root) {
   // A section reaches to the next heading of its own level, so a lane may have headings of its own.
   const sections = [...text.matchAll(/^(#{2,6}) (.*)$/gm)].map(({ 0: all, 1: level, 2: title, index }) => [plain(title), text.slice(index + all.length).split(new RegExp(`^#{1,${level.length}} `, "m"))[0]]);
   for (const [name, ...rest] of lanes) {
+    // A dash or an empty name means "no lanes". The starter lets that section go, so the message says how.
+    if (/^[-–—]*$/.test(plain(name))) { gaps.push({ what: "none", name }); continue; }
     columns.slice(1).forEach((column, i) => { if (!rest[i]) gaps.push({ what: "cell", name, column }); });
     if (!sections.some(([title, body]) => title.includes(plain(name)) && /^\s*(?:\d+[.)]|[-*]) \S/m.test(body))) gaps.push({ what: "tasks", name });
   }
-  return { lanes: lanes.map(([name]) => name), gaps };
+  return { lanes: lanes.map(([name]) => name).filter((name) => !/^[-–—]*$/.test(plain(name))), gaps };
 }
 
 /** Which records of spec/fixtures.json the contract check compares, by the entries under `valid` in contract-cases.json, and whether provider cases start from them. Null without such a file. */
