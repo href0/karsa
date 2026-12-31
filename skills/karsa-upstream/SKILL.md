@@ -19,7 +19,7 @@ Use the root of the project, [upstream policy](../../docs/UPSTREAM.md), the curr
 
 ### Query from the brief
 
-1. Before searching, derive four facts from the brief: product type, audience, platform and mood, such as "mobile utility app, Android, parents of school children, calm and plain". Write the query in English with synthetic context only, never names or private data.
+1. Before searching, derive four facts from the brief: product type, audience, platform and mood, such as "responsive web app for phone and desktop, parents of school children, calm and plain". The platform is a responsive web app from desktop to mobile unless the brief names one kind of device. Write the query in English with synthetic context only, never names or private data.
 2. Run `python3 -B skills/ui-ux-pro-max/scripts/search.py "<facts>" --design-system -p "<Project>"`, then the same facts with `--domain product` and `--domain ux`.
 3. Compare the returned pattern with the product type. When it targets another kind of product, such as a landing or conversion pattern for a daily-use app, run one second query focused on the app (add its main task and platform) before falling back to general guidance, and say so.
 4. Keep a direction record: each recommendation (pattern, style, palette, type, UX rules) as taken, adapted or rejected, with a one-line reason. Write it to the Direction record of DESIGN.md for saved work; otherwise put it beside the mockup.
