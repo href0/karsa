@@ -75,4 +75,4 @@ To take Karsa out, run `remove` from a Karsa checkout, first with `--dry-run`: `
 
 ## License
 
-This folder is under the [MIT license](../../LICENSE). Fonts, icons and UI UX Pro Max keep their own notices, in [the icon notice](../../studio/icons-license.txt), [the font notice](../../studio/fonts/geist-license.txt) and [the upstream notice](../../licenses/ui-ux-pro-max-MIT.txt). Files that came from [templates/](../../templates/) are under [MIT-0](../../templates/LICENSE), so your `spec/` and `blueprint/` need no notice.
+This folder is under the [MIT license](../../LICENSE). Fonts, icons and UI UX Pro Max keep their own notices, in [the icon notice](../../studio/icons-license.txt), [the font notices](../../studio/fonts/) and [the upstream notice](../../licenses/ui-ux-pro-max-MIT.txt). Files that came from [templates/](../../templates/) are under [MIT-0](../../templates/LICENSE), so your `spec/` and `blueprint/` need no notice.

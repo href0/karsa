@@ -226,7 +226,7 @@ A page can pass a full project to `Studio.define()` and leave out `spec.js` and 
 | `studio.js`, `studio.css` | Canvas, inspector, impact view, examples to try, token editor and prototype stage |
 | `spec.js` | Readers for Markdown, YAML and tokens, and the boards made from them |
 | `text.js` | Every word of the studio, in English and Indonesian, and the tool's name in `STUDIO_TOOL` |
-| `icons.js`, `fonts/` | Lucide icons and the Geist font |
+| `icons.js`, `fonts/` | Lucide icons, the Geist font and three more faces for mockups: Atkinson Hyperlegible Next, Plus Jakarta Sans and Literata |
 | `build.mjs` | Writes `data.js` and lists open points. With `--css` it also writes the tokens for the product |
 | `mock.mjs` | Serves the mock of the prototype over HTTP |
 
@@ -241,4 +241,4 @@ A page can pass a full project to `Studio.define()` and leave out `spec.js` and 
 
 ## License
 
-This folder is under the [MIT license](LICENSE). Keep that file with copies. The icons and the Geist font keep their own terms in [icons-license.txt](icons-license.txt) and [fonts/geist-license.txt](fonts/geist-license.txt). Your specification and your own files are not covered by it.
+This folder is under the [MIT license](LICENSE). Keep that file with copies. The icons and the fonts keep their own terms in [icons-license.txt](icons-license.txt) and in the `-license.txt` file beside each font in [fonts/](fonts/). Your specification and your own files are not covered by it.

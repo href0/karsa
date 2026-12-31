@@ -31,8 +31,13 @@ If a native alias is wrong or another tool owns the path, move it aside only aft
 ```sh
 python3 scripts/uipro.py check
 python3 -B skills/ui-ux-pro-max/scripts/search.py "<product type, audience, platform and mood>" --design-system -p "<project>"
-python3 -B skills/ui-ux-pro-max/scripts/search.py "<the same facts>" --domain product
-python3 -B skills/ui-ux-pro-max/scripts/search.py "<the same facts>" --domain ux
+python3 -B skills/ui-ux-pro-max/scripts/search.py "<closest product type, by its exact name>" --domain product -n 1
+python3 -B skills/ui-ux-pro-max/scripts/search.py "<product type> dashboard admin daily-use app, not landing page, <mood>" --domain style
+python3 -B skills/ui-ux-pro-max/scripts/search.py "<the same words>" --domain color
+python3 -B skills/ui-ux-pro-max/scripts/search.py "<the same words>" --domain typography
+python3 -B skills/ui-ux-pro-max/scripts/search.py "<main task and platform>" --domain ux
 ```
+
+The `--design-system` pattern always comes from the upstream landing-page table. For an app that people use every day, Karsa records it as rejected and takes the direction from the product type row and the separate searches, as [the query recipe](../skills/karsa-upstream/SKILL.md#query-from-the-brief) says.
 
 Follow [karsa-upstream](../skills/karsa-upstream/SKILL.md): before rendering a design, gallery, design system or upstream-dependent work, verify local pin, read the canonical upstream skill and run or reuse relevant task-specific search evidence. Report version, freshness, recommendations and limitations. Critical review of suggestions and existing approvals remain required. Missing/unusable evidence blocks the affected visual output unless the owner expressly authorizes independent/provisional fallback. Unknown remote freshness alone does not block local pinned use. Pre-init consultation, lightweight inline exploration, nonvisual work and read-only observation require no automatic setup or remote lookup. A native path check cannot establish actual client discovery or model compliance.

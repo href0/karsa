@@ -46,12 +46,13 @@ For an existing interface, use the IDs in the [component matrix](COMPONENTS.md) 
 
 ## Direction record
 
-What the design source recommended and what the mockup does with it. A pattern that targets another kind of product needs a second query before it is rejected.
+What the design source recommended and what the mockup does with it. For an app used every day, the `--design-system` pattern is a landing-page pattern and is rejected; the product type row and the separate style, color and typography searches carry the direction. Origin says whether each row came from the source or is the agent's own, including "upstream gave no app pattern".
 
-| Recommendation | The source said | Decision | Reason |
-|---|---|---|---|
-| Pattern | <pattern from the design-system answer> | <taken, adapted or rejected> | <one line> |
-| Style | <style> | <taken, adapted or rejected> | <one line> |
-| Palette | <primary, accent and background> | <taken, adapted or rejected> | <one line> |
-| Type | <typeface pairing> | <taken, adapted or rejected> | <one line> |
-| UX rules | <rules from the product and ux searches> | <taken, adapted or rejected> | <one line> |
+| Recommendation | The source said | Decision | Origin | Reason |
+|---|---|---|---|---|
+| Pattern | <pattern from the design-system answer> | <taken, adapted or rejected> | <upstream or own> | <one line> |
+| Product type | <closest product type in the dataset, by its exact name> | <taken, adapted or rejected> | <upstream or own> | <one line> |
+| Style | <style> | <taken, adapted or rejected> | <upstream or own> | <one line> |
+| Palette | <primary, accent and background> | <taken, adapted or rejected> | <upstream or own> | <one line> |
+| Type | <typeface pairing> | <taken, adapted or rejected> | <upstream or own> | <one line> |
+| UX rules | <rules from the product and ux searches> | <taken, adapted or rejected> | <upstream or own> | <one line> |

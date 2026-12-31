@@ -318,3 +318,18 @@ This revises the default routing of [ADR-023](#adr-023--one-main-assistant-with-
 The full setup, the skills' word limits and the frozen examples are unchanged. The checks show the structure only. Whether agents choose the small setup, list operations or write the owner's steps is unverified until the owner's trial, audit and QA after the eleven fresh-trial issues.
 
 **Reconsider** when small projects regularly copy most starters back, or when operations without HTTP need checks of their inputs and answers.
+
+## ADR-028 · App queries anchor on a product type, and mockups open at the reader's width with more local faces
+
+**Accepted in [#124](https://github.com/href0/karsa/issues/124), [#125](https://github.com/href0/karsa/issues/125) and [#130](https://github.com/href0/karsa/issues/130).** The re-trial on `388ec55` (2026-12-31) gave a home tailor's layperson brief to a fresh agent. Both design queries returned landing pages and unrelated products, so the direction came mostly from the agent. The first mockup opened on a desktop frame scaled into a phone, its reviewer panel covered about a third of the phone screen and the tablet tab bar cut off its last label. The only local face was Geist, which the agent itself called a generic tech look.
+
+| Choice | Reason | Alternative left out |
+|---|---|---|
+| For an app, [the query](../skills/karsa-upstream/SKILL.md#query-from-the-brief) anchors on the closest product type in the dataset by its exact name, with separate `style`, `color`, `typography` and `ux` searches. The `--design-system` pattern is recorded as rejected, because upstream always draws it from its landing-page table | Pinned 2.15.0 returns a landing pattern for every query, and domain words such as "tailor" match unrelated products | A change to the upstream data or scripts, which Karsa does not own |
+| The direction record has a Product type row and an Origin column, and "upstream gave no app pattern" is a recorded outcome | The reader sees which parts are the agent's own | Hiding the agent's judgement behind a search that ran |
+| The [complete mockup](../skills/karsa-design-system/SKILL.md#complete-mockup) opens at the window's width at full size, folds its reviewer controls into one line or a sheet on a phone, and fits its navigation at every width | The owner's first look on a phone was unreadable and partly covered | A fixed review panel, or a desktop-first switch |
+| Three more OFL faces ship in `studio/fonts`: Atkinson Hyperlegible Next, Plus Jakarta Sans and Literata, each with its notice. A named system font stack may be recorded as the type choice | Offline mockups then differ by direction, and every face can be embedded without a font service | A font service, which breaks the offline mockup, or Source Serif 4, which reserves its name |
+
+The skills stay within their structure, Invoker is unchanged and the frozen examples are untouched. The checks show only that the files and notices exist. Whether agents now find an app pattern, open at the right width or choose the new faces is unverified until the owner's trial, audit and QA after the issues from the re-trial.
+
+**Reconsider** when the pinned upstream gains app patterns in `--design-system`, or when mockups keep picking the same local face.
