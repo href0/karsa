@@ -1,6 +1,6 @@
 ---
 name: karsa-prototype
-description: Demonstrate and review interactive task flows, refusals, conflicts and safe recovery separately from visual approval before production implementation. Procedure behind Morphling; also works directly.
+description: Demonstrate and review interactive task flows, refusals, conflicts and safe recovery separately from visual approval before production implementation. Procedure behind the prototype role of karsa-assistant; also works directly.
 ---
 
 # prototype

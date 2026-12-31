@@ -1,6 +1,6 @@
 # Typed client
 
-A client written from the API contract, so that screens can be built before the service exists. The same screens later talk to the service by a changed address. It applies to any project. The tool in `tools/client/` knows no product. Raka POS is the worked example.
+A client written from the API contract, so that screens can be built before the service exists. The same screens later talk to the service by a changed address. It applies to any project. The tool in `tools/client/` knows no product. The worked example is [Raka POS](../examples/raka-pos/README.md), in the Karsa repository.
 
 ## Write the client
 

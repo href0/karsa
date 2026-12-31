@@ -69,7 +69,10 @@ function adapt(text, from, to, toolkit, starters) {
     const source = posix.join(posix.dirname(from), path).replace(/\/$/, ""), slash = path.endsWith("/") ? "/" : "";
     const place = (own && starters.get(source)) || toolkit.get(source) || (has(source) && `${HOME}/${source}`);
     if (place) return posix.relative(posix.dirname(to), place) + slash + rest;
-    return existsSync(join(ROOT, source)) ? `${ONLINE}/${statSync(join(ROOT, source)).isDirectory() ? "tree" : "blob"}/main/${source}${rest}` : target;
+    if (source.startsWith("../") || source === "..") return target;
+    // Whatever the project does not receive is read online. A checkout without examples/ still links to them, so a missing path counts too.
+    const folder = existsSync(join(ROOT, source)) ? statSync(join(ROOT, source)).isDirectory() : slash || !posix.extname(source);
+    return `${ONLINE}/${folder ? "tree" : "blob"}/main/${source}${rest}`;
   };
   if (from.endsWith(".md")) text = text.replace(/\]\(([^)\s]+)\)/g, (_, target) => `](${link(target)})`);
   // The page in templates/blueprint/ is written for its place in a project, where studio/ would be next to it.
