@@ -68,6 +68,7 @@ Exit codes
     hides: "still hides the rest of the folder from Git",
     unused: "is not part of a small setup and was still as delivered",
     notSmall: "is not part of a small setup, but it was changed, so it stays",
+    linked: "is not part of a small setup, but a file that stays links to it, so it stays",
   },
 
   stop: {

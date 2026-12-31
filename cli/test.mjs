@@ -21,6 +21,8 @@ const get = (root, path) => readFileSync(join(root, path), "utf8");
 const walk = (root, path = "") => (existsSync(join(root, path)) ? readdirSync(join(root, path), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? [`${path}${e.name}/`, ...walk(root, `${path}${e.name}/`)] : [`${path}${e.name}`])) : []);
 /** Every path with its content and time, so that even a rewrite with the same bytes shows. */
 const snapshot = (root) => Object.fromEntries(walk(root).map((p) => { const s = lstatSync(join(root, p)); return [p, s.isSymbolicLink() ? `link ${readlinkSync(join(root, p))}` : s.isFile() ? `${s.mtimeMs} ${readFileSync(join(root, p), "base64")}` : "folder"]; }));
+/** Relative links in the Markdown of spec/ that lead to no file. */
+const broken = (root) => readdirSync(join(root, "spec")).filter((f) => f.endsWith(".md")).flatMap((f) => [...get(root, `spec/${f}`).matchAll(/\]\(([^)#\s]+)[^)]*\)/g)].map((m) => m[1]).filter((to) => !/^[a-z]+:/i.test(to) && !existsSync(join(root, "spec", to))).map((to) => `spec/${f} → ${to}`));
 const ready = () => { const root = fresh(); assert.equal(cli("init", root).code, 0); return root; };
 /** The command stops with this code, and nothing changes in any of the folders. */
 const refuses = (root, code, says, others = [], command = "init") => {
@@ -418,15 +420,27 @@ const tests = {
     assert.match(dry.out, /delete +spec\/openapi\.yaml +· is not part of a small setup and was still as delivered/);
     assert.match(dry.out, /keep +spec\/ARCHITECTURE\.md +· is not part of a small setup, but it was changed, so it stays/);
     assert.match(dry.out, /would be deleted, because nobody had changed them/);
+    // The changed design and architecture still link to these starters, so they stay.
+    assert.match(dry.out, /keep +spec\/tokens\.json +· is not part of a small setup, but a file that stays links to it, so it stays/);
+    assert.match(dry.out, /keep +spec\/DOMAIN\.md +· is not part of a small setup, but a file that stays links to it/);
     const small = cli("init", root, "--small");
     assert.equal(small.code, 0, small.all);
-    assert.deepEqual(readdirSync(join(root, "spec")).sort(), ["ARCHITECTURE.md", "DESIGN.md", "HANDOFF.md", "PRD.md", "TESTS.md", "TRACEABILITY.md"]);
+    assert.deepEqual(readdirSync(join(root, "spec")).sort(), ["ARCHITECTURE.md", "DESIGN.md", "DOMAIN.md", "HANDOFF.md", "PRD.md", "TESTS.md", "TRACEABILITY.md", "tokens.json"]);
+    assert.deepEqual(broken(root), []);
     assert.ok(!existsSync(join(root, "blueprint")) && !spec("openapi.yaml") && existsSync(join(root, "mockup.html")));
     const manifest = JSON.parse(get(root, MANIFEST));
     assert.equal(manifest.profile, "small"); assert.ok(manifest.files["spec/ARCHITECTURE.md"] && !manifest.files["spec/openapi.yaml"] && !manifest.files["blueprint/index.html"]);
     assert.match(cli("check", root).out, /Canvas: not part of this project\n/);
     const after = snapshot(root), again = cli("init", root); assert.equal(again.code, 0, again.all); assert.deepEqual(snapshot(root), after); assert.doesNotMatch(again.out, /marked keep/);
     assert.ok(JSON.parse(get(root, MANIFEST)).files["spec/ARCHITECTURE.md"], "a later run forgot a kept starter");
+    // Starters that nobody changed take the small version, whose links lead to the toolkit, so the starters they named can go.
+    const plain = ready();
+    put(plain, "mockup.html", "<!doctype html><title>Mockup</title>\n");
+    assert.equal(cli("init", plain, "--small").code, 0);
+    assert.deepEqual(readdirSync(join(plain, "spec")).sort(), ["DESIGN.md", "HANDOFF.md", "PRD.md", "TESTS.md", "TRACEABILITY.md"]);
+    assert.deepEqual(broken(plain), []); assert.match(get(plain, "spec/DESIGN.md"), new RegExp(`\\]\\(\\.\\./${HOME}/templates/tokens\\.json\\)`));
+    const smallNew = fresh(); assert.equal(run(ROOT, "init", smallNew, "--small").code, 0);
+    assert.equal(get(plain, "spec/DESIGN.md"), get(smallNew, "spec/DESIGN.md"), "an untouched starter differs from the one of a new small setup");
     // A canvas that somebody drew on stays whole, with the data built from the specification.
     const drawn = ready();
     put(drawn, "blueprint/views.js", `${get(drawn, "blueprint/views.js")}\n// ours\n`);
