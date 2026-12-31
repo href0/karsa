@@ -2,6 +2,13 @@
 
 Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkpoint. Verify live state before choosing work.
 
+## Re-trial fixes · #124, #125, #130 · 2026-12-31
+
+- **Base** — Main `1b47e5a`. The re-trial on `388ec55` filed #124–#130. This change takes the three about the design source and the mockup; #126–#129 are separate.
+- **Scope** — [ADR-028](DECISIONS.md#adr-028--app-queries-anchor-on-a-product-type-and-mockups-open-at-the-readers-width-with-more-local-faces): an app query anchors on a product type of the dataset with separate style, color, typography and ux searches, and the direction record names the origin of each row (#124). The complete mockup opens at the window's width, keeps its reviewer controls off the product on a phone and fits its navigation at every width (#125). `studio/fonts` adds Atkinson Hyperlegible Next, Plus Jakarta Sans and Literata with their OFL notices (#130). Invoker and the frozen examples are unchanged.
+- **Not checked** — No trial run, at the owner's request on 2026-12-31. Agent behavior with the new recipe and mockup rules is unverified.
+- **Next action** — Review and merge the PR. Once #124–#130 are on main, the owner runs one trial with audit and QA.
+
 ## Fresh-trial fixes · #110, #111, #112, #114 · 2026-12-31
 
 - **Base** — Main `f0974e6`, after PR #119 and PR #121. These are the last four of the eleven fresh-trial issues. The starter pack table now also describes the complete mockup as a responsive web app, as PR #121 does.

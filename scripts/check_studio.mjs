@@ -13,7 +13,7 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url)), at = (...p) => join(
 
 // The folder is copied on its own, so its license and notices must travel with it and no link may leave it.
 assert.equal(text("studio/LICENSE"), text("LICENSE"), "studio/LICENSE differs from LICENSE");
-for (const f of ["icons-license.txt", "fonts/geist-license.txt"]) assert.ok(existsSync(at("studio", f)), `studio/${f} is missing`);
+for (const f of ["icons-license.txt", "fonts/geist-license.txt", "fonts/atkinson-hyperlegible-next-license.txt", "fonts/plus-jakarta-sans-license.txt", "fonts/literata-license.txt"]) assert.ok(existsSync(at("studio", f)), `studio/${f} is missing`);
 for (const [, link] of text("studio/README.md").matchAll(/\]\(([^)]+)\)/g)) assert.ok(!link.startsWith(".."), `studio/README.md links outside the folder: ${link}`);
 
 // No product may leak into the shared code.

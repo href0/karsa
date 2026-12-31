@@ -327,7 +327,7 @@ const tests = {
       if (path === "blueprint/index.html") for (const [, src] of text.matchAll(/(?:src|href)="([^"]+)"/g)) assert.ok(existsSync(join(here, src)), `${path} loads ${src}`);
       for (const [, script] of text.matchAll(/(?:node|python3(?: -B)?|--prefix) ((?:[\w.-]+\/)+[\w.-]+)/g)) if (!/ui-ux-pro-max|^scripts\/check\.py$/.test(script)) assert.ok(existsSync(join(root, script)), `${path} runs ${script}`);
     }
-    for (const notice of ["LICENSE", "studio/LICENSE", "studio/icons-license.txt", "studio/fonts/geist-license.txt", "templates/LICENSE", "licenses/ui-ux-pro-max-MIT.txt"]) assert.equal(get(root, `${HOME}/${notice}`), get(ROOT, notice));
+    for (const notice of ["LICENSE", "studio/LICENSE", "studio/icons-license.txt", "studio/fonts/geist-license.txt", "studio/fonts/atkinson-hyperlegible-next-license.txt", "studio/fonts/plus-jakarta-sans-license.txt", "studio/fonts/literata-license.txt", "templates/LICENSE", "licenses/ui-ux-pro-max-MIT.txt"]) assert.equal(get(root, `${HOME}/${notice}`), get(ROOT, notice));
   },
 
   "assistant profiles resolve in managed setup without extra native entries"() {

@@ -20,9 +20,11 @@ Use the root of the project, [upstream policy](../../docs/UPSTREAM.md), the curr
 ### Query from the brief
 
 1. Before searching, derive four facts from the brief: product type, audience, platform and mood, such as "responsive web app for phone and desktop, parents of school children, calm and plain". The platform is a responsive web app from desktop to mobile unless the brief names one kind of device. Write the query in English with synthetic context only, never names or private data.
-2. Run `python3 -B skills/ui-ux-pro-max/scripts/search.py "<facts>" --design-system -p "<Project>"`, then the same facts with `--domain product` and `--domain ux`.
-3. Compare the returned pattern with the product type. When it targets another kind of product, such as a landing or conversion pattern for a daily-use app, run one second query focused on the app (add its main task and platform) before falling back to general guidance, and say so.
-4. Keep a direction record: each recommendation (pattern, style, palette, type, UX rules) as taken, adapted or rejected, with a one-line reason. Write it to the Direction record of DESIGN.md for saved work; otherwise put it beside the mockup.
+2. Run `python3 -B skills/ui-ux-pro-max/scripts/search.py "<facts>" --design-system -p "<Project>"`. Its pattern always comes from the landing-page table. For a landing page or marketing site use it as returned; for an app that people use every day record it as rejected and keep only its style, palette and type as candidates.
+3. For an app, anchor on the closest product type that the dataset holds, by its exact name, never the user's own domain word: for example "Booking & Appointment App", "CRM & Client Management", "Inventory & Stock Management", "Invoice & Billing Tool", "Calendar & Scheduling App", "Personal Finance Tracker", "LMS (Learning Management System)" or "Logistics/Delivery" (all names are in `skills/ui-ux-pro-max/data/products.csv`). Run `search.py "<that name>" --domain product -n 1` and use its styles, dashboard style and palette focus, never its landing pattern.
+4. Query `style`, `color` and `typography` each on its own with `"<product type> dashboard admin daily-use app <mood>"`, and `ux` with the main task and the platform, so the direction does not rest on the `--design-system` answer alone.
+5. When the answers still target another kind of product after one rewrite, record "upstream gave no app pattern" and continue with clearly labeled general guidance.
+6. Keep a direction record: each recommendation (pattern, style, palette, type, UX rules) as taken, adapted or rejected, with a one-line reason and its origin, upstream or the agent's own. Write it to the Direction record of DESIGN.md for saved work; otherwise put it beside the mockup.
 
 ## Deliverables
 

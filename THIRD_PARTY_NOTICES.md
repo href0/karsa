@@ -17,6 +17,9 @@ The adapter selects the core skill from the distribution and normalizes its head
 
 - Lucide 1.96.0 icon subset, ISC, Copyright (c) 2026 Lucide Icons and Contributors. Icons from Feather, MIT, Copyright (c) 2013-present Cole Bemis. [Notice](studio/icons-license.txt)
 - Geist 1.800, SIL OFL 1.1. Copyright 2024 The Geist Project Authors. [License](studio/fonts/geist-license.txt)
+- Atkinson Hyperlegible Next 2.001, SIL OFL 1.1. Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors. [License](studio/fonts/atkinson-hyperlegible-next-license.txt)
+- Plus Jakarta Sans 2.071, SIL OFL 1.1. Copyright 2020 The Plus Jakarta Sans Project Authors. [License](studio/fonts/plus-jakarta-sans-license.txt)
+- Literata 3.103, SIL OFL 1.1. Copyright 2017 The Literata Project Authors. [License](studio/fonts/literata-license.txt)
 
 ## Lereng assets
 
