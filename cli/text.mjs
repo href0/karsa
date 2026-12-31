@@ -98,7 +98,7 @@ Exit codes
   next: (canvas) => `
 Next, from the project folder
   1. ${canvas ? "" : `Run node ${HOME}/studio/build.mjs . and then `}${canvas ? "Open" : "open"} blueprint/index.html in a browser.
-  2. Ask your agent to start with a hero: /${TOOL.prefix}-oracle in Claude Code, $${TOOL.prefix}-oracle in Codex.
+  2. Ask your agent to start with /${TOOL.prefix}-assistant in Claude Code or $${TOOL.prefix}-assistant in Codex. A short brief to /${TOOL.prefix}-invoker shows a complete mockup first.
   3. Run node ${HOME}/studio/build.mjs . after each change in spec/.
   4. Install the packages of the checks once: ${packages}
 ${HOME}/README.md explains the rest.`,
@@ -129,4 +129,5 @@ ${HOME}/README.md explains the rest.`,
   notRun: (names) => `Not run or not looked at:
 ${names.map((name) => `${{ cases: `  - spec/provider-cases.json: node ${HOME}/tools/provider/provider.mjs spec --url <address of the mock or service>`, journeys: `  - spec/journeys.json: node ${HOME}/tools/journey/journey.mjs spec` }[name]}\n`).join("")}  - the canvas in a browser, a mock, a generated client, your own code and its tests, and whether the words are right`,
   noSpec: "There is no spec folder, so there is nothing more to check.",
+  mockup: ({ approved, code }) => `Mockup approval: ${approved ? "recorded in spec/DESIGN.md" : `open points\n  - the project has code (${code.join(", ")}), and spec/DESIGN.md has no "Mockup approved:" line that starts with a date. Show the owner the complete mockup and write their approval, or their choice to build without it, under Review`}`,
 };

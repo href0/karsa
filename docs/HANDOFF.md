@@ -2,6 +2,12 @@
 
 Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkpoint. Verify live state before choosing work.
 
+## Complete mockup first · #108, #117 · 2026-12-31
+
+- **Base** — Main `0cbdf77`. Findings of the owner-authorized fresh trial on 2026-12-31 were filed as #108–#118. This change covers #108 and #117; the others are separate.
+- **Scope** — [ADR-025](DECISIONS.md#adr-025--a-short-brief-goes-to-a-complete-mockup-first): a short brief goes from the [assistant](../skills/karsa-assistant/SKILL.md) to [Invoker](../skills/karsa-invoker/SKILL.md#short-brief), which derives the [design query](../skills/karsa-upstream/SKILL.md#query-from-the-brief), keeps a direction record and delivers the [complete mockup](../skills/karsa-design-system/SKILL.md#complete-mockup) as one `mockup.html`. A real build waits for the owner's approval, recorded as `Mockup approved:` in DESIGN.md, which `check` looks for once code exists. The 17 skills, role profiles and frozen examples are unchanged.
+- **Next action** — The owner asked for no trials while the issues from the fresh trial are open. Once all of #108–#118 are done, the owner runs one trial with audit and QA. Only then is there evidence that an agent follows the new route or that the mockup looks professional.
+
 ## Visual-readiness stabilization · #106 · 2026-12-30
 
 - **Base** — Main `7a0febc3c709c87d2d18a6f05175644b7e0d8ec0`, [main CI](https://github.com/href0/karsa/actions/runs/52085769386) passed all five jobs; #106 authorized the narrow policy revision in ADR-024.

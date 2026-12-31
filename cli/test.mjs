@@ -402,6 +402,18 @@ const tests = {
     put(root, "spec/fixtures.json", "{"); const broken = cli("check", root); assert.equal(broken.code, 3, broken.all); assert.match(broken.out, /spec\/fixtures\.json is not valid JSON/);
   },
 
+  "check asks for the approved mockup once the project has code of its own"() {
+    const root = ready(), design = "spec/DESIGN.md";
+    symlinkSync(join(ROOT, "tools/contract/node_modules"), join(root, HOME, "tools/contract/node_modules"));
+    put(root, "spec/TRACEABILITY.md", "# Traceability\n\n| Requirement | Business rule | Screen | Operation | Test |\n|---|---|---|---|---|\n| REQ-01 | BR-01 | SCR-01 | listItems, takeItem | TC-01, TC-02 |\n");
+    for (const f of readdirSync(join(root, "spec")).filter((f) => /\.(md|yaml)$/.test(f))) put(root, `spec/${f}`, get(root, `spec/${f}`).replace(/<[^<>\n]+>/g, "a real answer<br>"));
+    put(root, "AGENTS.md", "# Ours\n");
+    const says = (code, line) => { assert.equal(spawnSync(process.execPath, [`${HOME}/studio/build.mjs`, "."], { cwd: root }).status, 0); const r = cli("check", root); assert.equal(r.code, code, r.all); if (line) assert.ok(r.out.includes(line), `${line}\n${r.out}`); else assert.doesNotMatch(r.out, /Mockup approval/); };
+    put(root, "mockup.html", "<p>All screens</p>\n"); put(root, "notes/plan.txt", "later\n"); put(root, "node_modules/x/index.js", "\n"); says(0);
+    put(root, "app/src/main.js", "export {};\n"); says(3, 'Mockup approval: open points\n  - the project has code (app/src/main.js), and spec/DESIGN.md has no "Mockup approved:" line');
+    put(root, design, get(root, design).replace(/^- Mockup approved:.*$/m, "- **Mockup approved:** 2026-12-31, Ana, mockup.html r2")); says(0, "Mockup approval: recorded in spec/DESIGN.md");
+  },
+
   "remove takes the setup away and nothing else"() {
     const root = fresh(), own = { "AGENTS.md": "# Ours\nRead karsa/README.md first.\n", "src/app.js": "x\n", ".claude/settings.json": "{}\n", [`.claude/skills/${TOOL.prefix}-rooms/SKILL.md`]: "our own skill\n", ".agents/skills/deploy/SKILL.md": "ours\n" };
     for (const [path, text] of Object.entries(own)) put(root, path, text);
