@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { design, fixtures, handoff, inspect, mentions, plan, planRemoval, prompts, readManifest, remove, target, textOf, write } from "./project.mjs";
+import { asDelivered, design, fixtures, handoff, inspect, mentions, plan, planRemoval, prompts, readManifest, remove, target, textOf, write } from "./project.mjs";
 import { HOME, IS_COPY, ROOT, Stop, VERSION, collect } from "./source.mjs";
 import { plain as words } from "./text.mjs";
 
@@ -36,6 +36,8 @@ function init(path, dry, noUpstream, small) {
   for (const { action, path, why } of conflicts) warn(words.step(action, path, words.why[why]));
   if (conflicts.length) { warn(words.conflicts(conflicts.length)); return 1; }
   if (profile === "small") say(words.small);
+  const gone = of("delete").length, kept = steps.filter((s) => s.why === "notSmall").length;
+  if (gone || kept) say(words.shrink(gone, kept, dry));
   if (dry) { say(words.dryDone(changes.length)); say(words.upstreamPlan(noUpstream)); return 0; }
   say(words.done(write(root, steps)));
 
@@ -89,6 +91,8 @@ function check(path, full) {
     ["trace", "spec", ready || !has("openapi.yaml"), ["tools/trace/trace.mjs", "check", "spec"]],
     ["contract", "spec/openapi.yaml", ready, ["tools/contract/contract.mjs", "check", "spec"]],
   ];
+  // A canvas that nobody touched is not used when the project shows its screens in mockup.html. Its starter operations and links would only be noise.
+  const canvasUnused = existsSync(join(root, "mockup.html")) && asDelivered(root, manifest, ["blueprint/index.html", "blueprint/mock.js", "blueprint/product.css", "blueprint/views.js"]);
   const left = prompts(root), skipped = [];
   let open = left.length > 0;
   say(words.check(words.checks.prompts, words.result[open ? "open" : "ok"]));
@@ -98,6 +102,7 @@ function check(path, full) {
   if (mockup?.code.length) say(words.mockup(mockup));
   if (mockup?.code.length && !mockup.approved) open = true;
   for (const [name, needs, able, [script, ...args]] of checks) {
+    if (name === "canvas" && canvasUnused) { say(words.check(words.checks.canvas, words.result.unused)); continue; }
     const run = existsSync(join(root, needs)) && able ? spawnSync(process.execPath, [join(HOME, script), ...args], { cwd: root, encoding: "utf8" }) : null;
     const result = !existsSync(join(root, needs)) ? (name === "contract" && has("OPERATIONS.md") ? "operations" : "absent") : !able ? "skipped" : run.status === 0 ? "ok" : run.status === 1 ? "open" : run.status === 3 ? "unfilled" : "failed";
     say(words.check(words.checks[name], words.result[result]));
@@ -112,10 +117,10 @@ function check(path, full) {
     if (data) say(words.fixtures(data, ready));
     if (data && !data.compared && !data.answers) open = true;
   }
-  const { lanes, gaps } = handoff(root), started = left.some((p) => p.path === "spec/HANDOFF.md");
+  const { lanes, examples, gaps } = handoff(root), started = left.some((p) => p.path === "spec/HANDOFF.md");
   say(words.check(words.checks.handoff, words.result[gaps.length ? "open" : started ? "unfilled" : "ok"]));
   for (const gap of gaps) say(words.gap(gap));
-  if (!gaps.length) say(words.lanes(lanes));
+  if (!gaps.length) say(started && examples ? words.exampleLanes(lanes) : words.lanes(lanes));
   if (gaps.length) open = true;
 
   const code = open ? 3 : skipped.length ? 4 : 0;

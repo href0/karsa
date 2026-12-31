@@ -16,7 +16,7 @@ One decision per rule. Write a sentence that a test can prove wrong and show the
 
 | ID | Rule | Last accepted | First refused | Decided by | Source and status |
 |---|---|---|---|---|---|
-| BR-01 | <what must hold, with units> | <value> | <value and failure> | <server, client or person> | <who confirmed it, or assumption> |
+| BR-01 | <what must hold, with units> | <value> | <value and failure> | <server, client or person> | <who confirmed it and when, or "assumed, not stated" with the OQ ID that asks it> |
 
 ## Open decisions
 

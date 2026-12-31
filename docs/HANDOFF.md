@@ -2,6 +2,13 @@
 
 Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkpoint. Verify live state before choosing work.
 
+## Re-trial fixes · #126, #127, #128, #129 · 2026-12-31
+
+- **Base** — Main `31040c5`, after PR #131 (#124, #125, #130). The last four of the seven issues from the re-trial.
+- **Scope** — [ADR-029](DECISIONS.md#adr-029--the-spec-follows-the-approved-mockup-a-full-setup-can-be-made-small-and-assumed-values-are-marked): architecture lists the mockup states that its ADR cannot keep and asks for a new approval, and the build waits on it (#126). `init --small` makes a full setup small, `check` leaves an untouched canvas alone when `mockup.html` exists and names starter lanes as examples, and the assistant offers the small setup (#127). An ADR without HTTP leads to OPERATIONS.md (#128). Values the owner did not state are marked "assumed, not stated" with an open decision (#129). Frozen examples are unchanged.
+- **Not checked** — No trial run, at the owner's request on 2026-12-31. Agent behavior with the new steps is unverified.
+- **Next action** — Review and merge the PR. Once the seven re-trial issues are on main, the owner runs the trial with audit and QA.
+
 ## Re-trial fixes · #124, #125, #130 · 2026-12-31
 
 - **Base** — Main `1b47e5a`. The re-trial on `388ec55` filed #124–#130. This change takes the three about the design source and the mockup; #126–#129 are separate.
