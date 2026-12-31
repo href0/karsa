@@ -2,6 +2,13 @@
 
 Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkpoint. Verify live state before choosing work.
 
+## Fresh-trial fixes · #109, #113, #115, #116, #118 · 2026-12-31
+
+- **Base** — Main `c71d5e9`, after #108 and #117 in PR #120. A fresh trial on `0cbdf77` filed eleven issues. This change takes five of them.
+- **Scope** — Discovery asks for hard physical or capacity limits and product turns them into rules (#109). Explicit owner decisions go into PRD.md when given (#118). See [ADR-026](DECISIONS.md#adr-026--owner-decisions-are-written-down-when-given-and-hard-limits-are-asked-for). `check` explains a lane named "–" (#113). Links in copied files that point to files a project does not receive, such as examples/, go to GitHub even from a checkout without them, and a CLI test fails on any dead relative link (#115). The prototype skill describes its role without a bare hero name (#116). Frozen examples are unchanged.
+- **Not checked** — No trial run, at the owner's request on 2026-12-31. Whether agents now ask about limits and record decisions is unverified until the trial, audit and QA that follow the remaining issues.
+- **Next action** — Review and merge the PR, then the remaining fresh-trial issues. The owner runs a new trial with audit and QA after all eleven are done.
+
 ## Complete mockup first · #108, #117 · 2026-12-31
 
 - **Base** — Main `0cbdf77`. Findings of the owner-authorized fresh trial on 2026-12-31 were filed as #108–#118. This change covers #108 and #117; the others are separate.
