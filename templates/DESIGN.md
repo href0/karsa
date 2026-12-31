@@ -1,7 +1,7 @@
 # Interface specification
 
 ## Direction
-<Users, device, task frequency, density, reading order, error cost, preferred direction and rejected tradeoff>
+<Users, platform and widths (a responsive web app from desktop to mobile unless the brief names one kind of device), whether it installs as a PWA and why, task frequency, density, reading order, error cost, preferred direction and rejected tradeoff>
 
 ## Foundations
 <Semantic colors, type, spacing, radius, icons, contrast measurements and motion preferences>
