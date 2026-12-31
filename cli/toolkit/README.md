@@ -12,7 +12,7 @@ For saved revision-linked work, if the project is not under version control yet,
 
 ## Work with an agent
 
-Start product consultation with [Main Assistant](../../skills/karsa-assistant/SKILL.md): call `/karsa-assistant` in Claude Code or `$karsa-assistant` in Codex. Selectively use its [role index](../../skills/karsa-assistant/ROLES.md), or call [Oracle](../../skills/karsa-oracle/SKILL.md), [Invoker](../../skills/karsa-invoker/SKILL.md) and any [functional skill](../../skills/README.md) directly. The small native files lead to the canonical toolkit skills. Advice alone needs no file edits. Use [portable export](../../skills/karsa-handoff/SKILL.md#portable-export) for one prompt for later; an approved brief can bypass intake.
+Start product consultation with [Main Assistant](../../skills/karsa-assistant/SKILL.md): call `/karsa-assistant` in Claude Code or `$karsa-assistant` in Codex. Selectively use its [role index](../../skills/karsa-assistant/ROLES.md), or call [Oracle](../../skills/karsa-oracle/SKILL.md), [Invoker](../../skills/karsa-invoker/SKILL.md) and any [functional skill](../../skills/README.md) directly. The small native files lead to the canonical toolkit skills. Advice alone needs no file edits. Use [portable export](../../skills/karsa-handoff/SKILL.md#portable-export) for one prompt for later; an approved brief can bypass intake. A short brief goes to [Invoker](../../skills/karsa-invoker/SKILL.md#short-brief), which shows a [complete mockup](../../skills/karsa-design-system/SKILL.md#complete-mockup) in `mockup.html` for approval before any of the steps below or any code.
 
 ### Short path for a small project
 

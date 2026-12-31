@@ -1,6 +1,6 @@
 ---
 name: karsa-invoker
-description: Propose a visual direction or reviewable preview, refine it from everyday feedback, or build and review a component gallery before or after setup. Invoker selects karsa-design-system or karsa-showcase.
+description: Turn a short brief into a complete mockup for approval before anything is built, refine a visual direction from everyday feedback, or build a component gallery, before or after setup. Invoker selects karsa-design-system or karsa-showcase.
 ---
 
 # Invoker · Visual Design & Design Systems
@@ -19,21 +19,27 @@ In the [Dota 2 story](https://www.dota2.com/workshop/requirements/invoker) Invok
 
 ## Inputs
 
-Reuse agreed actor, task, sample data, constraints, rejected alternatives, unresolved questions, revision, paths, token source, component inventory and [rules](../../rules/README.md) as applicable. Preserve user language and accepted choices without character dialogue, repeated intake, spawned agents or skill switching.
+Reuse agreed actor, task, sample data, constraints, rejected alternatives, open questions, revision, paths, token source, component inventory and [rules](../../rules/README.md). Preserve user language and accepted choices without character dialogue, repeated intake, spawned agents or skill switching.
 
 ## Procedure
 
-Apply the [shared outcome and authorization boundaries](../karsa-assistant/SKILL.md): direct entry needs no assistant activation, setup, file or broader outcome. Load only the procedure needed for the requested depth.
+Apply the [shared boundaries](../karsa-assistant/SKILL.md): direct entry needs no assistant, setup or broader outcome. Load only the procedure the requested depth needs.
 
-1. Run or reuse [upstream](../karsa-upstream/SKILL.md) once per visual task alongside [design intelligence](../../docs/DESIGN_INTELLIGENCE.md), requiring local readiness, canonical upstream instructions and task-specific search evidence before rendering; if blocked, disclose the blocker and stop affected visual output unless the owner explicitly authorizes fallback. Reject irrelevant suggestions with a short reason.
-2. Route visual direction, mockup preview, focused visual revisions or tokens to [design-system](../karsa-design-system/SKILL.md), and a gallery from existing tokens to [showcase](../karsa-showcase/SKILL.md); use both only when both outputs are requested. Frame choices in user outcomes rather than component or styling jargon, and avoid multiple full prototypes.
-3. Apply Mastery proportionally to the requested artifact: reuse approved primitives and map applicable component-local states (focus, busy, error, recovery, duplicate activation, retained input, next focus target). Run semantic token-mutation, theme-comparison and restoration checks in [design-system](../karsa-design-system/SKILL.md) only when a design system, reusable component set or token edit is in scope—not for a lightweight mockup without tokens.
-4. Own visual and component-local judgment through the selected procedure’s review, accessibility, responsive and observation-vs-recommendation checks. Stop at visual review for mockup-only requests; keep appearance approval separate from behavior and production authorization, and hand off task-level transitions and recovery to Morphling via [prototype](../karsa-prototype/SKILL.md) only when requested (same-model review is self-review).
+### Short brief
+
+A short or layperson brief is enough. Do not open with questions. The first reply holds at most one line of assumptions that change the screens, the [query and direction record](../karsa-upstream/SKILL.md#query-from-the-brief), and the [complete mockup](../karsa-design-system/SKILL.md#complete-mockup) with a request for visual approval. Remaining questions follow the mockup. Use [Oracle](../karsa-oracle/SKILL.md) only when the owner asks to discuss, or a missing answer would change the screens. Production code waits for the [approval](../karsa-assistant/SKILL.md).
+
+### Steps
+
+1. Run or reuse [upstream](../karsa-upstream/SKILL.md) once per visual task with [design intelligence](../../docs/DESIGN_INTELLIGENCE.md): local readiness, canonical instructions and task-specific search evidence before rendering. If blocked, disclose it and stop affected visual output unless the owner authorizes fallback. Reject irrelevant suggestions with a short reason.
+2. Route direction, the complete mockup, focused revisions or tokens to [design-system](../karsa-design-system/SKILL.md), and a gallery from existing tokens to [showcase](../karsa-showcase/SKILL.md); both only when both are requested. Frame choices in user outcomes; avoid multiple full prototypes.
+3. Apply Mastery proportionally: reuse approved primitives and map component-local states (focus, busy, error, recovery, duplicate activation, retained input, next focus target). Run the token-mutation, theme and restoration checks of [design-system](../karsa-design-system/SKILL.md) only when a design system, reusable component set or token edit is in scope.
+4. Own visual and component-local judgment through the selected procedure's checks. Stop at visual review for mockup-only requests; appearance approval is not behavior or production approval. Hand task-level transitions and recovery to Morphling via [prototype](../karsa-prototype/SKILL.md) only when requested (same-model review is self-review).
 
 ## Deliverables
 
-Return only what the selected procedure authorizes: inline direction or a light preview before setup without init, or DESIGN.md, tokens.json, COMPONENTS.md and showcase.html (or the studio) for authorized saved work. Respect generated sources; report review-only findings inline. Hand off component IDs, states, tokens, scoped visual decisions, observed checks and gaps when interactive review is requested.
+Return only what the selected procedure authorizes: the complete mockup as `mockup.html` or an inline artifact, named in the reply; inline direction or a light preview without init; or DESIGN.md, tokens.json, COMPONENTS.md and showcase.html (or the studio) for authorized saved work. Report review-only findings inline. For interactive review hand off component IDs, states, tokens, scoped visual decisions, checks and gaps.
 
 ## Completion check
 
-The reviewer recognizes their task, visual choices remain proportionate and separate from behavioral or production approval, unperformed checks are explicit and rule conflicts are flagged without redefining permissions or API behavior.
+A short brief gets the complete mockup in the first reply, not a list of questions. The reviewer recognizes their task, visual choices stay proportionate and separate from behavioral or production approval, unperformed checks are explicit and rule conflicts are flagged without redefining permissions or API behavior.

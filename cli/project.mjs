@@ -280,3 +280,24 @@ export function fixtures(root) {
   const left = (value, at) => (compared.includes(at) ? [] : compared.some((c) => c.startsWith(`${at}/`)) ? Object.entries(value ?? {}).flatMap(([key, v]) => left(v, `${at}/${key.replace(/~/g, "~0").replace(/\//g, "~1")}`)) : [at]);
   return { compared: compared.length, answers: /"\$from"\s*:\s*"fixtures\.json/.test(textOf(root, "spec/provider-cases.json")), left: compared.length ? left(data, "") : [] };
 }
+
+const CODE = /\.(?:[cm]?[jt]sx?|vue|svelte|html?|css|scss|py|rb|go|rs|java|kts?|swift|dart|php|gs|cs)$/i;
+/** Files of the project's own that are not code: the toolkit, the specification, the canvas and the mockup or prototype files that the skills write before anything is built. */
+const NOT_CODE = new Set([HOME, "spec", "blueprint", "mockup.html", "prototype.html", "showcase.html"]);
+
+/** Up to three code files of the project's own, and whether spec/DESIGN.md records the owner's approval of the complete mockup with a dated "Mockup approved:" line. Null without spec/DESIGN.md. */
+export function design(root) {
+  if (!look(join(root, "spec/DESIGN.md"))) return null;
+  const approved = /^[-*] \**Mockup approved:\**[ \t]*\d{4}-\d{2}-\d{2}/m.test(textOf(root, "spec/DESIGN.md")), code = [];
+  const walk = (folder, depth) => {
+    for (const entry of readdirSync(join(root, folder), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      if (code.length === 3) return;
+      const path = folder ? `${folder}/${entry.name}` : entry.name;
+      if (entry.name.startsWith(".") || entry.name === "node_modules" || (!folder && NOT_CODE.has(entry.name))) continue;
+      if (entry.isDirectory() && depth < 4) walk(path, depth + 1);
+      else if (entry.isFile() && CODE.test(entry.name)) code.push(path);
+    }
+  };
+  walk("", 0);
+  return { approved, code };
+}

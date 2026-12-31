@@ -6,7 +6,7 @@ Read just the profile for the next decision. The title and decision column are a
 |---|---|
 | [Oracle](../karsa-oracle/SKILL.md) | Product problem, value, scope and acceptance |
 | [Rubick](roles/rubick.md) | Design reference suitability and provenance |
-| [Invoker](../karsa-invoker/SKILL.md) | Visual direction and component-local state |
+| [Invoker](../karsa-invoker/SKILL.md) | Visual direction, the complete mockup of a short brief and component-local state |
 | [Morphling](roles/morphling.md) | Task-level interaction and recovery |
 | [Elder Titan](roles/elder-titan.md) | Normative domain, architectural or interface semantics |
 | [Tinker](roles/tinker.md) | Contract-derived mock and synthetic fixtures |

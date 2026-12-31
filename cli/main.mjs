@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { fixtures, handoff, inspect, mentions, plan, planRemoval, prompts, remove, target, textOf, write } from "./project.mjs";
+import { design, fixtures, handoff, inspect, mentions, plan, planRemoval, prompts, remove, target, textOf, write } from "./project.mjs";
 import { HOME, IS_COPY, ROOT, Stop, VERSION, collect } from "./source.mjs";
 import { plain as words } from "./text.mjs";
 
@@ -89,6 +89,10 @@ function check(path, full) {
   let open = left.length > 0;
   say(words.check(words.checks.prompts, words.result[open ? "open" : "ok"]));
   for (const p of left) say(words.prompt(p));
+  // Code of the project's own before the owner approved the complete mockup.
+  const mockup = design(root);
+  if (mockup?.code.length) say(words.mockup(mockup));
+  if (mockup?.code.length && !mockup.approved) open = true;
   for (const [name, needs, able, [script, ...args]] of checks) {
     const run = existsSync(join(root, needs)) && able ? spawnSync(process.execPath, [join(HOME, script), ...args], { cwd: root, encoding: "utf8" }) : null;
     const result = !existsSync(join(root, needs)) ? "absent" : !able ? "skipped" : run.status === 0 ? "ok" : run.status === 1 ? "open" : run.status === 3 ? "unfilled" : "failed";

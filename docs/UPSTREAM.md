@@ -30,7 +30,9 @@ If a native alias is wrong or another tool owns the path, move it aside only aft
 
 ```sh
 python3 scripts/uipro.py check
-python3 -B skills/ui-ux-pro-max/scripts/search.py "<product, audience, task and constraints>" --design-system -p "<project>"
+python3 -B skills/ui-ux-pro-max/scripts/search.py "<product type, audience, platform and mood>" --design-system -p "<project>"
+python3 -B skills/ui-ux-pro-max/scripts/search.py "<the same facts>" --domain product
+python3 -B skills/ui-ux-pro-max/scripts/search.py "<the same facts>" --domain ux
 ```
 
 Follow [karsa-upstream](../skills/karsa-upstream/SKILL.md): before rendering a design, gallery, design system or upstream-dependent work, verify local pin, read the canonical upstream skill and run or reuse relevant task-specific search evidence. Report version, freshness, recommendations and limitations. Critical review of suggestions and existing approvals remain required. Missing/unusable evidence blocks the affected visual output unless the owner expressly authorizes independent/provisional fallback. Unknown remote freshness alone does not block local pinned use. Pre-init consultation, lightweight inline exploration, nonvisual work and read-only observation require no automatic setup or remote lookup. A native path check cannot establish actual client discovery or model compliance.
