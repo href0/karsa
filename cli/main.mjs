@@ -36,7 +36,7 @@ function init(path, dry, noUpstream, small) {
   for (const { action, path, why } of conflicts) warn(words.step(action, path, words.why[why]));
   if (conflicts.length) { warn(words.conflicts(conflicts.length)); return 1; }
   if (profile === "small") say(words.small);
-  const gone = of("delete").length, kept = steps.filter((s) => s.why === "notSmall").length;
+  const gone = of("delete").length, kept = steps.filter((s) => ["notSmall", "linked"].includes(s.why)).length;
   if (gone || kept) say(words.shrink(gone, kept, dry));
   if (dry) { say(words.dryDone(changes.length)); say(words.upstreamPlan(noUpstream)); return 0; }
   say(words.done(write(root, steps)));

@@ -62,6 +62,8 @@ export function readManifest(root) {
  */
 export function plan(root, source) {
   const before = readManifest(root), old = before?.files || new Map(), places = new Map(), steps = [];
+  // A full setup that is made small. Its starters that nobody changed take the small version, whose links lead to the toolkit's templates.
+  const shrinking = source.profile === "small" && Boolean(before) && before.profile !== "small";
   const decide = (path, item) => {
     const { file, found, problem } = locate(root, path), recorded = old.get(path);
     if (problem) return { action: "conflict", why: problem };
@@ -74,7 +76,7 @@ export function plan(root, source) {
     if (!found.isFile()) return item.kind === "project" ? { action: "keep", why: "yours" } : { action: "conflict", why: "link" };
     const now = digest(readFileSync(file));
     if (now === item.sha256) return { action: "same" };
-    if (item.kind === "project") return { action: "keep", why: "yours" };
+    if (item.kind === "project") return shrinking && recorded?.sha256 === now ? { action: "update", file, now } : { action: "keep", why: "yours" };
     if (recorded?.sha256 === now) return { action: "update", file, now };
     return { action: "conflict", why: recorded ? "edited" : "taken" };
   };
@@ -97,7 +99,7 @@ export function plan(root, source) {
   }
   // A full setup that is made small loses the starters and the canvas that a small setup does not deliver, as long as nobody changed them.
   // Later runs of a small setup carry the starters that it kept over without a word.
-  if (source.profile === "small" && before?.profile !== "small") for (const step of shrink(root, old, source)) {
+  if (shrinking) for (const step of shrink(root, old, source, steps)) {
     steps.push(step);
     if (step.action === "keep") files.set(step.path, old.get(step.path));
   } else if (source.profile === "small") for (const [path, f] of old) if (f.kind === "project" && !files.has(path) && !source.files.has(path)) files.set(path, f);
@@ -125,13 +127,25 @@ function now(root, path) {
 export const asDelivered = (root, manifest, paths) => paths.every((path) => manifest.files.has(path) && now(root, path) === manifest.files.get(path).sha256);
 
 /** The steps that make a full setup small: delete a starter or the canvas that is still as delivered, keep one that somebody changed. The canvas goes as a whole or stays. */
-function shrink(root, old, source) {
+function shrink(root, old, source, planned) {
   const unused = [...old].filter(([path, f]) => f.kind === "project" && !source.files.has(path) && /^(spec|blueprint)\//.test(path) && now(root, path));
   const canvasUsed = CANVAS.some((path) => old.has(path) && now(root, path) && now(root, path) !== old.get(path).sha256);
-  return unused.map(([path, f]) => {
+  const steps = unused.map(([path, f]) => {
     const hash = now(root, path), changed = path.startsWith("blueprint/") ? canvasUsed : hash !== f.sha256;
     return changed ? { path, action: "keep", why: "notSmall" } : { path, action: "delete", why: "unused", file: locate(root, path).file, now: hash };
   });
+  // A starter that a file of the specification still links to stays, so that no link breaks. The text that stays is the new one where the plan writes one.
+  const text = (path) => { const step = planned.find((s) => s.path === path); return step && ["create", "update"].includes(step.action) ? step.item.data.toString("utf8") : textOf(root, path); };
+  const literal = (word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  for (let changed = true; changed;) {
+    changed = false;
+    const staying = [...new Set([...planned.map((s) => s.path), ...steps.filter((s) => s.action === "keep").map((s) => s.path)])].filter((p) => /^spec\/[^/]+\.md$/.test(p) && !steps.some((s) => s.path === p && s.action === "delete"));
+    for (const step of steps.filter((s) => s.action === "delete" && s.path.startsWith("spec/"))) {
+      const link = new RegExp(`\\]\\(${literal(step.path.slice(5))}(?:[#)])`);
+      if (staying.some((p) => link.test(text(p)))) { Object.assign(step, { action: "keep", why: "linked" }); changed = true; }
+    }
+  }
+  return steps;
 }
 
 const TEMPORARY = `.${HOME}-tmp`;
