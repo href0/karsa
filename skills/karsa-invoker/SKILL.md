@@ -27,7 +27,7 @@ Apply the [shared boundaries](../karsa-assistant/SKILL.md): direct entry needs n
 
 ### Short brief
 
-A short or layperson brief is enough. Do not open with questions. The first reply holds at most one line of assumptions that change the screens, the [query and direction record](../karsa-upstream/SKILL.md#query-from-the-brief), and the [complete mockup](../karsa-design-system/SKILL.md#complete-mockup) with a request for visual approval. Remaining questions follow the mockup. Use [Oracle](../karsa-oracle/SKILL.md) only when the owner asks to discuss, or a missing answer would change the screens. Production code waits for the [approval](../karsa-assistant/SKILL.md).
+A short or layperson brief is enough. Do not open with questions. The first reply holds at most one line of assumptions that change the screens, the [query and direction record](../karsa-upstream/SKILL.md#query-from-the-brief), and the [complete mockup](../karsa-design-system/SKILL.md#complete-mockup) with a request for visual approval. Remaining questions, [hard limits](../karsa-discovery/SKILL.md#procedure) included, follow the mockup. Use [Oracle](../karsa-oracle/SKILL.md) only when the owner asks to discuss, or a missing answer would change the screens. Production code waits for the [approval](../karsa-assistant/SKILL.md).
 
 ### Steps
 
