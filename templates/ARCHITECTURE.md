@@ -81,5 +81,5 @@ One decision names the languages, the storage, the folders and how a service sta
 | <chosen> | <effort> | <device and time, accounts, warnings they will see, what they repeat after a change, or who does it for them> | <effect and recovery> | <INV and NFR IDs> |
 | <alternative> | <effort> | <the same for this option> | <effect and recovery> | <IDs it misses> |
 
-- **Consequences:** <what becomes harder>
+- **Consequences:** <what becomes harder, and each screen and state of the approved mockup that this choice cannot keep, with the OQ ID that asks the owner to approve the change>
 - **Revisit when:** <measurable condition>

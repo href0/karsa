@@ -403,6 +403,40 @@ const tests = {
     assert.equal(cli("check", root, "--small").code, 2);
   },
 
+  "a full setup that turns out small is made small, and its unused canvas and starter lanes are not reported"() {
+    const root = ready(), spec = (f) => existsSync(join(root, "spec", f));
+    // A project as in the re-trial: a few files edited, the screens in mockup.html, the canvas and the other starters as delivered.
+    for (const f of ["PRD.md", "DESIGN.md", "ARCHITECTURE.md"]) put(root, `spec/${f}`, `${get(root, `spec/${f}`)}\nOurs.\n`);
+    put(root, "mockup.html", "<!doctype html><title>Mockup</title>\n");
+    const checked = cli("check", root);
+    assert.match(checked.out, /Canvas: not used\. The project shows its screens in mockup\.html/, checked.all);
+    assert.doesNotMatch(checked.out, /listItems is not linked|data\.js is out of date/);
+    assert.match(checked.out, /work packages: none of the project's own yet\. Frontend, Backend, QA are the starter's examples/);
+    // A dry run only tells.
+    const before = snapshot(root), dry = cli("init", root, "--small", "--dry-run");
+    assert.equal(dry.code, 0, dry.all); assert.deepEqual(snapshot(root), before);
+    assert.match(dry.out, /delete +spec\/openapi\.yaml +· is not part of a small setup and was still as delivered/);
+    assert.match(dry.out, /keep +spec\/ARCHITECTURE\.md +· is not part of a small setup, but it was changed, so it stays/);
+    assert.match(dry.out, /would be deleted, because nobody had changed them/);
+    const small = cli("init", root, "--small");
+    assert.equal(small.code, 0, small.all);
+    assert.deepEqual(readdirSync(join(root, "spec")).sort(), ["ARCHITECTURE.md", "DESIGN.md", "HANDOFF.md", "PRD.md", "TESTS.md", "TRACEABILITY.md"]);
+    assert.ok(!existsSync(join(root, "blueprint")) && !spec("openapi.yaml") && existsSync(join(root, "mockup.html")));
+    const manifest = JSON.parse(get(root, MANIFEST));
+    assert.equal(manifest.profile, "small"); assert.ok(manifest.files["spec/ARCHITECTURE.md"] && !manifest.files["spec/openapi.yaml"] && !manifest.files["blueprint/index.html"]);
+    assert.match(cli("check", root).out, /Canvas: not part of this project\n/);
+    const after = snapshot(root), again = cli("init", root); assert.equal(again.code, 0, again.all); assert.deepEqual(snapshot(root), after); assert.doesNotMatch(again.out, /marked keep/);
+    assert.ok(JSON.parse(get(root, MANIFEST)).files["spec/ARCHITECTURE.md"], "a later run forgot a kept starter");
+    // A canvas that somebody drew on stays whole, with the data built from the specification.
+    const drawn = ready();
+    put(drawn, "blueprint/views.js", `${get(drawn, "blueprint/views.js")}\n// ours\n`);
+    put(drawn, "mockup.html", "<!doctype html><title>Mockup</title>\n");
+    assert.doesNotMatch(cli("check", drawn).out, /Canvas: not used/);
+    const kept = cli("init", drawn, "--small");
+    assert.equal(kept.code, 0, kept.all); assert.match(kept.out, /keep +blueprint\/data\.js/);
+    assert.deepEqual(readdirSync(join(drawn, "blueprint")).sort(), ["data.js", "index.html", "mock.js", "product.css", "views.js"]);
+  },
+
   "check names a weak handoff, fixtures that nothing compares and what it did not run"() {
     const root = ready(), handoff = "spec/HANDOFF.md", cases = JSON.parse(get(root, "spec/contract-cases.json")), own = (...args) => { const r = spawnSync(process.execPath, [`${HOME}/cli/main.mjs`, ...args], { cwd: root, encoding: "utf8" }); return { code: r.status, out: r.stdout, err: r.stderr }; };
     symlinkSync(join(ROOT, "tools/contract/node_modules"), join(root, HOME, "tools/contract/node_modules"));

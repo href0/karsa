@@ -66,6 +66,8 @@ Exit codes
     foreign: "is not a place of the setup, whatever the manifest says",
     extra: "did not come from the setup",
     hides: "still hides the rest of the folder from Git",
+    unused: "is not part of a small setup and was still as delivered",
+    notSmall: "is not part of a small setup, but it was changed, so it stays",
   },
 
   stop: {
@@ -105,6 +107,10 @@ Next, from the project folder
   4. Install the packages of the checks once: ${packages}
 ${HOME}/README.md explains the rest.`,
   small: `Small setup: spec/ gets PRD.md, DESIGN.md, TESTS.md, TRACEABILITY.md and HANDOFF.md, and there is no canvas. Copy another starter from ${HOME}/templates/ into spec/ when the project needs it.`,
+  shrink: (gone, kept, dry) => [
+    gone && `${files(gone)} that a small setup does not deliver ${dry ? "would be" : gone === 1 ? "was" : "were"} deleted, because nobody had changed ${gone === 1 ? "it" : "them"}. Copy a starter back from ${HOME}/templates/ when the project needs it.`,
+    kept && `${files(kept)} marked keep ${kept === 1 ? "was" : "were"} changed and stay${kept === 1 ? "s" : ""}. Delete what the project no longer needs, and record a section you removed under "Omitted sections" in spec/PRD.md.`,
+  ].filter(Boolean).join("\n"),
   nextSmall: `
 Next, from the project folder
   1. Ask your agent to start with /${TOOL.prefix}-assistant in Claude Code or $${TOOL.prefix}-assistant in Codex. A short brief to /${TOOL.prefix}-invoker shows a complete mockup first.
@@ -124,7 +130,7 @@ ${HOME}/README.md explains the rest, also which starter to copy when the project
   damaged: (n) => `Setup: ${n} problem${n === 1 ? "" : "s"}. The specification was not checked.`,
   repair: `Run init again first. It restores missing files and finishes an interrupted run. If it reports a changed file, delete that file and run it once more to get the original back.`,
   checks: { prompts: "Starter prompts", canvas: "Canvas", trace: "Links between IDs", contract: "API contract", handoff: "Handoff" },
-  result: { ok: "in order", open: "open points", unfilled: "not filled in yet", absent: "not part of this project", skipped: "not run, install the packages first (below)", failed: "could not run", operations: "no HTTP API. The operations in spec/OPERATIONS.md are checked with the links" },
+  result: { unused: `not used. The project shows its screens in mockup.html and the canvas is as delivered. Run init with --small from the ${TOOL.name} checkout to take it out with the starters that are still as delivered`, ok: "in order", open: "open points", unfilled: "not filled in yet", absent: "not part of this project", skipped: "not run, install the packages first (below)", failed: "could not run", operations: "no HTTP API. The operations in spec/OPERATIONS.md are checked with the links" },
   install: `Install the packages once, then run check again:\n  ${packages}`,
   prompt: ({ path, count, first, line }) => `  - ${path} has ${count} left, the first is ${first} in line ${line}`,
   check: (name, result) => `${name}: ${result}`,
@@ -132,6 +138,7 @@ ${HOME}/README.md explains the rest, also which starter to copy when the project
     : !compared && !answers ? "open points\n  - nothing compares spec/fixtures.json with the contract. Name a record that has the shape of a schema under valid in spec/contract-cases.json, with file and at, or let spec/provider-cases.json start from the records with $from"
     : [compared && `${compared} ${compared === 1 ? "entry" : "entries"} named for the contract check${ready ? "" : ", which was not run"}`, answers && "spec/provider-cases.json compares what the mock answers from them"].filter(Boolean).join(", ")}${answers || !left.length ? "" : `\n  not compared: ${left.slice(0, 8).join(", ")}${left.length > 8 ? ` and ${left.length - 8} more` : ""}`}`,
   gap: ({ what, name, column }) => `  - spec/HANDOFF.md ${{ label: `has no "${name}:" with an answer`, cell: `has no "${column}" for ${name}`, tasks: `has no heading with a list of tasks for ${name}`, none: `has a lane without a name${name ? ` (${name})` : ""}. No lanes? Delete the Lanes section, the lane sections and Integration, and record them under "Omitted sections" in spec/PRD.md` }[what]}`,
+  exampleLanes: (names) => `  work packages: none of the project's own yet. ${names.join(", ")} are the starter's examples. One person who does everything in order needs none: delete Lanes, the lane sections and Integration, and record them under "Omitted sections" in spec/PRD.md`,
   lanes: (names) => `  ${names.length ? `work packages: ${names.join(", ")}` : "no work packages. That is fine while nobody else starts from it"}`,
   allGood: "\nThe setup is in order, and these checks found nothing open in the specification.",
   stillOpen: (prompts, skipped) => `\nThe setup is in order. The specification still has the open points above.${prompts ? " That is normal as long as starter prompts are left." : ""}${skipped.length ? ` ${skipped.join(" and ")} did not run as well.` : ""}`,

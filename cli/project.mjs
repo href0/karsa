@@ -61,7 +61,7 @@ export function readManifest(root) {
  *   leftover         written by an earlier run, no longer part of the toolkit
  */
 export function plan(root, source) {
-  const old = readManifest(root)?.files || new Map(), places = new Map(), steps = [];
+  const before = readManifest(root), old = before?.files || new Map(), places = new Map(), steps = [];
   const decide = (path, item) => {
     const { file, found, problem } = locate(root, path), recorded = old.get(path);
     if (problem) return { action: "conflict", why: problem };
@@ -95,6 +95,12 @@ export function plan(root, source) {
     steps.push({ path, action: "leftover" });
     files.set(path, { kind: "leftover", sha256: f.sha256 });
   }
+  // A full setup that is made small loses the starters and the canvas that a small setup does not deliver, as long as nobody changed them.
+  // Later runs of a small setup carry the starters that it kept over without a word.
+  if (source.profile === "small" && before?.profile !== "small") for (const step of shrink(root, old, source)) {
+    steps.push(step);
+    if (step.action === "keep") files.set(step.path, old.get(step.path));
+  } else if (source.profile === "small") for (const [path, f] of old) if (f.kind === "project" && !files.has(path) && !source.files.has(path)) files.set(path, f);
 
   const text = { format: FORMAT, tool: TOOL.name, version: VERSION, revision: source.revision, ...(source.profile === "small" ? { profile: "small" } : {}), studio: source.studio, skills: source.skills, files: Object.fromEntries([...files].sort(([a], [b]) => (a < b ? -1 : 1))) };
   const data = Buffer.from(`${JSON.stringify(text, null, 2)}\n`), item = { kind: "toolkit", data, sha256: digest(data) }, at = locate(root, MANIFEST);
@@ -104,6 +110,28 @@ export function plan(root, source) {
     steps.push({ path: MANIFEST, item, file: at.file, now, action: now === item.sha256 ? "same" : now ? "update" : "create" });
   }
   return steps;
+}
+
+/** The canvas files that people edit. blueprint/data.js is built from the specification, so it tells nothing about whether somebody used the canvas. */
+const CANVAS = ["blueprint/index.html", "blueprint/mock.js", "blueprint/product.css", "blueprint/views.js"];
+
+/** The digest of a plain file of the project, or null when it is missing, a link or behind a link that leads elsewhere. */
+function now(root, path) {
+  const { file, found, problem } = locate(root, path);
+  return problem || !found?.isFile() ? null : digest(readFileSync(file));
+}
+
+/** Whether every one of these files is still exactly as the setup delivered it. */
+export const asDelivered = (root, manifest, paths) => paths.every((path) => manifest.files.has(path) && now(root, path) === manifest.files.get(path).sha256);
+
+/** The steps that make a full setup small: delete a starter or the canvas that is still as delivered, keep one that somebody changed. The canvas goes as a whole or stays. */
+function shrink(root, old, source) {
+  const unused = [...old].filter(([path, f]) => f.kind === "project" && !source.files.has(path) && /^(spec|blueprint)\//.test(path) && now(root, path));
+  const canvasUsed = CANVAS.some((path) => old.has(path) && now(root, path) && now(root, path) !== old.get(path).sha256);
+  return unused.map(([path, f]) => {
+    const hash = now(root, path), changed = path.startsWith("blueprint/") ? canvasUsed : hash !== f.sha256;
+    return changed ? { path, action: "keep", why: "notSmall" } : { path, action: "delete", why: "unused", file: locate(root, path).file, now: hash };
+  });
 }
 
 const TEMPORARY = `.${HOME}-tmp`;
@@ -133,6 +161,12 @@ export function write(root, steps) {
       const at = locate(root, path);
       // What an interrupted run left behind.
       if (at.file && look(at.file + TEMPORARY)?.isFile()) rmSync(at.file + TEMPORARY);
+      if (action === "delete") {
+        if (at.problem || at.file !== file || !at.found?.isFile() || digest(readFileSync(file)) !== now) throw new Stop("changed", path);
+        unlinkSync(file);
+        tidy(root, parents(path));
+        continue;
+      }
       if (action !== "create" && action !== "update") continue;
       if (at.problem || at.file !== file || Boolean(at.found) !== (action === "update")) throw new Stop("changed", path);
       mkdirSync(dirname(file), { recursive: true });
@@ -258,9 +292,11 @@ export function handoff(root) {
   const text = textOf(root, "spec/HANDOFF.md"), starter = textOf(root, `${HOME}/templates/HANDOFF.md`), gaps = [];
   const literal = (word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), cells = (row) => row.trim().replace(/^\||(?<!\\)\|$/g, "").split(/(?<!\\)\|/).map((c) => c.trim());
   for (const [, label] of starter.split(/^## /m)[0].matchAll(/^- ([^:\n]+):/gm)) if (!new RegExp(`^[-*] \\**${literal(label)}\\**:\\**[ \\t]*(?:\\S|\\n[ \\t]+\\S)`, "m").test(text)) gaps.push({ what: "label", name: label });
-  const lines = text.split(/\r?\n/), head = lines.findIndex((line) => /^\|\s*Lane\s*\|/.test(line)), end = lines.findIndex((line, i) => i > head && !line.startsWith("|"));
-  const lanes = head < 0 ? [] : lines.slice(head + 2, end < 0 ? undefined : end).map(cells), columns = head < 0 ? [] : cells(lines[head]);
-  const plain = (words) => words.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*`]/g, "").trim().toLowerCase();
+  const table = (text) => {
+    const lines = text.split(/\r?\n/), head = lines.findIndex((line) => /^\|\s*Lane\s*\|/.test(line)), end = lines.findIndex((line, i) => i > head && !line.startsWith("|"));
+    return head < 0 ? { lanes: [], columns: [] } : { lanes: lines.slice(head + 2, end < 0 ? undefined : end).map(cells), columns: cells(lines[head]) };
+  };
+  const { lanes, columns } = table(text), plain = (words) => words.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*`]/g, "").trim().toLowerCase();
   // A section reaches to the next heading of its own level, so a lane may have headings of its own.
   const sections = [...text.matchAll(/^(#{2,6}) (.*)$/gm)].map(({ 0: all, 1: level, 2: title, index }) => [plain(title), text.slice(index + all.length).split(new RegExp(`^#{1,${level.length}} `, "m"))[0]]);
   for (const [name, ...rest] of lanes) {
@@ -269,7 +305,10 @@ export function handoff(root) {
     columns.slice(1).forEach((column, i) => { if (!rest[i]) gaps.push({ what: "cell", name, column }); });
     if (!sections.some(([title, body]) => title.includes(plain(name)) && /^\s*(?:\d+[.)]|[-*]) \S/m.test(body))) gaps.push({ what: "tasks", name });
   }
-  return { lanes: lanes.map(([name]) => name).filter((name) => !/^[-–—]*$/.test(plain(name))), gaps };
+  const names = (rows) => rows.map(([name]) => name).filter((name) => !/^[-–—]*$/.test(plain(name)));
+  // The lanes of the starter are examples. A project that still has them has named no work packages of its own.
+  const own = names(lanes), examples = names(table(starter).lanes);
+  return { lanes: own, examples: own.length > 0 && own.join("\n") === examples.join("\n"), gaps };
 }
 
 /** Which records of spec/fixtures.json the contract check compares, by the entries under `valid` in contract-cases.json, and whether provider cases start from them. Null without such a file. */
