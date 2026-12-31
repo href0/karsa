@@ -52,6 +52,17 @@ Each lane writes its result, open questions and proposed changes to <pull reques
 1. <rule without a refused case>. Done when <evidence>
 2. <damage a copy of the mock, and see which test notices>. Done when <evidence>
 
+## Owner setup
+
+For an owner who installs or runs the result without a developer. Write it in the owner's words. Remove this section when a developer sets it up and keeps it running.
+
+- Device and time: <laptop, phone or both, which browser, and about how long the setup takes>
+- Accounts: <each account the owner needs, who pays, and what stays free>
+- Steps: <a numbered list here, or the guide that holds it, such as SETUP.md>
+- Warnings they will see: <for example a screen that calls the app unverified, why it appears and what to press>
+- After a change: <what the owner repeats, such as a new deployment, or nothing>
+- Who can help: <a person or a place, when a step fails>
+
 ## Waiting on the owner
 
 What only the owner can decide, approve or give access to. The text of an open question stays in [PRD.md](PRD.md). Remove this section when nothing waits.
