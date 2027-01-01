@@ -2,6 +2,13 @@
 
 Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkpoint. Verify live state before choosing work.
 
+## Third-trial fixes · #134, #135 · 2027-01-01
+
+- **Base** — Main `a4bbe08`, after PR #138 (#136, #137). The last two of the four issues from the third trial.
+- **Scope** — [ADR-030](DECISIONS.md#adr-030--a-project-makes-itself-small-and-the-build-waits-on-decisions-that-change-it): the copy inside a project runs `init . --small` on its own project (#134). Architecture asks the open decisions that change the code before the first code, and the handoff lists a proposed ADR under Waiting on the owner (#135). Frozen examples are unchanged.
+- **Not checked** — No trial run, at the owner's request on 2026-12-31. Agent behavior with the new steps is unverified.
+- **Next action** — Review and merge the PR. With #134 to #137 on main, the owner runs the next trial with audit and QA.
+
 ## Third-trial fixes · #136, #137 · 2027-01-01
 
 - **Base** — Main `7ab0600`. The third trial on `4ddf836` filed #134–#137. This change takes the two about the mockup preview and type; #134 and #135 are separate.

@@ -65,11 +65,11 @@ For an owner who installs or runs the result without a developer. Write it in th
 
 ## Waiting on the owner
 
-What only the owner can decide, approve or give access to. The text of an open question stays in [PRD.md](PRD.md). Remove this section when nothing waits.
+What only the owner can decide, approve or give access to, including an ADR that is still proposed. The text of an open question stays in [PRD.md](PRD.md). Remove this section when nothing waits.
 
 | Waiting for | Asked | Holds up | Can go on meanwhile |
 |---|---|---|---|
-| <OQ ID, or the approval or access that is needed> | <date and where> | <lane or task> | <work that does not depend on it> |
+| <OQ ID, an ADR still proposed, or the approval or access that is needed> | <date and where> | <lane or task> | <work that does not depend on it> |
 
 ## Integration
 

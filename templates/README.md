@@ -64,7 +64,7 @@ Remove a section only when its condition holds, and record it under "Omitted sec
 | Owner setup in HANDOFF.md | A developer sets the result up and keeps it running | The owner installs, runs or updates it alone |
 | Business rules, open decisions | Never | |
 
-A [small setup](../docs/CLI.md#a-small-setup) delivers only PRD.md, DESIGN.md, TESTS.md, TRACEABILITY.md and HANDOFF.md. The starters that it never delivered need no record. Copy one from here when the project needs it. A full setup that turns out small is made small with `init --small` too, which deletes the starters and the canvas that are still as delivered.
+A [small setup](../docs/CLI.md#a-small-setup) delivers only PRD.md, DESIGN.md, TESTS.md, TRACEABILITY.md and HANDOFF.md. The starters that it never delivered need no record. Copy one from here when the project needs it. A full setup that turns out small is made small with `init --small` too, also with the project's own copy (`node karsa/cli/main.mjs init . --small`), which deletes the starters and the canvas that are still as delivered.
 
 If you leave out a whole file whose IDs the trace table still names, such as DESIGN.md or TESTS.md, record the file name here too. The [trace check](../docs/TRACEABILITY.md) fails otherwise, because a deleted file looks the same.
 

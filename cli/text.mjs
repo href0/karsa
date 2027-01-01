@@ -31,6 +31,7 @@ export const plain = {
   node <checkout>/cli check <project>              check the setup and the form of the specification
   node ${HOME}/cli check . --full                   also run mock provider cases (trusted projects only)
                                                    the copy in a project does the same: node ${HOME}/cli/main.mjs check .
+  node ${HOME}/cli/main.mjs init . --small [--dry-run]   from the project folder: make a full setup small with the project's own copy
   node <checkout>/cli remove <project> [--dry-run] take ${TOOL.name} out again and keep your own files
 
   --no-upstream  skip pinned upstream provisioning for nonvisual/offline setup
@@ -77,7 +78,7 @@ Exit codes
     notFolder: (path) => `${path} is not a folder.`,
     insideTool: (path) => `${path} is part of the ${TOOL.name} checkout. Choose a folder outside it.`,
     toolInTheWay: (path) => `The checkout of ${TOOL.name} is in ${path}, at the place where the setup goes. Move the checkout elsewhere.`,
-    copy: (command) => `This is the copy of ${TOOL.name} inside a project. It can only check. Run ${command} from a checkout of ${TOOL.name}.`,
+    copy: (command) => `This is the copy of ${TOOL.name} inside a project. It can check, and it can make its own project small with node ${HOME}/cli/main.mjs init . --small. Run ${command === "init" ? "any other init" : command} from a checkout of ${TOOL.name}.`,
     badManifest: (path) => `${path} cannot be read as a manifest of ${TOOL.name}. Restore it from version control. Without a copy, move it away and run init again: unchanged files are recognized.`,
     newerManifest: (path) => `${path} was written by a newer version of ${TOOL.name}. Use a newer checkout.`,
     noManifest: (path) => `${TOOL.name} is not set up in ${path}. Run init first.`,
@@ -129,9 +130,10 @@ ${HOME}/README.md explains the rest, also which starter to copy when the project
 
   setup: ({ toolkit, untouched, edited, removed }, version, revision) => `Setup: version ${version}${revision ? ` from ${revision}` : ""}, ${files(toolkit)} in order. Your files: ${edited} edited, ${untouched} as delivered, ${removed} removed.`,
   damaged: (n) => `Setup: ${n} problem${n === 1 ? "" : "s"}. The specification was not checked.`,
+  repairCopy: (n) => `Setup: ${n} problem${n === 1 ? "" : "s"}, nothing was written. Run init from a checkout of ${TOOL.name} to repair the setup, then make the project small.`,
   repair: `Run init again first. It restores missing files and finishes an interrupted run. If it reports a changed file, delete that file and run it once more to get the original back.`,
   checks: { prompts: "Starter prompts", canvas: "Canvas", trace: "Links between IDs", contract: "API contract", handoff: "Handoff" },
-  result: { unused: `not used. The project shows its screens in mockup.html and the canvas is as delivered. Run init with --small from the ${TOOL.name} checkout to take it out with the starters that are still as delivered`, ok: "in order", open: "open points", unfilled: "not filled in yet", absent: "not part of this project", skipped: "not run, install the packages first (below)", failed: "could not run", operations: "no HTTP API. The operations in spec/OPERATIONS.md are checked with the links" },
+  result: { unused: `not used. The project shows its screens in mockup.html and the canvas is as delivered. Run node ${HOME}/cli/main.mjs init . --small --dry-run from the project folder to see what would go with the starters that are still as delivered`, ok: "in order", open: "open points", unfilled: "not filled in yet", absent: "not part of this project", skipped: "not run, install the packages first (below)", failed: "could not run", operations: "no HTTP API. The operations in spec/OPERATIONS.md are checked with the links" },
   install: `Install the packages once, then run check again:\n  ${packages}`,
   prompt: ({ path, count, first, line }) => `  - ${path} has ${count} left, the first is ${first} in line ${line}`,
   check: (name, result) => `${name}: ${result}`,

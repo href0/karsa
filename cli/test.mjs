@@ -451,6 +451,32 @@ const tests = {
     assert.deepEqual(readdirSync(join(drawn, "blueprint")).sort(), ["data.js", "index.html", "mock.js", "product.css", "views.js"]);
   },
 
+  "the copy inside a project makes that project small as a checkout would, and refuses while its toolkit is damaged"() {
+    // Two projects as in the third trial: the screens in mockup.html, a few starters edited, the rest as delivered.
+    const [mine, theirs] = [ready(), ready()], own = (...args) => { const r = spawnSync(process.execPath, [`${HOME}/cli/main.mjs`, ...args], { cwd: mine, encoding: "utf8" }); return { code: r.status, out: r.stdout, err: r.stderr, all: r.stdout + r.stderr }; };
+    for (const root of [mine, theirs]) { for (const f of ["PRD.md", "DESIGN.md"]) put(root, `spec/${f}`, `${get(root, `spec/${f}`)}\nOurs.\n`); put(root, "mockup.html", "<!doctype html><title>Mockup</title>\n"); }
+    assert.match(own("check", ".").out, new RegExp(`Run node ${HOME}/cli/main\\.mjs init \\. --small --dry-run from the project folder`));
+    // A damaged toolkit stops it before anything is planned.
+    const tool = `${HOME}/cli/text.mjs`, good = get(mine, tool);
+    put(mine, tool, `${good}// edited\n`);
+    let before = snapshot(mine), r = own("init", ".", "--small");
+    assert.equal(r.code, 1, r.all); assert.match(r.err, /problem +karsa\/cli\/text\.mjs/); assert.match(r.err, /Run init from a checkout/); assert.deepEqual(snapshot(mine), before);
+    put(mine, tool, good);
+    // A dry run only tells, and names no upstream step.
+    before = snapshot(mine); r = own("init", ".", "--small", "--dry-run");
+    assert.equal(r.code, 0, r.all); assert.deepEqual(snapshot(mine), before);
+    assert.match(r.out, /delete +spec\/openapi\.yaml +· is not part of a small setup and was still as delivered/); assert.doesNotMatch(r.out, /Upstream|no Git history/);
+    r = own("init", ".", "--small"); assert.equal(r.code, 0, r.all);
+    assert.equal(cli("init", theirs, "--small").code, 0);
+    // The same files with the same bytes, and the same manifest, as when the checkout makes the other project small.
+    const content = (root) => Object.fromEntries(walk(root).filter((p) => !p.endsWith("/")).map((p) => [p, readFileSync(join(root, p), "base64")]));
+    assert.deepEqual(content(mine), content(theirs));
+    assert.equal(JSON.parse(get(mine, MANIFEST)).profile, "small"); assert.deepEqual(broken(mine), []);
+    assert.ok(!existsSync(join(mine, "blueprint")) && !existsSync(join(mine, "spec/openapi.yaml")));
+    // It stays small, and a later run of the copy changes nothing.
+    before = snapshot(mine); r = own("init", ".", "--small"); assert.equal(r.code, 0, r.all); assert.deepEqual(snapshot(mine), before);
+  },
+
   "check names a weak handoff, fixtures that nothing compares and what it did not run"() {
     const root = ready(), handoff = "spec/HANDOFF.md", cases = JSON.parse(get(root, "spec/contract-cases.json")), own = (...args) => { const r = spawnSync(process.execPath, [`${HOME}/cli/main.mjs`, ...args], { cwd: root, encoding: "utf8" }); return { code: r.status, out: r.stdout, err: r.stderr }; };
     symlinkSync(join(ROOT, "tools/contract/node_modules"), join(root, HOME, "tools/contract/node_modules"));
@@ -464,7 +490,7 @@ const tests = {
 
     // The copy inside the project checks the same and cannot write.
     assert.deepEqual([own("check", ".").code, own("check", ".").out], [0, cli("check", root).out]);
-    for (const command of ["init", "remove"]) for (const place of [".", fresh()]) { const before = snapshot(root), r = own(command, place); assert.equal(r.code, 2); assert.match(r.err, /can only check/); assert.deepEqual(snapshot(root), before); }
+    for (const args of [["init", "."], ["init", fresh()], ["init", fresh(), "--small"], ["init", "..", "--small"], ["remove", "."], ["remove", fresh()]]) { const before = snapshot(root), r = own(...args); assert.equal(r.code, 2, args.join(" ")); assert.match(r.err, /can check, and it can make its own project small/); assert.deepEqual(snapshot(root), before); }
 
     for (const [text, ...lines] of [
       ["# Handoff\n", 'has no "Next action:" with an answer', 'has no "Not checked:" with an answer'],
