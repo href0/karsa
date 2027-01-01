@@ -226,7 +226,7 @@ A page can pass a full project to `Studio.define()` and leave out `spec.js` and 
 | `studio.js`, `studio.css` | Canvas, inspector, impact view, examples to try, token editor and prototype stage |
 | `spec.js` | Readers for Markdown, YAML and tokens, and the boards made from them |
 | `text.js` | Every word of the studio, in English and Indonesian, and the tool's name in `STUDIO_TOOL` |
-| `icons.js`, `fonts/` | Lucide icons, the Geist font and three more faces for mockups: Atkinson Hyperlegible Next, Plus Jakarta Sans and Literata |
+| `icons.js`, `fonts/` | Lucide icons, the Geist font and three more faces for mockups: Atkinson Hyperlegible Next (its zero is slashed, so keep it away from amounts and dates), Plus Jakarta Sans and Literata |
 | `build.mjs` | Writes `data.js` and lists open points. With `--css` it also writes the tokens for the product |
 | `mock.mjs` | Serves the mock of the prototype over HTTP |
 
