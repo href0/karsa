@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
-import { asDelivered, design, fixtures, handoff, inspect, mentions, plan, planRemoval, prompts, readManifest, remove, target, textOf, write } from "./project.mjs";
+import { asDelivered, decisions, design, fixtures, handoff, inspect, mentions, plan, planRemoval, prompts, readManifest, remove, target, textOf, write } from "./project.mjs";
 import { HOME, IS_COPY, ROOT, Stop, VERSION, collect } from "./source.mjs";
 import { plain as words } from "./text.mjs";
 
@@ -110,8 +110,11 @@ function check(path, full) {
   const mockup = design(root);
   if (mockup?.code.length) say(words.mockup(mockup));
   if (mockup?.code.length && !mockup.approved) open = true;
+  // Once the project has decided on its architecture, code may serve the API. A contract that still holds starter prompts is then a gap, not an early stage.
+  const adrs = decisions(root), starterApi = adrs.length > 0 && left.some((p) => p.path === "spec/openapi.yaml");
   for (const [name, needs, able, [script, ...args]] of checks) {
     if (name === "canvas" && canvasUnused) { say(words.check(words.checks.canvas, words.result.unused)); continue; }
+    if (name === "contract" && starterApi) { say(words.check(words.checks.contract, words.result.open)); say(words.starterContract(adrs)); open = true; continue; }
     const run = existsSync(join(root, needs)) && able ? spawnSync(process.execPath, [join(HOME, script), ...args], { cwd: root, encoding: "utf8" }) : null;
     const result = !existsSync(join(root, needs)) ? (name === "contract" && has("OPERATIONS.md") ? "operations" : "absent") : !able ? "skipped" : run.status === 0 ? "ok" : run.status === 1 ? "open" : run.status === 3 ? "unfilled" : "failed";
     say(words.check(words.checks[name], words.result[result]));
@@ -134,7 +137,7 @@ function check(path, full) {
 
   const code = open ? 3 : skipped.length ? 4 : 0;
   if (full) return open || skipped.length ? 3 : 0; // the full check needs every structural check
-  say(open ? words.stillOpen(left.length > 0, skipped) : skipped.length ? words.notRunOnly(skipped) : words.allGood);
+  say(open ? words.stillOpen(left.length > 0 && !starterApi, skipped, starterApi) : skipped.length ? words.notRunOnly(skipped) : words.allGood);
   say(words.notRun([...(has("provider-cases.json") ? ["cases"] : []), ...(has("journeys.json") ? ["journeys"] : [])]));
   return code;
 }

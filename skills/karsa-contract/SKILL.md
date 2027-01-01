@@ -9,7 +9,7 @@ Follow the [shared outcome and authorization boundaries](../karsa-assistant/SKIL
 
 ## Inputs
 
-Commands, data constraints and error cases, inline or from DOMAIN.md.
+Commands, data constraints and error cases, inline or from DOMAIN.md. When code that serves HTTP is being written, also that code: the contract comes with it in the same turn, without a separate request, as [the assistant](../karsa-assistant/SKILL.md#the-api-contract-comes-with-the-code) says. Its operations, fields and errors are those the code serves.
 
 ## Procedure
 

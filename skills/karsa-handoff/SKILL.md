@@ -54,7 +54,8 @@ Write this down before a long run too, because an interruption gives no warning.
 2. Push the branch if you may, or name the computer or patch that holds what is not pushed. Record who continues and who merges.
 3. Summarize the active goal, decisions, changed paths and unfinished work. Exclude secrets and conversation dumps.
 4. Record commands, outcomes and the next independent action per lane. Name what nobody has run or looked at. When a frozen file changed, follow the same steps as above.
-5. When a check reports that it did not run, such as exit 4 of `check`, name that check in the reply to the owner as well, with what it leaves unknown, such as "the contract was not checked". HANDOFF.md alone is not enough, because the owner reads the reply.
+5. When a check reports that it did not run, such as exit 4 of `check`, name that check in the reply to the owner as well, with what it leaves unknown, such as "the contract was not checked". HANDOFF.md alone is not enough, because the owner reads the reply. Report the exit code of `check` itself, not of a pipe or a command after it.
+6. When code serves an HTTP API whose contract is still the starter, or was never written, name that in the reply to the owner too, with what it leaves open: another screen, client or agent can only learn the API from the code. Listing it under unfinished work in HANDOFF.md is not enough.
 
 ## Deliverables
 
