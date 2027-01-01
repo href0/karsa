@@ -543,7 +543,14 @@ const tests = {
     // A proposed decision of its own, code or not: the starter contract is now a gap, and nothing calls it normal.
     put(root, arch, starter.replace("## ADR-01 · <Decision>", "## ADR-01 · One Node server with SQLite").replace("- **Status:** <proposed, accepted by whom and when, or replaced by ADR-nn>", "- **Status:** proposed"));
     r = cli("check", root); assert.equal(r.code, 3, r.all); assert.ok(r.out.includes(gap), r.out);
-    assert.match(r.out, /following karsa-contract\. Without an HTTP API, delete spec\/openapi\.yaml/); assert.match(r.out, /starter API contract is a gap of the built project/); assert.doesNotMatch(r.out, /That is normal/);
+    // No code yet: nothing is called built, and a project without HTTP is sent to OPERATIONS.md.
+    assert.match(r.out, /Write the operations that the code is to serve/); assert.match(r.out, /nothing is built yet, so the API contract comes next/); assert.doesNotMatch(r.out, /built project|That is normal/);
+    assert.match(r.out, new RegExp(`following karsa-contract\\. Without an HTTP API, copy ${HOME}/templates/OPERATIONS\\.md to spec/OPERATIONS\\.md and list the operations there, then delete spec/openapi\\.yaml`));
+    // Code of the project's own, with or without spec/DESIGN.md: now it is a gap of the built project.
+    put(root, "src/server.js", "export {};\n"); r = cli("check", root); assert.equal(r.code, 3, r.all);
+    assert.match(r.out, /Write the operations that the code serves/); assert.match(r.out, /has code, so the starter API contract is a gap of the built project/); assert.doesNotMatch(r.out, /That is normal|nothing is built yet/);
+    rmSync(join(root, "spec/DESIGN.md")); assert.match(cli("check", root).out, /gap of the built project/);
+    rmSync(join(root, "src"), { recursive: true });
     // A decision inside code is no decision, and a written contract closes the gap.
     put(root, arch, `${starter}\n\`\`\`\n## ADR-02 · Shown as an example\n\`\`\`\n`); assert.ok(!cli("check", root).out.includes("ARCHITECTURE.md has ADR"));
     put(root, arch, starter.replace("## ADR-01 · <Decision>", "## ADR-01 · One Node server with SQLite"));

@@ -345,10 +345,9 @@ const CODE = /\.(?:[cm]?[jt]sx?|vue|svelte|html?|css|scss|py|rb|go|rs|java|kts?|
 /** Files of the project's own that are not code: the toolkit, the specification, the canvas and the mockup or prototype files that the skills write before anything is built. */
 const NOT_CODE = new Set([HOME, "spec", "blueprint", "mockup.html", "prototype.html", "showcase.html"]);
 
-/** Up to three code files of the project's own, and whether spec/DESIGN.md records the owner's approval of the complete mockup with a dated "Mockup approved:" line. Null without spec/DESIGN.md. */
-export function design(root) {
-  if (!look(join(root, "spec/DESIGN.md"))) return null;
-  const approved = /^[-*] \**Mockup approved:\**[ \t]*\d{4}-\d{2}-\d{2}/m.test(textOf(root, "spec/DESIGN.md")), code = [];
+/** Up to three code files of the project's own, outside the toolkit, the specification, the canvas and the mockup. */
+export function codeFiles(root) {
+  const code = [];
   const walk = (folder, depth) => {
     for (const entry of readdirSync(join(root, folder), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
       if (code.length === 3) return;
@@ -359,5 +358,11 @@ export function design(root) {
     }
   };
   walk("", 0);
-  return { approved, code };
+  return code;
+}
+
+/** Up to three code files of the project's own, and whether spec/DESIGN.md records the owner's approval of the complete mockup with a dated "Mockup approved:" line. Null without spec/DESIGN.md. */
+export function design(root) {
+  if (!look(join(root, "spec/DESIGN.md"))) return null;
+  return { approved: /^[-*] \**Mockup approved:\**[ \t]*\d{4}-\d{2}-\d{2}/m.test(textOf(root, "spec/DESIGN.md")), code: codeFiles(root) };
 }

@@ -6,6 +6,7 @@ Apply the sections relevant to the change. Record evidence and explain any excep
 
 - Every command has an actor, intent, precondition, success result and rejected result.
 - Every rejected result names a way out that the other rules and invariants allow. A way out that is refused too is an open decision.
+- When records are joined into one, such as one invoice over several orders, every rule that counts or has a threshold states whether it applies per record or to the joined whole. An unstated level is an open decision with its default shown.
 - Monetary values include units and currency. Use integers for whole rupiah. Define rounding when fractions arise.
 - Keep independent states separate. A shipment never implies settlement.
 - Distinguish local calendar dates from timestamps. Specify who decides the applicable business day.
