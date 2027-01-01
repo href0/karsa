@@ -24,6 +24,10 @@ Use the user's goal, existing answers, available artifacts and constraints. For 
 
 Once a project is initialized and `spec/PRD.md` exists, write the owner's explicit decisions and answers into it in the same turn, without asking a separate yes, so that a new session does not lose them. This covers adding or updating the rows they affect: a business rule with its values, a closed or new open decision, a scope line or an omitted section. Say in the reply which IDs were recorded. A proposal, a question, silence or your own default is not a decision. When a row needs a value that the owner did not give, such as a default for the cases they did not name, write "assumed, not stated" as its source, add an open decision that asks it and put that question beside your next one. Rewriting accepted content, creating other files, setup or starting the requirements workflow still needs a request. If `spec/HANDOFF.md` names another editor for PRD.md, propose the change to that editor instead.
 
+### Checks that did not run
+
+When a check that the work relied on did not run, such as a check that `check` reports as not run, say so in the reply in plain words, with what it leaves unknown and the command that runs it. Do not leave it to HANDOFF.md or another file, and do not present the work as checked.
+
 ### A small project in a full setup
 
 When the scope shows a small project (one owner, a few screens, no separate backend or team) and `karsa/manifest.json` has no `"profile": "small"`, offer once to make it small. From the project folder, `node karsa/cli/main.mjs init . --small` deletes the starters and the canvas that are still as delivered and keeps the changed ones; a checkout of Karsa is not needed. Run it only on the owner's yes, with `--dry-run` first, and report what it deleted and kept. It stops with exit 1 and changes nothing while a file of `karsa/` differs from the manifest; then make no deletions by hand and tell the owner that the setup needs a repair from a checkout.

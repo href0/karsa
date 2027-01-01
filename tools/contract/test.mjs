@@ -1,12 +1,13 @@
 // Test the generic contract rules with an invented contract: node tools/contract/test.mjs
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { compare, resolve, versionProblem } from "./compare.mjs";
+import { missing, open } from "./read.mjs";
 
 const contract = () => ({
   openapi: "3.0.3", info: { title: "Parcels", version: "1.0.0" },
@@ -208,4 +209,20 @@ for (const [files, status, expected] of [
   assert.equal(code, status, output);
   assert.match(output, expected);
 }
-console.log(`Contract rules: ${cases.length + 4} changes and 12 version steps judged, ${edits} single edits noticed, 17 command runs as expected`);
+// The stored YAML reader is the browser build of the pinned yaml package, byte for byte, so that a project reads its contract without npm.
+assert.equal(missing(), null);
+const files = (dir, at = "") => readdirSync(new URL(dir + at, import.meta.url), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(dir, `${at}${e.name}/`) : [`${at}${e.name}`])).sort();
+const stored = files("vendor/yaml/dist/"), pinned = files("node_modules/yaml/browser/dist/");
+assert.deepEqual(stored, pinned, "vendor/yaml/dist differs from the pinned yaml package. Copy its browser/dist again");
+for (const [ours, theirs] of [...stored.map((f) => [`vendor/yaml/dist/${f}`, `node_modules/yaml/browser/dist/${f}`]), ["vendor/yaml/LICENSE", "node_modules/yaml/LICENSE"]])
+  assert.ok(readFileSync(new URL(ours, import.meta.url)).equals(readFileSync(new URL(theirs, import.meta.url))), `${ours} differs from the pinned yaml package`);
+// Without any package a file is read, and YAML that no parser may accept is refused.
+const plain = mkdtempSync(join(tmpdir(), "karsa-open-"));
+try {
+  writeFileSync(join(plain, "twice.yaml"), "openapi: 3.0.3\npaths:\n  /a:\n    get: {}\n    get: {}\n");
+  assert.throws(() => open(join(plain, "twice.yaml")), /Map keys must be unique at line 5/);
+  writeFileSync(join(plain, "three.yaml"), "openapi: 3.1.0\n");
+  assert.throws(() => open(join(plain, "three.yaml")), /only OpenAPI 3.0 is supported, found 3.1.0/);
+} finally { rmSync(plain, { recursive: true }); }
+
+console.log(`Contract rules: ${cases.length + 4} changes and 12 version steps judged, ${edits} single edits noticed, 17 command runs as expected, ${stored.length} files of the stored YAML reader as pinned`);

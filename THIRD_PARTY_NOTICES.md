@@ -8,6 +8,10 @@ Karsa's visual workflow draws on [UI UX Pro Max](https://github.com/nextlevelbui
 
 The adapter selects the core skill from the distribution and normalizes its heading and example paths. Preserve the full copyright and permission notice with copies or substantial portions of the upstream software. Check additional licenses before redistributing assets, generated materials or third-party dependencies. The npm dependency tree and generated skill are installed locally and excluded from version control.
 
+## YAML reader
+
+`tools/contract/vendor/yaml/` is the browser build of [yaml](https://github.com/eemeli/yaml) 2.9.1, ISC, Copyright Eemeli Aro. Its [license](tools/contract/vendor/yaml/LICENSE) is stored with it and copied into every project with the contract tools.
+
 ## Raka POS assets
 
 - Lucide 0.468.0 icon subset, ISC. Lucide Contributors 2022, portions Cole Bemis 2013-2022 as part of Feather (MIT). [Notice](examples/raka-pos/studio/icons-license.txt), with the Feather MIT text added
