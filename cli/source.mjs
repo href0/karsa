@@ -2,7 +2,7 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
-import { join, posix } from "node:path";
+import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { READS, dataFile } from "../studio/build.mjs";
 
@@ -89,14 +89,10 @@ function adapt(text, from, to, toolkit, starters) {
  * `profile` "small" delivers only the starter files in SMALL. The toolkit is the same.
  */
 export function collect(profile = "full") {
+  if (IS_COPY) return fromCopy(profile);
   const git = history(), sources = COPIED.flatMap((path) => walk(path, git?.files)), files = new Map();
   const toolkit = new Map([...sources.map((f) => [f, `${HOME}/${f}`]), ["cli/toolkit/README.md", `${HOME}/README.md`], ["cli/toolkit/gitignore", `${HOME}/.gitignore`]]);
-  const starters = new Map(sources.filter((f) => f.startsWith("templates/")).flatMap((f) => {
-    const name = f.slice("templates/".length);
-    if (name.startsWith("project/")) return [[f, name.slice("project/".length)]];
-    if (name.startsWith("blueprint/")) return [[f, name]];
-    return NOT_A_STARTER.includes(name) || name.startsWith("client/") ? [] : [[f, `spec/${name}`]];
-  }).filter(([, to]) => profile !== "small" || SMALL.has(to)));
+  const starters = starterPlaces(sources, profile);
   const add = (from, to, kind) => {
     const raw = read(from);
     files.set(to, { kind, data: raw.includes(0) ? raw : Buffer.from(adapt(raw.toString("utf8").replace(/\r\n/g, "\n"), from, to, toolkit, starters)) });
@@ -119,4 +115,37 @@ export function collect(profile = "full") {
   }
   for (const f of files.values()) f.sha256 = digest(f.data);
   return { files, skills, profile, studio: version("studio"), revision: git?.revision ?? null, changes: git?.changes ?? null };
+}
+
+/** Where each starter of templates/ goes in a project. A small setup takes only those in SMALL. */
+function starterPlaces(sources, profile) {
+  return new Map(sources.filter((f) => f.startsWith("templates/")).flatMap((f) => {
+    const name = f.slice("templates/".length);
+    if (name.startsWith("project/")) return [[f, name.slice("project/".length)]];
+    if (name.startsWith("blueprint/")) return [[f, name]];
+    return NOT_A_STARTER.includes(name) || name.startsWith("client/") ? [] : [[f, `spec/${name}`]];
+  }).filter(([, to]) => profile !== "small" || SMALL.has(to)));
+}
+
+/**
+ * What the copy inside a project can deliver: only a small setup of that same project, `init . --small`.
+ * The toolkit stays exactly as the manifest records it, so nothing of it is written again. The small starters are made
+ * from the copy's own templates/, whose links were already adapted to the same folder depth, so they come out as a checkout makes them.
+ */
+function fromCopy(profile) {
+  if (profile !== "small") throw new Stop("copy", "init");
+  const project = dirname(ROOT), recorded = JSON.parse(read("manifest.json")), files = new Map();
+  for (const [to, f] of Object.entries(recorded.files || {})) {
+    if (f.kind === "leftover" || !(to.startsWith(`${HOME}/`) || AGENTS.some((folder) => to.startsWith(`${folder}/`)))) continue;
+    files.set(to, { kind: f.kind, data: readFileSync(join(project, to)), sha256: f.sha256 });
+  }
+  const sources = walk("templates"), own = (to) => to.slice(HOME.length + 1);
+  // Links of the copy that lead into the toolkit, by their path in the copy. Links to what a project does not receive were already made online.
+  const toolkit = new Map([...files.keys()].filter((to) => to.startsWith(`${HOME}/`)).map((to) => [own(to), to]));
+  const starters = starterPlaces(sources, profile);
+  for (const [from, to] of starters) {
+    const raw = read(from), data = raw.includes(0) ? raw : Buffer.from(adapt(raw.toString("utf8").replace(/\r\n/g, "\n"), from, to, toolkit, starters));
+    files.set(to, { kind: "project", data, sha256: digest(data) });
+  }
+  return { files, skills: recorded.skills, profile, studio: recorded.studio, revision: recorded.revision ?? null, changes: [], copy: true };
 }

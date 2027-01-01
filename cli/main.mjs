@@ -2,7 +2,7 @@
 // Exit code 0: in order. 1: conflict or damaged setup. 2: could not run or finish. 3: the specification has open points. 4: nothing open, but a check could not run.
 import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import { asDelivered, design, fixtures, handoff, inspect, mentions, plan, planRemoval, prompts, readManifest, remove, target, textOf, write } from "./project.mjs";
 import { HOME, IS_COPY, ROOT, Stop, VERSION, collect } from "./source.mjs";
@@ -24,8 +24,16 @@ function hasUpstream(root) {
 }
 
 function init(path, dry, noUpstream, small) {
+  // The copy inside a project makes only that project small, and only while every file of the toolkit is as the manifest records it.
+  if (IS_COPY) {
+    const root = target(path, true);
+    if (root !== dirname(ROOT) || !small) throw new Stop("copy", "init");
+    const { problems } = inspect(root);
+    for (const p of problems) warn(words.step("problem", p.path, words.why[p.why]));
+    if (problems.length) { warn(words.repairCopy(problems.length)); return 1; }
+  }
   // A small setup stays small when init runs again. Its other starter files are copied by hand when they are needed.
-  const root = target(path), profile = small || readManifest(root)?.profile === "small" ? "small" : "full", source = collect(profile), steps = plan(root, source), of = (action) => steps.filter((s) => s.action === action);
+  const root = target(path, IS_COPY), profile = small || readManifest(root)?.profile === "small" ? "small" : "full", source = collect(profile), steps = plan(root, source), of = (action) => steps.filter((s) => s.action === action);
   const conflicts = of("conflict"), changes = [...of("create"), ...of("update")];
   say(words.heading(root, dry));
   if (!source.changes) say(words.noHistory);
@@ -38,8 +46,9 @@ function init(path, dry, noUpstream, small) {
   if (profile === "small") say(words.small);
   const gone = of("delete").length, kept = steps.filter((s) => ["notSmall", "linked"].includes(s.why)).length;
   if (gone || kept) say(words.shrink(gone, kept, dry));
-  if (dry) { say(words.dryDone(changes.length)); say(words.upstreamPlan(noUpstream)); return 0; }
+  if (dry) { say(words.dryDone(changes.length)); if (!source.copy) say(words.upstreamPlan(noUpstream)); return 0; }
   say(words.done(write(root, steps)));
+  if (source.copy) return 0; // a shrink changes nothing upstream
 
   const first = of("create").some((s) => s.path === "blueprint/index.html");
   if (first) say(words.next(of("create").some((s) => s.path === "blueprint/data.js")));
@@ -141,7 +150,7 @@ async function main() {
   if (options.help) { say(words.usage); return 0; }
   if ((options["no-upstream"] || options.small) && command !== "init") throw new Stop("arguments");
   if (options.full && command !== "check") throw new Stop("arguments");
-  if (IS_COPY && ["init", "remove"].includes(command)) throw new Stop("copy", command);
+  if (IS_COPY && (command === "remove" || (command === "init" && !options.small))) throw new Stop("copy", command);
   if (command === "init" && path && !more.length) return init(path, options["dry-run"], options["no-upstream"], options.small);
   if (command === "remove" && path && !more.length) return removal(path, options["dry-run"]);
   if (command === "check" && path && !more.length && !options["dry-run"]) {

@@ -33,7 +33,7 @@ For saved specification work, after each applicable step run `node studio/build.
 
 Without a browser, the look, the layout, keyboard focus and the scenarios stay unproven. The build only shows that every board can be drawn. State “never seen in a browser” in the review result or, for an authorized saved handoff, behind “Not checked” in `HANDOFF.md`.
 
-A project set up with `init --small` has only PRD.md, DESIGN.md, TESTS.md, TRACEABILITY.md and HANDOFF.md, and no canvas. Skip the steps above whose files it lacks, and copy a starter from [templates/](../../templates/) into `spec/` only when the project needs it, such as DOMAIN.md for roles and errors. When the screens call server functions instead of HTTP, step 4 writes [OPERATIONS.md](../../templates/OPERATIONS.md) instead of the three contract files.
+A full setup that turns out small is made small from this folder with `node karsa/cli/main.mjs init . --small --dry-run`, then without `--dry-run` once the owner agrees. A project set up with `init --small` has only PRD.md, DESIGN.md, TESTS.md, TRACEABILITY.md and HANDOFF.md, and no canvas. Skip the steps above whose files it lacks, and copy a starter from [templates/](../../templates/) into `spec/` only when the project needs it, such as DOMAIN.md for roles and errors. When the screens call server functions instead of HTTP, step 4 writes [OPERATIONS.md](../../templates/OPERATIONS.md) instead of the three contract files.
 
 Delete what does not apply, by [the list of what can be left out](../../templates/README.md#what-can-be-left-out). Open a guide in `docs/` only when a skill sends you there for something that you are doing. Before changing a rule, list what it touches and keep its ID.
 

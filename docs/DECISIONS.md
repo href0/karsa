@@ -349,3 +349,16 @@ The skills stay within their structure, Invoker is unchanged and the frozen exam
 The full setup, the frozen examples, the word limit of Invoker and `init --small` of a new project are unchanged. Deleting goes only by the manifest's record of what was delivered and is shown first by `--dry-run`. A starter that a remaining file links to stays, and an unchanged starter takes the small version, so no link breaks. Whether agents reconcile the ADR with the mockup, offer the small setup or mark assumed values is unverified until the owner's trial, audit and QA after these issues.
 
 **Reconsider** when owners regularly ask to keep an unused canvas, or when assumed values pile up as open decisions that nobody answers.
+
+## ADR-030 · A project makes itself small, and the build waits on decisions that change it
+
+**Accepted in [#134](https://github.com/href0/karsa/issues/134) and [#135](https://github.com/href0/karsa/issues/135).** The third trial on `4ddf836` (2026-12-31) took an arisan organiser's layperson brief to an approved mockup and a built v1 in three turns. The assistant offered the small setup and the owner said yes, but the copy inside the project refused `init --small`, so the agent told the owner the tool was not on the computer and deleted the starters by hand. In the last turn the owner approved the mockup and asked to build it. The agent wrote the ADR, marked it proposed and built the whole v1, and only then asked which Google account owns the sheet, whether earlier rounds were paid and who may change settings, which it had already coded as an assumption.
+
+| Choice | Reason | Alternative left out |
+|---|---|---|
+| The copy inside a project runs `init . --small` on that project only, with `--dry-run`. It keeps `karsa/` exactly as the manifest records it, makes the small starters from its own `templates/` and stops while a file of `karsa/` differs from the manifest. Every other `init` and `remove` still needs a checkout | A project made from Karsa has no checkout, and the shrink deletes only what the manifest shows as delivered | A list of files to delete by hand in the assistant, which cannot tell a changed starter from an unchanged one |
+| [Architecture](../skills/karsa-architecture/SKILL.md#build-on-a-proposed-adr) asks, before the first code, the open decisions that change the code or the setup: the owning account, roles and permissions, data that already exists. It builds only what no answer changes, or a part switchable in one place. The [handoff](../skills/karsa-handoff/SKILL.md) lists a proposed ADR under Waiting on the owner | A build on an assumed account or permission is redone after the answer, and the owner never saw the choice | Forbidding any code before an accepted ADR, which makes the owner's "build it" wait a turn even when nothing is open |
+
+The frozen examples, Invoker and the setup from a checkout are unchanged. The test shows that the copy makes a project small with the same bytes and manifest as a checkout. Whether agents now run the command from the project, and ask these decisions before code, is unverified until the owner's next trial.
+
+**Reconsider** when the copy needs to do more than shrink, or when owners answer the pre-build questions with "just build it" so often that the default should be built without asking.
