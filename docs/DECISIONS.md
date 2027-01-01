@@ -334,6 +334,16 @@ The skills stay within their structure, Invoker is unchanged and the frozen exam
 
 **Reconsider** when the pinned upstream gains app patterns in `--design-system`, or when mockups keep picking the same local face.
 
+**Amended in [#136](https://github.com/href0/karsa/issues/136) and [#137](https://github.com/href0/karsa/issues/137).** The third trial on `4ddf836` (2026-12-31) opened the mockup in a 768 px window on the tablet frame as intended, but the 768 px frame and its margins were wider than the window, so the right column was cut by about 20 px, and the reviewer controls took three lines because folding started only below 700 px. The agent chose Atkinson Hyperlegible Next for text, and its slashed zero made every Rupiah amount and date read like a code.
+
+| Choice | Reason | Alternative left out |
+|---|---|---|
+| A frame that would not fit the window with its margins is drawn at the width that fits and labelled with it | The reviewer sees every column of the real layout at that width | Scaling the frame down, which ADR-028 already rejects, or a horizontal scroll |
+| The reviewer controls fold whenever they would take more than one line, measured on the bar | A fixed breakpoint misses tablets and long screen lists | Raising the breakpoint, which fails again for the next set of labels |
+| The Local type note says which shipped face has a slashed zero and how to take the digits from a face with a plain zero, and the completion check asks for a plain zero in amounts and dates | The shipped Atkinson subset has no plain-zero form, and readers of a money app take Ø for an error | Replacing the Atkinson file with a build that has an alternate zero, which adds a binary and a second license record for one glyph |
+
+Whether agents now draw frames at their real width or avoid the slashed zero is unverified until the owner's next trial.
+
 ## ADR-029 · The spec follows the approved mockup, a full setup can be made small, and assumed values are marked
 
 **Accepted in [#126](https://github.com/href0/karsa/issues/126), [#127](https://github.com/href0/karsa/issues/127), [#128](https://github.com/href0/karsa/issues/128) and [#129](https://github.com/href0/karsa/issues/129).** The re-trial on `388ec55` (2026-12-31) took a home tailor's layperson brief to a complete mockup in the first turn. The owner approved its second revision, which shows states saved on the phone while there is no signal. In the third turn the ADR chose a free sheet with a hosted script, which needs a connection, and only the agent's notes said so. The project had been set up in full, so `check` kept reporting an untouched canvas, its starter operations and starter work packages for a one-person project, and the REST starters stayed although the ADR chose server functions. The owner named one exception to a business rule, and the agent wrote a value for the other cases that she had not given, in the same column as her own.

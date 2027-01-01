@@ -4,10 +4,17 @@ Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkp
 
 ## Third-trial fixes · #134, #135 · 2027-01-01
 
-- **Base** — Main `7ab0600`, after PR #133. Two of the four issues from the third trial; #136 and #137 are fixed in another PR.
+- **Base** — Main `a4bbe08`, after PR #138 (#136, #137). The last two of the four issues from the third trial.
 - **Scope** — [ADR-030](DECISIONS.md#adr-030--a-project-makes-itself-small-and-the-build-waits-on-decisions-that-change-it): the copy inside a project runs `init . --small` on its own project (#134). Architecture asks the open decisions that change the code before the first code, and the handoff lists a proposed ADR under Waiting on the owner (#135). Frozen examples are unchanged.
 - **Not checked** — No trial run, at the owner's request on 2026-12-31. Agent behavior with the new steps is unverified.
-- **Next action** — Review and merge the PR. Once #134 to #137 are on main, the owner runs the trial with audit and QA.
+- **Next action** — Review and merge the PR. With #134 to #137 on main, the owner runs the next trial with audit and QA.
+
+## Third-trial fixes · #136, #137 · 2027-01-01
+
+- **Base** — Main `7ab0600`. The third trial on `4ddf836` filed #134–#137. This change takes the two about the mockup preview and type; #134 and #135 are separate.
+- **Scope** — [ADR-028, amended](DECISIONS.md#adr-028--app-queries-anchor-on-a-product-type-and-mockups-open-at-the-readers-width-with-more-local-faces): the [complete mockup](../skills/karsa-design-system/SKILL.md#complete-mockup) draws a frame that would not fit the window at the width that fits, and folds its reviewer controls whenever they would take more than one line (#136). The Local type note marks the slashed zero of Atkinson Hyperlegible Next and shows how to take the digits from a face with a plain zero, and the checks ask for amounts and dates that read normally (#137). Font files, Invoker and the frozen examples are unchanged.
+- **Not checked** — No trial run, at the owner's request on 2026-12-31. Agent behavior with the new rules is unverified.
+- **Next action** — Review and merge the PR. Once #134–#137 are on main, the owner runs the trial with audit and QA.
 
 ## Re-trial fixes · #126, #127, #128, #129 · 2026-12-31
 
