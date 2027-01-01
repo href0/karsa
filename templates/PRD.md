@@ -14,7 +14,7 @@ Write each situation that the owner described as an example close to their words
 
 ## Business rules
 
-One decision per rule. Write a sentence that a test can prove wrong and show the values on both sides of its limit. For a rule without a limit, such as who may see what, give one allowed and one refused example. Say where a refused user goes next, and check that this way out is allowed by every other rule and invariant. A way out that is refused too is an open decision.
+One decision per rule. Write a sentence that a test can prove wrong and show the values on both sides of its limit. For a rule without a limit, such as who may see what, give one allowed and one refused example. Say where a refused user goes next, and check that this way out is allowed by every other rule and invariant. A way out that is refused too is an open decision. When records are joined into one, such as one invoice over several orders, say for each rule that counts or has a threshold whether it applies per record or to the whole.
 
 | ID | Rule | Last accepted | First refused | Way out | Decided by | Source and status |
 |---|---|---|---|---|---|---|

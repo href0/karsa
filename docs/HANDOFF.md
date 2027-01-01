@@ -2,6 +2,13 @@
 
 Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkpoint. Verify live state before choosing work.
 
+## Sixth-trial fix · #146 · 2027-01-01
+
+- **Base** — Main `f5679a0`, after PR #145 (#144). The sixth trial filed #146.
+- **Scope** — [ADR-026, amended](DECISIONS.md#adr-026--owner-decisions-are-written-down-when-given-and-hard-limits-are-asked-for): product states for each counting or threshold rule on records that the owner joins into one whether it applies per record or to the whole, and an unstated level becomes an open decision with a default shown in the owner's example; testing asserts that level and no per-record result that nobody chose. The PRD starter and the review rules follow. `check` calls a starter contract a gap of the built project only when code exists, and names `spec/OPERATIONS.md` for a project without HTTP. Frozen examples are unchanged.
+- **Not checked** — No trial run, at the owner's request on 2026-12-31. Agent behavior with the new step is unverified.
+- **Next action** — Review and merge the PR. The owner's next trial uses a new case, not the shop brief.
+
 ## Fourth-trial fix · #140 · 2027-01-01
 
 - **Base** — Main `5180c0f`. The fourth trial filed #140 and #141; #141 is separate.
