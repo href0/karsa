@@ -45,7 +45,7 @@ Any agent that can read files, and you yourself, can follow the same steps. Ask 
 
 ## Commands
 
-Run them from the project folder. Node 20 or later is needed. The first command runs the others that only read and says what it did not run. The contract, and the links of a project with `spec/openapi.yaml`, need the packages of the third line. Without them `check` names that line and exits with 4 when nothing else is open.
+Run them from the project folder. Node 20 or later is needed. The first command runs the others that only read and says what it did not run. The contract check needs the packages of the third line. Without them `check` still reads `spec/openapi.yaml` and checks the links, names that line and exits with 4 when nothing else is open. Copy the contract to `spec/openapi.accepted.yaml` only after the contract check passed.
 
 ```sh
 node cli/main.mjs check .                                  # setup, prompts, canvas, links, contract, handoff

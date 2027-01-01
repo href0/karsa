@@ -14,7 +14,7 @@ Product data and product rules stay in these files. The tool in `tools/contract/
 
 ## Run the check
 
-Node 20+ is required. Install the pinned packages once per clone, and again when the lock changes.
+Node 20+ is required. Install the pinned packages once per clone, and again when the lock changes. The YAML reader is stored in `tools/contract/vendor/yaml`, so the [trace check](TRACEABILITY.md) reads `openapi.yaml` without them. Its files are those of the browser build of the pinned yaml package, byte for byte, and [the tests](../tools/contract/test.mjs) compare them.
 
 ```sh
 npm ci --prefix tools/contract --ignore-scripts --no-bin-links
@@ -101,7 +101,7 @@ Base64 inside JSON works with every tool, but it is a third larger and has to fi
 1. Edit `openapi.yaml` and raise its version. Update the fixtures, mock, tests and trace table in the same change.
 2. Run `compare` with the accepted file and put the list of breaking changes in the pull request. Run [`impact`](TRACEABILITY.md#what-the-impact-report-shows) for each operation in it, because a new value of a field reaches every screen that reads it.
 3. Agree on it with whoever builds the client and the server.
-4. Copy `openapi.yaml` over `openapi.accepted.yaml` and run the check again. A changed accepted file in a diff means a new baseline, so review it as a decision.
+4. Run the check first. Copy `openapi.yaml` over `openapi.accepted.yaml` only when it passed, then run it again. A contract that the check never read is not accepted, so without the packages the accepted file stays as it was. A changed accepted file in a diff means a new baseline, so review it as a decision.
 
 While both files differ, the lower version stays the baseline and the higher one is a proposal.
 

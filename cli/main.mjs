@@ -93,11 +93,11 @@ function check(path, full) {
   if (!existsSync(join(root, "spec"))) { say(words.noSpec); return 3; }
 
   // The project's own copies do the work, so the result is the same as without this command.
-  // The links between IDs need the packages only to read openapi.yaml, so a project without one is checked offline too.
+  // The links between IDs read openapi.yaml with the YAML reader of the copy, so they are checked offline too. Only the contract check needs the packages.
   const ready = existsSync(join(root, HOME, "tools/contract/node_modules")), has = (name) => existsSync(join(root, "spec", name));
   const checks = [
     ["canvas", "blueprint/index.html", true, ["studio/build.mjs", ".", "--check"]],
-    ["trace", "spec", ready || !has("openapi.yaml"), ["tools/trace/trace.mjs", "check", "spec"]],
+    ["trace", "spec", true, ["tools/trace/trace.mjs", "check", "spec"]],
     ["contract", "spec/openapi.yaml", ready, ["tools/contract/contract.mjs", "check", "spec"]],
   ];
   // A canvas that nobody touched is not used when the project shows its screens in mockup.html. Its starter operations and links would only be noise.

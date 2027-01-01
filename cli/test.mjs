@@ -371,15 +371,24 @@ const tests = {
     assert.equal(cli("check", fresh()).code, 2);
   },
 
-  "check keeps checks that did not run apart from open points, and checks links without packages when there is no HTTP API"() {
+  "check keeps checks that did not run apart from open points, and checks links without packages"() {
     const root = ready(), table = "# Traceability\n\n| Requirement | Business rule | Screen | Operation | Test |\n|---|---|---|---|---|\n| REQ-01 | BR-01 | SCR-01 | listItems, takeItem | TC-01, TC-02 |\n";
     put(root, "spec/TRACEABILITY.md", table);
     for (const f of readdirSync(join(root, "spec")).filter((f) => /\.(md|yaml)$/.test(f))) put(root, `spec/${f}`, get(root, `spec/${f}`).replace(/<[^<>\n]+>/g, "a real answer<br>"));
     put(root, "AGENTS.md", "# Ours\n");
     const says = (code, ...lines) => { assert.equal(spawnSync(process.execPath, [`${HOME}/studio/build.mjs`, "."], { cwd: root }).status, 0); const r = cli("check", root); assert.equal(r.code, code, r.all); for (const line of lines) assert.ok(r.out.includes(line), `${line}\n${r.out}`); return r.out; };
-    // Without the packages nothing is open, but two checks did not run. The command to install them is named once.
-    const out = says(4, "Links between IDs: not run, install the packages first (below)\n", "API contract: not run", `Install the packages once, then run check again:\n  npm ci --prefix ${HOME}/tools/contract`, "the checks that ran found nothing open. Links between IDs and API contract did not run");
+    // Without the packages nothing is open, but the contract check did not run. The command to install it is named once.
+    // The links are checked all the same, because the copy reads openapi.yaml with its own YAML reader.
+    const out = says(4, "Links between IDs: in order\n", "API contract: not run, install the packages first (below)\n", `Install the packages once, then run check again:\n  npm ci --prefix ${HOME}/tools/contract`, "the checks that ran found nothing open. API contract did not run, so nothing is known about it yet");
     assert.equal(out.split("npm ci").length, 2, out); assert.doesNotMatch(out, /starter prompts are left/);
+    // The stored YAML reader reaches the project unchanged, since no path in it is adapted.
+    for (const file of walk(join(ROOT, "tools/contract/vendor")).filter((f) => !f.endsWith("/"))) assert.ok(readFileSync(join(root, HOME, "tools/contract/vendor", file)).equals(readFileSync(join(ROOT, "tools/contract/vendor", file))), file);
+    // YAML that no reader accepts, such as a method given twice, is found offline.
+    const contract = get(root, "spec/openapi.yaml"), twice = contract.replace(/^( {4})(get|post):/m, "$1$2: {}\n$1$2:");
+    assert.notEqual(twice, contract);
+    put(root, "spec/openapi.yaml", twice);
+    says(3, "Links between IDs: open points\n", "Map keys must be unique", "API contract: not run");
+    put(root, "spec/openapi.yaml", contract);
     // Operations that are no HTTP calls are listed in OPERATIONS.md. The links are then checked without any package.
     for (const f of ["openapi.yaml", "contract-cases.json", "fixtures.json"]) rmSync(join(root, "spec", f));
     put(root, "spec/OPERATIONS.md", get(root, `${HOME}/templates/OPERATIONS.md`).replace(/^\| <operationName>.*$/m, "| listItems | Lists | – | items | – | BR-01 |\n| takeItem | Takes one | id | the item | TAKEN | BR-01 |"));

@@ -4,7 +4,7 @@ These rules let a person or a script see what a business change touches, and fai
 
 ## Run the check
 
-It needs the packages of [the contract check](CONTRACTS.md#run-the-check), installed once per clone, only to read `openapi.yaml`. A specification without it is checked without any package. Both commands only read.
+It needs no package. It reads `openapi.yaml` with the YAML reader stored in `tools/contract`, so a key given twice or a missing operationId is found offline too. When the packages of [the contract check](CONTRACTS.md#run-the-check) are installed, it also checks the file against the OpenAPI schema before it reads the operations. Without them it says so in a note, and the contract check does that part. Both commands only read.
 
 ```sh
 node tools/trace/trace.mjs check path/to/your/spec
@@ -84,7 +84,7 @@ Add `--json` to either command for one JSON object on standard output.
 |---|---|
 | 0 | In order |
 | 1 | The specification has problems, or the ID is unknown |
-| 2 | The command could not run: wrong arguments, no such directory, no specification in it, or packages missing |
+| 2 | The command could not run: wrong arguments, no such directory, or no specification in it |
 | 3 | Nothing is wrong, but starter prompts are left. Treat it as a failure for work that should be finished |
 
 `check` returns `ok` and `specs`, each with `spec`, `ok`, `count`, `problems` (`kind`, `ids`, `at`, `message`) and `notes`. `impact` returns `ok`, `exists`, `id`, `title`, `at`, `leftOut`, `rows`, `affected` with one list per kind, `named`, `fixtures`, `contractData`, `mentions` and `problems`. With exit code 2 the object holds `ok` and `error`. The words in the table above are stable. Sentences in `message` may change.

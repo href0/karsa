@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { basename, join, relative, resolve as absolute, sep } from "node:path";
 import { operations, pointer, resolve } from "../contract/compare.mjs";
-import { reader } from "../contract/read.mjs";
+import { missing as unready, open, reader } from "../contract/read.mjs";
 
 /** The home of each kind of ID. The first file is the one the templates use. An ID is defined in one of them only. */
 export const HOMES = {
@@ -97,7 +97,9 @@ export async function readSpec(dir) {
 
   let contract = null, broken = false;
   if (has("openapi.yaml")) {
-    const { load } = await reader();
+    // Without the packages the file is read all the same, so the links are checked offline. Only its OpenAPI structure waits for the contract check.
+    const offline = unready(), load = offline ? open : (await reader()).load;
+    if (offline) notes.push("openapi.yaml was read without the packages of the contract check, so only its YAML and its version were checked here. The contract check checks the rest");
     const source = readFileSync(join(dir, "openapi.yaml"), "utf8").split(/\r?\n/);
     const used = new Set();
     try {

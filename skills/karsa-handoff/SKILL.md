@@ -54,6 +54,7 @@ Write this down before a long run too, because an interruption gives no warning.
 2. Push the branch if you may, or name the computer or patch that holds what is not pushed. Record who continues and who merges.
 3. Summarize the active goal, decisions, changed paths and unfinished work. Exclude secrets and conversation dumps.
 4. Record commands, outcomes and the next independent action per lane. Name what nobody has run or looked at. When a frozen file changed, follow the same steps as above.
+5. When a check reports that it did not run, such as exit 4 of `check`, name that check in the reply to the owner as well, with what it leaves unknown, such as "the contract was not checked". HANDOFF.md alone is not enough, because the owner reads the reply.
 
 ## Deliverables
 
