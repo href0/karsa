@@ -535,6 +535,22 @@ const tests = {
     put(root, design, get(root, design).replace(/^- Mockup approved:.*$/m, "- **Mockup approved:** 2026-12-31, Ana, mockup.html r2")); says(0, "Mockup approval: recorded in spec/DESIGN.md");
   },
 
+  "check calls a starter API contract a gap once the architecture is decided"() {
+    const root = ready(), arch = "spec/ARCHITECTURE.md", starter = get(root, arch);
+    const gap = "API contract: open points\n  - spec/openapi.yaml still holds starter prompts, while spec/ARCHITECTURE.md has ADR-01.";
+    // A fresh project: starter prompts everywhere are an early stage.
+    let r = cli("check", root); assert.equal(r.code, 3, r.all); assert.match(r.out, /That is normal as long as starter prompts are left/); assert.ok(!r.out.includes(gap), r.out);
+    // A proposed decision of its own, code or not: the starter contract is now a gap, and nothing calls it normal.
+    put(root, arch, starter.replace("## ADR-01 · <Decision>", "## ADR-01 · One Node server with SQLite").replace("- **Status:** <proposed, accepted by whom and when, or replaced by ADR-nn>", "- **Status:** proposed"));
+    r = cli("check", root); assert.equal(r.code, 3, r.all); assert.ok(r.out.includes(gap), r.out);
+    assert.match(r.out, /following karsa-contract\. Without an HTTP API, delete spec\/openapi\.yaml/); assert.match(r.out, /starter API contract is a gap of the built project/); assert.doesNotMatch(r.out, /That is normal/);
+    // A decision inside code is no decision, and a written contract closes the gap.
+    put(root, arch, `${starter}\n\`\`\`\n## ADR-02 · Shown as an example\n\`\`\`\n`); assert.ok(!cli("check", root).out.includes("ARCHITECTURE.md has ADR"));
+    put(root, arch, starter.replace("## ADR-01 · <Decision>", "## ADR-01 · One Node server with SQLite"));
+    put(root, "spec/openapi.yaml", get(root, "spec/openapi.yaml").replace(/<[^<>\n]+>/g, "Shop"));
+    r = cli("check", root); assert.ok(!r.out.includes("still holds starter prompts"), r.out); assert.match(r.out, /API contract: not run/);
+  },
+
   "remove takes the setup away and nothing else"() {
     const root = fresh(), own = { "AGENTS.md": "# Ours\nRead karsa/README.md first.\n", "src/app.js": "x\n", ".claude/settings.json": "{}\n", [`.claude/skills/${TOOL.prefix}-rooms/SKILL.md`]: "our own skill\n", ".agents/skills/deploy/SKILL.md": "ours\n" };
     for (const [path, text] of Object.entries(own)) put(root, path, text);

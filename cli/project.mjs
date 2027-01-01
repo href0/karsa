@@ -301,6 +301,11 @@ export function prompts(root) {
   return found;
 }
 
+/** Decisions of the project's own in spec/ARCHITECTURE.md: ADR headings whose title is not the starter prompt, proposed or accepted alike. */
+export function decisions(root) {
+  return [...withoutCode(textOf(root, "spec/ARCHITECTURE.md")).matchAll(/^#{2,3} (ADR-\d+)\s*[·:\-–—]\s*(.*)$/gm)].filter(([, , title]) => title.trim() && !/^<[^<>\n]+>$/.test(title.trim())).map(([, id]) => id);
+}
+
 /** What spec/HANDOFF.md lacks for a person who starts from it alone. Looks for the labels of the starter file and for a task list per lane. Whether the words are right is for a reviewer. */
 export function handoff(root) {
   const text = textOf(root, "spec/HANDOFF.md"), starter = textOf(root, `${HOME}/templates/HANDOFF.md`), gaps = [];

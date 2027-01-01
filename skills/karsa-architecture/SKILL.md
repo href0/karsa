@@ -28,6 +28,7 @@ An ADR that the owner has not seen stays "proposed", also when the owner asked t
 2. When none is left, tell the owner in two lines what the ADR chose and what it costs them to run, and build. Their next plain yes accepts it; record who and when under Status.
 3. When one is left, put each in the reply before any code, at most three, with the default you would use. Build only what no answer changes. A part that one answer changes may be built only when it is switchable in one place, such as a setting or a single file; say which, what the default is and what an answer would change. Record each question as an open decision in PRD.md.
 4. An answer that changes the chosen option is a new choice: update the ADR and follow step 5 of the procedure.
+5. When the chosen option has an HTTP API, the code comes with its contract in the same turn, as [the assistant](../karsa-assistant/SKILL.md#the-api-contract-comes-with-the-code) says. Without one, step 6 of the procedure applies before the first code.
 
 ## Deliverables
 
