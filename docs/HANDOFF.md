@@ -2,6 +2,13 @@
 
 Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkpoint. Verify live state before choosing work.
 
+## Third-trial fixes · #136, #137 · 2027-01-01
+
+- **Base** — Main `7ab0600`. The third trial on `4ddf836` filed #134–#137. This change takes the two about the mockup preview and type; #134 and #135 are separate.
+- **Scope** — [ADR-028, amended](DECISIONS.md#adr-028--app-queries-anchor-on-a-product-type-and-mockups-open-at-the-readers-width-with-more-local-faces): the [complete mockup](../skills/karsa-design-system/SKILL.md#complete-mockup) draws a frame that would not fit the window at the width that fits, and folds its reviewer controls whenever they would take more than one line (#136). The Local type note marks the slashed zero of Atkinson Hyperlegible Next and shows how to take the digits from a face with a plain zero, and the checks ask for amounts and dates that read normally (#137). Font files, Invoker and the frozen examples are unchanged.
+- **Not checked** — No trial run, at the owner's request on 2026-12-31. Agent behavior with the new rules is unverified.
+- **Next action** — Review and merge the PR. Once #134–#137 are on main, the owner runs the trial with audit and QA.
+
 ## Re-trial fixes · #126, #127, #128, #129 · 2026-12-31
 
 - **Base** — Main `31040c5`, after PR #131 (#124, #125, #130). The last four of the seven issues from the re-trial.
