@@ -51,7 +51,7 @@ Follow the command that costs the most when it is repeated or when two people se
 | Storage constraint | <guard and constraint> | INV-01 | |
 | Response | <first and repeated result> | <operationId> | <TC> |
 | Response, other person | <what the one who came second receives, or "one actor only"> | <operationId> | <TC> |
-| Recovery, refused | <what that person can do next> | DOMAIN.md | |
+| Recovery, refused | <what that person can do next, allowed by every invariant> | PRD.md, DOMAIN.md | |
 | Recovery, no response | <how a client finds out before it repeats> | DOMAIN.md | |
 
 ## Data and operations

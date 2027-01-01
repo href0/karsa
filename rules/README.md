@@ -5,6 +5,7 @@ Apply the sections relevant to the change. Record evidence and explain any excep
 ## Product and domain
 
 - Every command has an actor, intent, precondition, success result and rejected result.
+- Every rejected result names a way out that the other rules and invariants allow. A way out that is refused too is an open decision.
 - Monetary values include units and currency. Use integers for whole rupiah. Define rounding when fractions arise.
 - Keep independent states separate. A shipment never implies settlement.
 - Distinguish local calendar dates from timestamps. Specify who decides the applicable business day.
@@ -33,5 +34,5 @@ Apply the sections relevant to the change. Record evidence and explain any excep
 ## Quality and handoff
 
 - Start each automated scenario from deterministic data. Check both the response and resulting state.
-- Include a negative test for any change to authorization or state transitions.
+- Include a negative test for any change to authorization or state transitions. It follows the way out to a success, not only to the refusal.
 - Link requirement, screen, operation and test identifiers by [the trace rules](../docs/TRACEABILITY.md). Record the actual tools and results. An untested claim stays open.

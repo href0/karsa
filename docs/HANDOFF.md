@@ -2,6 +2,13 @@
 
 Read [AGENTS.md](../AGENTS.md) first. This file records the last planning checkpoint. Verify live state before choosing work.
 
+## Fourth-trial fix · #140 · 2027-01-01
+
+- **Base** — Main `5180c0f`. The fourth trial filed #140 and #141; #141 is separate.
+- **Scope** — [ADR-026, amended](DECISIONS.md#adr-026--owner-decisions-are-written-down-when-given-and-hard-limits-are-asked-for): product writes and checks a way out for each refused case against the other rules and invariants, and turns the owner's own situations into examples that it shows back in plain words; discovery keeps those situations in the owner's words and says back a reading of a word that can mean two things; architecture checks the ways out against new invariants; testing follows a refusal to its way out's success; the assistant offers the prototype role once for refusal flows. The PRD, TESTS and ARCHITECTURE starters and the review rules follow. Frozen examples are unchanged.
+- **Not checked** — No trial run, at the owner's request on 2026-12-31. Agent behavior with the new steps is unverified.
+- **Next action** — Review and merge the PR. With #140 and #141 on main, the owner runs the next trial with audit and QA.
+
 ## Third-trial fixes · #134, #135 · 2027-01-01
 
 - **Base** — Main `a4bbe08`, after PR #138 (#136, #137). The last two of the four issues from the third trial.
